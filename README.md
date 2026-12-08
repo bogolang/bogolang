@@ -1,6 +1,24 @@
-# Bogolang
+<p align="center"><img src="bogolang/data/icon-256.png" width="96" alt="The Bogolang icon"></p>
 
-A programming language for network and telecommunications engineers, built on Python.
+<h1 align="center">Bogolang</h1>
+
+<p align="center"><b>A programming language for network and telecommunications engineers, built on Python.</b></p>
+
+<p align="center">
+  <a href="https://bogolang.org">Website</a> ·
+  <a href="https://bogolang.org/downloads/">Downloads</a> ·
+  <a href="https://bogolang.org/docs/">Documentation</a> ·
+  <a href="https://bogolang.org/examples/">Examples</a> ·
+  <a href="https://bogolang.org/docs/roadmap/">Roadmap</a> ·
+  <a href="https://bogolang.org/fr/">Français</a>
+</p>
+
+<p align="center">
+  <a href="https://bogolang.org/downloads/"><img src="https://img.shields.io/badge/version-0.2.0-1F3864" alt="Version 0.2.0"></a>
+  <img src="https://img.shields.io/badge/Windows%20%7C%20Linux-64--bit%20x86-1F3864" alt="Windows and Linux, 64-bit x86">
+  <img src="https://img.shields.io/badge/built%20on-Python%203.15-1F3864" alt="Built on Python 3.15">
+  <a href="LICENSE"><img src="https://img.shields.io/badge/licence-MIT-FFC247" alt="MIT licence"></a>
+</p>
 
 Bogolang is a language of its own: a `.bogo` file is not Python. It has its own literals,
 its own statements, its own rules and its own tools, and one page defines it, the
