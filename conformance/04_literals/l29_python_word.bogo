@@ -1,0 +1,11 @@
+# rule: 4.2.3
+# says: letters that are a word of Python are left to Python
+# expect: output
+# | 1
+edition 2027
+
+
+class L29PythonWord:
+    @staticmethod
+    def main(args: list[str]) -> None:
+        print(1if True else 2)

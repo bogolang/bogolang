@@ -1,0 +1,3 @@
+# Bogolang 0.1.2: the packages this project added, at exact versions
+MarkupSafe==3.0.4
+tabulate==0.10.0

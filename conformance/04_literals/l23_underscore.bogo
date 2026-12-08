@@ -1,0 +1,11 @@
+# rule: 4.2.1
+# says: the number of a quantity has no underscore
+# expect: error 10
+edition 2027
+
+
+class L23Underscore:
+    @staticmethod
+    def main(args: list[str]) -> None:
+        r = 1_000bps
+        print(r)

@@ -1,0 +1,10 @@
+edition 2027
+
+
+class NothingSaved:
+    """devices.md: a replay with no saved output names the file it needs."""
+
+    @staticmethod
+    def main(args: list[str]) -> None:
+        sw: Device = Device(name="core-sw1", ip=192.0.2.11, platform="iosxe")
+        print(backup(sw))

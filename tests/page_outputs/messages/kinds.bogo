@@ -1,0 +1,16 @@
+edition 2027
+import oldpkg
+
+
+class Kinds:
+    """language-reference.md 6.6.1 and 7.3.1: the two warnings of 0.1.2."""
+
+    @staticmethod
+    def main(args: list[str]) -> None:
+        t: Duration = 5min
+        rates: list[Rate] = [20Mbps, 100Mbps]
+        print(t == 300, t in rates, t != 20Mbps)
+        a: Untyped = oldpkg.make()
+        things: list[Untyped] = [a, a]
+        first = things[0]
+        print(first)

@@ -1,0 +1,13 @@
+# rule: 5.2.2
+# says: the class body rule holds for a class inside a class
+# expect: error 9 "this line cannot stand in the body of a class"
+edition 2027
+
+
+class S17NestedClass:
+    class Inner:
+        print("hi")
+
+    @staticmethod
+    def main(args: list[str]) -> None:
+        print("x")

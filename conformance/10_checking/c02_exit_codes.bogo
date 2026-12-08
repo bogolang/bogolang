@@ -1,0 +1,11 @@
+# rule: 10.2
+# says: bogo check gives 1 with an error (the runner checks 0 and 1 on every case)
+# expect: error 10
+edition 2027
+
+
+class C02ExitCodes:
+    @staticmethod
+    def main(args: list[str]) -> None:
+        n: int = "x"
+        print(n)

@@ -1,0 +1,11 @@
+# rule: 10.4.1
+# says: an import of a package that is not installed is an error at the line of the import
+# expect: error 5
+edition 2027
+import bogo_conformance_no_such_package
+
+
+class C07ImportNotInstalled:
+    @staticmethod
+    def main(args: list[str]) -> None:
+        print(bogo_conformance_no_such_package)

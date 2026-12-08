@@ -1,0 +1,14 @@
+# rule: 8.0.4, 8.9.1
+# says: a rule header continued with a backslash is one header
+# expect: ok
+edition 2027
+
+
+class F76RuleHeaderBackslash:
+    rule "core switches" for d \
+            where d.role == "core":
+        config.has("service password-encryption")
+
+    @staticmethod
+    def main(args: list[str]) -> None:
+        print("x")

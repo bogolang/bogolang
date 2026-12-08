@@ -1,0 +1,9 @@
+edition 2027
+
+
+class Hook:
+    """apis-platforms.md: with --dry, or with --replay alone, a webhook shows its text and sends nothing."""
+
+    @staticmethod
+    def main(args: list[str]) -> None:
+        webhook("noc", "dist-sw9 has a platform Bogolang does not know")

@@ -1,0 +1,19 @@
+-------------------------
+Device ID: core-sw1
+Entry address(es):
+  IP address: 192.0.2.1
+Platform: cisco C9300-48P,  Capabilities: Router Switch IGMP
+Interface: GigabitEthernet1/0/49,  Port ID (outgoing port): GigabitEthernet1/0/1
+Holdtime : 150 sec
+
+Version :
+Cisco IOS Software [Cupertino], Catalyst L3 Switch Software (CAT9K_IOSXE), Version 17.9.4a, RELEASE SOFTWARE (fc3)
+Copyright (c) 1986-2023 by Cisco Systems, Inc.
+
+advertisement version: 2
+Duplex: full
+Management address(es):
+  IP address: 192.0.2.1
+
+
+Total cdp entries displayed : 1

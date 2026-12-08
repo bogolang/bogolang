@@ -1,0 +1,12 @@
+# rule: 10.6
+# says: an option of bogo after the file is refused and nothing runs
+# args: --dry x
+# expect: raises
+# expect: not prints "ran"
+edition 2027
+
+
+class C09OptionAfterFile:
+    @staticmethod
+    def main(args: list[str]) -> None:
+        print("ran")

@@ -1,0 +1,11 @@
+# rule: 4.2.2
+# says: the case of a unit counts: MS is not a unit
+# expect: error 10
+edition 2027
+
+
+class L26UnitCaseMs:
+    @staticmethod
+    def main(args: list[str]) -> None:
+        t = 5MS
+        print(t)

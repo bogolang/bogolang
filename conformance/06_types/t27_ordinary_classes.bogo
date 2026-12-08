@@ -1,0 +1,11 @@
+# rule: 6.8
+# says: the types of the literals are ordinary classes
+# expect: output
+# | True True True
+edition 2027
+
+
+class T27OrdinaryClasses:
+    @staticmethod
+    def main(args: list[str]) -> None:
+        print(type(20Mbps) is Rate, isinstance(Rate, type), isinstance(192.0.2.1, object))

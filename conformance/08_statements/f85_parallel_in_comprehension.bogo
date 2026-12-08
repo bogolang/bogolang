@@ -1,0 +1,11 @@
+# rule: 8.1.6
+# says: parallel in a comprehension is an error
+# expect: error 11 "parallel cannot stand in a comprehension"
+edition 2027
+
+
+class F85ParallelInComprehension:
+    @staticmethod
+    def main(args: list[str]) -> None:
+        nums: list[int] = [1, 2, 3]
+        print([n * 2 for n in nums parallel 2])

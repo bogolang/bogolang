@@ -1,0 +1,13 @@
+# rule: 4.2.4
+# says: after a value a minus is a subtraction, also with no spaces
+# expect: output
+# | True
+edition 2027
+
+
+class L36SubtractNoSpace:
+    @staticmethod
+    def main(args: list[str]) -> None:
+        a = 10dB
+        b = a-3dB
+        print(b == 7dB)

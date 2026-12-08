@@ -1,0 +1,14 @@
+# rule: 4.2.4
+# says: a minus after an operator, a bracket, a colon, a comma or a word of Python is a sign
+# expect: output
+# | True True True True True True True
+edition 2027
+
+
+class L33SignPlaces:
+    @staticmethod
+    def main(args: list[str]) -> None:
+        g: Gain = 1dB
+        f = lambda: -3dB
+        pick = -1dB if g > 0dB else -2dB
+        print(pick == -1dB, f() == -3dB, (-3dB) < 0dB, [-1dB][0] < 0dB, {"k": -2dB}["k"] < -1dB, g > -5dB, max(-3dB, -2dB) == -2dB)

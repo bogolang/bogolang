@@ -1,0 +1,11 @@
+# rule: 2.3, 2.3.1
+# says: a literal inside the braces of an f-string is read
+# expect: output
+# | 20Mbps
+edition 2027
+
+
+class A06FstringBraces:
+    @staticmethod
+    def main(args: list[str]) -> None:
+        print(f"{20Mbps}")

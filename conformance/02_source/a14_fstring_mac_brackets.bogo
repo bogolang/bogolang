@@ -1,0 +1,11 @@
+# rule: 2.3.2
+# says: a MAC in the braces of an f-string is written in brackets, or as a prefixed text
+# expect: output
+# | 00:1a:2b:3c:4d:5e 00:1a:2b:3c:4d:5e
+edition 2027
+
+
+class A14FstringMacBrackets:
+    @staticmethod
+    def main(args: list[str]) -> None:
+        print(f"{(00:1a:2b:3c:4d:5e)} {mac"00:1a:2b:3c:4d:5e"}")

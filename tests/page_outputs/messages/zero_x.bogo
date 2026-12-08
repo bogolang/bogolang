@@ -1,0 +1,10 @@
+edition 2027
+
+
+class ZeroX:
+    """language-reference.md 13.11: a prefix of a number form with nothing after it."""
+
+    @staticmethod
+    def main(args: list[str]) -> None:
+        n: int = 0x
+        print(n)

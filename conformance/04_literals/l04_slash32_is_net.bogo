@@ -1,0 +1,11 @@
+# rule: 4.1
+# says: with /32 the host part is empty, so zero: the literal is a Net
+# expect: output
+# | True
+edition 2027
+
+
+class L04Slash32IsNet:
+    @staticmethod
+    def main(args: list[str]) -> None:
+        print(isinstance(192.0.2.1/32, Net))

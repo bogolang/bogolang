@@ -1,0 +1,6 @@
+hostname sw1
+!
+vlan 10
+ name USERS
+!
+end

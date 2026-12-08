@@ -1,0 +1,15 @@
+# rule: 6.4
+# says: Any may not be written as the type of an input
+# expect: error 10
+edition 2027
+from typing import Any
+
+
+class T15AnyInput:
+    @staticmethod
+    def show(x: Any) -> str:
+        return str(x)
+
+    @staticmethod
+    def main(args: list[str]) -> None:
+        print(T15AnyInput.show(1))

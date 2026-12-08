@@ -1,0 +1,14 @@
+# rule: 11.5
+# says: to_python gives the objects of the ipaddress module
+# expect: output
+# | True True
+edition 2027
+import ipaddress
+
+
+class P02ToPython:
+    @staticmethod
+    def main(args: list[str]) -> None:
+        a = 192.0.2.1
+        n = 192.0.2.0/24
+        print(isinstance(a.to_python(), ipaddress.IPv4Address), isinstance(n.to_python(), ipaddress.IPv4Network))

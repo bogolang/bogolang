@@ -1,0 +1,12 @@
+# rule: 6.5.1
+# says: a value of a package with no types, read through its name, given to a name with no type is refused
+# expect: error 11
+edition 2027
+import yaml
+
+
+class T37PackageNameNoType:
+    @staticmethod
+    def main(args: list[str]) -> None:
+        x = yaml.dump({"a": 1})
+        print(x)

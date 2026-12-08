@@ -1,0 +1,9 @@
+edition 2027
+
+
+class BackslashEnd:
+    """language-reference.md 13.12: a backslash at the end of the file."""
+
+    @staticmethod
+    def main(args: list[str]) -> None:
+        x: int = 1 + \

@@ -1,0 +1,31 @@
+# rule: 5.2.3
+# says: the statements of section 8 but on stand in a method
+# expect: ok
+edition 2027
+
+
+class S20StatementsInMethod:
+    @staticmethod
+    def main(args: list[str]) -> None:
+        sw = Device(name="lab-sw1", ip=192.0.2.21, platform="iosxe")
+        for n in [1, 2] where n > 1 parallel 2:
+            print(n)
+        wait until 1 < 2 timeout 1s every 10ms
+        retry 2 every 10ms:
+            print("try")
+        only between time"22:00" and time"04:00" UTC:
+            print("night")
+        rule "ntp" for d:
+            config.has("ntp server")
+        every 1s:
+            alert when 1 < 2 for 1s as a:
+                print(a.raised)
+            break
+        watch 1 + 1 every 1s for 2s
+        change on sw:
+            apply:
+                vlan 30
+            rollback:
+                no vlan 30
+            verify:
+                1 < 2

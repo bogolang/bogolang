@@ -1,0 +1,17 @@
+# rule: 9.3
+# says: a class named Rate inside another class does not hide the type of the literal
+# expect: output
+# | 20Mbps
+edition 2027
+
+
+class B07OwnRateNested:
+    @staticmethod
+    def main(args: list[str]) -> None:
+        r = 20Mbps
+        print(r)
+
+
+class Holder:
+    class Rate:
+        size: int = 1

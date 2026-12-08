@@ -1,0 +1,13 @@
+# rule: 7.2
+# says: a minus sign in front of a Power value is an error
+# expect: error 12
+# expect: only
+edition 2027
+
+
+class Q43PowerUnaryMinus:
+    @staticmethod
+    def main(args: list[str]) -> None:
+        p = -18.5dBm
+        q: Power = -p
+        print(q)

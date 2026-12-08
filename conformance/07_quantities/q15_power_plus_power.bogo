@@ -1,0 +1,11 @@
+# rule: 7.2
+# says: Power + Power is an error
+# expect: error 10
+edition 2027
+
+
+class Q15PowerPlusPower:
+    @staticmethod
+    def main(args: list[str]) -> None:
+        x = -10dBm + -12dBm
+        print(x)

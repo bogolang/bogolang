@@ -1,0 +1,11 @@
+# rule: 7.2
+# says: Gain / Gain is an error, though X / X gives a float for other quantities
+# expect: error 10
+edition 2027
+
+
+class Q41GainRatio:
+    @staticmethod
+    def main(args: list[str]) -> None:
+        r: float = 6dB / 3dB
+        print(r)

@@ -1,0 +1,16 @@
+# rule: 2.3.2
+# says: in an f-string a name and a format part with colons are Python's: the look of a MAC is not read there
+# expect: output
+# | 05
+# | 5:
+edition 2027
+
+
+class A20FstringNameFormatColons:
+    @staticmethod
+    def main(args: list[str]) -> None:
+        a = 5
+        print(f"{a:02}")
+        print(f"{a}:")
+        if False:
+            print(f"{a:1:2:3:4}")

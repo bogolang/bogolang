@@ -1,0 +1,17 @@
+# rule: 6.7
+# says: after a test for None the value is used
+# expect: output
+# | 2 0
+edition 2027
+
+
+class T25NoneTested:
+    @staticmethod
+    def next_of(n: int | None) -> int:
+        if n is None:
+            return 0
+        return n + 1
+
+    @staticmethod
+    def main(args: list[str]) -> None:
+        print(T25NoneTested.next_of(1), T25NoneTested.next_of(None))

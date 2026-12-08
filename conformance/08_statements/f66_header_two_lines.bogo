@@ -1,0 +1,12 @@
+# rule: 8.0.4
+# says: a for header with where and parallel continued inside brackets over two lines is one header
+# expect: ok
+edition 2027
+
+
+class F66HeaderTwoLines:
+    @staticmethod
+    def main(args: list[str]) -> None:
+        for n in [1, 2] where (n >
+                0) parallel 2:
+            print(n)

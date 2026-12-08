@@ -1,0 +1,42 @@
+{
+  "Program": {
+    "prefix": ["program", "main"],
+    "description": "A program: the class named after the file, with its main method",
+    "body": [
+      "edition 2027",
+      "\"\"\"${2:What this program does.}\"\"\"",
+      "",
+      "",
+      "class ${1:${TM_FILENAME_BASE/([^A-Za-z0-9]*)([A-Za-z0-9]+)/${2:/capitalize}/g}}:",
+      "    \"\"\"${3:What the class does.}\"\"\"",
+      "",
+      "    @staticmethod",
+      "    def main(args: list[str]) -> None:",
+      "        ${0:print(\"hello\")}",
+      ""
+    ]
+  },
+  "Test class": {
+    "prefix": ["test", "Test"],
+    "description": "A Test class with one test_ method (for a file tests/test_*.bogo)",
+    "body": [
+      "class Test${1:Name}:",
+      "    def test_${2:something}(self) -> None:",
+      "        ${0:assert 1 + 1 == 2}",
+      ""
+    ]
+  },
+  "Change block": {
+    "prefix": ["change"],
+    "description": "A change block: the lines to apply, the lines that undo them, and the tests after",
+    "body": [
+      "change on ${1:d}:",
+      "    apply:",
+      "        ${2:vlan 30}",
+      "    rollback:",
+      "        ${3:no vlan 30}",
+      "    verify:",
+      "        ${0:\"30\" in show(\"vlan brief\")}"
+    ]
+  }
+}

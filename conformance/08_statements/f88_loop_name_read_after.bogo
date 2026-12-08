@@ -1,0 +1,14 @@
+# rule: 8.1.4
+# says: the loop's own name is given a value in each run: read after the loop, it gets the warning
+# expect: warning 14 "is read after the parallel loop of line 12"
+# expect: raises NameError
+edition 2027
+
+
+class F88LoopNameReadAfter:
+    @staticmethod
+    def main(args: list[str]) -> None:
+        nums: list[int] = [1, 2]
+        for n in nums parallel 2:
+            print("run")
+        print(n)

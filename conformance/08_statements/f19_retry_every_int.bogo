@@ -1,0 +1,11 @@
+# rule: 8.0.3, 8.3.1
+# says: every takes a Duration, not an int
+# expect: error 10 "the time after every in retry wants a Duration, got a number with no unit"
+edition 2027
+
+
+class F19RetryEveryInt:
+    @staticmethod
+    def main(args: list[str]) -> None:
+        retry 3 every 2:
+            print("x")

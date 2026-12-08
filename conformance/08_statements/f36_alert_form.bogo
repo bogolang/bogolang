@@ -1,0 +1,15 @@
+# rule: 8.7.1, 8.7.2, 8.7.3
+# says: alert when in every, in a loop with per and as, passes
+# expect: ok
+edition 2027
+
+
+class F36AlertForm:
+    @staticmethod
+    def main(args: list[str]) -> None:
+        hosts: list[IP] = [192.0.2.10, 198.51.100.20]
+        every 1min:
+            for h in hosts:
+                r: PingResult = ping(h, count=4)
+                alert when r.loss > 5pct for 3min per h as a:
+                    print(h, "raised" if a.raised else "cleared")

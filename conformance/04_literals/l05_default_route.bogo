@@ -1,0 +1,12 @@
+# rule: 4.1, 4.1.1
+# says: 0.0.0.0/0 is a Net
+# expect: output
+# | True 0
+edition 2027
+
+
+class L05DefaultRoute:
+    @staticmethod
+    def main(args: list[str]) -> None:
+        d = 0.0.0.0/0
+        print(isinstance(d, Net), d.prefix)

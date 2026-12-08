@@ -1,0 +1,10 @@
+# rule: 8.0.5, 13.5
+# says: a statement of section 8 keeps its line to itself: a block on the same line is an error
+# expect: error 10
+edition 2027
+
+
+class F98StatementSharesLine:
+    @staticmethod
+    def main(args: list[str]) -> None:
+        retry 2: print("x")

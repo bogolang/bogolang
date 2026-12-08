@@ -1,0 +1,14 @@
+# rule: 6.5.1, 6.6
+# says: a package with no types may itself be declared Untyped
+# expect: output
+# | a: 1
+edition 2027
+import yaml
+
+
+class T40PackageModuleUntyped:
+    @staticmethod
+    def main(args: list[str]) -> None:
+        m: Untyped = yaml
+        s: str = m.dump({"a": 1})
+        print(s.strip())

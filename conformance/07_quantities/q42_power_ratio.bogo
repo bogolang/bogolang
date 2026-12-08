@@ -1,0 +1,11 @@
+# rule: 7.2
+# says: Power / Power is an error, though X / X gives a float for other quantities
+# expect: error 10
+edition 2027
+
+
+class Q42PowerRatio:
+    @staticmethod
+    def main(args: list[str]) -> None:
+        r: float = -10dBm / -20dBm
+        print(r)

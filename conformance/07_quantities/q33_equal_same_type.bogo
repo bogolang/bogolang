@@ -1,0 +1,11 @@
+# rule: 7.3
+# says: the same quantity in two units is equal
+# expect: output
+# | True True False
+edition 2027
+
+
+class Q33EqualSameType:
+    @staticmethod
+    def main(args: list[str]) -> None:
+        print(1s == 1000ms, 1Gbps == 1000Mbps, 1s != 1000ms)

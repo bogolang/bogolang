@@ -1,0 +1,10 @@
+# rule: 5.4.1
+# says: a test_ method of a Test class is a test
+# expect: ok
+# expect: test fails
+edition 2027
+
+
+class TestMath:
+    def test_add(self) -> None:
+        assert 1 + 1 == 3

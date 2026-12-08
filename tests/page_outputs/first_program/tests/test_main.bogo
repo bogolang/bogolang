@@ -1,0 +1,20 @@
+edition 2027
+from main import Main
+
+
+class TestState:
+    def test_no_answer_is_down(self) -> None:
+        r: PingResult = PingResult(3, 0, 100pct, None, None, None)
+        assert Main.state(r, 50ms) == "DOWN"
+
+    def test_slow(self) -> None:
+        r: PingResult = PingResult(3, 3, 0pct, 70ms, 80ms, 90ms)
+        assert Main.state(r, 50ms) == "SLOW"
+
+    def test_fast(self) -> None:
+        r: PingResult = PingResult(3, 3, 0pct, 1ms, 2ms, 3ms)
+        assert Main.state(r, 50ms) == "ok"
+
+    def test_wrong_on_purpose(self) -> None:
+        r: PingResult = PingResult(3, 3, 0pct, 1ms, 2ms, 3ms)
+        assert Main.state(r, 50ms) == "SLOW", "a fast host is not slow"

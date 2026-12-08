@@ -1,0 +1,22 @@
+# rule: 2.3
+# says: change on and apply written inside a text of three quotes open nothing, and the text stays as written
+# expect: output
+# | steps:
+# | change on sw:
+# |     apply:
+# |         vlan 30
+# |     rollback:
+# |         no vlan 30
+edition 2027
+
+
+class A08ChangeInText:
+    @staticmethod
+    def main(args: list[str]) -> None:
+        note = """steps:
+change on sw:
+    apply:
+        vlan 30
+    rollback:
+        no vlan 30"""
+        print(note)

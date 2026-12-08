@@ -1,0 +1,13 @@
+# rule: 10.7, 4.2.3
+# says: a line Python warns of passes the check with a warning, and runs
+# expect: warning 12 "Python warns about this line: invalid decimal literal"
+# expect: output
+# | 1
+edition 2027
+
+
+class C11PythonWarns:
+    @staticmethod
+    def main(args: list[str]) -> None:
+        x = 1if True else 2
+        print(x)

@@ -1,0 +1,11 @@
+# rule: 7.2
+# says: X - X gives X for the ten kinds of the table
+# expect: output
+# | True True True True True True True True True True
+edition 2027
+
+
+class Q04SubSameKind:
+    @staticmethod
+    def main(args: list[str]) -> None:
+        print(1Gbps - 500Mbps == 500Mbps, 1min - 30s == 30s, 1km - 500m == 500m, 1GB - 500MB == 500MB, 1GHz - 500MHz == 500MHz, 1550nm - 240nm == 1310nm, 10pct - 5pct == 5pct, 2.5erl - 1erl == 1.5erl, 150pps - 50pps == 100pps, 5dB - 2dB == 3dB)

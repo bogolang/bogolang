@@ -1,0 +1,11 @@
+# rule: 4.3.3
+# says: VLAN 0 is not valid
+# expect: error 10
+edition 2027
+
+
+class L50VlanZero:
+    @staticmethod
+    def main(args: list[str]) -> None:
+        v = vlan"0-10"
+        print(v)

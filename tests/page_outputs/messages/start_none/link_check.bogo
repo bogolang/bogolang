@@ -1,0 +1,9 @@
+edition 2027
+
+
+class Helper:
+    """language.md: a file with no start class is a library; run, it is refused."""
+
+    @staticmethod
+    def one() -> int:
+        return 1

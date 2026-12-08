@@ -1,0 +1,144 @@
+"""The XML answers of a Junos device (DESIGN.md 30.3), read into the rows the other readers use.
+
+A tag is matched on its local name, never on its namespace: the namespace carries the release.
+An answer that is not what was asked is an error, never an empty list.
+"""
+from __future__ import annotations
+
+import xml.etree.ElementTree as ET
+
+from bogolang.device import Output, Row
+
+__all__ = ["reply", "kids", "text", "route_rows", "interface_rows", "lldp_rows"]
+
+_END = "</rpc-reply>"
+
+
+def _local(tag: object) -> str:
+    return tag.rsplit("}", 1)[-1] if isinstance(tag, str) else ""
+
+
+def kids(e: ET.Element, name: str) -> list[ET.Element]:
+    return [c for c in e if _local(c.tag) == name]
+
+
+def text(e: ET.Element, *names: str) -> str:
+    """The text of the first child with one of these names, in the order given; "" when none."""
+    for n in names:
+        for c in kids(e, n):
+            return (c.text or "").strip()
+    return ""
+
+
+def deep(e: ET.Element, name: str) -> str:
+    """The text of the first element with this name at any depth under e; "" when none."""
+    return next(((c.text or "").strip() for c in e.iter() if _local(c.tag) == name), "")
+
+
+def attr(e: ET.Element, name: str) -> str:
+    """An attribute by its local name (junos:celsius)."""
+    return next((v for k, v in e.attrib.items() if _local(k) == name), "")
+
+
+def _refused(t: str) -> str:
+    """The line where the device says it refused the command, or ""."""
+    for line in t.splitlines():
+        low = line.strip().lower()
+        if low.startswith("error:") or "syntax error" in low or "unknown command" in low:
+            return line.strip()
+    return ""
+
+
+def reply(out: Output, element: str) -> ET.Element:
+    """The element `element` of the answer. RuntimeError for anything else."""
+    t = out.text
+    where = f"{out.device.name} did not answer '{out.command}' as asked"
+    start, end = t.find("<rpc-reply"), t.rfind(_END)
+    if start < 0 or end < start:
+        why = _refused(t)
+        raise RuntimeError(f"{where}: " + (f"it said '{why}'." if why else "the answer is not complete XML."))
+    try:  # a banner or a commit-confirmed line after the reply is cut off here
+        root = ET.fromstring(t[start:end + len(_END)])
+    except ET.ParseError as e:
+        raise RuntimeError(f"{where}: the answer is not readable XML ({e}).") from None
+    for x in root.iter():
+        if _local(x.tag) == "error":  # <xnm:error> inside the reply
+            raise RuntimeError(f"{where}: it said '{text(x, 'message') or 'error'}'.")
+    found = next((x for x in root.iter() if _local(x.tag) == element), None)
+    if found is None:
+        raise RuntimeError(f"{where}: the answer has no <{element}>.")
+    return found
+
+
+def _active(rt: ET.Element) -> ET.Element | None:
+    entries = kids(rt, "rt-entry")
+    for e in entries:
+        if kids(e, "current-active") or text(e, "active-tag") == "*":
+            return e
+    return entries[0] if entries else None
+
+
+def route_rows(out: Output, table: str, vrf: str = "") -> list[Row]:
+    """One row per network of the table, in the columns of the IOS template (routes.py and snapshot.py
+    read them). A route to discard or reject has no next hop and no interface."""
+    rows: list[Row] = []
+    for t in kids(reply(out, "route-information"), "route-table"):
+        if text(t, "table-name") != table:
+            continue
+        for rt in kids(t, "rt"):
+            e = _active(rt)
+            dest = text(rt, "rt-destination")
+            if e is None or "/" not in dest:
+                continue
+            hops = kids(e, "nh")
+            nh = next((h for h in hops if kids(h, "selected-next-hop")), hops[0] if hops else None)
+            net, plen = dest.split("/", 1)
+            rows.append(Row({"vrf": vrf, "protocol": text(e, "protocol-name"), "network": net, "prefix_length": plen,
+                             "nexthop_ip": text(nh, "to") if nh is not None else "",
+                             "nexthop_if": text(nh, "via", "nh-local-interface") if nh is not None else "",
+                             "distance": text(e, "preference"), "metric": text(e, "metric"),
+                             "nexthop_type": text(e, "nh-type")}))
+    return rows
+
+
+def _first_inet(logical: ET.Element) -> str:
+    for fam in kids(logical, "address-family"):
+        if text(fam, "address-family-name") == "inet":
+            for a in kids(fam, "interface-address"):
+                return text(a, "ifa-local")
+    return ""
+
+
+def interface_rows(out: Output) -> list[Row]:
+    """One row per physical and per logical interface. status is the admin status, proto the oper status,
+    ip_address the first IPv4 address of a logical interface as Junos writes it (192.0.2.1/30)."""
+    rows: list[Row] = []
+    for p in kids(reply(out, "interface-information"), "physical-interface"):
+        for x in [p, *kids(p, "logical-interface")]:
+            rows.append(Row({"interface": text(x, "name"), "ip_address": _first_inet(x) if x is not p else "",
+                             "status": text(x, "admin-status"), "proto": text(x, "oper-status")}))
+    return rows
+
+
+def lldp_rows(out: Output) -> list[Row]:
+    """One row per LLDP neighbour, in the columns topology.py reads."""
+    rows: list[Row] = []
+    for n in kids(reply(out, "lldp-neighbors-information"), "lldp-neighbor-information"):
+        port, desc = text(n, "lldp-remote-port-id"), text(n, "lldp-remote-port-description")
+        kind = text(n, "lldp-remote-port-id-subtype").lower()
+        # a port id that is a MAC address or a local number says less than the description
+        if desc and (not port or (kind and "interface" not in kind)):
+            port = desc
+        # the detailed answer writes the local port as a number in lldp-local-port-id and its name elsewhere
+        local = [x for x in (text(n, "lldp-local-port-id"), text(n, "lldp-local-interface")) if x]
+        # Seen on Junos 26.2 (DESIGN.md 37): by default a device announces its port as a number of its own
+        # ("Locally assigned"), not as a name. topology() pairs the two ends of a cable with these numbers.
+        number = text(n, "lldp-remote-port-id")
+        rows.append(Row({"neighbor_name": text(n, "lldp-remote-system-name"),
+                         "local_interface": next((x for x in local if x[:1].isalpha()), local[0] if local else ""),
+                         "neighbor_interface": port, "chassis_id": text(n, "lldp-remote-chassis-id"),
+                         "mgmt_address": deep(n, "lldp-remote-management-address"),
+                         "platform": deep(n, "lldp-remote-system-description"),
+                         "local_port_number": next((x for x in local if x.isdigit()), ""),
+                         "neighbor_port_number": number if number.isdigit() and "interface" not in kind else ""}))
+    return rows

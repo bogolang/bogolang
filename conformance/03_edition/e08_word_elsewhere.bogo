@@ -1,0 +1,12 @@
+# rule: 3.1, 8.0.1
+# says: the word edition is an ordinary name inside a method
+# expect: output
+# | 3
+edition 2027
+
+
+class E08WordElsewhere:
+    @staticmethod
+    def main(args: list[str]) -> None:
+        edition = 3
+        print(edition)

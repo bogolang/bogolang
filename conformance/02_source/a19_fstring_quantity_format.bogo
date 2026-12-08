@@ -1,0 +1,11 @@
+# rule: 2.3.2
+# says: a quantity has no format part of its own; turned into a text first, it takes one
+# expect: output
+# | [      20Mbps]
+edition 2027
+
+
+class A19FstringQuantityFormat:
+    @staticmethod
+    def main(args: list[str]) -> None:
+        print(f"[{str(20Mbps):>12}]")

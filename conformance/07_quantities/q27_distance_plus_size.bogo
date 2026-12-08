@@ -1,0 +1,11 @@
+# rule: 7.2
+# says: Distance + Size is an error
+# expect: error 10
+edition 2027
+
+
+class Q27DistancePlusSize:
+    @staticmethod
+    def main(args: list[str]) -> None:
+        x = 1km + 1MB
+        print(x)

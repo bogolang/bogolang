@@ -1,0 +1,14 @@
+# rule: 6.1
+# says: a type error in a method that is never called is still found
+# expect: error 10
+edition 2027
+
+
+class T02UncalledMethod:
+    @staticmethod
+    def never() -> int:
+        return "text"
+
+    @staticmethod
+    def main(args: list[str]) -> None:
+        print("x")

@@ -1,0 +1,9 @@
+edition 2027
+
+
+class Hole:
+    @staticmethod
+    def main(args: list[str]) -> None:
+        t: Template = template("access-port.txt")
+        d: Device = Device(name="core-sw1", ip=192.0.2.11, platform="iosxe", site="north")
+        print(t.fill(d, port=Intf("Gi1/0/7"), what="camera"))

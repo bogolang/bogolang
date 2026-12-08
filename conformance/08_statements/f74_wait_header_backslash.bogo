@@ -1,0 +1,13 @@
+# rule: 8.0.4, 8.2.1
+# says: a wait until header continued with a backslash is one header
+# expect: output
+# | done
+edition 2027
+
+
+class F74WaitHeaderBackslash:
+    @staticmethod
+    def main(args: list[str]) -> None:
+        wait until 1 < 2 \
+                timeout 1s
+        print("done")

@@ -1,0 +1,11 @@
+# rule: 4.1.1
+# says: a number of four digits is not part of an address
+# expect: error 10
+edition 2027
+
+
+class L08FourDigits:
+    @staticmethod
+    def main(args: list[str]) -> None:
+        a = 192.0.2.0001
+        print(a)

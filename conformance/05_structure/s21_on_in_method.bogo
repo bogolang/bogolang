@@ -1,0 +1,12 @@
+# rule: 5.2.3, 8.10.3
+# says: on is refused inside a method
+# expect: error 11
+edition 2027
+
+
+class S21OnInMethod:
+    @staticmethod
+    def main(args: list[str]) -> None:
+        devices: list[Device] = [Device(name="lab-sw1", ip=192.0.2.21, platform="iosxe")]
+        on syslog port 5514 from devices as e:
+            print(e.message)

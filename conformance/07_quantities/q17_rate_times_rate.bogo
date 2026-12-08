@@ -1,0 +1,11 @@
+# rule: 7.2
+# says: Rate * Rate is an error
+# expect: error 10
+edition 2027
+
+
+class Q17RateTimesRate:
+    @staticmethod
+    def main(args: list[str]) -> None:
+        x = 20Mbps * 20Mbps
+        print(x)

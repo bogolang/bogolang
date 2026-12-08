@@ -1,0 +1,11 @@
+# rule: 8.0.3, 8.2.3
+# says: wait until with the word timeout and nothing after it names the missing time
+# expect: error 11 "wait until needs a time after timeout"
+# expect: only
+edition 2027
+
+
+class F97WaitTimeoutNoTime:
+    @staticmethod
+    def main(args: list[str]) -> None:
+        wait until 1 < 2 timeout

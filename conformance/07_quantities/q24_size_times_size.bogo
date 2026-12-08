@@ -1,0 +1,11 @@
+# rule: 7.2
+# says: Size * Size is an error
+# expect: error 10
+edition 2027
+
+
+class Q24SizeTimesSize:
+    @staticmethod
+    def main(args: list[str]) -> None:
+        x = 1MB * 1MB
+        print(x)

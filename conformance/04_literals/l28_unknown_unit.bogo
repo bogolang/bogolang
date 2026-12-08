@@ -1,0 +1,11 @@
+# rule: 4.2.3
+# says: letters after a number that are not a unit are an error at the literal
+# expect: error 10
+edition 2027
+
+
+class L28UnknownUnit:
+    @staticmethod
+    def main(args: list[str]) -> None:
+        speed = 20Mbs
+        print(speed)

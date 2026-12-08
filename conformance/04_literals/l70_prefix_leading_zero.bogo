@@ -1,0 +1,12 @@
+# rule: 4.1.1
+# says: a leading zero is accepted in a prefix length, and the literal is the same subnet
+# expect: output
+# | 192.0.2.0/24 True
+edition 2027
+
+
+class L70PrefixLeadingZero:
+    @staticmethod
+    def main(args: list[str]) -> None:
+        n = 192.0.2.0/024
+        print(n, n == 192.0.2.0/24)

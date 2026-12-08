@@ -1,0 +1,28 @@
+# rule: 8.0.1
+# says: the words of the statements are ordinary names elsewhere
+# expect: output
+# | 55
+# | 10
+# | 11
+edition 2027
+
+
+class F61WordsAsNames:
+    @staticmethod
+    def main(args: list[str]) -> None:
+        every = 3
+        wait = 1
+        retry = 2
+        change = 4
+        rule = 5
+        alert = 6
+        only = 7
+        where = 8
+        parallel = 9
+        until = 10
+        on = 11
+        print(every + wait + retry + change + rule + alert + only + where + parallel + until)
+        def watch(v: int) -> int:
+            return v * 2
+        print(watch(5))
+        print(on)

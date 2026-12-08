@@ -1,0 +1,10 @@
+# rule: 3.2
+# says: an unknown edition is an error that lists the known ones
+# expect: error 4 "2027"
+edition 2026
+
+
+class E04Unknown:
+    @staticmethod
+    def main(args: list[str]) -> None:
+        print("x")

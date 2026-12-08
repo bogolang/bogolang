@@ -1,0 +1,14 @@
+# rule: 8.0.4, 8.1
+# says: a for header with where continued with a backslash is one header
+# expect: output
+# | 2
+# | 3
+edition 2027
+
+
+class F72WhereHeaderBackslash:
+    @staticmethod
+    def main(args: list[str]) -> None:
+        for n in [1, 2, 3] \
+                where n > 1:
+            print(n)

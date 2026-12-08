@@ -1,0 +1,28 @@
+set version 26.2R1.7
+set system root-authentication encrypted-password /* SECRET-DATA */
+set system root-authentication ssh-rsa /* SECRET-DATA */
+set system login class bogo-read permissions view
+set system login class bogo-read permissions view-configuration
+set system login user bogo uid 2000
+set system login user bogo class bogo-read
+set system login user bogo authentication encrypted-password /* SECRET-DATA */
+set system services ssh root-login allow
+set system arp aging-timer 5
+set system syslog file interactive-commands interactive-commands any
+set system syslog file messages any notice
+set system syslog file messages authorization info
+set system processes dhcp-service traceoptions file dhcp_logfile
+set system processes dhcp-service traceoptions file size 10m
+set system processes dhcp-service traceoptions level all
+set system processes dhcp-service traceoptions flag packet
+set chassis auto-image-upgrade
+set interfaces fxp0 unit 0 family inet address 192.0.2.14/24
+set interfaces fxp0 unit 0 family inet6 dhcpv6-client client-type stateful
+set interfaces fxp0 unit 0 family inet6 dhcpv6-client client-ia-type ia-na
+set interfaces fxp0 unit 0 family inet6 dhcpv6-client client-identifier duid-type duid-ll
+set interfaces fxp0 unit 0 family inet6 dhcpv6-client vendor-id Juniper:ex9214:VM000000000000
+set multi-chassis mc-lag consistency-check
+set routing-options static route 0.0.0.0/0 next-hop 192.0.2.1
+set protocols router-advertisement interface fxp0.0 managed-configuration
+set protocols lldp interface all
+set protocols lldp-med interface all

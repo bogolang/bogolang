@@ -1,0 +1,11 @@
+# rule: 4.1.2
+# says: a dot followed by a letter ends the literal, so an attribute can follow
+# expect: output
+# | 4
+edition 2027
+
+
+class L12AttributeAfterIp:
+    @staticmethod
+    def main(args: list[str]) -> None:
+        print(192.0.2.1.version)

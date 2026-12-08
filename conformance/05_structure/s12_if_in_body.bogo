@@ -1,0 +1,13 @@
+# rule: 5.2.2
+# says: an if in a class body is refused
+# expect: error 8 "this line cannot stand in the body of a class"
+edition 2027
+
+
+class S12IfInBody:
+    if True:
+        size: int = 1
+
+    @staticmethod
+    def main(args: list[str]) -> None:
+        print("x")

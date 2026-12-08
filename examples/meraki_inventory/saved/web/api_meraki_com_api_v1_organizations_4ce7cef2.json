@@ -1,0 +1,7 @@
+{
+ "status": 200,
+ "text": "[{\"id\": \"500100\", \"name\": \"Example Org\", \"url\": \"https://n1.meraki.com/o/exAmple1/manage/organization/overview\", \"api\": {\"enabled\": true}, \"licensing\": {\"model\": \"co-term\"}}, {\"id\": \"500200\", \"name\": \"Example Lab\", \"url\": \"https://n1.meraki.com/o/exAmple2/manage/organization/overview\", \"api\": {\"enabled\": true}, \"licensing\": {\"model\": \"co-term\"}}]",
+ "headers": {
+  "content-type": "application/json"
+ }
+}

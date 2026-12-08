@@ -1,0 +1,17 @@
+# rule: 8.8.1
+# says: the sections stand in the order apply, rollback, verify
+# expect: error 11 "the sections of a change come in this order: apply, rollback, verify"
+edition 2027
+
+
+class F38ChangeOrder:
+    @staticmethod
+    def main(args: list[str]) -> None:
+        sw = Device(name="lab-sw1", ip=192.0.2.21, platform="iosxe")
+        change on sw:
+            rollback:
+                no vlan 30
+            apply:
+                vlan 30
+            verify:
+                1 < 2

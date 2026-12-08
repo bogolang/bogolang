@@ -1,0 +1,13 @@
+# rule: 8.0.1
+# says: watch followed by and, or, if, is, in or not in is a plain name
+# expect: output
+# | 1 True True False True False
+edition 2027
+
+
+class F94WatchNameBeforeWords:
+    @staticmethod
+    def main(args: list[str]) -> None:
+        watch = True
+        seen = [True]
+        print(watch and 1, watch or 0, watch if True else 0, watch is None, watch in seen, watch not in seen)

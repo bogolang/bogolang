@@ -1,0 +1,13 @@
+# rule: 7.2
+# says: a minus sign in front of a quantity gives the same kind
+# expect: output
+# | -5s
+edition 2027
+
+
+class Q31UnaryMinus:
+    @staticmethod
+    def main(args: list[str]) -> None:
+        x = 5s
+        y = -x
+        print(y)

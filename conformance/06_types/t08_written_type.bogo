@@ -1,0 +1,13 @@
+# rule: 6.3
+# says: the type written on the first line is the type of the variable
+# expect: output
+# | ['a']
+edition 2027
+
+
+class T08WrittenType:
+    @staticmethod
+    def main(args: list[str]) -> None:
+        rows: list[str] = []
+        rows.append("a")
+        print(rows)

@@ -1,0 +1,6 @@
+hostname lab-sw1
+!
+vlan 10
+ name users
+!
+end

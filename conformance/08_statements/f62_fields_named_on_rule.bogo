@@ -1,0 +1,14 @@
+# rule: 8.0.1, 5.2.1
+# says: fields named on and rule in a class body are plain fields
+# expect: output
+# | 5 r
+edition 2027
+
+
+class F62FieldsNamedOnRule:
+    on: int = 5
+    rule: str = "r"
+
+    @staticmethod
+    def main(args: list[str]) -> None:
+        print(F62FieldsNamedOnRule.on, F62FieldsNamedOnRule.rule)

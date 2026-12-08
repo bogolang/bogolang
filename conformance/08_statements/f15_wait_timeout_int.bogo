@@ -1,0 +1,11 @@
+# rule: 8.0.3, 8.2.1
+# says: the timeout is a Duration, not an int
+# expect: error 10 "the timeout of wait until wants a Duration, got a number with no unit"
+edition 2027
+
+
+class F15WaitTimeoutInt:
+    @staticmethod
+    def main(args: list[str]) -> None:
+        wait until 1 < 2 timeout 5
+        print("x")

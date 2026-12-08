@@ -1,0 +1,13 @@
+# rule: 7.5
+# says: on a value from code with no check, Rate + Duration raises TypeError
+# with: untyped
+# expect: raises TypeError
+edition 2027
+import oldlib
+
+
+class Q35UntypedWrongKind:
+    @staticmethod
+    def main(args: list[str]) -> None:
+        s: Rate = oldlib.add(20Mbps, 5s)
+        print(s)

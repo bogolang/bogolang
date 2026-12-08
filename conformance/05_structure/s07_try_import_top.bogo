@@ -1,0 +1,15 @@
+# rule: 5.1.2
+# says: an import inside a try at the top is still a try, and is refused
+# expect: error 6 "code must be inside a class"
+# expect: only
+edition 2027
+try:
+    import json
+except ImportError:
+    pass
+
+
+class S07TryImportTop:
+    @staticmethod
+    def main(args: list[str]) -> None:
+        print("x")

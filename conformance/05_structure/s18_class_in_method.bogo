@@ -1,0 +1,12 @@
+# rule: 5.2.2
+# says: the class body rule holds for a class inside a method
+# expect: error 11 "this line cannot stand in the body of a class"
+edition 2027
+
+
+class S18ClassInMethod:
+    @staticmethod
+    def main(args: list[str]) -> None:
+        class Local:
+            print("hi")
+        print(Local)

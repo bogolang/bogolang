@@ -1,0 +1,14 @@
+edition 2027
+
+
+class Statements:
+    """language-reference.md 8.0.3: a part of a statement of the wrong type."""
+
+    @staticmethod
+    def ready() -> bool:
+        return True
+
+    @staticmethod
+    def main(args: list[str]) -> None:
+        wait until Statements.ready() timeout 5
+        wait until 1 timeout 5s

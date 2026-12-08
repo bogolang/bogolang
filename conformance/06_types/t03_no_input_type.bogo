@@ -1,0 +1,14 @@
+# rule: 6.2
+# says: a method with an input with no type is refused
+# expect: error 9
+edition 2027
+
+
+class T03NoInputType:
+    @staticmethod
+    def double(n) -> int:
+        return n * 2
+
+    @staticmethod
+    def main(args: list[str]) -> None:
+        print(T03NoInputType.double(2))

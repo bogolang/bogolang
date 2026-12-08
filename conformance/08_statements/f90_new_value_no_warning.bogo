@@ -1,0 +1,15 @@
+# rule: 8.1.4
+# says: a name given a new value between the loop and the reading gets no warning
+# expect: no warning
+# expect: output
+# | 0
+edition 2027
+
+
+class F90NewValueNoWarning:
+    @staticmethod
+    def main(args: list[str]) -> None:
+        for n in [1, 2] parallel 2:
+            last = n
+        last = 0
+        print(last)

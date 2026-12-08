@@ -1,0 +1,17 @@
+edition 2027
+"""A file that is imported: it is read, and its main is not called (rule 5.3.4)."""
+
+
+class Note:
+    @staticmethod
+    def say(text: str) -> int:
+        print(text)
+        return 1
+
+
+class HelperLib:
+    read: int = Note.say("helper read")
+
+    @staticmethod
+    def main(args: list[str]) -> None:
+        print("helper main")

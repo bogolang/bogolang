@@ -1,0 +1,17 @@
+edition 2027
+
+
+class Refusals:
+    """reach.md: a wrong value is refused before any probe is sent."""
+
+    @staticmethod
+    def main(args: list[str]) -> None:
+        try:
+            ping(192.0.2.1, size=70000B)
+        except ValueError as e:
+            print(f"ValueError: {e}")
+        try:
+            scan(ip"2001:db8::/117")
+        except ValueError as e:
+            print(f"ValueError: {e}")
+        tcping(192.0.2.1, 443)

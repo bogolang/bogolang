@@ -1,0 +1,11 @@
+# rule: 7.2
+# says: Gain * Gain is an error
+# expect: error 10
+edition 2027
+
+
+class Q26GainTimesGain:
+    @staticmethod
+    def main(args: list[str]) -> None:
+        x = 3dB * 3dB
+        print(x)

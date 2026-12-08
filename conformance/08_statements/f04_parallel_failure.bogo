@@ -1,0 +1,23 @@
+# rule: 8.1.2
+# says: an error in one run stops that run only, and last_failures gives the item
+# expect: output
+# | [1, 3]
+# | 1 2
+edition 2027
+
+
+class F04ParallelFailure:
+    @staticmethod
+    def work(n: int) -> int:
+        if n == 2:
+            raise ValueError("two")
+        return n
+
+    @staticmethod
+    def main(args: list[str]) -> None:
+        done: list[int] = []
+        for n in [1, 2, 3] parallel 3:
+            done.append(F04ParallelFailure.work(n))
+        fails = last_failures()
+        print(sorted(done))
+        print(len(fails), fails[0].item)

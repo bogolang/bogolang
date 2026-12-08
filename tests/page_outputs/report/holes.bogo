@@ -1,0 +1,20 @@
+edition 2027
+
+
+class Holes:
+    """output-reports-mail.md: three mistakes of a template, each found before anything is written."""
+
+    @staticmethod
+    def main(args: list[str]) -> None:
+        try:
+            report("bad.html", "bad-out.html", link="edge-rt2 Gi0/0/1")
+        except ValueError as e:
+            print(e)
+        try:
+            report("template.html", "out.html", link="edge-rt2 Gi0/0/1")
+        except ValueError as e:
+            print(e)
+        try:
+            report("good.html", "good-out.html", link="edge-rt2 Gi0/0/1", extra=1)
+        except ValueError as e:
+            print(e)

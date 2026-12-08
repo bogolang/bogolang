@@ -1,0 +1,14 @@
+# rule: 7.5
+# says: an operation the table allows works also where no check runs
+# with: untyped
+# expect: output
+# | True
+edition 2027
+import oldlib
+
+
+class Q37UntypedAllowed:
+    @staticmethod
+    def main(args: list[str]) -> None:
+        s: Rate = oldlib.add(20Mbps, 5Mbps)
+        print(s == 25Mbps)

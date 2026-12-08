@@ -1,0 +1,11 @@
+# rule: 7.2
+# says: // is not in the table, so an error
+# expect: error 10
+edition 2027
+
+
+class Q28FloorDivision:
+    @staticmethod
+    def main(args: list[str]) -> None:
+        x = 10s // 3
+        print(x)

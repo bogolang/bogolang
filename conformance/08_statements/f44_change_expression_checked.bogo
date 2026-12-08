@@ -1,0 +1,17 @@
+# rule: 8.8.3
+# says: the expression inside braces is Bogolang and is checked
+# expect: error 13
+edition 2027
+
+
+class F44ChangeExpressionChecked:
+    @staticmethod
+    def main(args: list[str]) -> None:
+        sw = Device(name="lab-sw1", ip=192.0.2.21, platform="iosxe")
+        change on sw:
+            apply:
+                vlan {undefined_name + 1}
+            rollback:
+                no vlan 30
+            verify:
+                1 < 2

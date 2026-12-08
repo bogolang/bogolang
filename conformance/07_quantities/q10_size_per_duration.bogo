@@ -1,0 +1,11 @@
+# rule: 7.2, 7.4
+# says: Size / Duration gives a Rate, and a size counts bytes: 100MB / 10s is 80Mbps
+# expect: output
+# | True True
+edition 2027
+
+
+class Q10SizePerDuration:
+    @staticmethod
+    def main(args: list[str]) -> None:
+        print(100MB / 10s == 80Mbps, 1B / 1s == 8bps)

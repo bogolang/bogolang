@@ -1,0 +1,11 @@
+﻿# rule: 2.1
+# says: a byte order mark at the start of the file is accepted
+# expect: output
+# | bom ok
+edition 2027
+
+
+class A01Bom:
+    @staticmethod
+    def main(args: list[str]) -> None:
+        print("bom ok")

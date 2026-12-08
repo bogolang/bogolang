@@ -1,0 +1,11 @@
+# rule: 4.1.1
+# says: with a space before the slash it is not one literal, and an IP divided by an int is refused
+# expect: error 10
+edition 2027
+
+
+class L10SpaceInside:
+    @staticmethod
+    def main(args: list[str]) -> None:
+        n = 192.0.2.0 /24
+        print(n)

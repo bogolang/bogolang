@@ -1,0 +1,13 @@
+# rule: 10.1
+# says: a literal error at the reading stops the structure check
+# expect: error 12
+# expect: only
+edition 2027
+x = 1
+
+
+class C01ReadBeforeCheck:
+    @staticmethod
+    def main(args: list[str]) -> None:
+        bad = 192.0.2.300
+        print(bad)

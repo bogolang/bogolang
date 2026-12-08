@@ -1,0 +1,11 @@
+# rule: 4.2.5
+# says: 0dBm is a valid Power
+# expect: output
+# | True
+edition 2027
+
+
+class L41ZeroDbm:
+    @staticmethod
+    def main(args: list[str]) -> None:
+        print(0dBm == 1mW)

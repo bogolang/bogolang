@@ -1,0 +1,11 @@
+# rule: 4.1
+# says: an address with a host part and a prefix is an IfAddr, not a Net
+# expect: error 10
+edition 2027
+
+
+class L02HostBitsNotNet:
+    @staticmethod
+    def main(args: list[str]) -> None:
+        lan: Net = 192.0.2.10/24
+        print(lan)

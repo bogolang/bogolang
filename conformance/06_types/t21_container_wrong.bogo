@@ -1,0 +1,13 @@
+# rule: 6.5
+# says: a container of another kind stops the program
+# expect: raises
+# expect: not prints "after"
+edition 2027
+import json
+
+
+class T21ContainerWrong:
+    @staticmethod
+    def main(args: list[str]) -> None:
+        xs: list[int] = json.loads('{"a": 1}')
+        print("after", xs)

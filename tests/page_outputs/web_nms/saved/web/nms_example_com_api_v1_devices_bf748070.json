@@ -1,0 +1,7 @@
+{
+ "status": 200,
+ "text": "{\"count\": 3, \"items\": [{\"hostname\": \"core-sw1\", \"ip\": \"192.0.2.1\", \"device_type\": \"cisco_xe\", \"site\": \"hq\", \"serial\": \"FOC0001\"}, {\"hostname\": \"edge-fw1\", \"ip\": \"192.0.2.3\", \"device_type\": \"cisco_asa\", \"site\": \"hq\", \"serial\": \"JAD0002\"}, {\"hostname\": \"dist-sw9\", \"ip\": \"198.51.100.9\", \"device_type\": \"acme_os\", \"site\": \"north\", \"serial\": \"XYZ0003\"}]}",
+ "headers": {
+  "content-type": "application/json"
+ }
+}

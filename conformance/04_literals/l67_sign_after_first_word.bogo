@@ -1,0 +1,17 @@
+# rule: 4.2.4, 8.4.1
+# says: a minus right after the first word of a header opens its first part and is the sign of the quantity
+# expect: output
+# | 3
+edition 2027
+
+
+class L67SignAfterFirstWord:
+    n: int = 0
+
+    @staticmethod
+    def main(args: list[str]) -> None:
+        every -5ms + 15ms:
+            L67SignAfterFirstWord.n += 1
+            if L67SignAfterFirstWord.n >= 3:
+                break
+        print(L67SignAfterFirstWord.n)

@@ -1,0 +1,13 @@
+# rule: 11.4
+# says: a plain .py file beside the program is imported, and its top lines are allowed
+# with: pyhelper
+# expect: output
+# | 6
+edition 2027
+import nethelp
+
+
+class P01PyBeside:
+    @staticmethod
+    def main(args: list[str]) -> None:
+        print(nethelp.double(nethelp.LIMIT))

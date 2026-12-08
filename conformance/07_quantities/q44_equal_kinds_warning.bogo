@@ -1,0 +1,31 @@
+# rule: 7.3, 7.3.1
+# says: == != in and not in between two kinds that are never equal give a warning, and the run gives the same result
+# expect: warning 25 "this is always False: a Duration is never equal to a Rate"
+# expect: warning 26 "this is always True: a Duration is never equal to a Rate"
+# expect: warning 27 "this is always False: a Duration is never in a list of Rate"
+# expect: warning 28 "this is always True: a Duration is never in a list of Rate"
+# expect: warning 29 "this is always False: a Duration is never equal to a number"
+# expect: warning 30 "this is always False: an IP is never equal to a text"
+# expect: output
+# | False
+# | True
+# | False
+# | True
+# | False
+# | False
+# | True True
+edition 2027
+
+
+class Q44EqualKindsWarning:
+    @staticmethod
+    def main(args: list[str]) -> None:
+        t: Duration = 5min
+        rates: list[Rate] = [20Mbps, 100Mbps]
+        print(t == 20Mbps)
+        print(t != 20Mbps)
+        print(t in rates)
+        print(t not in rates)
+        print(t == 300)
+        print(192.0.2.1 == "192.0.2.1")
+        print(t == 300s, 20Mbps in rates)

@@ -1,0 +1,12 @@
+# rule: 6.3
+# says: a variable that holds a float takes an int later, as in Python
+# expect: ok
+edition 2027
+
+
+class T11FloatThenInt:
+    @staticmethod
+    def main(args: list[str]) -> None:
+        x = 1.5
+        x = 2
+        print(x)

@@ -1,0 +1,13 @@
+# rule: 6.5
+# says: a value of another type stops the program on the line where it enters
+# expect: raises
+# expect: not prints "after"
+edition 2027
+import json
+
+
+class T19WrongTypeAtRun:
+    @staticmethod
+    def main(args: list[str]) -> None:
+        count: int = json.loads('"text"')
+        print("after", count)

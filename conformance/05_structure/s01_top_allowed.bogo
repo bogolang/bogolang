@@ -1,0 +1,19 @@
+# rule: 5.1.1
+# says: the top holds the edition, a describing text, comments, imports and classes
+# expect: output
+# | 2 [1]
+edition 2027
+"""A describing text."""
+# a comment
+from __future__ import annotations
+import math
+from json import dumps
+lazy import os
+
+
+# a comment between classes
+class S01TopAllowed:
+    # a comment in a class
+    @staticmethod
+    def main(args: list[str]) -> None:
+        print(math.floor(2.5), dumps([1]))  # a comment

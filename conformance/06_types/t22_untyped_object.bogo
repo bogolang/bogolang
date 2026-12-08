@@ -1,0 +1,25 @@
+# rule: 6.6
+# says: an Untyped object is called, read, written, indexed, looped over and used in with
+# with: untyped
+# expect: output
+# | 3 1 crate 6 in
+edition 2027
+import oldlib
+
+
+class T22UntypedObject:
+    @staticmethod
+    def main(args: list[str]) -> None:
+        t: Untyped = oldlib.make()
+        n: int = t.count()
+        first: int = t[0]
+        t.name = "crate"
+        name: str = t.name
+        total = 0
+        for v in t:
+            x: int = v
+            total += x
+        word = ""
+        with t:
+            word = "in"
+        print(n, first, name, total, word)

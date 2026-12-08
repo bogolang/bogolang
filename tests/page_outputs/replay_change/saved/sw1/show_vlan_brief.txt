@@ -1,0 +1,4 @@
+VLAN Name                             Status    Ports
+---- -------------------------------- --------- -------------------------------
+1    default                          active    Gi1/0/3, Gi1/0/4
+10   USERS                            active    Gi1/0/1

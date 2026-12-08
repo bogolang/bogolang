@@ -1,0 +1,16 @@
+# rule: 8.8.2
+# says: a change with an empty rollback is an error
+# expect: error
+edition 2027
+
+
+class F41ChangeEmptyRollback:
+    @staticmethod
+    def main(args: list[str]) -> None:
+        sw = Device(name="lab-sw1", ip=192.0.2.21, platform="iosxe")
+        change on sw:
+            apply:
+                vlan 30
+            rollback:
+            verify:
+                1 < 2

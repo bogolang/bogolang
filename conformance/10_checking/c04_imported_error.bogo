@@ -1,0 +1,12 @@
+# rule: 10.4
+# says: a file is checked with the .bogo files it imports
+# with: badlib
+# expect: error bad_lib.bogo:9
+edition 2027
+from bad_lib import BadLib
+
+
+class C04ImportedError:
+    @staticmethod
+    def main(args: list[str]) -> None:
+        print(BadLib.size())

@@ -1,0 +1,13 @@
+# rule: 8.1.1
+# says: where runs the block only for the items where the condition is true
+# expect: output
+# | 2
+# | 4
+edition 2027
+
+
+class F01Where:
+    @staticmethod
+    def main(args: list[str]) -> None:
+        for n in [1, 2, 3, 4] where n % 2 == 0:
+            print(n)

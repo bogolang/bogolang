@@ -1,0 +1,14 @@
+# rule: 6.2
+# says: a method with no result type is refused
+# expect: error 9
+edition 2027
+
+
+class T04NoResultType:
+    @staticmethod
+    def double(n: int):
+        return n * 2
+
+    @staticmethod
+    def main(args: list[str]) -> None:
+        print(T04NoResultType.double(2))

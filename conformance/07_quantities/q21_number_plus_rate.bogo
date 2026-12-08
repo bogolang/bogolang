@@ -1,0 +1,11 @@
+# rule: 7.2
+# says: a number plus a quantity is an error
+# expect: error 10
+edition 2027
+
+
+class Q21NumberPlusRate:
+    @staticmethod
+    def main(args: list[str]) -> None:
+        x = 5 + 1Mbps
+        print(x)

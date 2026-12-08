@@ -1,0 +1,11 @@
+# rule: 4.3.1
+# says: the quoted text follows the word at once
+# expect: error 10
+edition 2027
+
+
+class L48SpaceAfterPrefix:
+    @staticmethod
+    def main(args: list[str]) -> None:
+        a = ip "192.0.2.1"
+        print(a)

@@ -1,0 +1,20 @@
+# rule: 4.4.1
+# says: a literal is read in a field, a default, a key, a list, a comprehension, a subscript and an assert
+# expect: output
+# | True True True True True
+edition 2027
+
+
+class L57Places:
+    link: Rate = 20Mbps
+
+    @staticmethod
+    def slower(r: Rate = 20Mbps) -> Rate:
+        return r / 2
+
+    @staticmethod
+    def main(args: list[str]) -> None:
+        table = {192.0.2.1: "core"}
+        hosts = [h for h in [192.0.2.1, 192.0.2.2] if h in 192.0.2.0/24]
+        assert 192.0.2.1 in 192.0.2.0/24
+        print(L57Places.link == 20Mbps, L57Places.slower() == 10Mbps, table[192.0.2.1] == "core", len(hosts) == 2, L57Places.slower(2Mbps) == 1Mbps)

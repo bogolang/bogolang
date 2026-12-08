@@ -1,0 +1,12 @@
+# rule: 6.1, 10.1
+# says: a program with a type error does not run
+# expect: error 12
+# expect: not prints "first line"
+edition 2027
+
+
+class T01TypeErrorStops:
+    @staticmethod
+    def main(args: list[str]) -> None:
+        print("first line")
+        n: int = "text"

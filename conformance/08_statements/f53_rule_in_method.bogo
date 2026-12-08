@@ -1,0 +1,12 @@
+# rule: 8.9.3
+# says: a rule may stand in a method
+# expect: ok
+edition 2027
+
+
+class F53RuleInMethod:
+    @staticmethod
+    def main(args: list[str]) -> None:
+        rule "ntp" for d:
+            config.has("ntp server")
+        print("x")

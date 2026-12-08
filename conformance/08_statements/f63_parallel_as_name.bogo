@@ -1,0 +1,14 @@
+# rule: 8.0.2
+# says: a statement word that starts a value is a name: x > parallel
+# expect: output
+# | 2
+# | 3
+edition 2027
+
+
+class F63ParallelAsName:
+    @staticmethod
+    def main(args: list[str]) -> None:
+        parallel = 1
+        for x in [1, 2, 3] where x > parallel:
+            print(x)

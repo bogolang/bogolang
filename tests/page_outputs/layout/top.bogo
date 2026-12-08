@@ -1,0 +1,6 @@
+edition 2027
+
+x = 1
+
+class Top:
+    print("hi")

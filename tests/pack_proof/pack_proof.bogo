@@ -1,0 +1,91 @@
+edition 2027
+"""The proof project of bogo pack (DESIGN.md 89.12).
+
+Two added packages (tabulate, plain Python; markupsafe, with a compiled part), a second .bogo
+file, saved answers of two devices, a report in HTML with a chart in PNG, and an on syslog
+listener. Its output holds no time and no path, so it can be compared line for line.
+
+    pack_proof OUTDIR    on saved answers: run it with --replay saved --dry
+    pack_proof live      wait for one syslog packet from this computer, then end
+
+The port of the listener is PACK_PROOF_PORT, or 5514. It listens on 127.0.0.1 only.
+"""
+
+import os
+from pathlib import Path
+
+import markupsafe
+from tabulate import tabulate
+
+from device_facts import DeviceFacts
+
+
+class PackProof:
+    devices: list[Device] = [
+        Device(name="core-sw1", ip=192.0.2.1, platform="iosxe"),
+        Device(name="edge-rt2", ip=192.0.2.2, platform="iosxe"),
+    ]
+    senders: list[Device | IP] = [*devices, 127.0.0.1]
+    listen_port: int = int(os.environ.get("PACK_PROOF_PORT", "5514"))
+    title: str = "Uptime of the proof devices"
+    notes: str = "Links <b>\"A\" & 'B'</b> are checked"
+    live: bool = False
+    seen: list[str] = []
+
+    on syslog port listen_port address 127.0.0.1 from senders as e:
+        PackProof.seen.append(f"{e.device or 'this-pc'} {e.code}: {e.message}")
+        if PackProof.live:
+            stop_listening()
+
+    @staticmethod
+    def template(escaped: str) -> str:
+        """The HTML template, with the escaped notes written into it as they are."""
+        return (
+            "<!doctype html>\n<html lang=\"en\">\n<head><meta charset=\"utf-8\"><title>{title}</title></head>\n"
+            "<body>\n<h1>{title}</h1>\n<p class=\"notes\">" + escaped + "</p>\n{chart}\n{rows}\n</body>\n</html>\n"
+        )
+
+    @staticmethod
+    def listen_live() -> None:
+        PackProof.live = True
+        print("Waiting for one syslog packet on 127.0.0.1", flush=True)
+        counts: list[ListenCount] = listen(1min)
+        for line in PackProof.seen:
+            print(f"Live event: {line}")
+        for c in counts:
+            print(f"Live listener: {c.received} received, {c.handled} handled")
+
+    @staticmethod
+    def main(args: list[str]) -> None:
+        if args[:1] == ["live"]:
+            PackProof.listen_live()
+            return
+        out = Path(args[0] if args else "out")
+        out.mkdir(parents=True, exist_ok=True)
+        facts: list[DeviceFacts] = []
+        for d in PackProof.devices:
+            with ssh(d) as s:
+                facts.append(DeviceFacts(d.name, s.show("version").text))
+        rows: list[dict[str, object]] = [f.row() for f in facts]
+        print("Devices, from their saved answers:")
+        text: str = tabulate(rows, headers="keys", tablefmt="github")
+        print(text)
+
+        escaped: str = str(markupsafe.escape(PackProof.notes))
+        print(f"Notes escaped by markupsafe: {escaped}")
+        # the escape of markupsafe runs _escape_inner: from its compiled module _speedups when that loads
+        inner: object = getattr(markupsafe, "_escape_inner")
+        where: str = getattr(inner, "__module__")
+        print(f"markupsafe escapes with: {where}")
+
+        drawn = chart(rows, x="device", y="days", path=str(out / "uptime.png"), kind="bar", title=PackProof.title)
+        (out / "template.html").write_text(PackProof.template(escaped), encoding="utf-8")
+        report(str(out / "template.html"), str(out / "report.html"), title=PackProof.title, chart=drawn, rows=rows)
+        print("Written: uptime.png, report.html")
+
+        counts: list[ListenCount] = listen(1min)
+        for line in PackProof.seen:
+            print(f"Syslog: {line}")
+        for c in counts:
+            print(f"Syslog listener: {c.received} received, {c.handled} handled, {c.not_from} from other senders")
+

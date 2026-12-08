@@ -1,0 +1,21 @@
+edition 2027
+
+
+class Literals:
+    """types-and-units.md: each wrong literal of the page, found when the file is read."""
+
+    @staticmethod
+    def main(args: list[str]) -> None:
+        a: IP = 192.0.2.256
+        b: Net = ip"192.0.2.5/24"
+        c: Rate = 20Mbs
+        d: VlanSet = vlan"0-10"
+        e: VlanSet = vlan"20-10"
+        f: MAC = mac"001a.2b3c.4d5"
+        g: Intf = intf"1/0/1"
+        h: ClockTime = time"25:00"
+        i: Rate = 5Kbps
+        j: Net = 192.0.2.0/33
+        k: IP = 192.0.2.1000
+        m: MAC = 00:1a:2b:3c:4d:5e:6f
+        n: int = 0xg

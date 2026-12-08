@@ -1,0 +1,11 @@
+# rule: 7.3
+# says: == and != are allowed between any two values, and different types are never equal
+# expect: output
+# | False False False False False True
+edition 2027
+
+
+class Q32EqualOtherTypes:
+    @staticmethod
+    def main(args: list[str]) -> None:
+        print(20Mbps == 5s, 192.0.2.1 == "192.0.2.1", 5pct == 5, 1s == 1, 192.0.2.1 == 192.0.2.1/24, 20Mbps != 5s)

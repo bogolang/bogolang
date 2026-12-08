@@ -1,0 +1,30 @@
+edition 2027
+
+
+class Said:
+    """The words that pages quote in their sentences, printed by a run on saved answers."""
+
+    @staticmethod
+    def main(args: list[str]) -> None:
+        # planning-routes-acl.md: a route that drops the traffic, on IOS and on Junos
+        r1: Device = Device(name="r1", ip=192.0.2.10, platform="iosxe")
+        print(routes(r1).lookup(10.70.1.1))
+        sw1: Device = Device(name="sw1", ip=192.0.2.14, platform="junos")
+        junos: RouteTable = routes(sw1)
+        print(junos.lookup(203.0.113.9))
+        print(junos.lookup(192.0.2.1))
+        # planning-routes-acl.md: no subnet of that size is left
+        try:
+            next_free(192.0.2.0/24, 24, [192.0.2.0/25])
+        except ValueError as e:
+            print(e)
+        # config-audit-templates.md and devices.md: two configurations with no change
+        a: Config = load_config("edge-sw2.conf", platform="junos")
+        print(diff(a, a))
+        # planning-routes-acl.md: no term of a Junos filter matches
+        print(acl(a, "MGMT-IN").permits(198.51.100.1, 192.0.2.21, port=80, protocol="tcp"))
+        # reach.md: the commands of the run record
+        print(tcping(192.0.2.1, 22), scan(192.0.2.0/29, port=22))
+        # logs-topology.md: an answer that cannot be read
+        n1: Device = Device(name="n1", ip=192.0.2.15, platform="nxos")
+        print(topology([n1]).failed)

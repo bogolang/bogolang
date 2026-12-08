@@ -1,0 +1,37 @@
+# rule: 5.2.3, 11.1
+# says: every statement of Python stands in a method
+# expect: output
+# | caught x
+# | finally
+# | eleven
+# | 5
+edition 2027
+import contextlib
+
+
+class S19PythonInMethod:
+    @staticmethod
+    def main(args: list[str]) -> None:
+        total = 0
+        for i in range(3):
+            total += i
+        while total < 10:
+            total += 4
+        try:
+            raise ValueError("x")
+        except ValueError as e:
+            print("caught", e)
+        finally:
+            print("finally")
+        match total:
+            case 11:
+                print("eleven")
+            case _:
+                print("other")
+        def inner(n: int) -> int:
+            return n * 2
+        data = {k: inner(k) for k in range(2)}
+        del data[0]
+        assert data == {1: 2}
+        with contextlib.nullcontext(5) as v:
+            print(v)

@@ -1,0 +1,25 @@
+# rule: 8.1.5, 8.0.1
+# says: where that does not stand right after a value of a comprehension is an ordinary name
+# expect: output
+# | [1, 2]
+# | [0, 1]
+# | [5, 6]
+# | 3 3 3
+# | [1]
+edition 2027
+
+
+class F86WhereAsNameInComprehension:
+    @staticmethod
+    def listed(where: list[int]) -> None:
+        print([x for x in where])
+        print([where for where in range(2)])
+
+    @staticmethod
+    def main(args: list[str]) -> None:
+        F86WhereAsNameInComprehension.listed([1, 2])
+        where = 3
+        print([x for x in [5, 6] if where])
+        d: dict[int, int] = {3: 3}
+        print(where, str(where), d[where])
+        print([x for x in [1] where where])

@@ -1,0 +1,12 @@
+# rule: 5.3.3, 10.5
+# says: args holds the words given after the file
+# args: one two
+# expect: output
+# | ['one', 'two']
+edition 2027
+
+
+class S32Args:
+    @staticmethod
+    def main(args: list[str]) -> None:
+        print(args)

@@ -1,0 +1,13 @@
+edition 2027
+
+
+class Hello:
+    @staticmethod
+    def main(args: list[str]) -> None:
+        greeting: str = "Hello from Bogolang"
+        print(greeting)
+
+
+class TestHello:
+    def test_greeting(self) -> None:
+        assert "Bogolang" in "Hello from Bogolang"

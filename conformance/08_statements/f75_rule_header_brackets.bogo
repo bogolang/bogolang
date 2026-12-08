@@ -1,0 +1,14 @@
+# rule: 8.0.4, 8.9.1
+# says: a rule header continued inside brackets is one header
+# expect: ok
+edition 2027
+
+
+class F75RuleHeaderBrackets:
+    rule "core switches" for d where (d.role == "core"
+                                      and d.platform == "iosxe"):
+        config.has("service password-encryption")
+
+    @staticmethod
+    def main(args: list[str]) -> None:
+        print("x")

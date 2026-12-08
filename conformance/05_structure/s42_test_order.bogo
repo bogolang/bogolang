@@ -1,0 +1,15 @@
+# rule: 5.4.2
+# says: tests run in the order they are written
+# expect: ok
+# expect: test ok
+edition 2027
+
+
+class TestOrder:
+    seen: list[str] = []
+
+    def test_zeta(self) -> None:
+        TestOrder.seen.append("zeta")
+
+    def test_alpha(self) -> None:
+        assert TestOrder.seen == ["zeta"]

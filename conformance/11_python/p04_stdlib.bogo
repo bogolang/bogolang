@@ -1,0 +1,12 @@
+# rule: 11.3
+# says: the standard library is imported as it is
+# expect: output
+# | 2
+edition 2027
+import statistics
+
+
+class P04Stdlib:
+    @staticmethod
+    def main(args: list[str]) -> None:
+        print(statistics.median([1, 2, 3]))

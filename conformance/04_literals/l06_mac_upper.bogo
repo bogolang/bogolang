@@ -1,0 +1,11 @@
+# rule: 4.1
+# says: a MAC literal takes hex digits in either case
+# expect: output
+# | True
+edition 2027
+
+
+class L06MacUpper:
+    @staticmethod
+    def main(args: list[str]) -> None:
+        print(00:1A:2B:3C:4D:5E == 00:1a:2b:3c:4d:5e)

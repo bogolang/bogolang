@@ -1,0 +1,18 @@
+# rule: 8.3.1
+# says: retry runs up to NUMBER runs in all, then the last error is raised
+# expect: output
+# | 2 last
+edition 2027
+
+
+class F17RetryCount:
+    runs: int = 0
+
+    @staticmethod
+    def main(args: list[str]) -> None:
+        try:
+            retry 2 every 10ms:
+                F17RetryCount.runs += 1
+                raise ValueError("last" if F17RetryCount.runs == 2 else "first")
+        except ValueError as e:
+            print(F17RetryCount.runs, e)

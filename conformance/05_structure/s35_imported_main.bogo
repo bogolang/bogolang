@@ -1,0 +1,14 @@
+# rule: 5.3.4, 10.4
+# says: a file that is imported is read and its main is not called
+# with: libmain
+# expect: output
+# | helper read
+# | main 1
+edition 2027
+from helper_lib import HelperLib
+
+
+class S35ImportedMain:
+    @staticmethod
+    def main(args: list[str]) -> None:
+        print("main", HelperLib.read)

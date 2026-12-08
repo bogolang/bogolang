@@ -1,0 +1,18 @@
+# rule: 8.4.1
+# says: every runs the block again until break
+# expect: output
+# | 1
+# | 2
+# | 3
+edition 2027
+
+
+class F21EveryBreak:
+    @staticmethod
+    def main(args: list[str]) -> None:
+        n = 0
+        every 10ms:
+            n += 1
+            print(n)
+            if n == 3:
+                break

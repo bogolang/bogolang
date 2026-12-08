@@ -1,0 +1,12 @@
+# rule: 6.3
+# says: a variable that holds an int cannot take a float later
+# expect: error 11
+edition 2027
+
+
+class T10IntThenFloat:
+    @staticmethod
+    def main(args: list[str]) -> None:
+        x = 1
+        x = 2.5
+        print(x)

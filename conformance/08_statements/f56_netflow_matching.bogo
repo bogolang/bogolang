@@ -1,0 +1,15 @@
+# rule: 8.10.2
+# says: on netflow takes no matching
+# expect: error 10
+edition 2027
+
+
+class F56NetflowMatching:
+    devices: list[Device] = [Device(name="lab-sw1", ip=192.0.2.21, platform="iosxe")]
+
+    on netflow port 2055 from devices matching "x" as f:
+        print(f)
+
+    @staticmethod
+    def main(args: list[str]) -> None:
+        print("x")

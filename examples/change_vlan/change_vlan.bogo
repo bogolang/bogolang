@@ -1,0 +1,58 @@
+edition 2027
+"""Add a VLAN to each switch and allow it on the uplink trunk, with a rollback for every line."""
+
+
+class ChangeVlan:
+    """Adds VLAN 30 where it is missing. Read-only first: a switch that has it already is left alone.
+    Run it with --dry first: each change is printed and nothing is sent."""
+
+    vid: int = 30
+    name: str = "CAMERAS"
+
+    @staticmethod
+    def has_vlan(vlans: list[Row], vid: int) -> bool:
+        """True when the table of show vlan brief holds this VLAN."""
+        return any(v.vlan_id == str(vid) for v in vlans)
+
+    @staticmethod
+    def main(args: list[str]) -> None:
+        vid: int = ChangeVlan.vid
+        name: str = ChangeVlan.name
+        switches: list[Device] = [d for d in inventory("devices.csv") if d.role != "router"]
+        for d in switches:
+            with ssh(d) as s:
+                vlans: list[Row] = s.show("vlan brief").table()
+            if ChangeVlan.has_vlan(vlans, vid):
+                print(f"{d.name}: VLAN {vid} is already there, nothing to do")
+                continue
+            trunk: str = d.extra["trunk"]
+            change on d:
+                apply:
+                    vlan {vid}
+                     name {name}
+                    interface {trunk}
+                     switchport trunk allowed vlan add {vid}
+                rollback:
+                    interface {trunk}
+                     switchport trunk allowed vlan remove {vid}
+                    no vlan {vid}
+                verify:
+                    name in show("vlan brief")
+                    str(vid) in show(f"interfaces {trunk} trunk")
+            done: str = "would be added, nothing was sent" if dry_run() else "added"
+            print(f"{d.name}: VLAN {vid} {done}")
+
+
+class TestChangeVlan:
+    def vlans(self) -> list[Row]:
+        return [
+            Row({"vlan_id": "1", "vlan_name": "default", "status": "active", "interfaces": ""}),
+            Row({"vlan_id": "10", "vlan_name": "USERS", "status": "active", "interfaces": ""}),
+            Row({"vlan_id": "300", "vlan_name": "LAB", "status": "active", "interfaces": ""}),
+        ]
+
+    def test_vlan_present(self) -> None:
+        assert ChangeVlan.has_vlan(self.vlans(), 10)
+
+    def test_vlan_missing_is_not_matched_by_a_longer_number(self) -> None:
+        assert not ChangeVlan.has_vlan(self.vlans(), 30)

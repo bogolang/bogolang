@@ -1,0 +1,18 @@
+# rule: 8.5.2
+# says: a window may cross midnight
+# expect: output
+# | inside
+# | after
+edition 2027
+from datetime import UTC, datetime, timedelta
+
+
+class F26WindowMidnight:
+    @staticmethod
+    def main(args: list[str]) -> None:
+        now = datetime.now(UTC)
+        start = ClockTime((now + timedelta(hours=12)).strftime("%H:%M"))
+        end = ClockTime((now + timedelta(hours=11)).strftime("%H:%M"))
+        only between start and end UTC:
+            print("inside")
+        print("after")

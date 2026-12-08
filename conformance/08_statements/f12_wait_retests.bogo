@@ -1,0 +1,19 @@
+# rule: 8.2.1
+# says: the condition is tested again until it is true
+# expect: output
+# | 3
+edition 2027
+
+
+class F12WaitRetests:
+    calls: int = 0
+
+    @staticmethod
+    def tick() -> bool:
+        F12WaitRetests.calls += 1
+        return F12WaitRetests.calls >= 3
+
+    @staticmethod
+    def main(args: list[str]) -> None:
+        wait until F12WaitRetests.tick() timeout 5s every 10ms
+        print(F12WaitRetests.calls)

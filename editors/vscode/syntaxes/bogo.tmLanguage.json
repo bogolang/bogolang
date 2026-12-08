@@ -1,0 +1,274 @@
+{
+  "name": "Bogolang",
+  "scopeName": "source.bogo",
+  "comment": "Bogolang marks first, then the Python grammar VS Code carries. The literals inside brackets come from bogo.injection.tmLanguage.json. The unit list is made from bogolang.units.UNITS: make it again when a unit is added (see README.md).",
+  "patterns": [
+    { "include": "#edition" },
+    { "include": "#change" },
+    { "include": "#statements" },
+    { "include": "#literals" },
+    { "include": "source.python" }
+  ],
+  "repository": {
+    "edition": {
+      "match": "^(edition)[ \\t]+([^\\s#=]+)[ \\t]*(?=#|$)",
+      "captures": {
+        "1": { "name": "keyword.control.edition.bogo" },
+        "2": { "name": "constant.numeric.edition.bogo" }
+      }
+    },
+
+    "literals": {
+      "patterns": [
+        { "include": "#prefixed" },
+        { "include": "#mac" },
+        { "include": "#ipv4" },
+        { "include": "#quantity" }
+      ]
+    },
+    "prefixed": {
+      "comment": "ip\"2001:db8::1\", ip\"2001:db8::/32\", intf\"Gi1/0/24\", vlan\"10,20\", mac\"...\", time\"02:00\". IPv6 is only read in this form.",
+      "match": "(?<![\\w.])(ip|intf|vlan|mac|time)(\"[^\"\\n\\\\]*\"|'[^'\\n\\\\]*')",
+      "captures": {
+        "1": { "name": "storage.type.literal.bogo" },
+        "2": { "name": "constant.other.literal.$1.bogo" }
+      }
+    },
+    "mac": {
+      "match": "(?<![\\w:.])[0-9A-Fa-f]{2}(?::[0-9A-Fa-f]{2}){5}(?![\\w:])",
+      "name": "constant.numeric.mac.bogo"
+    },
+    "ipv4": {
+      "match": "(?<![\\w.])\\d{1,3}(?:\\.\\d{1,3}){3}(?:/\\d{1,3})?(?!\\w|\\.\\d)",
+      "name": "constant.numeric.address.bogo"
+    },
+    "quantity": {
+      "match": "(?<![\\w.])(\\d+(?:\\.\\d+)?)(Gbps|Mbps|kbps|GHz|GiB|KiB|MHz|MiB|bps|dBW|dBi|dBm|erl|kHz|min|pct|pps|GB|Hz|MB|dB|ft|kB|km|mW|mi|ms|nm|B|W|d|h|m|s)(?!\\w)",
+      "name": "constant.numeric.quantity.bogo",
+      "captures": {
+        "2": { "name": "keyword.other.unit.bogo" }
+      }
+    },
+
+    "statements": {
+      "patterns": [
+        { "include": "#for-where" },
+        { "include": "#wait-until" },
+        { "include": "#retry" },
+        { "include": "#every" },
+        { "include": "#only-between" },
+        { "include": "#watch" },
+        { "include": "#alert-when" },
+        { "include": "#on" },
+        { "include": "#rule" }
+      ]
+    },
+
+    "for-where": {
+      "comment": "for d in xs [where c] [parallel 4]: taken on every for line, with no wait for the colon, so the words keep their colour on the later lines of a header in brackets. The target up to the first in is read as Python reads it, and that in keeps the kind Python gives it (DESIGN.md 87.8).",
+      "begin": "^[ \\t]*(for)\\b",
+      "beginCaptures": { "1": { "name": "keyword.control.flow.python" } },
+      "end": "$",
+      "patterns": [
+        {
+          "begin": "\\G",
+          "end": "\\b(in)\\b",
+          "endCaptures": { "1": { "name": "keyword.control.flow.python" } },
+          "patterns": [ { "include": "$self" } ]
+        },
+        { "include": "#word-where-any" },
+        { "include": "#word-parallel" },
+        { "include": "$self" }
+      ]
+    },
+    "wait-until": {
+      "comment": "wait until ok() timeout 2min [every 5s]",
+      "begin": "^[ \\t]*(wait)[ \\t]+(until)\\b",
+      "beginCaptures": {
+        "1": { "name": "keyword.control.flow.bogo" },
+        "2": { "name": "keyword.control.flow.bogo" }
+      },
+      "end": "$",
+      "patterns": [
+        { "include": "#word-timeout" },
+        { "include": "#word-every" },
+        { "include": "$self" }
+      ]
+    },
+    "retry": {
+      "comment": "retry 3 [every 5s]:   a name followed at once by a value, which Python never allows. Followed by a value, the header may go on over lines. Followed by a bracket, it is the same text as a call: the colon must then be on the same line (DESIGN.md 87.8)",
+      "begin": "^[ \\t]*(retry)[ \\t]+(?:(?=[\\w\"'])(?!(?:and|or|not|in|is|if|else|lambda)\\b)|(?=[(\\[{].*:[ \\t]*(?:#.*)?$))",
+      "beginCaptures": { "1": { "name": "keyword.control.flow.bogo" } },
+      "end": "$",
+      "patterns": [
+        { "include": "#word-every" },
+        { "include": "$self" }
+      ]
+    },
+    "every": {
+      "comment": "every 5min:   as retry: over lines when a value follows, on one line when a bracket follows",
+      "begin": "^[ \\t]*(every)[ \\t]+(?:(?=[\\w\"'])(?!(?:and|or|not|in|is|if|else|lambda)\\b)|(?=[(\\[{].*:[ \\t]*(?:#.*)?$))",
+      "beginCaptures": { "1": { "name": "keyword.control.flow.bogo" } },
+      "end": "$",
+      "patterns": [ { "include": "$self" } ]
+    },
+    "only-between": {
+      "comment": "only between time\"02:00\" and time\"04:00\" UTC:",
+      "begin": "^[ \\t]*(only)[ \\t]+(between)\\b",
+      "beginCaptures": {
+        "1": { "name": "keyword.control.flow.bogo" },
+        "2": { "name": "keyword.control.flow.bogo" }
+      },
+      "end": "$",
+      "patterns": [
+        {
+          "match": "(?<=[\\s)\\]}\"'])([A-Za-z_]\\w*)(?=[ \\t]*:[ \\t]*(?:#.*)?$)",
+          "name": "constant.other.timezone.bogo"
+        },
+        { "include": "$self" }
+      ]
+    },
+    "watch": {
+      "comment": "watch ping(host) every 1s [for 5min]   Followed by a value, which Python never allows, the header may go on over lines. Otherwise watch stays a name when no every follows a value on the same line (DESIGN.md 87.8)",
+      "begin": "^[ \\t]*(watch)(?:[ \\t]+(?=[\\w\"'])(?!(?:and|or|not|in|is|if|else|lambda)\\b)|\\b(?=.*(?<=[\\w)\\]}\"'])[ \\t]+every[ \\t]+\\S))",
+      "beginCaptures": { "1": { "name": "keyword.control.flow.bogo" } },
+      "end": "$",
+      "patterns": [
+        { "include": "#word-every" },
+        { "include": "#word-for" },
+        { "include": "$self" }
+      ]
+    },
+    "alert-when": {
+      "comment": "alert when r.loss > 5pct for 3min [per d] [as a]:",
+      "begin": "^[ \\t]*(alert)[ \\t]+(when)\\b",
+      "beginCaptures": {
+        "1": { "name": "keyword.control.flow.bogo" },
+        "2": { "name": "keyword.control.flow.bogo" }
+      },
+      "end": "$",
+      "patterns": [
+        { "include": "#word-for" },
+        { "include": "#word-per" },
+        { "include": "$self" }
+      ]
+    },
+    "on": {
+      "comment": "on syslog|trap|netflow [port N] [address IP] from EXPR [matching TEXT] [as NAME]:",
+      "begin": "^[ \\t]*(on)[ \\t]+(syslog|trap|netflow)\\b",
+      "beginCaptures": {
+        "1": { "name": "keyword.control.flow.bogo" },
+        "2": { "name": "support.type.event.bogo" }
+      },
+      "end": "$",
+      "patterns": [
+        {
+          "match": "(?<=syslog|trap|netflow)[ \\t]+(port)\\b",
+          "captures": { "1": { "name": "keyword.control.flow.bogo" } }
+        },
+        {
+          "match": "(?<=[\\w)\\]}\"'])[ \\t]+(address|from|matching)(?=[ \\t]+[\\w(\\[{\"'+~-])",
+          "captures": { "1": { "name": "keyword.control.flow.bogo" } }
+        },
+        { "include": "$self" }
+      ]
+    },
+    "rule": {
+      "comment": "rule \"no telnet\" for d [where c]:",
+      "begin": "^[ \\t]*(rule)[ \\t]+(?=[\"'])",
+      "beginCaptures": { "1": { "name": "keyword.control.flow.bogo" } },
+      "end": "$",
+      "patterns": [
+        { "include": "#word-for" },
+        { "include": "#word-where" },
+        { "include": "$self" }
+      ]
+    },
+
+    "change": {
+      "comment": "change on d [revert_after 5min]: with apply:, rollback:, verify:. The lines of apply and rollback are device text; {..} in them is Bogolang.",
+      "begin": "^([ \\t]*)(change)[ \\t]+(on)\\b(?=.*:[ \\t]*(?:#.*)?$)",
+      "beginCaptures": {
+        "2": { "name": "keyword.control.flow.bogo" },
+        "3": { "name": "keyword.control.flow.bogo" }
+      },
+      "end": "^(?![ \\t]*$)(?!\\1[ \\t]+\\S)",
+      "patterns": [
+        {
+          "match": "(?<=[\\w)\\]}\"'])[ \\t]+(revert_after)(?=[ \\t]+[\\w(])",
+          "captures": { "1": { "name": "keyword.control.flow.bogo" } }
+        },
+        { "include": "#device-section" },
+        {
+          "match": "^[ \\t]*(verify)[ \\t]*(:)",
+          "captures": {
+            "1": { "name": "keyword.control.flow.bogo" },
+            "2": { "name": "punctuation.separator.colon.python" }
+          }
+        },
+        { "include": "$self" }
+      ]
+    },
+    "device-section": {
+      "begin": "^([ \\t]*)(apply|rollback)[ \\t]*(:)",
+      "beginCaptures": {
+        "2": { "name": "keyword.control.flow.bogo" },
+        "3": { "name": "punctuation.separator.colon.python" }
+      },
+      "end": "^(?![ \\t]*$)(?!\\1[ \\t]+\\S)",
+      "patterns": [
+        { "include": "source.python#comments" },
+        {
+          "begin": "^(?=[ \\t]*\\S)",
+          "end": "$",
+          "contentName": "string.unquoted.device.bogo",
+          "patterns": [
+            { "match": "\\{\\{|\\}\\}", "name": "constant.character.escape.bogo" },
+            {
+              "begin": "\\{",
+              "beginCaptures": { "0": { "name": "punctuation.section.embedded.begin.bogo" } },
+              "end": "\\}",
+              "endCaptures": { "0": { "name": "punctuation.section.embedded.end.bogo" } },
+              "name": "meta.embedded.expression.bogo",
+              "patterns": [
+                { "include": "#literals" },
+                { "include": "source.python" }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+
+    "word-every": {
+      "match": "(?<=[\\w)\\]}\"'])[ \\t]+(every)(?=[ \\t]+[\\w(\\[{\"'+~-])",
+      "captures": { "1": { "name": "keyword.control.flow.bogo" } }
+    },
+    "word-timeout": {
+      "match": "(?<=[\\w)\\]}\"'])[ \\t]+(timeout)(?=[ \\t]+[\\w(\\[{\"'+~-])",
+      "captures": { "1": { "name": "keyword.control.flow.bogo" } }
+    },
+    "word-where": {
+      "match": "(?<=[\\w)\\]}\"'])[ \\t]+(where)(?=[ \\t]+[\\w(\\[{\"'+~-])",
+      "captures": { "1": { "name": "keyword.control.flow.bogo" } }
+    },
+    "word-where-any": {
+      "comment": "where between two values, also inside brackets (a comprehension): the word before is a value, not a word of Python such as if, in, and, for (DESIGN.md 87.8). Taken through the injection everywhere outside a text and a comment.",
+      "match": "(?<=[\\w)\\]}\"'])(?<!\\bif)(?<!\\bin)(?<!\\band)(?<!\\bor)(?<!\\bnot)(?<!\\bis)(?<!\\belse)(?<!\\bfor)(?<!\\breturn)(?<!\\byield)(?<!\\blambda)(?<!\\bawait)(?<!\\bimport)(?<!\\bas)(?<!\\bdel)(?<!\\bassert)(?<!\\bglobal)(?<!\\bnonlocal)(?<!\\bcase)(?<!\\bmatch)(?<!\\bfrom)(?<!\\bdef)(?<!\\bclass)(?<!\\braise)(?<!\\bwhile)(?<!\\bwith)(?<!\\belif)(?<!\\bexcept)[ \\t]+(where)(?=[ \\t]+[\\w(\\[{\"'+~-])",
+      "captures": { "1": { "name": "keyword.control.flow.bogo" } }
+    },
+    "word-parallel": {
+      "match": "(?<=[\\w)\\]}\"'])[ \\t]+(parallel)(?=[ \\t]+[\\w(\\[{\"'+~-])",
+      "captures": { "1": { "name": "keyword.control.flow.bogo" } }
+    },
+    "word-for": {
+      "comment": "for here is not a loop: taken before Python, whose for...in region would stay open until an in",
+      "match": "(?<=[\\w)\\]}\"'])[ \\t]+(for)(?=[ \\t]+[\\w(\\[{\"'+~-])",
+      "captures": { "1": { "name": "keyword.control.flow.bogo" } }
+    },
+    "word-per": {
+      "match": "(?<=[\\w)\\]}\"'])[ \\t]+(per)(?=[ \\t]+[\\w(\\[{\"'+~-])",
+      "captures": { "1": { "name": "keyword.control.flow.bogo" } }
+    }
+  }
+}

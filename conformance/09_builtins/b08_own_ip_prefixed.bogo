@@ -1,0 +1,15 @@
+# rule: 9.3, 4.3.1
+# says: a file with its own class IP cannot write ip"..." either
+# expect: error 10
+edition 2027
+
+
+class B08OwnIpPrefixed:
+    @staticmethod
+    def main(args: list[str]) -> None:
+        a = ip"192.0.2.1"
+        print(a)
+
+
+class IP:
+    size: int = 1

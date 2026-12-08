@@ -1,0 +1,13 @@
+Devices, from their saved answers:
+| device   | model      | version   |   days |
+|----------|------------|-----------|--------|
+| core-sw1 | C9300-48P  | 17.09.04a |     87 |
+| edge-rt2 | ISR4331/K9 | 17.12.03  |     20 |
+Notes escaped by markupsafe: Links &lt;b&gt;&#34;A&#34; &amp; &#39;B&#39;&lt;/b&gt; are checked
+markupsafe escapes with: markupsafe._speedups
+Written: uptime.png, report.html
+Syslog: core-sw1 SYS-5-CONFIG_I: Configured from console by netops on vty0 (192.0.2.50)
+Syslog: core-sw1 LINK-3-UPDOWN: Interface GigabitEthernet1/0/24, changed state to down
+Syslog: edge-rt2 LINK-3-UPDOWN: Interface GigabitEthernet0/0/1, changed state to down
+Syslog: edge-rt2 LINK-3-UPDOWN: Interface GigabitEthernet0/0/1, changed state to up
+Syslog listener: 5 received, 4 handled, 1 from other senders

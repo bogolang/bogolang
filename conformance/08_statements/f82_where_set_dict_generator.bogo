@@ -1,0 +1,16 @@
+# rule: 8.1.5
+# says: where stands in a set, a dict comprehension and a generator expression given as an argument
+# expect: output
+# | {3, 4}
+# | {3: 9, 4: 16}
+# | 7
+edition 2027
+
+
+class F82WhereSetDictGenerator:
+    @staticmethod
+    def main(args: list[str]) -> None:
+        nums: list[int] = [1, 2, 3, 4]
+        print({n for n in nums where n > 2})
+        print({n: n * n for n in nums where n > 2})
+        print(sum(n for n in nums where n > 2))

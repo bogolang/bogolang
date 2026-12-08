@@ -1,0 +1,9 @@
+# rule: 3.4
+# says: a file with no edition line and no project gets a warning
+# expect: warning 1
+
+
+class E06NoEdition:
+    @staticmethod
+    def main(args: list[str]) -> None:
+        print("x")

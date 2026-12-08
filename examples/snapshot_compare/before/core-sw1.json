@@ -1,0 +1,119 @@
+{
+ "format": "bogolang snapshot",
+ "version": 1,
+ "device": "core-sw1",
+ "ip": "192.0.2.2",
+ "platform": "iosxe",
+ "taken": "2026-11-20T17:47:34.521553+01:00",
+ "routes": [
+  {
+   "vrf": "",
+   "protocol": "O",
+   "type": "E2",
+   "network": "0.0.0.0",
+   "prefix_length": "0",
+   "distance": "110",
+   "metric": "1",
+   "nexthop_ip": "192.0.2.1",
+   "nexthop_vrf": "",
+   "nexthop_if": "GigabitEthernet1/0/1",
+   "uptime": "2d03h",
+   "flag": "*"
+  },
+  {
+   "vrf": "",
+   "protocol": "C",
+   "type": "",
+   "network": "192.0.2.0",
+   "prefix_length": "26",
+   "distance": "",
+   "metric": "",
+   "nexthop_ip": "",
+   "nexthop_vrf": "",
+   "nexthop_if": "GigabitEthernet1/0/1",
+   "uptime": "",
+   "flag": ""
+  },
+  {
+   "vrf": "",
+   "protocol": "L",
+   "type": "",
+   "network": "192.0.2.2",
+   "prefix_length": "32",
+   "distance": "",
+   "metric": "",
+   "nexthop_ip": "",
+   "nexthop_vrf": "",
+   "nexthop_if": "GigabitEthernet1/0/1",
+   "uptime": "",
+   "flag": ""
+  },
+  {
+   "vrf": "",
+   "protocol": "C",
+   "type": "",
+   "network": "198.51.100.0",
+   "prefix_length": "24",
+   "distance": "",
+   "metric": "",
+   "nexthop_ip": "",
+   "nexthop_vrf": "",
+   "nexthop_if": "Vlan10",
+   "uptime": "",
+   "flag": ""
+  },
+  {
+   "vrf": "",
+   "protocol": "L",
+   "type": "",
+   "network": "198.51.100.1",
+   "prefix_length": "32",
+   "distance": "",
+   "metric": "",
+   "nexthop_ip": "",
+   "nexthop_vrf": "",
+   "nexthop_if": "Vlan10",
+   "uptime": "",
+   "flag": ""
+  }
+ ],
+ "neighbors": [
+  {
+   "neighbor_name": "edge-rt1",
+   "mgmt_address": "192.0.2.1",
+   "platform": "cisco ISR4331/K9",
+   "neighbor_interface": "GigabitEthernet0/0/1",
+   "local_interface": "GigabitEthernet1/0/1",
+   "neighbor_description": "Cisco IOS Software [Cupertino], ISR Software (X86_64_LINUX_IOSD-UNIVERSALK9-M), Version 17.9.5, RELEASE SOFTWARE (fc2)",
+   "capabilities": "Router Switch IGMP"
+  }
+ ],
+ "interfaces": [
+  {
+   "interface": "Vlan1",
+   "ip_address": "unassigned",
+   "status": "administratively down",
+   "proto": "down"
+  },
+  {
+   "interface": "Vlan10",
+   "ip_address": "198.51.100.1",
+   "status": "up",
+   "proto": "up"
+  },
+  {
+   "interface": "GigabitEthernet1/0/1",
+   "ip_address": "192.0.2.2",
+   "status": "up",
+   "proto": "up"
+  },
+  {
+   "interface": "GigabitEthernet1/0/2",
+   "ip_address": "unassigned",
+   "status": "up",
+   "proto": "up"
+  }
+ ],
+ "config": "Building configuration...\n\nCurrent configuration : 1020 bytes\n!\n! Last configuration change at 14:02:55 UTC Tue Nov 3 2026\n!\nversion 17.9\nservice timestamps log datetime msec\nservice password-encryption\n!\nhostname core-sw1\n!\nvlan 10\n name servers\n!\ninterface GigabitEthernet1/0/1\n description Link to edge-rt1\n no switchport\n ip address 192.0.2.2 255.255.255.192\n!\ninterface GigabitEthernet1/0/2\n description Server rack A\n switchport mode access\n switchport access vlan 10\n!\ninterface Vlan10\n description Servers\n ip address 198.51.100.1 255.255.255.0\n!\nrouter ospf 1\n network 192.0.2.0 0.0.0.63 area 0\n network 198.51.100.0 0.0.0.255 area 0\n!\nend\n",
+ "config_taken": "2026-11-20T16:47:34+00:00"
+}

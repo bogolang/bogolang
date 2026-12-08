@@ -1,0 +1,12 @@
+# rule: 7.2
+# says: Power - Power gives a Gain
+# expect: output
+# | True True
+edition 2027
+
+
+class Q12PowerMinusPower:
+    @staticmethod
+    def main(args: list[str]) -> None:
+        g = -18.5dBm - -21dBm
+        print(isinstance(g, Gain), g == 2.5dB)

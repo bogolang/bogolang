@@ -1,0 +1,10 @@
+edition 2027
+
+
+class NoList:
+    """planning-routes-acl.md: a name that is not in the configuration."""
+
+    @staticmethod
+    def main(args: list[str]) -> None:
+        cfg: Config = load_config("edge-rt1.cfg", platform="iosxe")
+        print(acl(cfg, "NOPE"))

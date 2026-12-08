@@ -1,0 +1,26 @@
+edition 2027
+from collections.abc import Callable
+
+
+class P:
+    def __init__(self) -> None:
+        self.x: int = 0
+
+
+class Forms:
+    """language-reference.md 6.9: the forms of Python the check refuses."""
+
+    @staticmethod
+    def run(f: Callable[..., int]) -> int:
+        return f()
+
+    @staticmethod
+    def bump() -> None:
+        global count
+        count = count + 1
+
+    @staticmethod
+    def main(args: list[str]) -> None:
+        p: P = P()
+        p.y: int = 3
+        print(p)

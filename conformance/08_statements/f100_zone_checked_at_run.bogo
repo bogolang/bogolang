@@ -1,0 +1,13 @@
+# rule: 8.5.1
+# says: an unknown zone passes the check and stops the run, also a dry run
+# expect: ok
+# expect: raises ValueError
+# expect: not prints "inside"
+edition 2027
+
+
+class F100ZoneCheckedAtRun:
+    @staticmethod
+    def main(args: list[str]) -> None:
+        only between time"00:00" and time"23:59" "Mars/Base":
+            print("inside")

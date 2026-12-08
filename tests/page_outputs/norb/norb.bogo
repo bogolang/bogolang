@@ -1,0 +1,10 @@
+edition 2027
+
+
+class Norb:
+    @staticmethod
+    def main(args: list[str]) -> None:
+        sw: Device = Device(name="core-sw1", ip=192.0.2.11, platform="iosxe")
+        change on sw:
+            apply:
+                vlan 30

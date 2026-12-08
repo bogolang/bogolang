@@ -1,0 +1,13 @@
+# rule: 8.5.1
+# says: the zone is a plain name or a quoted name
+# expect: ok
+edition 2027
+
+
+class F24WindowZones:
+    @staticmethod
+    def main(args: list[str]) -> None:
+        only between time"22:00" and time"04:00" UTC:
+            print("a")
+        only between time"01:00" and time"02:00" "Europe/Paris":
+            print("b")

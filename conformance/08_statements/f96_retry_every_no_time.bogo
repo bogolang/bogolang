@@ -1,0 +1,12 @@
+# rule: 8.0.3, 8.3.1
+# says: retry with every and nothing after it names the missing time
+# expect: error 11 "retry needs a time after every"
+# expect: only
+edition 2027
+
+
+class F96RetryEveryNoTime:
+    @staticmethod
+    def main(args: list[str]) -> None:
+        retry 3 every:
+            print("x")

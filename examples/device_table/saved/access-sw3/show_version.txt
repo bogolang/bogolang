@@ -1,0 +1,38 @@
+Cisco IOS Software, C2960X Software (C2960X-UNIVERSALK9-M), Version 15.2(7)E8, RELEASE SOFTWARE (fc2)
+Technical Support: http://www.cisco.com/techsupport
+Copyright (c) 1986-2023 by Cisco Systems, Inc.
+Compiled Thu 16-Mar-23 02:39 by mcpre
+
+ROM: Bootstrap program is C2960X boot loader
+BOOTLDR: C2960X Boot Loader (C2960X-HBOOT-M) Version 15.2(3r)E1, RELEASE SOFTWARE (fc1)
+
+access-sw3 uptime is 1 year, 5 weeks, 2 days, 7 hours, 40 minutes
+System returned to ROM by power-on
+System image file is "flash:/c2960x-universalk9-mz.152-7.E8/c2960x-universalk9-mz.152-7.E8.bin"
+Last reload reason: power-on
+
+
+
+cisco WS-C2960X-24PS-L (APM86XXX) processor (revision C0) with 524288K bytes of memory.
+Processor board ID FOC0000C001
+Last reset from power-on
+1 Virtual Ethernet interface
+1 FastEthernet interface
+28 Gigabit Ethernet interfaces
+The password-recovery mechanism is enabled.
+
+512K bytes of flash-simulated non-volatile configuration memory.
+Base ethernet MAC Address       : 00:00:5E:00:53:30
+Motherboard assembly number     : 73-14597-05
+Model revision number           : C0
+Model number                    : WS-C2960X-24PS-L
+System serial number            : FOC0000C001
+
+
+Switch Ports Model                     SW Version            SW Image
+------ ----- -----                     ----------            ----------
+*    1 30    WS-C2960X-24PS-L          15.2(7)E8             C2960X-UNIVERSALK9-M
+
+
+Configuration register is 0xF
+

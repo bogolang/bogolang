@@ -1,0 +1,8 @@
+edition 2027
+
+
+class TestInput:
+    """language.md: a test with an input other than self fails."""
+
+    def test_with_input(self, n: int) -> None:
+        assert n == 1

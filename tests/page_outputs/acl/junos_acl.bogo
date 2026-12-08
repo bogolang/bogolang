@@ -1,0 +1,15 @@
+edition 2027
+
+
+class JunosAcl:
+    """planning-routes-acl.md: a term with icmp-type stops an ICMP question whose addresses match."""
+
+    @staticmethod
+    def main(args: list[str]) -> None:
+        cfg: Config = load_config("edge-j1.conf", platform="junos")
+        rules: Acl = acl(cfg, "MGMT-IN")
+        print(rules.permits(203.0.113.5, 192.0.2.1, port=22, protocol="tcp"))
+        try:
+            print(rules.permits(203.0.113.5, 192.0.2.1, protocol="icmp"))
+        except AclError as e:
+            print(f"AclError: {e}")

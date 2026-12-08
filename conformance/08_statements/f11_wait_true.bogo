@@ -1,0 +1,12 @@
+# rule: 8.2.1
+# says: wait until a condition that is true goes on at once
+# expect: output
+# | done
+edition 2027
+
+
+class F11WaitTrue:
+    @staticmethod
+    def main(args: list[str]) -> None:
+        wait until 1 < 2 timeout 1s
+        print("done")

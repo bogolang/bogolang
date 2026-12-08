@@ -1,0 +1,14 @@
+# rule: 2.3.1
+# says: an expression of literals in the braces of an f-string is read and computed
+# expect: output
+# | up for 5.5min
+# | True
+edition 2027
+
+
+class A11FstringExpression:
+    @staticmethod
+    def main(args: list[str]) -> None:
+        lan: Net = 192.0.2.0/24
+        print(f"up for {5min + 30s}")
+        print(f"{192.0.2.1 in lan}")

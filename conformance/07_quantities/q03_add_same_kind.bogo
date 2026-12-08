@@ -1,0 +1,11 @@
+# rule: 7.2
+# says: X + X gives X for the ten kinds of the table
+# expect: output
+# | True True True True True True True True True True
+edition 2027
+
+
+class Q03AddSameKind:
+    @staticmethod
+    def main(args: list[str]) -> None:
+        print(1Gbps + 500Mbps == 1500Mbps, 1min + 30s == 90s, 1km + 500m == 1500m, 1GB + 500MB == 1500MB, 1GHz + 500MHz == 1500MHz, 1300nm + 10nm == 1310nm, 5pct + 5pct == 10pct, 1erl + 1.5erl == 2.5erl, 100pps + 50pps == 150pps, 3dB + 2dB == 5dB)

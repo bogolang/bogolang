@@ -1,0 +1,20 @@
+# rule: 8.7.4
+# says: a change block inside an alert is an error
+# expect: error 13
+edition 2027
+
+
+class F35AlertChange:
+    @staticmethod
+    def main(args: list[str]) -> None:
+        sw = Device(name="lab-sw1", ip=192.0.2.21, platform="iosxe")
+        every 1s:
+            alert when 1 < 2 for 1s as a:
+                change on sw:
+                    apply:
+                        vlan 30
+                    rollback:
+                        no vlan 30
+                    verify:
+                        1 < 2
+            break

@@ -1,0 +1,7 @@
+{
+ "status": 200,
+ "text": "[{\"id\": \"L_100000000000000001\", \"organizationId\": \"500100\", \"name\": \"Head Office\", \"productTypes\": [\"appliance\", \"switch\", \"wireless\"], \"timeZone\": \"UTC\", \"tags\": [], \"notes\": \"\"}, {\"id\": \"L_100000000000000002\", \"organizationId\": \"500100\", \"name\": \"Branch North\", \"productTypes\": [\"appliance\", \"wireless\"], \"timeZone\": \"UTC\", \"tags\": [\"branch\"], \"notes\": \"\"}]",
+ "headers": {
+  "content-type": "application/json"
+ }
+}

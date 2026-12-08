@@ -1,0 +1,27 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "bogolang"
+dynamic = ["version"]
+description = "A programming language for network and telecommunications engineers, built on Python."
+# 3.12: the lowest the code can run on (Path.is_junction, the filter of tarfile); 3.15 is the one tested
+requires-python = ">=3.12"
+license = "MIT"
+license-files = ["LICENSE"]
+# never uploaded: the name on PyPI is the starter's, and PyPI refuses this classifier (DESIGN.md 74.6)
+classifiers = ["Private :: Do Not Upload"]
+dependencies = ["mypy>=1.10", "netmiko>=4.3", "paramiko>=3.5.1,<4", "keyring>=24", "pysnmp>=7", "openpyxl>=3.1", "python-docx>=1.1", "matplotlib>=3.8", "cryptography>=42", "dnspython>=2.6", "dpkt>=1.9.8", "rich>=13", "black>=24", "tzdata; sys_platform == 'win32'"]
+
+[project.scripts]
+bogo = "bogolang.cli:main"
+
+[tool.setuptools]
+packages = ["bogolang"]
+
+[tool.setuptools.dynamic]
+version = { attr = "bogolang.__version__" }
+
+[tool.setuptools.package-data]
+bogolang = ["data/*.tsv", "data/icon*", "py.typed"]

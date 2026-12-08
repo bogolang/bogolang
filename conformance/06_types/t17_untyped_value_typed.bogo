@@ -1,0 +1,13 @@
+# rule: 6.5
+# says: a value from code with no types gets its type where it enters
+# expect: output
+# | 4
+edition 2027
+import json
+
+
+class T17UntypedValueTyped:
+    @staticmethod
+    def main(args: list[str]) -> None:
+        count: int = json.loads("3")
+        print(count + 1)

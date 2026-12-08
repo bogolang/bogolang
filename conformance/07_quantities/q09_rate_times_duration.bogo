@@ -1,0 +1,11 @@
+# rule: 7.2, 7.4
+# says: Rate times Duration and Duration times Rate give a Size
+# expect: output
+# | True True True
+edition 2027
+
+
+class Q09RateTimesDuration:
+    @staticmethod
+    def main(args: list[str]) -> None:
+        print(8Mbps * 1s == 1MB, 1s * 8Mbps == 1MB, isinstance(20Mbps * 1min, Size))

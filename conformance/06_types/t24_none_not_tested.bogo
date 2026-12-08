@@ -1,0 +1,14 @@
+# rule: 6.7
+# says: a value that may be None is not used before it is tested
+# expect: error 10
+edition 2027
+
+
+class T24NoneNotTested:
+    @staticmethod
+    def next_of(n: int | None) -> int:
+        return n + 1
+
+    @staticmethod
+    def main(args: list[str]) -> None:
+        print(T24NoneNotTested.next_of(1))

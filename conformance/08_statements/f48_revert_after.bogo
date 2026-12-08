@@ -1,0 +1,17 @@
+# rule: 8.8
+# says: change on takes revert_after with a Duration
+# expect: ok
+edition 2027
+
+
+class F48RevertAfter:
+    @staticmethod
+    def main(args: list[str]) -> None:
+        sw = Device(name="lab-sw1", ip=192.0.2.21, platform="iosxe")
+        change on sw revert_after 5min:
+            apply:
+                vlan 30
+            rollback:
+                no vlan 30
+            verify:
+                "30" in show("vlan brief").text

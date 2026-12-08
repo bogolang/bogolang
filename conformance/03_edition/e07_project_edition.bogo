@@ -1,0 +1,11 @@
+# rule: 3.4
+# says: a file with no edition line in a project takes the edition of bogo.toml with no warning
+# with: project
+# expect: ok
+# expect: no warning
+
+
+class E07ProjectEdition:
+    @staticmethod
+    def main(args: list[str]) -> None:
+        print("x")

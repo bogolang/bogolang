@@ -1,0 +1,13 @@
+# rule: 5.2.1, 5.2.2
+# says: an augmented assignment is not a field, and is refused
+# expect: error 9 "this line cannot stand in the body of a class"
+edition 2027
+
+
+class S13AugmentedInBody:
+    count: int = 1
+    count += 1
+
+    @staticmethod
+    def main(args: list[str]) -> None:
+        print("x")

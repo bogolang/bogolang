@@ -1,0 +1,11 @@
+# rule: 6.9
+# says: a relative import in a file checked outside a project is refused
+# expect: error 5
+edition 2027
+from . import other
+
+
+class T32RelativeImport:
+    @staticmethod
+    def main(args: list[str]) -> None:
+        print(other)

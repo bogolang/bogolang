@@ -1,0 +1,12 @@
+# rule: 8.1.5
+# says: where in a list comprehension keeps the items whose condition is true, as if does
+# expect: output
+# | ['core1', 'core2']
+edition 2027
+
+
+class F81WhereListComprehension:
+    @staticmethod
+    def main(args: list[str]) -> None:
+        roles: dict[str, str] = {"core1": "core", "edge1": "edge", "core2": "core"}
+        print([name for name in roles where roles[name] == "core"])

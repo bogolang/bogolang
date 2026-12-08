@@ -1,0 +1,19 @@
+# rule: 8.8.1
+# says: a change holds no other section
+# expect: error
+edition 2027
+
+
+class F39ChangeExtra:
+    @staticmethod
+    def main(args: list[str]) -> None:
+        sw = Device(name="lab-sw1", ip=192.0.2.21, platform="iosxe")
+        change on sw:
+            apply:
+                vlan 30
+            rollback:
+                no vlan 30
+            verify:
+                1 < 2
+            notes:
+                a note

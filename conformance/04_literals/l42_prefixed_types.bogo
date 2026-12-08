@@ -1,0 +1,15 @@
+# rule: 4.3.1
+# says: the five prefixed texts give their types
+# expect: output
+# | True True True
+# | True True True
+# | True True True
+edition 2027
+
+
+class L42PrefixedTypes:
+    @staticmethod
+    def main(args: list[str]) -> None:
+        print(isinstance(ip"192.0.2.1", IP), isinstance(ip'192.0.2.0/24', Net), isinstance(mac"001a.2b3c.4d5e", MAC))
+        print(isinstance(intf"Gi1/0/1", Intf), isinstance(vlan"10-20,30", VlanSet), isinstance(time"02:00", ClockTime))
+        print(ip"192.0.2.1" == 192.0.2.1, mac"001a.2b3c.4d5e" == 00:1a:2b:3c:4d:5e, ip"192.0.2.0/24" == 192.0.2.0/24)

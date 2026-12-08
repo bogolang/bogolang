@@ -1,0 +1,15 @@
+# rule: 5.4.1
+# says: a test_ method in a class whose name does not start with Test is not run
+# expect: ok
+# expect: test ok
+edition 2027
+
+
+class Checks:
+    def test_wrong(self) -> None:
+        assert False
+
+
+class TestReal:
+    def test_right(self) -> None:
+        assert True

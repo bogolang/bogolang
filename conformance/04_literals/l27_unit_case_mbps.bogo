@@ -1,0 +1,11 @@
+# rule: 4.2.2
+# says: the case of a unit counts: mbps is not a unit
+# expect: error 10
+edition 2027
+
+
+class L27UnitCaseMbps:
+    @staticmethod
+    def main(args: list[str]) -> None:
+        r = 1mbps
+        print(r)

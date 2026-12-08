@@ -1,0 +1,23 @@
+edition 2027
+
+
+class Msg:
+    """changes.md, When a change fails: the block of that part, on the device sw1 of the run under
+    --replay shown further down. Run with --replay and without --dry: the verify line is false."""
+
+    @staticmethod
+    def main(args: list[str]) -> None:
+        sw: Device = Device(name="sw1", ip=192.0.2.12, platform="iosxe")
+        try:
+            change on sw:
+                apply:
+                    vlan 30
+                     name CAMERAS
+                rollback:
+                    no vlan 30
+                verify:
+                    "CAMERAS" in show("vlan brief")
+        except ChangeError as e:
+            print(e)
+            if not e.rolled_back:
+                print(f"check {e.device} by hand now")

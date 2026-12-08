@@ -1,0 +1,10 @@
+# rule: 5.4.2
+# says: a test takes self only
+# expect: ok
+# expect: test fails
+edition 2027
+
+
+class TestInput:
+    def test_n(self, n: int) -> None:
+        assert n == n

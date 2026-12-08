@@ -1,0 +1,9 @@
+edition 2027
+
+
+class Unclosed:
+    """roadmap.md, rule 10.3: a bracket that is never closed."""
+
+    @staticmethod
+    def main(args: list[str]) -> None:
+        print(1

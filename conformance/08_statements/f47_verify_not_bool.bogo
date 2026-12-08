@@ -1,0 +1,18 @@
+# rule: 8.8.4
+# says: each verify line is true or false, so an int is an error
+# expect: error 18 "a test of verify must be true or false, but this one is an int"
+# expect: only
+edition 2027
+
+
+class F47VerifyNotBool:
+    @staticmethod
+    def main(args: list[str]) -> None:
+        sw = Device(name="lab-sw1", ip=192.0.2.21, platform="iosxe")
+        change on sw:
+            apply:
+                vlan 30
+            rollback:
+                no vlan 30
+            verify:
+                42

@@ -1,0 +1,13 @@
+# rule: 8.0.2
+# says: timeout at the start of the condition is a name
+# expect: output
+# | done
+edition 2027
+
+
+class F65TimeoutAsName:
+    @staticmethod
+    def main(args: list[str]) -> None:
+        timeout = 1
+        wait until timeout > 0 timeout 1s
+        print("done")

@@ -1,0 +1,105 @@
+{
+  "name": "bogolang",
+  "displayName": "Bogolang",
+  "description": "Bogolang, a programming language for network and telecommunications engineers, built on Python: colours, mistakes under the line, types under the mouse, completion, go to the definition, format, run. It starts the Bogolang language server, bogo lsp.",
+  "version": "0.2.0",
+  "publisher": "bogolang",
+  "license": "MIT",
+  "engines": {
+    "vscode": "^1.90.0"
+  },
+  "categories": ["Programming Languages", "Formatters", "Snippets"],
+  "keywords": ["bogolang", "network", "telecom"],
+  "main": "./extension.js",
+  "icon": "icon.png",
+  "dependencies": {
+    "vscode-languageclient": "9.0.1"
+  },
+  "files": [
+    "package.json",
+    "icon.png",
+    "icon.svg",
+    "extension.js",
+    "lib.js",
+    "node_modules/**",
+    "language-configuration.json",
+    "syntaxes/**",
+    "snippets/**",
+    "README.md",
+    "CHANGELOG.md",
+    "LICENSE"
+  ],
+  "activationEvents": [
+    "onLanguage:bogo"
+  ],
+  "capabilities": {
+    "untrustedWorkspaces": {
+      "supported": false,
+      "description": "The extension starts the bogo command on the files of the folder."
+    }
+  },
+  "contributes": {
+    "languages": [
+      {
+        "id": "bogo",
+        "aliases": ["Bogolang", "bogo"],
+        "extensions": [".bogo"],
+        "icon": {"light": "./icon.svg", "dark": "./icon.svg"},
+        "configuration": "./language-configuration.json"
+      }
+    ],
+    "grammars": [
+      {
+        "language": "bogo",
+        "scopeName": "source.bogo",
+        "path": "./syntaxes/bogo.tmLanguage.json"
+      },
+      {
+        "scopeName": "bogo.injection",
+        "path": "./syntaxes/bogo.injection.tmLanguage.json",
+        "injectTo": ["source.bogo"]
+      }
+    ],
+    "snippets": [
+      {
+        "language": "bogo",
+        "path": "./snippets/bogo.json"
+      }
+    ],
+    "commands": [
+      {
+        "command": "bogolang.run",
+        "title": "Run this file",
+        "category": "Bogolang"
+      },
+      {
+        "command": "bogolang.runReplay",
+        "title": "Run this file on saved answers",
+        "category": "Bogolang"
+      }
+    ],
+    "menus": {
+      "commandPalette": [
+        { "command": "bogolang.run", "when": "editorLangId == bogo" },
+        { "command": "bogolang.runReplay", "when": "editorLangId == bogo" }
+      ]
+    },
+    "configuration": {
+      "title": "Bogolang",
+      "properties": {
+        "bogolang.command": {
+          "type": "string",
+          "default": "bogo",
+          "scope": "machine",
+          "description": "The bogo command of the installed Bogolang. A full path when bogo is not on the PATH."
+        },
+        "bogolang.checkDelay": {
+          "type": "number",
+          "default": 1000,
+          "minimum": 100,
+          "description": "Milliseconds to wait after the last key before the file is checked. The language server reads it when it starts: reload the window after a change."
+        }
+      }
+    }
+  }
+}

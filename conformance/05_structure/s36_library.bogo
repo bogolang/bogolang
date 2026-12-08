@@ -1,0 +1,10 @@
+# rule: 5.3.5
+# says: a file with no start class passes the check
+# expect: ok
+edition 2027
+
+
+class Tools:
+    @staticmethod
+    def double(n: int) -> int:
+        return n * 2

@@ -1,0 +1,14 @@
+# rule: 6.5.1, 6.6
+# says: an object of a package with no types, read through the name of the package, is declared Untyped
+# expect: output
+# | 2
+edition 2027
+import yaml
+
+
+class T35PackageNameUntyped:
+    @staticmethod
+    def main(args: list[str]) -> None:
+        y: Untyped = yaml.safe_load("a: 1")
+        n: int = y["a"]
+        print(n + 1)

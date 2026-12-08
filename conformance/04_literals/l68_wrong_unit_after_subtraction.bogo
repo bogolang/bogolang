@@ -1,0 +1,12 @@
+# rule: 4.2.3, 4.2.4
+# says: a wrong unit after a subtraction is an error at the quantity, not at the minus
+# expect: error 11 "is not a known unit"
+# expect: only
+edition 2027
+
+
+class L68WrongUnitAfterSubtraction:
+    @staticmethod
+    def main(args: list[str]) -> None:
+        g: Gain = 10dB - 3xyz
+        print(g)

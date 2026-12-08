@@ -1,0 +1,10 @@
+# rule: 5.3.1, 5.3.5
+# says: a file run with no class named after it does not start
+# expect: raises
+edition 2027
+
+
+class Other:
+    @staticmethod
+    def main(args: list[str]) -> None:
+        print("other")

@@ -1,0 +1,11 @@
+# rule: 7.2
+# says: Wavelength + Frequency is an error
+# expect: error 10
+edition 2027
+
+
+class Q19WavelengthPlusFrequency:
+    @staticmethod
+    def main(args: list[str]) -> None:
+        x = 1550nm + 5GHz
+        print(x)

@@ -1,0 +1,15 @@
+# rule: 8.10.1
+# says: the kind is syslog, trap or netflow
+# expect: error 10
+edition 2027
+
+
+class F59OnUnknownKind:
+    devices: list[Device] = [Device(name="lab-sw1", ip=192.0.2.21, platform="iosxe")]
+
+    on snmp port 161 from devices as e:
+        print(e)
+
+    @staticmethod
+    def main(args: list[str]) -> None:
+        print("x")

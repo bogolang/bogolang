@@ -1,0 +1,14 @@
+# rule: 4.2.4
+# says: a minus that opens a line inside brackets is a subtraction when a value ends the line before
+# expect: output
+# | 2dB
+edition 2027
+
+
+class L61SignLineStartInBrackets:
+    @staticmethod
+    def main(args: list[str]) -> None:
+        a = 5dB
+        b = (a
+             -3dB)
+        print(b)

@@ -1,0 +1,17 @@
+# rule: 8.0.4, 8.3.1
+# says: a bracket may follow the word retry, so retry (3) every 10ms: is a retry
+# expect: output
+# | 2
+edition 2027
+
+
+class F79RetryBracketAfterWord:
+    runs: int = 0
+
+    @staticmethod
+    def main(args: list[str]) -> None:
+        retry (3) every 10ms:
+            F79RetryBracketAfterWord.runs += 1
+            if F79RetryBracketAfterWord.runs < 2:
+                raise ValueError("not yet")
+        print(F79RetryBracketAfterWord.runs)

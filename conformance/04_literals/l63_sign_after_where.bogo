@@ -1,0 +1,19 @@
+# rule: 4.2.4, 8.1.1
+# says: a minus right after the word where of a for header is the sign of the quantity, on a Gain and on a Power
+# expect: output
+# | 2
+# | -60dBm
+edition 2027
+
+
+class L63SignAfterWhere:
+    @staticmethod
+    def main(args: list[str]) -> None:
+        gains: list[Gain] = [-5dB, -1dB, 2dB]
+        n: int = 0
+        for g in gains where -3dB < g:
+            n += 1
+        print(n)
+        levels: list[Power] = [-80dBm, -60dBm]
+        for p in levels where -70dBm < p:
+            print(p)

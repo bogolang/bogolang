@@ -1,0 +1,11 @@
+# rule: 7.6
+# says: an IP takes no arithmetic with a float
+# expect: error 10
+edition 2027
+
+
+class Q39IpPlusFloat:
+    @staticmethod
+    def main(args: list[str]) -> None:
+        a = 192.0.2.1 + 1.5
+        print(a)

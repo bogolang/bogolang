@@ -1,0 +1,11 @@
+# rule: 6.5.1, 6.6
+# says: a part of a package with no types, imported under another name, gives an Untyped object
+# expect: ok
+edition 2027
+import yaml.resolver as r
+
+
+class T38PackageAliasSub:
+    @staticmethod
+    def main(args: list[str]) -> None:
+        res: Untyped = r.Resolver()

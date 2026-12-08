@@ -1,0 +1,12 @@
+# rule: 4.2.4, 8.1.5
+# says: a minus right after where in a comprehension is the sign of the quantity
+# expect: output
+# | 1
+edition 2027
+
+
+class L65SignAfterWhereComprehension:
+    @staticmethod
+    def main(args: list[str]) -> None:
+        levels: list[Power] = [-80dBm, -60dBm]
+        print(len([p for p in levels where -70dBm < p]))

@@ -1,0 +1,12 @@
+# rule: 6.4
+# says: Any may not be written
+# expect: error 11
+edition 2027
+from typing import Any
+
+
+class T13AnyWritten:
+    @staticmethod
+    def main(args: list[str]) -> None:
+        x: Any = 1
+        print(x)

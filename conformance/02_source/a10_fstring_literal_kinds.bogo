@@ -1,0 +1,11 @@
+# rule: 2.3.1, 4.4.1
+# says: an address, a subnet, a quantity and a prefixed text are read in the braces of an f-string
+# expect: output
+# | 192.0.2.1 192.0.2.0/24 1.5s Gi1/0/1
+edition 2027
+
+
+class A10FstringLiteralKinds:
+    @staticmethod
+    def main(args: list[str]) -> None:
+        print(f"{192.0.2.1} {192.0.2.0/24} {1.5s} {intf"Gi1/0/1"}")

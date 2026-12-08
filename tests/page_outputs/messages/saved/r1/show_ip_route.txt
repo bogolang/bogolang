@@ -1,0 +1,12 @@
+Codes: L - local, C - connected, S - static, R - RIP, M - mobile, B - BGP
+       D - EIGRP, EX - EIGRP external, O - OSPF, IA - OSPF inter area
+       * - candidate default
+
+Gateway of last resort is 192.0.2.1 to network 0.0.0.0
+
+S*    0.0.0.0/0 [1/0] via 192.0.2.1
+      10.0.0.0/16 is subnetted, 1 subnets
+S        10.70.0.0/16 is directly connected, Null0
+      192.0.2.0/24 is variably subnetted, 2 subnets, 2 masks
+C        192.0.2.0/24 is directly connected, GigabitEthernet0/0/0
+L        192.0.2.10/32 is directly connected, GigabitEthernet0/0/0

@@ -1,0 +1,15 @@
+# rule: 2.4
+# says: an error deep in the file is reported at its own line
+# expect: error 14
+edition 2027
+
+
+class A07LineKept:
+    @staticmethod
+    def main(args: list[str]) -> None:
+        a = 1
+        b = 2
+
+
+        c: str = a + b
+        print(c)

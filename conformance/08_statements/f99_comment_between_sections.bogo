@@ -1,0 +1,19 @@
+# rule: 8.8.1
+# says: a comment on a line of its own at the level of the sections of a change is refused
+# expect: error 17 "a change block holds only apply:, rollback: and verify:"
+# expect: only
+edition 2027
+
+
+class F99CommentBetweenSections:
+    @staticmethod
+    def main(args: list[str]) -> None:
+        sw = Device(name="lab-sw1", ip=192.0.2.21, platform="iosxe")
+        change on sw:
+            apply:  # a comment here is allowed
+                vlan 30
+            rollback:
+                no vlan 30
+            # this one is not
+            verify:
+                1 < 2

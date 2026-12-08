@@ -1,0 +1,14 @@
+# rule: 8.1.2
+# says: parallel runs the block for every item
+# expect: output
+# | [10, 20, 30]
+edition 2027
+
+
+class F02Parallel:
+    @staticmethod
+    def main(args: list[str]) -> None:
+        out: list[int] = []
+        for n in [1, 2, 3] parallel 2:
+            out.append(n * 10)
+        print(sorted(out))

@@ -1,0 +1,15 @@
+# rule: 4.2.4
+# says: a minus after return is a sign
+# expect: output
+# | True
+edition 2027
+
+
+class L35SignAfterReturn:
+    @staticmethod
+    def floor() -> Power:
+        return -30dBm
+
+    @staticmethod
+    def main(args: list[str]) -> None:
+        print(L35SignAfterReturn.floor() < -29dBm)

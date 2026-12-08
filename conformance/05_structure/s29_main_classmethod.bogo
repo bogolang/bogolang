@@ -1,0 +1,10 @@
+# rule: 5.3.2
+# says: main as a class method does not start
+# expect: raises
+edition 2027
+
+
+class S29MainClassmethod:
+    @classmethod
+    def main(cls, args: list[str]) -> None:
+        print("class method")

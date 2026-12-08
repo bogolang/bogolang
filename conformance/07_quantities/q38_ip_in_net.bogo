@@ -1,0 +1,12 @@
+# rule: 7.6
+# says: IP in Net is a bool
+# expect: output
+# | True False True
+edition 2027
+
+
+class Q38IpInNet:
+    @staticmethod
+    def main(args: list[str]) -> None:
+        r = 192.0.2.7 in 192.0.2.0/24
+        print(r, 198.51.100.7 in 192.0.2.0/24, isinstance(r, bool))

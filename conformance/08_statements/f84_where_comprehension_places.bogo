@@ -1,0 +1,15 @@
+# rule: 8.1.5, 2.3.1
+# says: where in a comprehension inside the header of a statement and inside the braces of an f-string, with a literal in its condition
+# expect: output
+# | 30Mbps
+# | [Rate(30000000.0, "bps")]
+edition 2027
+
+
+class F84WhereComprehensionPlaces:
+    @staticmethod
+    def main(args: list[str]) -> None:
+        rates: list[Rate] = [10Mbps, 30Mbps]
+        for r in [x for x in rates where x > 20Mbps] parallel 2:
+            print(r)
+        print(f"{[x for x in rates where x > 20Mbps]}")

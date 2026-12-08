@@ -1,0 +1,11 @@
+# rule: 4.3.3
+# says: a reversed VLAN range is not valid
+# expect: error 10
+edition 2027
+
+
+class L51VlanReversed:
+    @staticmethod
+    def main(args: list[str]) -> None:
+        v = vlan"20-10"
+        print(v)

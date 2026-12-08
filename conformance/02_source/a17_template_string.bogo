@@ -1,0 +1,14 @@
+# rule: 2.3.1, 13.10
+# says: a literal is read in the braces of a template string; its interpolation keeps the text of the written Python
+# expect: output
+# | [Interpolation(Rate(20000000.0, "bps"), 'Rate(20, "Mbps")', None, ''), ' up']
+edition 2027
+from string.templatelib import Template
+
+
+class A17TemplateString:
+    @staticmethod
+    def main(args: list[str]) -> None:
+        t: Template = t"{20Mbps} up"
+        parts: list[object] = list(t)
+        print(parts)

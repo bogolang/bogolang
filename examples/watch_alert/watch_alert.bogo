@@ -1,0 +1,61 @@
+edition 2027
+"""Watch the loss to two hosts, then raise an alert when the loss stays high."""
+
+
+class WatchAlert:
+    """Pings two hosts each second. A host whose loss stays above the limit for the
+    time given raises an alert once, and clears it once when the loss comes back down.
+    """
+
+    hosts = [192.0.2.10, 198.51.100.20]
+    limit = 5pct  # loss above this is bad
+    hold = 2s  # for this long before the alert is raised
+    turns = 4  # the program stops after this many turns; remove it to run until Ctrl+C
+
+    @staticmethod
+    def losses(hosts: list[IP]) -> dict[str, Percent]:
+        return {str(h): ping(h, count=4).loss for h in hosts}
+
+    @staticmethod
+    def bad(r: PingResult, limit: Percent) -> bool:
+        return r.loss > limit
+
+    @staticmethod
+    def message(host: IP, r: PingResult, raised: bool, lasted: Duration) -> str:
+        if raised:
+            return f"ALERT {host}: loss {r.loss} for {lasted}"
+        return f"CLEAR {host}: back to normal after {lasted}"
+
+    @staticmethod
+    def main(args: list[str]) -> None:
+        w = WatchAlert
+        print("Watching the loss for 3 seconds:")
+        watch w.losses(w.hosts) every 1s for 3s
+
+        print(f"Alert when the loss stays above {w.limit} for {w.hold}:")
+        turn = 0
+        every 1s:
+            turn += 1
+            for h in w.hosts:
+                r = ping(h, count=4)
+                alert when w.bad(r, w.limit) for w.hold per h as a:
+                    print(w.message(h, r, a.raised, a.lasted))
+            if turn >= w.turns:
+                break
+        print(f"Done after {turn} turns.")
+
+
+class TestWatchAlert:
+    def test_bad_is_above_the_limit_only(self) -> None:
+        half = PingResult(4, 2, 50pct, None, None, None)
+        none = PingResult(4, 4, 0pct, 20ms, 21ms, 23ms)
+        assert WatchAlert.bad(half, 5pct)
+        assert not WatchAlert.bad(none, 5pct)
+
+    def test_messages(self) -> None:
+        r = PingResult(4, 2, 50pct, None, None, None)
+        assert (
+            WatchAlert.message(192.0.2.10, r, True, 3s)
+            == "ALERT 192.0.2.10: loss 50pct for 3s"
+        )
+        assert WatchAlert.message(192.0.2.10, r, False, 1min).startswith("CLEAR 192.0.2.10")

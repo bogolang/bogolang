@@ -1,0 +1,14 @@
+# rule: 7.1
+# says: a Duration is not given where a Rate is asked
+# expect: error 14
+edition 2027
+
+
+class Q02ArgumentKind:
+    @staticmethod
+    def half(r: Rate) -> Rate:
+        return r / 2
+
+    @staticmethod
+    def main(args: list[str]) -> None:
+        print(Q02ArgumentKind.half(5s))

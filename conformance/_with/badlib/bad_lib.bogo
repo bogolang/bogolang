@@ -1,0 +1,9 @@
+edition 2027
+
+
+class BadLib:
+    @staticmethod
+    def size() -> int:
+        return 1
+
+    wrong: int = "text"

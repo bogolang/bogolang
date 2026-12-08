@@ -1,0 +1,12 @@
+# rule: 8.10.3, 5.1.2
+# says: an on block at the top of the file is an error, with the message of an on block
+# expect: error 5 "an on block is written in a class"
+edition 2027
+on syslog port 5514 from [] as e:
+    print(e)
+
+
+class F58OnTop:
+    @staticmethod
+    def main(args: list[str]) -> None:
+        print("x")

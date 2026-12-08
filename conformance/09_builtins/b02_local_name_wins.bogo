@@ -1,0 +1,12 @@
+# rule: 9.2
+# says: a local name may reuse a built-in name
+# expect: output
+# | 4
+edition 2027
+
+
+class B02LocalNameWins:
+    @staticmethod
+    def main(args: list[str]) -> None:
+        ping = 3
+        print(ping + 1)

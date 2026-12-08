@@ -1,0 +1,11 @@
+# rule: 7.2, 7.4
+# says: Size / Rate gives a Duration
+# expect: output
+# | True
+edition 2027
+
+
+class Q11SizePerRate:
+    @staticmethod
+    def main(args: list[str]) -> None:
+        print(1GB / 100Mbps == 80s)

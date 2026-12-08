@@ -1,0 +1,13 @@
+# rule: 4.3.1, 4.3.2
+# says: an IPv6 address and subnet are written with ip
+# expect: output
+# | 6 True True
+edition 2027
+
+
+class L44Ipv6:
+    @staticmethod
+    def main(args: list[str]) -> None:
+        a = ip"2001:db8::1"
+        n = ip"2001:db8::/32"
+        print(a.version, isinstance(n, Net), a in n)

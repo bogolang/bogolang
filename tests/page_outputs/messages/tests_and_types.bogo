@@ -1,0 +1,13 @@
+edition 2027
+
+
+class TestsAndTypes:
+    """language.md: a list with no type; a variable given a value of another type."""
+
+    @staticmethod
+    def main(args: list[str]) -> None:
+        rows = []
+        print(rows)
+        net = 192.0.2.0/24
+        net = "x"
+        print(net)

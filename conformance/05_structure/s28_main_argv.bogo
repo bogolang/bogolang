@@ -1,0 +1,10 @@
+# rule: 5.3.2
+# says: the input of main is named args
+# expect: raises
+edition 2027
+
+
+class S28MainArgv:
+    @staticmethod
+    def main(argv: list[str]) -> None:
+        print("argv")

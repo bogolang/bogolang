@@ -1,0 +1,15 @@
+# rule: 4.1, 4.4.1
+# says: the three address forms give IP, Net, IfAddr and MAC
+# expect: output
+# | True True True True
+edition 2027
+
+
+class L01AddressTypes:
+    @staticmethod
+    def main(args: list[str]) -> None:
+        core: IP = 192.0.2.10
+        lan: Net = 192.0.2.0/24
+        gw: IfAddr = 192.0.2.10/24
+        m: MAC = 00:1a:2b:3c:4d:5e
+        print(isinstance(core, IP), isinstance(lan, Net), isinstance(gw, IfAddr), isinstance(m, MAC))

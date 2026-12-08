@@ -1,0 +1,13 @@
+# rule: 6.5.1, 6.5
+# says: a value of a package with no types, read through its name, of another type stops the program where it enters
+# expect: raises
+# expect: not prints "after"
+edition 2027
+import yaml
+
+
+class T39PackageNameWrongAtRun:
+    @staticmethod
+    def main(args: list[str]) -> None:
+        n: int = yaml.dump({"a": 1})
+        print("after", n)

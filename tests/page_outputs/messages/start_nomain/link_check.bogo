@@ -1,0 +1,9 @@
+edition 2027
+
+
+class LinkCheck:
+    """language.md: a start class with no main method."""
+
+    @staticmethod
+    def one() -> int:
+        return 1

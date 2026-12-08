@@ -1,0 +1,11 @@
+# rule: 5.3.1, 5.3.2
+# says: the start class is the class named after the file
+# expect: output
+# | started
+edition 2027
+
+
+class S22LinkCheck:
+    @staticmethod
+    def main(args: list[str]) -> None:
+        print("started")

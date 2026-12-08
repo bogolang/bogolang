@@ -1,0 +1,15 @@
+# rule: 9.3
+# says: a file with its own class Net and no Net literal passes
+# expect: output
+# | 1
+edition 2027
+
+
+class B06OwnNetNoLiteral:
+    @staticmethod
+    def main(args: list[str]) -> None:
+        print(Net.size)
+
+
+class Net:
+    size: int = 1

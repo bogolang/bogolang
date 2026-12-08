@@ -1,0 +1,12 @@
+# rule: 5.2.2
+# says: an import in a class body is refused
+# expect: error 8 "this line cannot stand in the body of a class"
+edition 2027
+
+
+class S14ImportInBody:
+    import math
+
+    @staticmethod
+    def main(args: list[str]) -> None:
+        print("x")

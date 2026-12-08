@@ -1,0 +1,11 @@
+# rule: 4.3.3
+# says: an interface name with no kind is not valid
+# expect: error 10
+edition 2027
+
+
+class L53IntfNoKind:
+    @staticmethod
+    def main(args: list[str]) -> None:
+        p = intf"1/0/1"
+        print(p)

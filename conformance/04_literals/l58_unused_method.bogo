@@ -1,0 +1,15 @@
+# rule: 4.4.2
+# says: a wrong literal in a method that never runs is still an error
+# expect: error 11
+# expect: not prints "main ran"
+edition 2027
+
+
+class L58UnusedMethod:
+    @staticmethod
+    def never() -> IP:
+        return 192.0.2.999
+
+    @staticmethod
+    def main(args: list[str]) -> None:
+        print("main ran")

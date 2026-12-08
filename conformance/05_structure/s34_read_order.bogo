@@ -1,0 +1,31 @@
+# rule: 5.3.4
+# says: the fields of every class get their values from top to bottom before main
+# expect: output
+# | field of Note user
+# | field of start
+# | field of Later
+# | main
+edition 2027
+
+
+class Note:
+    @staticmethod
+    def say(text: str) -> int:
+        print(text)
+        return 1
+
+
+class NoteUser:
+    first: int = Note.say("field of Note user")
+
+
+class S34ReadOrder:
+    second: int = Note.say("field of start")
+
+    @staticmethod
+    def main(args: list[str]) -> None:
+        print("main")
+
+
+class Later:
+    third: int = Note.say("field of Later")

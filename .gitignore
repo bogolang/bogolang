@@ -1,0 +1,11 @@
+.venv/
+.bogo/
+__pycache__/
+*.egg-info/
+build/
+dist/
+*.pyd
+*.so
+.pytest_cache/
+.mypy_cache/
+*.vsix

@@ -1,0 +1,15 @@
+# rule: 6.8
+# says: every literal type can be made while the program runs
+# expect: output
+# | True True True
+# | True True True True
+# | True True True
+edition 2027
+
+
+class T26MadeFromText:
+    @staticmethod
+    def main(args: list[str]) -> None:
+        print(IP("192.0.2.1") == 192.0.2.1, Net("192.0.2.0/24") == 192.0.2.0/24, IfAddr("192.0.2.1/24") == 192.0.2.1/24)
+        print(MAC("00-1A-2B-3C-4D-5E") == 00:1a:2b:3c:4d:5e, Intf("Gi1/0/1") == intf"Gi1/0/1", VlanSet("10-20") == vlan"10-20", ClockTime("02:00") == time"02:00")
+        print(Rate(20, "Mbps") == 20Mbps, Duration(90, "s") == 1.5min, Power(-3, "dBm") == -3dBm)

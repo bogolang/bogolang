@@ -1,0 +1,14 @@
+# rule: 8.1.3
+# says: break in a for with where and no parallel is plain Python
+# expect: output
+# | 1
+edition 2027
+
+
+class F09BreakWhere:
+    @staticmethod
+    def main(args: list[str]) -> None:
+        for n in [1, 2, 3] where n > 0:
+            if n == 2:
+                break
+            print(n)

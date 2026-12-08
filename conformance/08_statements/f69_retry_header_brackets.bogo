@@ -1,0 +1,18 @@
+# rule: 8.0.4, 8.3.1
+# says: a retry header continued inside brackets is one header
+# expect: output
+# | 2
+edition 2027
+
+
+class F69RetryHeaderBrackets:
+    runs: int = 0
+
+    @staticmethod
+    def main(args: list[str]) -> None:
+        retry 3 every max(10ms,
+                          5ms):
+            F69RetryHeaderBrackets.runs += 1
+            if F69RetryHeaderBrackets.runs < 2:
+                raise ValueError("not yet")
+        print(F69RetryHeaderBrackets.runs)

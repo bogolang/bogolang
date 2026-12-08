@@ -1,0 +1,13 @@
+# rule: 4.2.4, 7.2
+# says: after a value a minus is a subtraction: Power minus Power is a Gain
+# expect: output
+# | True True
+edition 2027
+
+
+class L37SubtractPower:
+    @staticmethod
+    def main(args: list[str]) -> None:
+        p = -10dBm
+        g = p -20dBm
+        print(isinstance(g, Gain), g == -30dB)

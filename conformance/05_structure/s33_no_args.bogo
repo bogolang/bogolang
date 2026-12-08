@@ -1,0 +1,11 @@
+# rule: 5.3.3
+# says: with no words args is empty
+# expect: output
+# | []
+edition 2027
+
+
+class S33NoArgs:
+    @staticmethod
+    def main(args: list[str]) -> None:
+        print(args)

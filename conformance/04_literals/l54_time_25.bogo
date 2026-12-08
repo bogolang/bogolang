@@ -1,0 +1,11 @@
+# rule: 4.3.3
+# says: 25:00 is not a time of day
+# expect: error 10
+edition 2027
+
+
+class L54Time25:
+    @staticmethod
+    def main(args: list[str]) -> None:
+        t = time"25:00"
+        print(t)

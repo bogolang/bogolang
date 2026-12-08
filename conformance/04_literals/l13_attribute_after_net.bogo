@@ -1,0 +1,11 @@
+# rule: 4.1.2
+# says: a dot followed by a letter after the prefix ends the literal
+# expect: output
+# | 24
+edition 2027
+
+
+class L13AttributeAfterNet:
+    @staticmethod
+    def main(args: list[str]) -> None:
+        print(192.0.2.0/24.prefix)

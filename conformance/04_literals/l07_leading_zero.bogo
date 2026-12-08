@@ -1,0 +1,10 @@
+# rule: 4.1.1
+# says: a number of an address has no leading zero: 192.0.2.01 is an error at the literal
+# expect: error 10 "Leading zeros"
+edition 2027
+
+
+class L07LeadingZero:
+    @staticmethod
+    def main(args: list[str]) -> None:
+        print(192.0.2.01 == 192.0.2.1)

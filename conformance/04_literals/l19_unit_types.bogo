@@ -1,0 +1,27 @@
+# rule: 4.2.2
+# says: each unit gives the type of the table
+# expect: output
+# | True True True True
+# | True True True True True
+# | True True True True
+# | True True True True
+# | True True
+# | True True True True
+# | True
+# | True True True True True True True
+# | True True True
+edition 2027
+
+
+class L19UnitTypes:
+    @staticmethod
+    def main(args: list[str]) -> None:
+        print(isinstance(1bps, Rate), isinstance(1kbps, Rate), isinstance(1Mbps, Rate), isinstance(1Gbps, Rate))
+        print(isinstance(1ms, Duration), isinstance(1s, Duration), isinstance(1min, Duration), isinstance(1h, Duration), isinstance(1d, Duration))
+        print(isinstance(1m, Distance), isinstance(1km, Distance), isinstance(1ft, Distance), isinstance(1mi, Distance))
+        print(isinstance(1dBm, Power), isinstance(1dBW, Power), isinstance(1mW, Power), isinstance(1W, Power))
+        print(isinstance(1dB, Gain), isinstance(1dBi, Gain))
+        print(isinstance(1Hz, Frequency), isinstance(1kHz, Frequency), isinstance(1MHz, Frequency), isinstance(1GHz, Frequency))
+        print(isinstance(1nm, Wavelength))
+        print(isinstance(1B, Size), isinstance(1kB, Size), isinstance(1MB, Size), isinstance(1GB, Size), isinstance(1KiB, Size), isinstance(1MiB, Size), isinstance(1GiB, Size))
+        print(isinstance(1pct, Percent), isinstance(1erl, Traffic), isinstance(1pps, PacketRate))

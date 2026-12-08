@@ -1,0 +1,13 @@
+# rule: 6.5
+# says: for a container only the container is tested, not what it holds
+# expect: output
+# | ['a']
+edition 2027
+import json
+
+
+class T20ContainerOutside:
+    @staticmethod
+    def main(args: list[str]) -> None:
+        xs: list[int] = json.loads('["a"]')
+        print(xs)

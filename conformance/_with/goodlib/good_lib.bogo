@@ -1,0 +1,7 @@
+edition 2027
+
+
+class GoodLib:
+    @staticmethod
+    def triple(n: int) -> int:
+        return n * 3

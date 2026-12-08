@@ -1,0 +1,11 @@
+# rule: 4.1
+# says: an address with a zero host part and a prefix is a Net, not an IfAddr
+# expect: error 10
+edition 2027
+
+
+class L03ZeroHostNotIfaddr:
+    @staticmethod
+    def main(args: list[str]) -> None:
+        gw: IfAddr = 192.0.2.0/24
+        print(gw)

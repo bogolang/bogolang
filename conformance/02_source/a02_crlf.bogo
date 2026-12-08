@@ -1,0 +1,11 @@
+# rule: 2.1
+# says: lines may end with a carriage return and a line feed
+# expect: output
+# | crlf ok
+edition 2027
+
+
+class A02Crlf:
+    @staticmethod
+    def main(args: list[str]) -> None:
+        print("crlf ok")

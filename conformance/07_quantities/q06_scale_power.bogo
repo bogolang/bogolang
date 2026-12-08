@@ -1,0 +1,11 @@
+# rule: 7.2
+# says: a Power is not scaled by a number: decibels do not scale so
+# expect: error 10 "cannot use * between Power and int"
+edition 2027
+
+
+class Q06ScalePower:
+    @staticmethod
+    def main(args: list[str]) -> None:
+        p = -10dBm * 2
+        print(p)

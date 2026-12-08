@@ -1,0 +1,4 @@
+name,ip,platform,role,site,trunk
+core-sw1,192.0.2.11,iosxe,core,north,GigabitEthernet1/0/2
+edge-rt2,192.0.2.12,iosxe,router,north,
+access-sw3,198.51.100.23,ios,access,south,GigabitEthernet1/0/25

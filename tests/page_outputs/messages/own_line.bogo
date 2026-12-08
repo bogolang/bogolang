@@ -1,0 +1,9 @@
+edition 2027
+
+
+class OwnLine:
+    """language-reference.md 8.0.5: a statement of section 8 keeps its line to itself."""
+
+    @staticmethod
+    def main(args: list[str]) -> None:
+        retry 2: print(args)

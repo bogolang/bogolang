@@ -1,0 +1,11 @@
+# rule: 7.2
+# says: Rate + Duration is an error
+# expect: error 10
+edition 2027
+
+
+class Q16RatePlusDuration:
+    @staticmethod
+    def main(args: list[str]) -> None:
+        x = 20Mbps + 5s
+        print(x)

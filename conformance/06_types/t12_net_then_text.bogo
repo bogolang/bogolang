@@ -1,0 +1,12 @@
+# rule: 6.3
+# says: a Net variable cannot take a text later
+# expect: error 11
+edition 2027
+
+
+class T12NetThenText:
+    @staticmethod
+    def main(args: list[str]) -> None:
+        net = 192.0.2.0/24
+        net = "x"
+        print(net)

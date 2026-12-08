@@ -1,0 +1,11 @@
+# rule: 10.3, 3.4
+# says: a warning does not stop the run
+# expect: warning 1
+# expect: output
+# | ran
+
+
+class C03WarningRuns:
+    @staticmethod
+    def main(args: list[str]) -> None:
+        print("ran")

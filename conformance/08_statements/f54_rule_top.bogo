@@ -1,0 +1,12 @@
+# rule: 8.9.3, 5.1.2
+# says: a rule at the top of the file is an error
+# expect: error 5 "code must be inside a class"
+edition 2027
+rule "ntp" for d:
+    config.has("ntp server")
+
+
+class F54RuleTop:
+    @staticmethod
+    def main(args: list[str]) -> None:
+        print("x")

@@ -1,0 +1,15 @@
+# rule: 9.3
+# says: a file with its own class Net cannot write a Net literal
+# expect: error 10
+edition 2027
+
+
+class B04OwnNetLiteral:
+    @staticmethod
+    def main(args: list[str]) -> None:
+        n = 192.0.2.0/24
+        print(n)
+
+
+class Net:
+    size: int = 1

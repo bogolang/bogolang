@@ -1,0 +1,18 @@
+# rule: 8.4.1
+# says: every waits until the period has passed since the start of a run
+# expect: output
+# | True
+edition 2027
+import time
+
+
+class F22EveryWaits:
+    @staticmethod
+    def main(args: list[str]) -> None:
+        start = time.monotonic()
+        n = 0
+        every 50ms:
+            n += 1
+            if n == 3:
+                break
+        print(time.monotonic() - start >= 0.09)

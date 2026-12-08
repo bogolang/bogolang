@@ -1,0 +1,11 @@
+# rule: 4.2.4, 4.2.5
+# says: the sign belongs to the literal, and -1mW is not a Power
+# expect: error 10
+edition 2027
+
+
+class L40NegativeMw:
+    @staticmethod
+    def main(args: list[str]) -> None:
+        p = -1mW
+        print(p)

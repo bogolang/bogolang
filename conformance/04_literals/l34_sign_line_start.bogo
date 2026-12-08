@@ -1,0 +1,12 @@
+# rule: 4.2.4
+# says: a minus after = is a sign: -18.5dBm is a Power
+# expect: output
+# | True True
+edition 2027
+
+
+class L34SignLineStart:
+    @staticmethod
+    def main(args: list[str]) -> None:
+        p = -18.5dBm
+        print(isinstance(p, Power), p < -18dBm)

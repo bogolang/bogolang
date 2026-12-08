@@ -1,0 +1,17 @@
+edition 2027
+
+
+class Alerts:
+    """watch-listen.md: where alert when and an on block may stand."""
+
+    @staticmethod
+    def main(args: list[str]) -> None:
+        hosts: list[IP] = [192.0.2.10, 198.51.100.20]
+        r: PingResult = ping(192.0.2.10)
+        alert when r.loss > 5pct for 3min:
+            print("alert")
+        every 1min:
+            for h in hosts:
+                s: PingResult = ping(h)
+                alert when s.loss > 5pct for 3min:
+                    print(h)

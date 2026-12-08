@@ -1,0 +1,202 @@
+Nov 18 07:36:33   sshd[89845]: Disconnected from user root 192.0.2.4 port 39718
+Nov 18 07:36:33   inetd[20194]: /usr/sbin/sshd[89845]: exited, status 255
+Nov 18 07:37:59   rpd[20466]: JTASK_IO_CONNECT_FAILED: unix:/var/run/japi_rmopd_ac./var/run/japi_rmopd: Connecting to /var/run/japi_rmopd failed: No such file or directory
+Nov 18 07:40:14   rpd[20466]: JTASK_IO_CONNECT_FAILED: unix:/var/run/japi_rmopd_ac./var/run/japi_rmopd: Connecting to /var/run/japi_rmopd failed: No such file or directory
+Nov 18 07:42:28   rpd[20466]: JTASK_IO_CONNECT_FAILED: unix:/var/run/japi_rmopd_ac./var/run/japi_rmopd: Connecting to /var/run/japi_rmopd failed: No such file or directory
+Nov 18 07:43:44   sshd[90363]: Accepted publickey for root from 192.0.2.4 port 32820 ssh2: RSA SHA256:exampleFingerprint
+Nov 18 07:43:44   mgd[90368]: UI_DBASE_LOGIN_EVENT: User 'root' entering configuration mode
+Nov 18 07:43:45   mgd[90368]: UI_COMMIT: User 'root' requested 'commit' operation (comment: password of user bogo)
+Nov 18 07:43:45   ffp: "dynamic-profiles": No change to profiles
+Nov 18 07:43:46   mgd[90368]: UI_COMMIT_CONFIRMED_REMINDER: 'commit confirmed' must be confirmed within 5 minutes
+Nov 18 07:43:46   mgd[90368]: UI_CONFIGURATION_REVISION_UPDATED: New database revision 're0-1794987825-7' and old database revision 're0-1794932340-6'
+Nov 18 07:43:46   mgd[90368]: UI_COMMIT_COMPLETED:  : commit complete
+Nov 18 07:43:46   mgd[90368]: UI_DBASE_LOGOUT_EVENT: User 'root' exiting configuration mode
+Nov 18 07:43:46   sshd[90363]: Received disconnect from 192.0.2.4 port 32820:11: disconnected by user
+Nov 18 07:43:46   sshd[90363]: Disconnected from user root 192.0.2.4 port 32820
+Nov 18 07:43:46   inetd[20194]: /usr/sbin/sshd[90363]: exited, status 255
+Nov 18 07:43:46   sshd[90993]: Accepted password for bogo from 198.51.100.50 port 63726 ssh2
+Nov 18 07:43:47   inetd[20194]: /usr/sbin/sshd[90993]: exited, status 255
+Nov 18 07:43:47   sshd[91248]: Accepted publickey for root from 192.0.2.4 port 32826 ssh2: RSA SHA256:exampleFingerprint
+Nov 18 07:43:47   mgd[91288]: UI_DBASE_LOGIN_EVENT: User 'root' entering configuration mode
+Nov 18 07:43:47   mgd[91288]: UI_COMMIT: User 'root' requested 'commit' operation (comment: none)
+Nov 18 07:43:48   ffp: "dynamic-profiles": No change to profiles
+Nov 18 07:43:48   mgd[91288]: UI_CONFIGURATION_REVISION_UPDATED: New database revision 're0-1794987827-8' and old database revision 're0-1794987825-7'
+Nov 18 07:43:48   mgd[91288]: UI_COMMIT_COMPLETED:  : commit complete
+Nov 18 07:43:48   mgd[91288]: UI_DBASE_LOGOUT_EVENT: User 'root' exiting configuration mode
+Nov 18 07:43:48   sshd[91248]: Received disconnect from 192.0.2.4 port 32826:11: disconnected by user
+Nov 18 07:43:48   sshd[91248]: Disconnected from user root 192.0.2.4 port 32826
+Nov 18 07:43:48   inetd[20194]: /usr/sbin/sshd[91248]: exited, status 255
+Nov 18 07:44:14   sshd[91800]: Accepted password for bogo from 198.51.100.50 port 63745 ssh2
+Nov 18 07:44:18   sshd[92224]: Accepted password for bogo from 198.51.100.50 port 63746 ssh2
+Nov 18 07:44:18   inetd[20194]: /usr/sbin/sshd[92224]: exited, status 255
+Nov 18 07:44:35   rpd[20466]: JTASK_IO_CONNECT_FAILED: unix:/var/run/japi_rmopd_ac./var/run/japi_rmopd: Connecting to /var/run/japi_rmopd failed: No such file or directory
+Nov 18 07:46:20   rpd[20466]: JTASK_IO_CONNECT_FAILED: unix:/var/run/japi_rmopd_ac./var/run/japi_rmopd: Connecting to /var/run/japi_rmopd failed: No such file or directory
+Nov 18 07:48:42   rpd[20466]: JTASK_IO_CONNECT_FAILED: unix:/var/run/japi_rmopd_ac./var/run/japi_rmopd: Connecting to /var/run/japi_rmopd failed: No such file or directory
+Nov 18 07:50:36   rpd[20466]: JTASK_IO_CONNECT_FAILED: unix:/var/run/japi_rmopd_ac./var/run/japi_rmopd: Connecting to /var/run/japi_rmopd failed: No such file or directory
+Nov 18 07:54:45   last message repeated 2 times
+Nov 18 07:56:19   sshd[93084]: Accepted publickey for root from 192.0.2.4 port 57146 ssh2: RSA SHA256:exampleFingerprint
+Nov 18 07:56:19   mgd[93089]: UI_DBASE_LOGIN_EVENT: User 'root' entering configuration mode
+Nov 18 07:56:20   mgd[93089]: UI_COMMIT: User 'root' requested 'commit' operation (comment: bogo may read secrets and logs)
+Nov 18 07:56:21   ffp: "dynamic-profiles": No change to profiles
+Nov 18 07:56:21   mgd[93089]: UI_COMMIT_CONFIRMED_REMINDER: 'commit confirmed' must be confirmed within 5 minutes
+Nov 18 07:56:21   mgd[93089]: UI_CONFIGURATION_REVISION_UPDATED: New database revision 're0-1794988580-9' and old database revision 're0-1794987827-8'
+Nov 18 07:56:21   mgd[93089]: UI_COMMIT_COMPLETED:  : commit complete
+Nov 18 07:56:21   mgd[93089]: UI_DBASE_LOGOUT_EVENT: User 'root' exiting configuration mode
+Nov 18 07:56:21   sshd[93084]: Received disconnect from 192.0.2.4 port 57146:11: disconnected by user
+Nov 18 07:56:21   sshd[93084]: Disconnected from user root 192.0.2.4 port 57146
+Nov 18 07:56:21   inetd[20194]: /usr/sbin/sshd[93084]: exited, status 255
+Nov 18 07:56:26   sshd[93941]: Accepted password for bogo from 198.51.100.50 port 58317 ssh2
+Nov 18 07:56:27   inetd[20194]: /usr/sbin/sshd[93941]: exited, status 255
+Nov 18 07:56:27   sshd[93946]: Accepted password for bogo from 198.51.100.50 port 58318 ssh2
+Nov 18 07:56:41   sshd[93979]: Accepted password for bogo from 198.51.100.50 port 62388 ssh2
+Nov 18 07:56:50   rpd[20466]: JTASK_IO_CONNECT_FAILED: unix:/var/run/japi_rmopd_ac./var/run/japi_rmopd: Connecting to /var/run/japi_rmopd failed: No such file or directory
+Nov 18 07:57:07   sshd[94026]: Accepted publickey for root from 192.0.2.4 port 53156 ssh2: RSA SHA256:exampleFingerprint
+Nov 18 07:57:07   mgd[94031]: UI_DBASE_LOGIN_EVENT: User 'root' entering configuration mode
+Nov 18 07:57:07   mgd[94031]: UI_COMMIT: User 'root' requested 'commit' operation (comment: bogo may read secrets and logs)
+Nov 18 07:57:08   ffp: "dynamic-profiles": No change to profiles
+Nov 18 07:57:09   mgd[94031]: UI_COMMIT_CONFIRMED_REMINDER: 'commit confirmed' must be confirmed within 5 minutes
+Nov 18 07:57:09   mgd[94031]: UI_CONFIGURATION_REVISION_UPDATED: New database revision 're0-1794988627-10' and old database revision 're0-1794988580-9'
+Nov 18 07:57:09   mgd[94031]: UI_COMMIT_COMPLETED:  : commit complete
+Nov 18 07:57:09   mgd[94031]: UI_DBASE_LOGOUT_EVENT: User 'root' exiting configuration mode
+Nov 18 07:57:09   sshd[94026]: Received disconnect from 192.0.2.4 port 53156:11: disconnected by user
+Nov 18 07:57:09   sshd[94026]: Disconnected from user root 192.0.2.4 port 53156
+Nov 18 07:57:09   inetd[20194]: /usr/sbin/sshd[94026]: exited, status 255
+Nov 18 07:57:15   sshd[94884]: Accepted password for bogo from 198.51.100.50 port 63432 ssh2
+Nov 18 07:57:16   inetd[20194]: /usr/sbin/sshd[94884]: exited, status 255
+Nov 18 07:57:31   sshd[94902]: Accepted publickey for root from 192.0.2.4 port 59632 ssh2: RSA SHA256:exampleFingerprint
+Nov 18 07:57:32   mgd[94907]: UI_DBASE_LOGIN_EVENT: User 'root' entering configuration mode
+Nov 18 07:57:32   mgd[94907]: UI_COMMIT: User 'root' requested 'commit' operation (comment: none)
+Nov 18 07:57:32   ffp: "dynamic-profiles": No change to profiles
+Nov 18 07:57:32   mgd[94907]: UI_CONFIGURATION_REVISION_UPDATED: New database revision 're0-1794988652-11' and old database revision 're0-1794988627-10'
+Nov 18 07:57:32   mgd[94907]: UI_COMMIT_COMPLETED:  : commit complete
+Nov 18 07:57:32   mgd[94907]: UI_DBASE_LOGOUT_EVENT: User 'root' exiting configuration mode
+Nov 18 07:57:33   sshd[94902]: Received disconnect from 192.0.2.4 port 59632:11: disconnected by user
+Nov 18 07:57:33   sshd[94902]: Disconnected from user root 192.0.2.4 port 59632
+Nov 18 07:57:33   inetd[20194]: /usr/sbin/sshd[94902]: exited, status 255
+Nov 18 07:57:35   sshd[95243]: Accepted publickey for root from 192.0.2.4 port 59642 ssh2: RSA SHA256:exampleFingerprint
+Nov 18 07:57:35   sshd[95243]: Received disconnect from 192.0.2.4 port 59642:11: disconnected by user
+Nov 18 07:57:35   sshd[95243]: Disconnected from user root 192.0.2.4 port 59642
+Nov 18 07:57:35   inetd[20194]: /usr/sbin/sshd[95243]: exited, status 255
+Nov 18 07:57:50   sshd[95278]: Accepted password for bogo from 198.51.100.50 port 61727 ssh2
+Nov 18 07:57:51   sshd[95284]: Accepted password for bogo from 198.51.100.50 port 61730 ssh2
+Nov 18 07:58:32   rpd[20466]: JTASK_IO_CONNECT_FAILED: unix:/var/run/japi_rmopd_ac./var/run/japi_rmopd: Connecting to /var/run/japi_rmopd failed: No such file or directory
+Nov 18 08:00:48   rpd[20466]: JTASK_IO_CONNECT_FAILED: unix:/var/run/japi_rmopd_ac./var/run/japi_rmopd: Connecting to /var/run/japi_rmopd failed: No such file or directory
+Nov 18 08:02:35   rpd[20466]: JTASK_IO_CONNECT_FAILED: unix:/var/run/japi_rmopd_ac./var/run/japi_rmopd: Connecting to /var/run/japi_rmopd failed: No such file or directory
+Nov 18 08:03:21   sshd[93981]: Timeout, client not responding from user bogo 198.51.100.50 port 62388
+Nov 18 08:03:21   inetd[20194]: /usr/sbin/sshd[93979]: exited, status 255
+Nov 18 08:04:53   rpd[20466]: JTASK_IO_CONNECT_FAILED: unix:/var/run/japi_rmopd_ac./var/run/japi_rmopd: Connecting to /var/run/japi_rmopd failed: No such file or directory
+Nov 18 08:07:06   rpd[20466]: JTASK_IO_CONNECT_FAILED: unix:/var/run/japi_rmopd_ac./var/run/japi_rmopd: Connecting to /var/run/japi_rmopd failed: No such file or directory
+Nov 18 08:09:18   rpd[20466]: JTASK_IO_CONNECT_FAILED: unix:/var/run/japi_rmopd_ac./var/run/japi_rmopd: Connecting to /var/run/japi_rmopd failed: No such file or directory
+Nov 18 08:11:14   rpd[20466]: JTASK_IO_CONNECT_FAILED: unix:/var/run/japi_rmopd_ac./var/run/japi_rmopd: Connecting to /var/run/japi_rmopd failed: No such file or directory
+Nov 18 08:12:43   jdhcpd[21261]: LIBJNX_SEND_NOTIFY_ROTATE: trace_rotate: rotating /var/log/dhcp_logfile
+Nov 18 08:13:01   rpd[20466]: JTASK_IO_CONNECT_FAILED: unix:/var/run/japi_rmopd_ac./var/run/japi_rmopd: Connecting to /var/run/japi_rmopd failed: No such file or directory
+Nov 18 08:15:02   rpd[20466]: JTASK_IO_CONNECT_FAILED: unix:/var/run/japi_rmopd_ac./var/run/japi_rmopd: Connecting to /var/run/japi_rmopd failed: No such file or directory
+Nov 18 08:17:22   rpd[20466]: JTASK_IO_CONNECT_FAILED: unix:/var/run/japi_rmopd_ac./var/run/japi_rmopd: Connecting to /var/run/japi_rmopd failed: No such file or directory
+Nov 18 08:19:14   rpd[20466]: JTASK_IO_CONNECT_FAILED: unix:/var/run/japi_rmopd_ac./var/run/japi_rmopd: Connecting to /var/run/japi_rmopd failed: No such file or directory
+Nov 18 08:22:48   last message repeated 2 times
+Nov 18 08:23:13   sshd[97085]: Accepted publickey for root from 192.0.2.4 port 56840 ssh2: RSA SHA256:exampleFingerprint
+Nov 18 08:23:13   mgd[97090]: UI_DBASE_LOGIN_EVENT: User 'root' entering configuration mode
+Nov 18 08:23:15   chassisd[97123]: JAM:PL: Reg Attribs done for cd8
+Nov 18 08:23:15   chassisd[97123]: JAM:PL: vectors_set done for cd8
+Nov 18 08:23:15   chassisd[97123]: JAM:PL: ds_prepare done for cd8
+Nov 18 08:23:17   mgd[97090]: UI_LOAD_EVENT: User 'root' is performing a 'rollback'
+Nov 18 08:23:17   mgd[97090]: UI_DBASE_LOGOUT_EVENT: User 'root' exiting configuration mode
+Nov 18 08:23:17   sshd[97085]: Received disconnect from 192.0.2.4 port 56840:11: disconnected by user
+Nov 18 08:23:17   sshd[97085]: Disconnected from user root 192.0.2.4 port 56840
+Nov 18 08:23:17   inetd[20194]: /usr/sbin/sshd[97085]: exited, status 255
+Nov 18 08:23:25   sshd[97164]: Accepted publickey for root from 192.0.2.4 port 39492 ssh2: RSA SHA256:exampleFingerprint
+Nov 18 08:23:25   mgd[97169]: UI_DBASE_LOGIN_EVENT: User 'root' entering configuration mode
+Nov 18 08:23:27   chassisd[97187]: JAM:PL: Reg Attribs done for cd8
+Nov 18 08:23:27   chassisd[97187]: JAM:PL: vectors_set done for cd8
+Nov 18 08:23:27   chassisd[97187]: JAM:PL: ds_prepare done for cd8
+Nov 18 08:23:29   mgd[97169]: UI_COMMIT: User 'root' requested 'commit' operation (comment: test configuration)
+Nov 18 08:23:30   chassisd[97237]: JAM:PL: Reg Attribs done for cd8
+Nov 18 08:23:30   chassisd[97237]: JAM:PL: vectors_set done for cd8
+Nov 18 08:23:30   chassisd[97237]: JAM:PL: ds_prepare done for cd8
+Nov 18 08:23:31   ffp: "dynamic-profiles": No change to profiles
+Nov 18 08:23:32   mgd[97169]: UI_COMMIT_CONFIRMED_REMINDER: 'commit confirmed' must be confirmed within 5 minutes
+Nov 18 08:23:32   jlaunchd[20174]: Now parsing file: /etc/jlaunchd.conf
+Nov 18 08:23:32   jlaunchd[20174]: Now parsing file: /etc/jlaunchd-platform.inc
+Nov 18 08:23:32   jlaunchd[20174]: Now parsing file: /etc/mtx-vc-init-symlink.conf
+Nov 18 08:23:32   jlaunchd[20174]: Done parsing file: /etc/mtx-vc-init-symlink.conf
+Nov 18 08:23:32   jlaunchd[20174]: Now parsing file: /etc/jlaunchd-platform.inc
+Nov 18 08:23:32   jlaunchd[20174]: Now parsing file: /etc/agg-dev-init.conf
+Nov 18 08:23:32   jlaunchd[20174]: Done parsing file: /etc/agg-dev-init.conf
+Nov 18 08:23:32   jlaunchd[20174]: Now parsing file: /etc/jlaunchd-platform.inc
+Nov 18 08:23:32   jlaunchd[20174]: Done parsing file: /etc/jlaunchd-platform.inc
+Nov 18 08:23:32   jlaunchd[20174]: Now parsing file: /etc/jlaunchd.conf
+Nov 18 08:23:32   jlaunchd[20174]: Now parsing file: /var/etc/jlaunchd-personality.inc
+Nov 18 08:23:32   jlaunchd[20174]: Done parsing file: /var/etc/jlaunchd-personality.inc
+Nov 18 08:23:32   jlaunchd[20174]: Now parsing file: /etc/jlaunchd.conf
+Nov 18 08:23:32   jlaunchd[20174]: Now parsing file: /var/etc/jlaunchd.inc
+Nov 18 08:23:32   jlaunchd[20174]: Done parsing file: /var/etc/jlaunchd.inc
+Nov 18 08:23:32   jlaunchd[20174]: Now parsing file: /etc/jlaunchd.conf
+Nov 18 08:23:32   jlaunchd[20174]: Search directory: /etc/jlaunchd-last.d
+Nov 18 08:23:32   jlaunchd[20174]: Registered PID 97862(disk-monitoring): exec_command
+Nov 18 08:23:32   jlaunchd[20174]: Registered PID 97863((null)): exec_command
+Nov 18 08:23:32   jlaunchd[20174]: Alarm clear command: /usr/sbin/cli (PID 97863) started
+Nov 18 08:23:32   jlaunchd[20174]: disk-monitoring (PID 97862) started
+Nov 18 08:23:32   jlaunchd[20174]: Registered PID 97862(disk-monitoring): new process
+Nov 18 08:23:32   jlaunchd[20174]: Registered PID 97865(commit-batch): exec_command
+Nov 18 08:23:32   jlaunchd[20174]: commit-batch (PID 97865) started
+Nov 18 08:23:32   jlaunchd[20174]: Registered PID 97865(commit-batch): new process
+Nov 18 08:23:32   jlaunchd[20174]: Done parsing file: /etc/jlaunchd.conf
+Nov 18 08:23:32   jlaunchd[20174]: commit-batch (PID 97865) exited with status=0 Normal Exit
+Nov 18 08:23:32   rpd[20466]: L2VPN acquiring mastership for primary
+Nov 18 08:23:32   rpd[20466]: RPD_COMMIT_SYNC_STATUS: RPD commit sync completed on MASTER
+Nov 18 08:23:32   rpd[20466]: L2CKT acquiring mastership for primary
+Nov 18 08:23:32   rpd[20466]: RPD_COMMIT_JOBS_STATUS: RPD commit jobs started on MASTER
+Nov 18 08:23:32   rpd[20466]: RPD_RT_HWM_NOTICE: New RIB highwatermark for unique destinations: 15 [2026-11-18 08:23:32]
+Nov 18 08:23:32   rpd[20466]: RPD_RT_HWM_NOTICE: New RIB highwatermark for routes: 16 [2026-11-18 08:23:32]
+Nov 18 08:23:32   rpd[20466]: RPD_COMMIT_JOBS_STATUS:  RPD commit jobs completed on MASTER
+Nov 18 08:23:32   rpd[20466]: RPD_COMMIT_JOBS_STATUS:  RPD commit jobs completed on MASTER
+Nov 18 08:23:32   alarmd: ALARMD_CLEAR_ALERT: Alarm cleared: RE_DAEMON id=31, color=YELLOW, class=CHASSIS, reason="disk-monitoring process is thrashing, not restarted"
+Nov 18 08:23:32   rpd[20466]: RPD_COMMIT_JOBS_STATUS:  RPD commit jobs completed on MASTER
+Nov 18 08:23:32   rpd[20466]: RPD_RT_HWM_NOTICE: New FIB highwatermark for routes: 3 [2026-11-18 08:23:32]
+Nov 18 08:23:32   mib2d[20193]: SNMP_TRAP_LINK_DOWN: ifIndex 531, ifAdminStatus down(2), ifOperStatus down(2), ifName ge-0/0/0.16386
+Nov 18 08:23:32   mib2d[20193]: SNMP_TRAP_LINK_DOWN: ifIndex 532, ifAdminStatus down(2), ifOperStatus down(2), ifName ge-0/0/1.16386
+Nov 18 08:23:32   smartd[97862]: In the system's table of devices NO devices found to scan
+Nov 18 08:23:32   jlaunchd[20174]: disk-monitoring (PID 97862) exited with status=17
+Nov 18 08:23:32   jlaunchd[20174]: Registered PID 97868(disk-monitoring): exec_command
+Nov 18 08:23:32   jlaunchd[20174]: disk-monitoring (PID 97868) started
+Nov 18 08:23:32   jlaunchd[20174]: Registered PID 97868(disk-monitoring): new process
+Nov 18 08:23:32  lab-sw1 kernel: %KERN-3: pointchange for TLV type 00000020 not supported on IFD fxp0
+Nov 18 08:23:32  lab-sw1 mgd[97169]: %INTERACT-4-UI_CONFIGURATION_REVISION_UPDATED: New database revision 're0-1794990209-12' and old database revision 're0-1794988652-11'
+Nov 18 08:23:32  lab-sw1 mgd[97169]: %INTERACT-4-UI_COMMIT_COMPLETED:  : commit complete
+Nov 18 08:23:32  lab-sw1 mgd[97169]: %INTERACT-5-UI_DBASE_LOGOUT_EVENT: User 'root' exiting configuration mode
+Nov 18 08:23:32  lab-sw1 sshd[97164]: %AUTH-6: Received disconnect from 192.0.2.4 port 39492:11: disconnected by user
+Nov 18 08:23:32  lab-sw1 sshd[97164]: %AUTH-6: Disconnected from user root 192.0.2.4 port 39492
+Nov 18 08:23:32  lab-sw1 inetd[20194]: %DAEMON-4: /usr/sbin/sshd[97164]: exited, status 255
+Nov 18 08:23:37  lab-sw1 sshd[98127]: %AUTH-6: Accepted password for bogo from 198.51.100.50 port 64239 ssh2
+Nov 18 08:23:37  lab-sw1 smartd[97868]: %DAEMON-2: In the system's table of devices NO devices found to scan
+Nov 18 08:23:37  lab-sw1 jlaunchd[20174]: %AUTH-6: disk-monitoring (PID 97868) exited with status=17
+Nov 18 08:23:37  lab-sw1 jlaunchd[20174]: %AUTH-6: Registered PID 98133(disk-monitoring): exec_command
+Nov 18 08:23:37  lab-sw1 jlaunchd[20174]: %AUTH-6: disk-monitoring (PID 98133) started
+Nov 18 08:23:37  lab-sw1 jlaunchd[20174]: %AUTH-6: Registered PID 98133(disk-monitoring): new process
+Nov 18 08:23:42  lab-sw1 jlaunchd[20174]: %AUTH-6: disk-monitoring (PID 98133) exited with status=17
+Nov 18 08:23:42  lab-sw1 jlaunchd[20174]: %AUTH-6: Registered PID 98330(disk-monitoring): exec_command
+Nov 18 08:23:42  lab-sw1 jlaunchd[20174]: %AUTH-6: disk-monitoring (PID 98330) started
+Nov 18 08:23:42  lab-sw1 jlaunchd[20174]: %AUTH-6: Registered PID 98330(disk-monitoring): new process
+Nov 18 08:23:46  lab-sw1 sshd[98331]: %AUTH-6: Accepted publickey for root from 192.0.2.4 port 55744 ssh2: RSA SHA256:exampleFingerprint
+Nov 18 08:23:46  lab-sw1 mgd[98336]: %INTERACT-5-UI_DBASE_LOGIN_EVENT: User 'root' entering configuration mode
+Nov 18 08:23:46  lab-sw1 mgd[98336]: %INTERACT-5-UI_COMMIT: User 'root' requested 'commit' operation (comment: none)
+Nov 18 08:23:47  lab-sw1 ffp: %USER-4: "dynamic-profiles": No change to profiles
+Nov 18 08:23:47  lab-sw1 mgd[98336]: %INTERACT-4-UI_CONFIGURATION_REVISION_UPDATED: New database revision 're0-1794990226-13' and old database revision 're0-1794990209-12'
+Nov 18 08:23:47  lab-sw1 mgd[98336]: %INTERACT-4-UI_COMMIT_COMPLETED:  : commit complete
+Nov 18 08:23:47  lab-sw1 mgd[98336]: %INTERACT-5-UI_DBASE_LOGOUT_EVENT: User 'root' exiting configuration mode
+Nov 18 08:23:47  lab-sw1 smartd[98330]: %DAEMON-2: In the system's table of devices NO devices found to scan
+Nov 18 08:23:47  lab-sw1 jlaunchd[20174]: %AUTH-6: disk-monitoring (PID 98330) exited with status=17
+Nov 18 08:23:47  lab-sw1 jlaunchd[20174]: %AUTH-1: disk-monitoring is thrashing, not restarted
+Nov 18 08:23:47  lab-sw1 jlaunchd[20174]: %AUTH-6: Registered PID 98453((null)): exec_command
+Nov 18 08:23:47  lab-sw1 jlaunchd[20174]: %AUTH-6: Alarm set command: /usr/sbin/cli (PID 98453) started
+Nov 18 08:23:47  lab-sw1 alarmd: %USER-5-ALARMD_SET_ALERT: Alarm set: RE_DAEMON id=31, color=YELLOW, class=CHASSIS, reason="disk-monitoring process is thrashing, not restarted"
+Nov 18 08:23:47  lab-sw1 sshd[98331]: %AUTH-6: Received disconnect from 192.0.2.4 port 55744:11: disconnected by user
+Nov 18 08:23:47  lab-sw1 sshd[98331]: %AUTH-6: Disconnected from user root 192.0.2.4 port 55744
+Nov 18 08:23:47  lab-sw1 inetd[20194]: %DAEMON-4: /usr/sbin/sshd[98331]: exited, status 255
+Nov 18 08:23:53  lab-sw1 sshd[98700]: %AUTH-6: Accepted password for bogo from 198.51.100.50 port 64247 ssh2
+Nov 18 08:24:02  lab-sw1 rpd[20466]: %DAEMON-5-RPD_RT_HWM_NOTICE: New RIB highwatermark for unique destinations: 18 [2026-11-18 08:23:32]
+Nov 18 08:24:02  lab-sw1 rpd[20466]: %DAEMON-5-RPD_RT_HWM_NOTICE: New RIB highwatermark for routes: 19 [2026-11-18 08:23:32]
+Nov 18 08:24:02  lab-sw1 rpd[20466]: %DAEMON-5-RPD_RT_HWM_NOTICE: New FIB highwatermark for routes: 5 [2026-11-18 08:23:32]
+---(more 100%)---
+                                        
+Nov 18 08:24:20  lab-sw1 sshd[99126]: %AUTH-6: Accepted password for bogo from 198.51.100.50 port 64269 ssh2

@@ -1,0 +1,10 @@
+{
+  "name": "Bogolang literals inside brackets",
+  "scopeName": "bogo.injection",
+  "comment": "Also inside the braces of an f-string, whose text and format part keep the colours of Python, and the word where of a comprehension (DESIGN.md 87.8).",
+  "injectionSelector": "L:source.bogo -string -comment",
+  "patterns": [
+    { "include": "source.bogo#literals" },
+    { "include": "source.bogo#word-where-any" }
+  ]
+}

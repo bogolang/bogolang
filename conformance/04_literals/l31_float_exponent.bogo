@@ -1,0 +1,12 @@
+# rule: 4.2.3
+# says: a number form of Python is left to Python: 2.5e3
+# expect: output
+# | 2500.0
+edition 2027
+
+
+class L31FloatExponent:
+    @staticmethod
+    def main(args: list[str]) -> None:
+        n = 2.5e3
+        print(n)

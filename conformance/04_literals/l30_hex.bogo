@@ -1,0 +1,12 @@
+# rule: 4.2.3
+# says: a number form of Python is left to Python: 0x1F
+# expect: output
+# | 31
+edition 2027
+
+
+class L30Hex:
+    @staticmethod
+    def main(args: list[str]) -> None:
+        n = 0x1F
+        print(n)

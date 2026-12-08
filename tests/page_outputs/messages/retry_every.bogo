@@ -1,0 +1,10 @@
+edition 2027
+
+
+class RetryEvery:
+    """language-reference.md 8.0.3: a header with a word and no value after it."""
+
+    @staticmethod
+    def main(args: list[str]) -> None:
+        retry 3 every:
+            print("again")

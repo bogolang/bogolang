@@ -1,0 +1,16 @@
+# rule: 5.4.2
+# says: each test runs on a new object of its class
+# expect: ok
+# expect: test ok
+edition 2027
+
+
+class TestFresh:
+    n: int = 0
+
+    def test_one(self) -> None:
+        self.n = 5
+        assert self.n == 5
+
+    def test_two(self) -> None:
+        assert self.n == 0

@@ -1,0 +1,18 @@
+# rule: 8.5.2
+# says: outside the window BogoWindowError is raised
+# run: no-dry
+# expect: raises BogoWindowError
+# expect: not prints "inside"
+edition 2027
+from datetime import UTC, datetime, timedelta
+
+
+class F27WindowOutside:
+    @staticmethod
+    def main(args: list[str]) -> None:
+        now = datetime.now(UTC)
+        start = ClockTime((now + timedelta(hours=2)).strftime("%H:%M"))
+        end = ClockTime((now + timedelta(hours=3)).strftime("%H:%M"))
+        only between start and end UTC:
+            print("inside")
+        print("after")

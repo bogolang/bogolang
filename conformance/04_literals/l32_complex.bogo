@@ -1,0 +1,12 @@
+# rule: 4.2.3
+# says: a number form of Python is left to Python: 3j
+# expect: output
+# | 3j
+edition 2027
+
+
+class L32Complex:
+    @staticmethod
+    def main(args: list[str]) -> None:
+        n = 3j
+        print(n)

@@ -1,0 +1,11 @@
+# rule: 5.4.3
+# says: a test with a network command and no saved answer fails and contacts nothing
+# expect: ok
+# expect: test fails
+edition 2027
+
+
+class TestReach:
+    def test_port(self) -> None:
+        r = tcping(127.0.0.1, 9)
+        print(r)

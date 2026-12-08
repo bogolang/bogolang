@@ -1,0 +1,11 @@
+# rule: 5.3.1
+# says: only letters and digits of the file name are compared
+# expect: output
+# | hyphen
+edition 2027
+
+
+class S24HyphenName:
+    @staticmethod
+    def main(args: list[str]) -> None:
+        print("hyphen")

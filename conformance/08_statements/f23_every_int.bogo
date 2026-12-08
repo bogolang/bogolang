@@ -1,0 +1,11 @@
+# rule: 8.0.3, 8.4.1
+# says: every takes a Duration, not an int
+# expect: error 10 "the period of every wants a Duration, got a number with no unit"
+edition 2027
+
+
+class F23EveryInt:
+    @staticmethod
+    def main(args: list[str]) -> None:
+        every 5:
+            break

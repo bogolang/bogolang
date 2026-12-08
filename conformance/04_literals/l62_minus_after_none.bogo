@@ -1,0 +1,11 @@
+# rule: 4.2.4
+# says: a minus after None is a subtraction, not a sign, so None - 3dB is refused by the type check as a subtraction
+# expect: error 11
+# expect: only
+edition 2027
+
+
+class L62MinusAfterNone:
+    @staticmethod
+    def main(args: list[str]) -> None:
+        print(None -3dB)

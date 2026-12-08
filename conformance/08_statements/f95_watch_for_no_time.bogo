@@ -1,0 +1,11 @@
+# rule: 8.0.3, 8.6.1
+# says: watch with for and nothing after it names the missing time
+# expect: error 11 "watch needs a time after for"
+# expect: only
+edition 2027
+
+
+class F95WatchForNoTime:
+    @staticmethod
+    def main(args: list[str]) -> None:
+        watch 5 every 1s for

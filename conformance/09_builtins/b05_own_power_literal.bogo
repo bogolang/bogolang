@@ -1,0 +1,15 @@
+# rule: 9.3
+# says: a file with its own class Power cannot write a Power literal
+# expect: error 10
+edition 2027
+
+
+class B05OwnPowerLiteral:
+    @staticmethod
+    def main(args: list[str]) -> None:
+        p = -3dBm
+        print(p)
+
+
+class Power:
+    size: int = 1

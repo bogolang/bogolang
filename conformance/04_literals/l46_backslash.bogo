@@ -1,0 +1,11 @@
+# rule: 4.3.1
+# says: a prefixed text holds no backslash
+# expect: error 10
+edition 2027
+
+
+class L46Backslash:
+    @staticmethod
+    def main(args: list[str]) -> None:
+        p = intf"Gi1\0/1"
+        print(p)

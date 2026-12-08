@@ -1,0 +1,17 @@
+# rule: 8.1.5
+# says: two for clauses each with its where, and where and if together, over several lines
+# expect: output
+# | [(2, 3)]
+# | [3]
+edition 2027
+
+
+class F83WhereTwiceAndIf:
+    @staticmethod
+    def main(args: list[str]) -> None:
+        nums: list[int] = [1, 2, 3, 4]
+        pairs = [(a, b) for a in nums where a > 1
+                 for b in nums where b == a + 1
+                 if b < 4]
+        print(pairs)
+        print([n for n in nums where n > 1 if n < 4 where n % 2 == 1])

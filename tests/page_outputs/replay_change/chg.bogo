@@ -1,0 +1,22 @@
+edition 2027
+
+
+class Chg:
+    """changes.md, A change under --replay: run with --replay and without --dry. The saved
+    show vlan brief has no CAMERAS, so the verify line is false and the rollback is "sent"."""
+
+    @staticmethod
+    def main(args: list[str]) -> None:
+        sw: Device = Device(name="sw1", ip=192.0.2.12, platform="iosxe")
+        try:
+            change on sw:
+                apply:
+                    vlan 30
+                     name CAMERAS
+                rollback:
+                    no vlan 30
+                verify:
+                    "CAMERAS" in show("vlan brief")
+        except ChangeError as e:
+            print(f"ChangeError: {e}")
+            print(f"rolled back: {e.rolled_back}")

@@ -1,0 +1,11 @@
+# rule: 4.3.3
+# says: an IPv6 text with wrong digits is not valid
+# expect: error 10
+edition 2027
+
+
+class L56Ipv6Bad:
+    @staticmethod
+    def main(args: list[str]) -> None:
+        a = ip"2001:db8::zz"
+        print(a)

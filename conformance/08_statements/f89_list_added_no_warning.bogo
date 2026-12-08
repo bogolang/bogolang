@@ -1,0 +1,15 @@
+# rule: 8.1.4, 8.1.2
+# says: a list from outside that the block adds to is no name given a value: no warning
+# expect: no warning
+# expect: output
+# | [10, 20]
+edition 2027
+
+
+class F89ListAddedNoWarning:
+    @staticmethod
+    def main(args: list[str]) -> None:
+        found: list[int] = []
+        for n in [1, 2] parallel 2:
+            found.append(n * 10)
+        print(sorted(found))

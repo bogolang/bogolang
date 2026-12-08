@@ -1,0 +1,9 @@
+----------------------------------------
+Device ID:sw9.example.net
+
+Interface address(es):
+    IPv4 Address: 192.0.2.9
+Platform: cisco WS-C3850-48P, Capabilities: Router Switch IGMP Filtering
+Interface: mgmt0, Port ID (outgoing port): GigabitEthernet2/3/30
+Holdtime: 150 sec
+

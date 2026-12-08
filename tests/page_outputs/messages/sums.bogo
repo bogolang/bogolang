@@ -1,0 +1,16 @@
+edition 2027
+
+
+class Sums:
+    """types-and-units.md: each wrong sum of the page, found by the type check; and == between kinds."""
+
+    @staticmethod
+    def main(args: list[str]) -> None:
+        print(20Mbps + -18.5dBm)
+        print(-10dBm + -12dBm)
+        print(20Mbps < 5s)
+        print(1550nm + 5GHz)
+        print(192.0.2.1 + 1.5)
+        print(20Mbps * 20Mbps)
+        speed: Rate = 5s
+        print(speed)

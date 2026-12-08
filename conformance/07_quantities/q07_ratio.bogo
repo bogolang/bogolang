@@ -1,0 +1,12 @@
+# rule: 7.2
+# says: X / X gives a float
+# expect: output
+# | True 4.0 True
+edition 2027
+
+
+class Q07Ratio:
+    @staticmethod
+    def main(args: list[str]) -> None:
+        r = 12.4km / 3.1km
+        print(isinstance(r, float), r, isinstance(1GB / 1MB, float))

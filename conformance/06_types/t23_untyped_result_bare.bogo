@@ -1,0 +1,14 @@
+# rule: 6.6, 6.4
+# says: a result from an Untyped object needs its own type on its line
+# with: untyped
+# expect: error 13 "this result has no type yet"
+edition 2027
+import oldlib
+
+
+class T23UntypedResultBare:
+    @staticmethod
+    def main(args: list[str]) -> None:
+        t: Untyped = oldlib.make()
+        n = t.count()
+        print(n)

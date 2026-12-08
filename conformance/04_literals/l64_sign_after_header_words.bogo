@@ -1,0 +1,23 @@
+# rule: 4.2.4, 8.2.1, 8.7.1
+# says: a minus right after a word of a header (until, when, alert) is the sign of a Power, so the program passes the check and runs
+# expect: output
+# | ready
+# | raised
+edition 2027
+
+
+class L64SignAfterHeaderWords:
+    n: int = 0
+
+    @staticmethod
+    def main(args: list[str]) -> None:
+        rx: Power = -60dBm
+        wait until -70dBm < rx timeout 1s
+        print("ready")
+        every 10ms:
+            L64SignAfterHeaderWords.n += 1
+            alert when -70dBm < rx for 20ms as a:
+                if a.raised:
+                    print("raised")
+            if L64SignAfterHeaderWords.n >= 5:
+                break

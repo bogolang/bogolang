@@ -1,0 +1,11 @@
+# rule: 7.2
+# says: a quantity times or divided by a number keeps its kind
+# expect: output
+# | True True True True True True
+edition 2027
+
+
+class Q05Scale:
+    @staticmethod
+    def main(args: list[str]) -> None:
+        print(20Mbps * 2 == 40Mbps, 2 * 20Mbps == 40Mbps, 20Mbps / 2 == 10Mbps, 1.5 * 2s == 3s, 3dB * 2 == 6dB, 10km / 4 == 2.5km)

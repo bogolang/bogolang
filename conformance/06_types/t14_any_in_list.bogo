@@ -1,0 +1,12 @@
+# rule: 6.4
+# says: Any may not be written inside another type
+# expect: error 11
+edition 2027
+from typing import Any
+
+
+class T14AnyInList:
+    @staticmethod
+    def main(args: list[str]) -> None:
+        x: list[Any] = [1]
+        print(x)

@@ -1,0 +1,12 @@
+# rule: 10.3
+# says: a bracket never closed is said in Bogolang's words at the bracket, with a hint
+# expect: error 11 "this ( is never closed"
+# expect: only
+edition 2027
+
+
+class C10BracketNeverClosed:
+    @staticmethod
+    def main(args: list[str]) -> None:
+        print((1,
+              2)

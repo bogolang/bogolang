@@ -1,0 +1,709 @@
+# DESIGN.md 87.6: the messages the pages quote inside their sentences.
+#
+# Each must stand on its page (spaces and line breaks aside), and in what the catalogue of 87.5
+# (tests/test_message_catalogue.py) expects or what this test prints: the blocks it makes again
+# and the programs below. A word in capitals that stands for a value (NAME, N, ROUTER, COMMAND,
+# WORD, FILE, FOLDER, PROFILE) and "..." match any text. A message that nothing here can print is
+# excused, with the reason.
+#
+# The programs below take the keys of blocks.toml. They are checked or run as the blocks are: a
+# run carries --replay and --dry (or, marked dry = false, --replay alone), and a program that does
+# not end by itself is only checked.
+
+# ---------------------------------------------------------------- the programs
+
+[[program]]
+page = "types-and-units.md"
+case = "messages"
+command = "check literals.bogo"
+
+[[program]]
+page = "types-and-units.md"
+case = "messages"
+command = "check sums.bogo"
+
+[[program]]
+page = "types-and-units.md"
+case = "messages"
+command = "check equal.bogo"
+
+[[program]]
+page = "vscode.md"
+case = "messages"
+command = "check --json equal.bogo"
+
+[[program]]
+page = "types-and-units.md"
+case = "messages"
+command = "check own_net.bogo"
+
+[[program]]
+page = "types-and-units.md"
+command = "shell --replay saved"
+stdin = """20Mbps + 5MB
+-(-3dBm)
+exit
+"""
+
+[[program]]
+page = "language-reference.md"
+case = "messages"
+command = "check statements.bogo"
+
+[[program]]
+page = "language-reference.md"
+case = "messages"
+command = "check retry_every.bogo"
+
+[[program]]
+page = "language-reference.md"
+case = "messages"
+command = "check own_line.bogo"
+
+[[program]]
+page = "language-reference.md"
+case = "messages"
+command = "check loops.bogo"
+
+[[program]]
+page = "language-reference.md"
+case = "messages"
+command = "check forms.bogo"
+
+[[program]]
+page = "language-reference.md"
+case = "messages"
+command = "check backslash_end.bogo"
+
+[[program]]
+page = "language-reference.md"
+case = "messages"
+command = "check zero_x.bogo"
+
+[[program]]
+page = "language-reference.md"
+case = "messages"
+command = "check kinds.bogo"
+
+[[program]]
+page = "language-reference.md"
+case = "messages"
+command = "check unit_space.bogo"
+
+[[program]]
+page = "roadmap.md"
+case = "messages"
+command = "check comprehension.bogo"
+
+[[program]]
+page = "roadmap.md"
+case = "messages"
+command = "check unclosed.bogo"
+
+[[program]]
+page = "language.md"
+case = "messages/start_none"
+command = "run --replay saved --dry link_check.bogo"
+cover = ["name"]
+
+[[program]]
+page = "language.md"
+case = "messages/start_nomain"
+command = "run --replay saved --dry link_check.bogo"
+
+[[program]]
+page = "language.md"
+case = "messages/start_wrong"
+command = "run --replay saved --dry link_check.bogo"
+
+[[program]]
+page = "language.md"
+case = "messages"
+command = "test takes_self.bogo"
+
+[[program]]
+page = "language.md"
+case = "messages"
+command = "check tests_and_types.bogo"
+
+[[program]]
+page = "watch-listen.md"
+case = "messages"
+command = "check alerts.bogo"
+
+[[program]]
+page = "watch-listen.md"
+case = "messages"
+command = "check on_in_method.bogo"
+
+[[program]]
+page = "check-an-installation.md"
+case = "messages"
+command = "run --replay saved --dry hello.bogo"
+
+[[program]]
+page = "roadmap.md"
+case = "messages"
+command = "test -k nomatch hello.bogo"
+
+[[program]]
+page = "changes.md"
+code = 'sw: Device = Device(name="core-sw1", ip=192.0.2.11, platform="iosxe")'
+code_nth = 4
+now = "2026-11-20T17:14:00+00:00"
+
+[[program]]
+page = "config-audit-templates.md"
+code = 'j: Config = load_config("edge-sw2.conf", platform="junos")'
+case = "messages"
+
+[[program]]
+page = "planning-routes-acl.md"
+code = 'j: Config = load_config("edge-sw2.conf", platform="junos")'
+case = "messages"
+
+[[program]]
+page = "planning-routes-acl.md"
+case = "messages"
+command = "run --replay saved --dry --record said.bogo"
+
+# Runs with --replay and without --dry (Bernard, 2026-11-25): what only such a run prints. A
+# replayed run sends nothing; DESIGN.md 87.15 names the guards.
+
+[[program]]
+page = "apis-platforms.md"
+program = "hook.bogo"
+case = "webhook"
+command = "run --replay saved hook.bogo"
+dry = false
+
+[[program]]
+page = "changes.md"
+code = 'sw: Device = Device(name="edge-sw2", ip=192.0.2.21, platform="junos")'
+case = "junos_change"
+command = "run --replay saved page.bogo"
+dry = false
+
+# ---------------------------------------------------------------- apis-platforms.md
+
+[[message]]
+page = "apis-platforms.md"
+text = "No token is stored under the name 'nms'. Store it first with: bogo login --api nms"
+excused = """Said when a run reads the protected store of the system. A run under --replay never reads \
+it, and a test does not touch the store."""
+
+[[message]]
+page = "apis-platforms.md"
+text = "REPLAY: webhook NAME. Nothing is sent."
+
+[[message]]
+page = "apis-platforms.md"
+text = "inventory_api: 1 device(s) have a platform word that is not known (acme_os). They are taken as ios; the word is kept in api_platform."
+
+# ---------------------------------------------------------------- changes.md
+
+[[message]]
+page = "changes.md"
+text = "THE ROLLBACK COULD NOT BE SENT"
+excused = "Needs a device that refuses the rollback. A replay takes every line it is given."
+
+[[message]]
+page = "changes.md"
+text = "DRY RUN: outside the window 22:00 to 02:00 UTC. The block is skipped."
+
+[[message]]
+page = "changes.md"
+text = "Junos NAME will change:"
+
+# ---------------------------------------------------------------- check-an-installation.md
+
+[[message]]
+page = "check-an-installation.md"
+text = "Bogolang 0.2.0, engine Python 3.15"
+
+[[message]]
+page = "check-an-installation.md"
+text = "Hello from Bogolang"
+
+[[message]]
+page = "check-an-installation.md"
+text = "this value is a Duration, but the variable is declared as Rate"
+
+# ---------------------------------------------------------------- config-audit-templates.md
+
+[[message]]
+page = "config-audit-templates.md"
+text = "No difference."
+
+[[message]]
+page = "config-audit-templates.md"
+text = "edge-sw2 False ['system services telnet']"
+
+# ---------------------------------------------------------------- devices.md
+
+[[message]]
+page = "devices.md"
+text = "core-sw1 (192.0.2.11, port 22) did not answer: no session after 10.0 seconds."
+excused = "Needs a device that does not answer. A test contacts nothing but this machine."
+
+[[message]]
+page = "devices.md"
+text = "core-sw1 (192.0.2.11, port 22) refused the login, after 1.2 seconds. Check the login stored for it."
+excused = "Needs a device that refuses a login. A test contacts nothing but this machine."
+
+[[message]]
+page = "devices.md"
+text = "TimeoutError: The device did not finish its answer to 'COMMAND' in time."
+excused = "Needs a device that does not finish its answer. A replay answers at once."
+
+[[message]]
+page = "devices.md"
+text = "No difference."
+
+# ---------------------------------------------------------------- install.md
+
+[[message]]
+page = "install.md"
+text = "Decompression failed."
+excused = "Printed by the Linux installer, compared by hand at the release (87.6)."
+
+[[message]]
+page = "install.md"
+text = "Extraction failed."
+excused = "Printed by the Linux installer, compared by hand at the release (87.6)."
+
+[[message]]
+page = "install.md"
+text = "Type: bogo --help"
+excused = "Printed by the Linux installer, compared by hand at the release (87.6)."
+
+[[message]]
+page = "install.md"
+text = "To remove Bogolang later: bogo uninstall"
+excused = "Printed by the Linux installer, compared by hand at the release (87.6)."
+
+# ---------------------------------------------------------------- language-reference.md
+
+[[message]]
+page = "language-reference.md"
+text = "code must be inside a class"
+
+[[message]]
+page = "language-reference.md"
+text = "this line cannot stand in the body of a class"
+
+[[message]]
+page = "language-reference.md"
+text = "the name count is not known here"
+
+[[message]]
+page = "language-reference.md"
+text = "a type that takes any value cannot be written"
+
+[[message]]
+page = "language-reference.md"
+text = "the timeout of wait until wants a Duration, got a number with no unit"
+
+[[message]]
+page = "language-reference.md"
+text = "the condition of wait until must be true or false, but this one is an int"
+
+[[message]]
+page = "language-reference.md"
+text = "retry needs a time after every"
+
+[[message]]
+page = "language-reference.md"
+text = "retry keeps its line to itself"
+
+[[message]]
+page = "language-reference.md"
+text = '"NAME" is read after the parallel loop of line N, but the value its block gave it is not kept'
+
+[[message]]
+page = "language-reference.md"
+text = "the else block of a parallel loop is not run"
+
+[[message]]
+page = "language-reference.md"
+text = "Python warns about this line: invalid decimal literal"
+
+[[message]]
+page = "language-reference.md"
+text = "The line works today. A later Python may refuse it."
+
+[[message]]
+page = "language-reference.md"
+text = "this is not valid syntax:"
+
+[[message]]
+page = "language-reference.md"
+text = "this result has no type yet"
+
+[[message]]
+page = "language-reference.md"
+text = "In the next edition this is an error."
+
+[[message]]
+page = "language-reference.md"
+text = "this is always False: a Rate is never equal to a Duration"
+
+[[message]]
+page = "language-reference.md"
+text = "Compare two values of the same kind."
+
+[[message]]
+page = "language-reference.md"
+text = "this is always False: a Duration is never equal to a number"
+
+[[message]]
+page = "language-reference.md"
+text = "a Duration is never in a list of Rate"
+
+[[message]]
+page = "language-reference.md"
+text = "the type check refuses this line:"
+excused = """Said only for a message of the type checker that no test foresaw: the catalogue of \
+87.5 fails on it for every program it holds, so no program here can print it (DESIGN.md 87.14)."""
+
+[[message]]
+page = "language-reference.md"
+text = "len() wants a Sized for argument 1, got an int"
+
+[[message]]
+page = "language-reference.md"
+text = "this is not valid syntax: invalid syntax. Perhaps you forgot a comma?"
+
+[[message]]
+page = "language-reference.md"
+text = "a unit is written right after its number: 5s, not 5 s"
+
+[[message]]
+page = "language-reference.md"
+text = '"x" is not a known unit'
+
+[[message]]
+page = "language-reference.md"
+text = "this is not valid syntax: unexpected EOF in multi-line statement"
+
+[[message]]
+page = "language-reference.md"
+text = "the type of this value is unknown"
+
+# ---------------------------------------------------------------- language.md
+
+[[message]]
+page = "language.md"
+text = "this result has no type yet"
+
+[[message]]
+page = "language.md"
+text = "link_check.bogo:1:1: error: this file has no class LinkCheck with a main method"
+
+[[message]]
+page = "language.md"
+text = "class LinkCheck has no main method"
+
+[[message]]
+page = "language.md"
+text = "main is not written the way a program starts"
+
+[[message]]
+page = "language.md"
+text = "a test takes self only. Write it as: def test_name(self) -> None:"
+
+[[message]]
+page = "language.md"
+text = "this method has no types"
+
+[[message]]
+page = "language.md"
+text = "rows needs a type"
+
+[[message]]
+page = "language.md"
+text = "For example:  rows: list[<type>] = ..."
+
+[[message]]
+page = "language.md"
+text = "this value is a str, but the variable is declared as Net"
+
+[[message]]
+page = "language.md"
+text = "the type of this value is unknown"
+
+[[message]]
+page = "language.md"
+text = "this file does not say which edition it is written for"
+
+[[message]]
+page = "language.md"
+text = "no errors"
+
+# ---------------------------------------------------------------- logs-topology.md
+
+[[message]]
+page = "logs-topology.md"
+text = "neighbors(): the LLDP answer of NAME could not be read. It gives no neighbours."
+
+[[message]]
+page = "logs-topology.md"
+text = "the neighbour answers could not be read"
+
+# ---------------------------------------------------------------- output-reports-mail.md
+
+[[message]]
+page = "output-reports-mail.md"
+text = "No mail settings are stored. Store them first with: bogo login --mail"
+excused = """Said when a run reads the protected store of the system. A run under --dry or --replay \
+never reads it, and a test does not touch the store."""
+
+# ---------------------------------------------------------------- planning-routes-acl.md
+
+[[message]]
+page = "planning-routes-acl.md"
+text = "192.0.2.0/24 has no free /24: 128 of its 256 addresses are used (50%)."
+
+[[message]]
+page = "planning-routes-acl.md"
+text = "S 10.70.0.0/16 discards the traffic, Null0"
+
+[[message]]
+page = "planning-routes-acl.md"
+text = "Static 203.0.113.0/24 discards the traffic"
+
+[[message]]
+page = "planning-routes-acl.md"
+text = "rejects the traffic: the sender is told it cannot be reached"
+
+[[message]]
+page = "planning-routes-acl.md"
+text = "permitted by line 1: ssh"
+
+[[message]]
+page = "planning-routes-acl.md"
+text = "implicit discard"
+
+# ---------------------------------------------------------------- reach.md
+
+[[message]]
+page = "reach.md"
+text = "the packet is too large for the path and may not be split."
+excused = "Said when the system or a router refuses a packet. A saved answer holds the reason as it was said."
+
+[[message]]
+page = "reach.md"
+text = "The path takes N bytes."
+excused = "Said when the system or a router gives the limit of the path. A saved answer holds the reason as it was said."
+
+[[message]]
+page = "reach.md"
+text = "the system refused to send: ..."
+excused = "Said when the operating system refuses a packet. A saved answer holds the reason as it was said."
+
+[[message]]
+page = "reach.md"
+text = "ROUTER answered that the host cannot be reached"
+excused = "Said when a router answers. A saved answer holds the reason as it was said."
+
+[[message]]
+page = "reach.md"
+text = "the hop limit ended at ROUTER"
+excused = "Said when a router answers. A saved answer holds the reason as it was said."
+
+[[message]]
+page = "reach.md"
+text = "no reply"
+
+[[message]]
+page = "reach.md"
+text = "tcping port 22"
+
+[[message]]
+page = "reach.md"
+text = "scan port N"
+
+# ---------------------------------------------------------------- roadmap.md
+
+[[message]]
+page = "roadmap.md"
+text = "this result has no type yet"
+
+[[message]]
+page = "roadmap.md"
+text = "the type check refuses this line:"
+excused = """Said only for a message of the type checker that no test foresaw: the catalogue of \
+87.5 fails on it for every program it holds, so no program here can print it (DESIGN.md 87.14)."""
+
+[[message]]
+page = "roadmap.md"
+text = "parallel cannot stand in a comprehension"
+
+[[message]]
+page = "roadmap.md"
+text = "this ( is never closed"
+
+[[message]]
+page = "roadmap.md"
+text = "Nothing stored: the password is needed."
+excused = "Said by bogo login, which works on the protected store of the system. A test does not run it."
+
+[[message]]
+page = "roadmap.md"
+text = 'No test name holds "WORD"'
+
+[[message]]
+page = "roadmap.md"
+text = "REPLAY: webhook NAME. Nothing is sent."
+
+[[message]]
+page = "roadmap.md"
+text = "DRY RUN: webhook NAME would post this text. Nothing is sent."
+
+# ---------------------------------------------------------------- tools.md
+
+[[message]]
+page = "tools.md"
+text = "FILE: no errors"
+
+[[message]]
+page = "tools.md"
+text = "Bogolang 0.2.0, engine Python 3.15"
+
+# ---------------------------------------------------------------- types-and-units.md
+
+[[message]]
+page = "types-and-units.md"
+text = "'192.0.2.256' is not a valid IP address: Octet 256 (> 255) not permitted in '192.0.2.256'"
+
+[[message]]
+page = "types-and-units.md"
+text = "'192.0.2.5/24' is not a subnet: the host part is not zero. It belongs to 192.0.2.0/24. Write 192.0.2.0/24, or use IfAddr for an interface address."
+
+[[message]]
+page = "types-and-units.md"
+text = '"Mbs" is not a known unit'
+
+[[message]]
+page = "types-and-units.md"
+text = "Did you mean 20Mbps?"
+
+[[message]]
+page = "types-and-units.md"
+text = "VLAN 0 in '0-10' is out of range. VLAN numbers are 1 to 4094."
+
+[[message]]
+page = "types-and-units.md"
+text = "the range 20-10 in '20-10' is reversed. Write 10-20."
+
+[[message]]
+page = "types-and-units.md"
+text = "'001a.2b3c.4d5' is not a MAC address. It has 11 hex digits, a MAC has 12. Write it as 00:1a:2b:3c:4d:5e, 00-1A-2B-3C-4D-5E or 001a.2b3c.4d5e."
+
+[[message]]
+page = "types-and-units.md"
+text = "'1/0/1' is not an interface name. Write a kind then numbers, such as Gi1/0/24 or Vlan10."
+
+[[message]]
+page = "types-and-units.md"
+text = "time must be HH:MM from 00:00 to 23:59, got '25:00'"
+
+[[message]]
+page = "types-and-units.md"
+text = "cannot use + between Rate and Power"
+
+[[message]]
+page = "types-and-units.md"
+text = "cannot use + between Power and Power"
+
+[[message]]
+page = "types-and-units.md"
+text = "Use combine(a, b) to add two power levels."
+
+[[message]]
+page = "types-and-units.md"
+text = "cannot use < between Rate and Duration"
+
+[[message]]
+page = "types-and-units.md"
+text = "cannot use + between Wavelength and Frequency"
+
+[[message]]
+page = "types-and-units.md"
+text = "cannot use + between IP and float"
+
+[[message]]
+page = "types-and-units.md"
+text = "cannot use * between Rate and Rate"
+
+[[message]]
+page = "types-and-units.md"
+text = "What works:"
+
+[[message]]
+page = "types-and-units.md"
+text = "Rate * Duration gives Size"
+
+[[message]]
+page = "types-and-units.md"
+text = "cannot use + between Rate and Size"
+
+[[message]]
+page = "types-and-units.md"
+text = "cannot use - on Power"
+
+[[message]]
+page = "types-and-units.md"
+text = "this is always False: a Rate is never equal to a Duration"
+
+[[message]]
+page = "types-and-units.md"
+text = "Did you mean 5kbps?"
+
+[[message]]
+page = "types-and-units.md"
+text = "Net() is given too many values"
+
+[[message]]
+page = "types-and-units.md"
+text = "the prefix length /33 is out of range"
+
+[[message]]
+page = "types-and-units.md"
+text = '"192.0.2.1000" looks like an address, but a number of it has four digits'
+
+[[message]]
+page = "types-and-units.md"
+text = '"00:1a:2b:3c:4d:5e:6f" looks like a MAC address, but a MAC is six pairs of two hex digits'
+
+# ---------------------------------------------------------------- vscode.md
+
+[[message]]
+page = "vscode.md"
+text = '"level": "warning"'
+
+# ---------------------------------------------------------------- watch-listen.md (the two short blocks)
+
+[[message]]
+page = "watch-listen.md"
+text = "alert when must be inside an every block"
+
+[[message]]
+page = "watch-listen.md"
+text = "An alert is tested again and again. Write it under: every 1min:"
+
+[[message]]
+page = "watch-listen.md"
+text = "this alert is inside a loop and has no per"
+
+[[message]]
+page = "watch-listen.md"
+text = "One alert line then serves every turn of the loop and would mix them. Give each its own memory, for example: alert when r.loss > 5pct for 3min per d:"
+
+[[message]]
+page = "watch-listen.md"
+text = "an on block is written in a class, beside its methods"
+
+[[message]]
+page = "watch-listen.md"
+text = "Write it in the body of a class, outside every method, loop and block. It listens from the moment the class is read."

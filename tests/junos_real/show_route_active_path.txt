@@ -1,0 +1,29 @@
+
+inet.0: 7 destinations, 7 routes (7 active, 0 holddown, 0 hidden)
+Limit/Threshold: 1048576/1048576 destinations
++ = Active Route, - = Last Active, * = Both
+
+0.0.0.0/0          *[Static/5] 16:11:57
+                    >  to 192.0.2.1 via fxp0.0
+192.0.2.0/24     *[Direct/0] 16:11:57
+                    >  via fxp0.0
+192.0.2.14/32    *[Local/0] 16:11:57
+                       Local via fxp0.0
+192.0.2.1/32       *[Local/0] 00:00:49
+                       Reject
+198.51.100.0/24    *[Direct/0] 00:00:49
+                    >  via irb.10
+198.51.100.1/32    *[Local/0] 00:00:49
+                       Local via irb.10
+203.0.113.0/24     *[Static/5] 00:00:49
+                       Discard
+
+inet6.0: 2 destinations, 2 routes (2 active, 0 holddown, 0 hidden)
+Limit/Threshold: 1048576/1048576 destinations
++ = Active Route, - = Last Active, * = Both
+
+fe80::be24:11ff:fef8:f970/128
+                   *[Local/0] 16:14:29
+                       Local via fxp0.0
+ff02::2/128        *[INET6/0] 16:14:40
+                       MultiRecv

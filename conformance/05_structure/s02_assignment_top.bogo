@@ -1,0 +1,12 @@
+# rule: 5.1.2
+# says: an assignment at the top is refused
+# expect: error 6 "code must be inside a class"
+# expect: only
+edition 2027
+x = 1
+
+
+class S02AssignmentTop:
+    @staticmethod
+    def main(args: list[str]) -> None:
+        print("x")

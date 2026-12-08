@@ -1,0 +1,11 @@
+# rule: 9.1
+# says: the built-in names are there with no import
+# expect: output
+# | True True
+edition 2027
+
+
+class B01NoImport:
+    @staticmethod
+    def main(args: list[str]) -> None:
+        print(dry_run(), combine(-10dBm, -10dBm) > -7.1dBm)

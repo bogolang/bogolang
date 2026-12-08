@@ -1,0 +1,188 @@
+## Last commit: 2026-11-18 08:23:47 UTC by root
+version 26.2R1.7;
+system {
+    host-name lab-sw1;
+    root-authentication {
+        encrypted-password "$6$example$examplehash"; ## SECRET-DATA
+        ssh-rsa "ssh-rsa AAAAexample example@host"; ## SECRET-DATA
+    }
+    login {
+        class bogo-read {
+            permissions [ secret view view-configuration ];
+        }
+        user bogo {
+            uid 2000;
+            class bogo-read;
+            authentication {
+                encrypted-password "$6$example$examplehash"; ## SECRET-DATA
+            }
+        }
+    }
+    services {
+        ssh {
+            root-login allow;
+        }
+    }
+    arp {
+        aging-timer 5;
+    }
+    location building lab;
+    syslog {
+        file interactive-commands {
+            interactive-commands any;
+        }
+        file messages {
+            any notice;
+            authorization info;
+            archive world-readable;
+            explicit-priority;
+        }
+    }
+    processes {
+        dhcp-service {
+            traceoptions {
+                file dhcp_logfile size 10m;
+                level all;
+                flag packet;
+            }
+        }
+    }
+}
+chassis {
+    auto-image-upgrade;
+}
+interfaces {
+    ge-0/0/0 {
+        description "access port, users";
+        unit 0 {
+            family ethernet-switching {
+                interface-mode access;
+                vlan {
+                    members users;
+                }
+            }
+        }
+    }
+    ge-0/0/1 {
+        description "trunk to core";
+        unit 0 {
+            family ethernet-switching {
+                interface-mode trunk;
+                vlan {
+                    members [ users voice 30 ];
+                }
+            }
+        }
+    }
+    ge-0/0/2 {
+        disable;
+        unit 0 {
+            family inet {
+                address 192.0.2.1/30;
+            }
+        }
+    }
+    ge-0/0/3 {
+        unit 0 {
+            family ethernet-switching {
+                vlan {
+                    members voice;
+                }
+            }
+        }
+    }
+    ge-0/0/4 {
+        unit 0 {
+            family ethernet-switching {
+                vlan {
+                    members voice;
+                }
+            }
+        }
+    }
+    fxp0 {
+        unit 0 {
+            family inet {
+                address 192.0.2.14/24;
+            }
+            family inet6 {
+                dhcpv6-client {
+                    client-type stateful;
+                    client-ia-type ia-na;
+                    client-identifier duid-type duid-ll;
+                    vendor-id Juniper:ex9214:VM000000000000;
+                }
+            }
+        }
+    }
+    irb {
+        unit 10 {
+            family inet {
+                address 198.51.100.1/24;
+            }
+        }
+    }
+}
+multi-chassis {
+    mc-lag {
+        consistency-check;
+    }
+}
+firewall {
+    family inet {
+        filter mgmt-in {
+            term ssh {
+                from {
+                    source-address {
+                        192.0.2.0/24;
+                    }
+                    protocol tcp;
+                    destination-port ssh;
+                }
+                then accept;
+            }
+            term icmp {
+                from {
+                    protocol icmp;
+                }
+                then accept;
+            }
+            term rest {
+                then {
+                    discard;
+                }
+            }
+        }
+    }
+}
+routing-options {
+    static {
+        route 0.0.0.0/0 next-hop 192.0.2.1;
+        route 203.0.113.0/24 discard;
+    }
+}
+protocols {
+    router-advertisement {
+        interface fxp0.0 {
+            managed-configuration;
+        }
+    }
+    lldp {
+        interface all;
+    }
+    lldp-med {
+        interface all;
+    }
+}
+vlans {
+    servers {
+        vlan-id 30;
+    }
+    users {
+        vlan-id 10;
+        l3-interface irb.10;
+    }
+    voice {
+        vlan-id 20;
+    }
+}

@@ -1,0 +1,13 @@
+# rule: 10.4
+# says: an imported .bogo file is checked and used
+# with: goodlib
+# expect: output
+# | 6
+edition 2027
+from good_lib import GoodLib
+
+
+class C05ImportedOk:
+    @staticmethod
+    def main(args: list[str]) -> None:
+        print(GoodLib.triple(2))

@@ -1,0 +1,12 @@
+# rule: 8.7.2
+# says: alert when outside an every block is an error
+# expect: error 11
+edition 2027
+
+
+class F33AlertOutsideEvery:
+    @staticmethod
+    def main(args: list[str]) -> None:
+        for n in [1]:
+            alert when n > 0 for 1s per n:
+                print("x")

@@ -1,0 +1,12 @@
+# rule: 5.1.2
+# says: an if at the top is refused
+# expect: error 5 "code must be inside a class"
+edition 2027
+if __name__ == "__main__":
+    pass
+
+
+class S05IfTop:
+    @staticmethod
+    def main(args: list[str]) -> None:
+        print("x")

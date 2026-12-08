@@ -1,0 +1,38 @@
+# rule: 11.2
+# says: inheritance, properties, data classes and generics work in classes
+# expect: output
+# | wan True child 2 5
+edition 2027
+from dataclasses import dataclass
+
+
+class P03Classes:
+    @staticmethod
+    def main(args: list[str]) -> None:
+        link = Link("wan", 20Mbps)
+        print(link.name, link.rate == 20Mbps, Child().kind(), Child().size, Box(5).item)
+
+
+@dataclass
+class Link:
+    name: str
+    rate: Rate
+
+
+class Base:
+    def kind(self) -> str:
+        return "base"
+
+
+class Child(Base):
+    def kind(self) -> str:
+        return "child"
+
+    @property
+    def size(self) -> int:
+        return 2
+
+
+class Box[T]:
+    def __init__(self, item: T) -> None:
+        self.item = item

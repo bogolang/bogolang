@@ -1,0 +1,4 @@
+name,ip,platform,role,site
+edge-rt1,192.0.2.1,iosxe,router,head office
+core-sw1,192.0.2.2,iosxe,switch,head office
+access-sw2,192.0.2.12,iosxe,switch,north depot

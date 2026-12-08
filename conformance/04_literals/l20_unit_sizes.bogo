@@ -1,0 +1,21 @@
+# rule: 4.2.2
+# says: the units keep their usual sizes
+# expect: output
+# | True True True True
+# | True True True True
+# | True True True
+# | True True True True True True
+# | True True True
+# | True True
+edition 2027
+
+
+class L20UnitSizes:
+    @staticmethod
+    def main(args: list[str]) -> None:
+        print(1min == 60s, 1h == 60min, 1d == 24h, 1s == 1000ms)
+        print(1km == 1000m, 1Gbps == 1000Mbps, 1Mbps == 1000kbps, 1kbps == 1000bps)
+        print(1GHz == 1000MHz, 1MHz == 1000kHz, 1kHz == 1000Hz)
+        print(1kB == 1000B, 1MB == 1000kB, 1GB == 1000MB, 1KiB == 1024B, 1MiB == 1024KiB, 1GiB == 1024MiB)
+        print(1mW == 0dBm, 1W == 30dBm, 0dBW == 30dBm)
+        print(abs(1mi / 1m - 1609.344) < 0.001, abs(1ft / 1m - 0.3048) < 0.000001)

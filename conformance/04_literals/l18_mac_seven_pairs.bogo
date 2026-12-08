@@ -1,0 +1,11 @@
+# rule: 4.1, 4.1.3
+# says: seven pairs joined by colons are not a MAC
+# expect: error 10
+edition 2027
+
+
+class L18MacSevenPairs:
+    @staticmethod
+    def main(args: list[str]) -> None:
+        m = 00:1a:2b:3c:4d:5e:6f
+        print(m)

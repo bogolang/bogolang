@@ -1,0 +1,11 @@
+# rule: 3.1
+# says: a second edition line is not the edition line and is refused
+# expect: error 5
+edition 2027
+edition 2027
+
+
+class E05Twice:
+    @staticmethod
+    def main(args: list[str]) -> None:
+        print("x")

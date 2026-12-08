@@ -1,0 +1,11 @@
+# rule: 7.2
+# says: X compares with X
+# expect: output
+# | True True True True True True True True True True True
+edition 2027
+
+
+class Q08Compare:
+    @staticmethod
+    def main(args: list[str]) -> None:
+        print(1Mbps < 2Mbps, 1s <= 1s, 2km > 1km, 1GB >= 1MB, -20dBm < -10dBm, 1dB < 2dB, 1GHz > 1MHz, 1310nm < 1550nm, 5pct < 50pct, 1erl < 2erl, 10pps < 20pps)

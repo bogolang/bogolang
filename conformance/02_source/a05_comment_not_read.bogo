@@ -1,0 +1,12 @@
+# rule: 2.3
+# says: a bad literal inside a comment is never read
+# expect: output
+# | 1
+edition 2027
+
+
+class A05CommentNotRead:
+    @staticmethod
+    def main(args: list[str]) -> None:
+        x = 1  # 192.0.2.256 and 20Mbs and vlan"0-1"
+        print(x)

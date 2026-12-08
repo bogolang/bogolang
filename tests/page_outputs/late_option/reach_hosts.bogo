@@ -1,0 +1,10 @@
+edition 2027
+
+
+class ReachHosts:
+    """tools.md: bogo refuses an option of its own written after the file, and runs nothing.
+    This program contacts nothing, so even a run would send nothing."""
+
+    @staticmethod
+    def main(args: list[str]) -> None:
+        print("this line must not be printed")

@@ -1,0 +1,18 @@
+# rule: 8.1.7
+# says: an else after a parallel loop gets a warning at the word else, the check passes, and the block is not run
+# expect: warning 16 "the else block of a parallel loop is not run"
+# expect: output
+# | 10
+# | 20
+# | after
+edition 2027
+
+
+class F91ParallelElseWarning:
+    @staticmethod
+    def main(args: list[str]) -> None:
+        for n in [1, 2] parallel 2:
+            print(n * 10)
+        else:
+            print("else")
+        print("after")

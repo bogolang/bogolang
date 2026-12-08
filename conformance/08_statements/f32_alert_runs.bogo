@@ -1,0 +1,19 @@
+# rule: 8.7.1
+# says: the alert block runs once when raised and once when cleared
+# expect: output
+# | raised
+# | cleared
+edition 2027
+
+
+class F32AlertRuns:
+    n: int = 0
+
+    @staticmethod
+    def main(args: list[str]) -> None:
+        every 10ms:
+            F32AlertRuns.n += 1
+            alert when F32AlertRuns.n < 10 for 30ms as a:
+                print("raised" if a.raised else "cleared")
+            if F32AlertRuns.n >= 25:
+                break

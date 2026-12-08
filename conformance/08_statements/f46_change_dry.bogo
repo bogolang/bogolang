@@ -1,0 +1,25 @@
+# rule: 8.8.3, 8.8.6
+# says: a dry run shows the lines with values put in and braces written twice made single
+# args: one two
+# expect: prints "vlan 30"
+# expect: prints "name users-2"
+# expect: prints "description {core} 192.0.2.256"
+# expect: prints "no vlan 30"
+# expect: prints "after"
+edition 2027
+
+
+class F46ChangeDry:
+    @staticmethod
+    def main(args: list[str]) -> None:
+        sw = Device(name="lab-sw1", ip=192.0.2.21, platform="iosxe")
+        change on sw:
+            apply:
+                vlan 30
+                 name users-{len(args)}
+                 description {{core}} 192.0.2.256
+            rollback:
+                no vlan 30
+            verify:
+                1 < 2
+        print("after")

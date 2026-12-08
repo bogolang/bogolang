@@ -1,0 +1,17 @@
+# rule: 8.3.1
+# says: retry runs the block again after an error
+# expect: output
+# | 3
+edition 2027
+
+
+class F16RetrySucceeds:
+    runs: int = 0
+
+    @staticmethod
+    def main(args: list[str]) -> None:
+        retry 3 every 10ms:
+            F16RetrySucceeds.runs += 1
+            if F16RetrySucceeds.runs < 3:
+                raise ValueError("not yet")
+        print(F16RetrySucceeds.runs)

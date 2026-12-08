@@ -1,0 +1,14 @@
+# rule: 8.9.1
+# says: a rule holds no blocks
+# expect: error 9
+edition 2027
+
+
+class F50RuleBlock:
+    rule "block" for d:
+        if config.has("a"):
+            config.has("b")
+
+    @staticmethod
+    def main(args: list[str]) -> None:
+        print("x")

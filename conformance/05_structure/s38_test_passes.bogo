@@ -1,0 +1,10 @@
+# rule: 5.4.1
+# says: a test that ends with no error passes
+# expect: ok
+# expect: test ok
+edition 2027
+
+
+class TestMath:
+    def test_add(self) -> None:
+        assert 1 + 1 == 2

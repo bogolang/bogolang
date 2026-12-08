@@ -1,0 +1,10 @@
+# rule: 6.8
+# says: a quantity is made from a number and the text of its unit, not from one text
+# expect: error 10
+edition 2027
+
+
+class T28RateFromOneText:
+    @staticmethod
+    def main(args: list[str]) -> None:
+        print(Rate("20Mbps") == 20Mbps)

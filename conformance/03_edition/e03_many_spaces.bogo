@@ -1,0 +1,11 @@
+# rule: 3.1
+# says: several spaces may stand between the word edition and its name
+# expect: output
+# | ok
+edition    2027
+
+
+class E03ManySpaces:
+    @staticmethod
+    def main(args: list[str]) -> None:
+        print("ok")

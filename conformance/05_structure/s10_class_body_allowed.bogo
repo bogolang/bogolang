@@ -1,0 +1,34 @@
+# rule: 5.2.1, 8.9.3, 8.10.3
+# says: a class body holds a text, ..., pass, fields, methods, classes, type aliases, rule and on
+# expect: ok
+edition 2027
+
+
+class S10ClassBodyAllowed:
+    """A describing text."""
+
+    ...
+    pass
+    count: int = 3
+    name = "edge"
+    type Pair = tuple[int, int]
+    devices: list[Device] = [Device(name="lab-sw1", ip=192.0.2.21, platform="iosxe")]
+
+    class Inner:
+        size: int = 1
+
+    rule "no telnet" for d:
+        not config.has("transport input telnet")
+
+    on syslog port 5514 from devices as e:
+        print(e.message)
+
+    def twice(self, n: int) -> int:
+        return n * 2
+
+    async def later(self) -> int:
+        return 1
+
+    @staticmethod
+    def main(args: list[str]) -> None:
+        print(S10ClassBodyAllowed.count)

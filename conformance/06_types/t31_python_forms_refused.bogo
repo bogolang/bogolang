@@ -1,0 +1,30 @@
+# rule: 6.9
+# says: global in a method, Callable with ..., and a type on an attribute of another object are refused
+# expect: error 20
+# expect: error 21
+# expect: error 24
+# expect: error 30
+edition 2027
+from collections.abc import Callable
+
+
+class Point:
+    def __init__(self) -> None:
+        self.y = 0
+
+
+class T31PythonFormsRefused:
+    @staticmethod
+    def main(args: list[str]) -> None:
+        global count
+        count = 1
+        print(count)
+
+    @staticmethod
+    def run(f: Callable[..., int]) -> int:
+        return f()
+
+    @staticmethod
+    def move() -> None:
+        p = Point()
+        p.y: int = 3

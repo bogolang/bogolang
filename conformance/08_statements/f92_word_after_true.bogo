@@ -1,0 +1,16 @@
+# rule: 8.0.2, 8.2.1, 8.1.1
+# says: True, False and None are values, so a word of a header that follows one of them is the word of the statement
+# expect: output
+# | ready
+# | 1
+# | 2
+edition 2027
+
+
+class F92WordAfterTrue:
+    @staticmethod
+    def main(args: list[str]) -> None:
+        wait until False or True timeout 1s every 10ms
+        print("ready")
+        for n in [1, 2] where True parallel 2:
+            print(n)

@@ -1,0 +1,13 @@
+# rule: 4.4.2, 10.1
+# says: a wrong literal stops the file before the type check
+# expect: error 11
+# expect: only
+edition 2027
+
+
+class L59LiteralBeforeTypes:
+    @staticmethod
+    def main(args: list[str]) -> None:
+        bad = 192.0.2.300
+        n: int = "text"
+        print(bad, n)

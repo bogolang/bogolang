@@ -1,0 +1,11 @@
+# rule: 4.3.2
+# says: there is no bare IPv6 literal
+# expect: error 10
+edition 2027
+
+
+class L45BareIpv6:
+    @staticmethod
+    def main(args: list[str]) -> None:
+        a = 2001:db8::1
+        print(a)

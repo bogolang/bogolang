@@ -1,0 +1,14 @@
+# rule: 8.1.1, 8.1.2
+# says: where and parallel together
+# expect: output
+# | [2, 4]
+edition 2027
+
+
+class F03WhereParallel:
+    @staticmethod
+    def main(args: list[str]) -> None:
+        out: list[int] = []
+        for n in [1, 2, 3, 4] where n % 2 == 0 parallel 4:
+            out.append(n)
+        print(sorted(out))

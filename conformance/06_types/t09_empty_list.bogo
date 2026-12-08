@@ -1,0 +1,11 @@
+# rule: 6.3, 6.4
+# says: an empty list with no written type has an unknown type
+# expect: error 10
+edition 2027
+
+
+class T09EmptyList:
+    @staticmethod
+    def main(args: list[str]) -> None:
+        rows = []
+        print(rows)

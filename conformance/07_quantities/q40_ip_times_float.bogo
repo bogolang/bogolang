@@ -1,0 +1,11 @@
+# rule: 7.6
+# says: an IP takes no multiplication by a float
+# expect: error 10
+edition 2027
+
+
+class Q40IpTimesFloat:
+    @staticmethod
+    def main(args: list[str]) -> None:
+        a = 192.0.2.1 * 2.0
+        print(a)

@@ -1,0 +1,11 @@
+# rule: 8.3.1
+# says: after the last run the error goes out of the block
+# expect: raises ValueError
+edition 2027
+
+
+class F18RetryRaises:
+    @staticmethod
+    def main(args: list[str]) -> None:
+        retry 2:
+            raise ValueError("always")

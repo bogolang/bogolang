@@ -1,0 +1,11 @@
+# rule: 3.1
+# says: the edition line must be the first line that is not empty and not a comment
+# expect: error
+import math
+edition 2027
+
+
+class E02AfterImport:
+    @staticmethod
+    def main(args: list[str]) -> None:
+        print(math.pi)

@@ -1,0 +1,20 @@
+# rule: 6.6.1, 13.6
+# says: an item taken from a list of Untyped objects with no written type gets a warning, and the program runs
+# with: untyped
+# expect: warning 18 "this result has no type yet"
+# expect: warning 19 "this result has no type yet"
+# expect: output
+# | 3 3
+edition 2027
+import oldlib
+
+
+class T33UntypedItemWarning:
+    @staticmethod
+    def main(args: list[str]) -> None:
+        a: Untyped = oldlib.make()
+        b: Untyped = oldlib.make()
+        things: list[Untyped] = [a, b]
+        first = things[0]
+        n = things[1].count()
+        print(first.count(), n)

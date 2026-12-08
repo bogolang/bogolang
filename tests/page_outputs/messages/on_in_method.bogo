@@ -1,0 +1,10 @@
+edition 2027
+
+
+class OnInMethod:
+    """watch-listen.md: an on block in a method is refused."""
+
+    @staticmethod
+    def main(args: list[str]) -> None:
+        on syslog port 5514 from [192.0.2.1] as e:
+            print(e)

@@ -1,0 +1,11 @@
+# rule: 4.2.1
+# says: the number of a quantity may have a dot and more digits
+# expect: output
+# | True True
+edition 2027
+
+
+class L21Decimal:
+    @staticmethod
+    def main(args: list[str]) -> None:
+        print(1.5s == 1500ms, 0.5Gbps == 500Mbps)

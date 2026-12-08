@@ -1,0 +1,12 @@
+# rule: 2.3.2
+# says: the format part after the colon is not read: 5s there is the format of a text, not a duration
+# expect: output
+# | [ab   ]
+edition 2027
+
+
+class A12FstringFormatPart:
+    @staticmethod
+    def main(args: list[str]) -> None:
+        name = "ab"
+        print(f"[{name:5s}]")

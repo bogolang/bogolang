@@ -1,0 +1,17 @@
+# rule: 8.10.3, 5.3.4
+# says: the class with an on block is read and main is then called
+# with: listen
+# expect: output
+# | main
+edition 2027
+
+
+class F60OnBeforeMain:
+    devices: list[Device] = [Device(name="lab-sw1", ip=192.0.2.21, platform="iosxe")]
+
+    on syslog port 5514 address 127.0.0.1 from devices as e:
+        print(e.message)
+
+    @staticmethod
+    def main(args: list[str]) -> None:
+        print("main")

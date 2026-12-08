@@ -1,0 +1,14 @@
+# rule: 8.0.2
+# says: where inside brackets is a name
+# expect: output
+# | 0
+# | 1
+# | 2
+edition 2027
+
+
+class F64WhereInBrackets:
+    @staticmethod
+    def main(args: list[str]) -> None:
+        for x in [where for where in range(3)]:
+            print(x)

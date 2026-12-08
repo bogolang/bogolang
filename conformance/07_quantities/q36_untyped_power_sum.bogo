@@ -1,0 +1,13 @@
+# rule: 7.5
+# says: on a value from code with no check, Power + Power raises TypeError
+# with: untyped
+# expect: raises TypeError
+edition 2027
+import oldlib
+
+
+class Q36UntypedPowerSum:
+    @staticmethod
+    def main(args: list[str]) -> None:
+        s: Power = oldlib.add(-10dBm, -10dBm)
+        print(s)

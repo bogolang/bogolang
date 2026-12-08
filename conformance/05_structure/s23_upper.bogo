@@ -1,0 +1,11 @@
+# rule: 5.3.1
+# says: the name is compared without regard to case
+# expect: output
+# | upper
+edition 2027
+
+
+class S23UPPER:
+    @staticmethod
+    def main(args: list[str]) -> None:
+        print("upper")

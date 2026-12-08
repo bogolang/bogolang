@@ -1,0 +1,13 @@
+# rule: 2.3
+# says: an f-string that holds a quote inside its braces is one f-string, and what follows it is read as code
+# expect: output
+# | 1 up
+# | 20Mbps
+edition 2027
+
+
+class A09FstringQuoteInBraces:
+    @staticmethod
+    def main(args: list[str]) -> None:
+        d: dict[str, int] = {"a": 1}
+        print(f"{d["a"]} up"); print(20Mbps)

@@ -1,0 +1,10 @@
+edition 2027
+
+
+class UnitSpace:
+    """language-reference.md 13.5: a number, a space and a unit."""
+
+    @staticmethod
+    def main(args: list[str]) -> None:
+        t = 5 s
+        print(t)

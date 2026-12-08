@@ -1,0 +1,11 @@
+# rule: 5.1.1, 5.1.2
+# says: a type alias at the top is refused
+# expect: error 5 "code must be inside a class"
+edition 2027
+type Port = int
+
+
+class S06TypeAliasTop:
+    @staticmethod
+    def main(args: list[str]) -> None:
+        print("x")

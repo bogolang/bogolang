@@ -1,0 +1,20 @@
+# rule: 8.8.5
+# says: a change whose verify tests are true ends with no error
+# with: change
+# run: no-dry
+# expect: prints "after"
+edition 2027
+
+
+class F68ChangeVerifyTrue:
+    @staticmethod
+    def main(args: list[str]) -> None:
+        sw = Device(name="lab-sw1", ip=127.0.0.1, platform="iosxe")
+        change on sw:
+            apply:
+                vlan 30
+            rollback:
+                no vlan 30
+            verify:
+                1 < 2
+        print("after")

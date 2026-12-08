@@ -1,0 +1,13 @@
+# rule: 6.5.1
+# says: a value of a package with no types, read through the name of the package, gets its type where it enters
+# expect: output
+# | a: 1
+edition 2027
+import yaml
+
+
+class T34PackageNameTyped:
+    @staticmethod
+    def main(args: list[str]) -> None:
+        s: str = yaml.dump({"a": 1})
+        print(s.strip())

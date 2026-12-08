@@ -1,0 +1,14 @@
+# rule: 8.1.4, 13.4
+# says: a name given a value in a parallel block and read after the loop gets a warning at the reading, and the check passes
+# expect: warning 14 "is read after the parallel loop of line 12"
+# expect: raises NameError
+edition 2027
+
+
+class F87ReadAfterParallelWarning:
+    @staticmethod
+    def main(args: list[str]) -> None:
+        nums: list[int] = [1, 2]
+        for n in nums parallel 2:
+            last = n * 10
+        print(last)

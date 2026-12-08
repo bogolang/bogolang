@@ -1,0 +1,11 @@
+# rule: 7.2
+# says: Power + Gain, Gain + Power and Power - Gain give a Power
+# expect: output
+# | True True True
+edition 2027
+
+
+class Q13PowerAndGain:
+    @staticmethod
+    def main(args: list[str]) -> None:
+        print(-18.5dBm + 3dB == -15.5dBm, 3dB + -18.5dBm == -15.5dBm, -18.5dBm - 3dB == -21.5dBm)

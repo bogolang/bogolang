@@ -1,0 +1,20 @@
+edition 2027
+"""The facts the proof reads from one show version answer. Imported by pack_proof.bogo."""
+
+import re
+
+
+class DeviceFacts:
+    """The model, the software version and the uptime in days of one device."""
+
+    def __init__(self, name: str, text: str) -> None:
+        self.name: str = name
+        found = re.search(r"Cisco IOS XE Software, Version (\S+)", text)
+        self.version: str = found.group(1) if found else "unknown"
+        found = re.search(r"^cisco (\S+)", text, re.M)
+        self.model: str = found.group(1) if found else "unknown"
+        found = re.search(r"uptime is (\d+) weeks?, (\d+) days?", text)
+        self.days: int = 7 * int(found.group(1)) + int(found.group(2)) if found else 0
+
+    def row(self) -> dict[str, object]:
+        return {"device": self.name, "model": self.model, "version": self.version, "days": self.days}

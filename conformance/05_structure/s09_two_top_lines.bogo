@@ -1,0 +1,14 @@
+# rule: 5.1.2
+# says: each statement at the top gets its own error
+# expect: error 7 "code must be inside a class"
+# expect: error 8 "code must be inside a class"
+# expect: only
+edition 2027
+x = 1
+y = 2
+
+
+class S09TwoTopLines:
+    @staticmethod
+    def main(args: list[str]) -> None:
+        print("x")

@@ -1,0 +1,12 @@
+# rule: 6.3
+# says: a later value of another type is an error
+# expect: error 11
+edition 2027
+
+
+class T07OtherTypeLater:
+    @staticmethod
+    def main(args: list[str]) -> None:
+        x = 1
+        x = "a"
+        print(x)

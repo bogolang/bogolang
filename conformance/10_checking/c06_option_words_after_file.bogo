@@ -1,0 +1,12 @@
+# rule: 10.6, 5.3.3
+# says: after -- the program gets a word that is an option of bogo
+# args: -- --dry x
+# expect: output
+# | ['--dry', 'x']
+edition 2027
+
+
+class C06OptionWordsAfterFile:
+    @staticmethod
+    def main(args: list[str]) -> None:
+        print(args)

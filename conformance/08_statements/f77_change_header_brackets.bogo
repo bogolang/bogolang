@@ -1,0 +1,19 @@
+# rule: 8.0.4, 8.8.1
+# says: a change on header continued inside brackets is one header
+# expect: ok
+# expect: no warning
+edition 2027
+
+
+class F77ChangeHeaderBrackets:
+    @staticmethod
+    def main(args: list[str]) -> None:
+        sw = Device(name="lab-sw1", ip=192.0.2.21, platform="iosxe")
+        change on (sw
+                   ) revert_after 5min:
+            apply:
+                vlan 30
+            rollback:
+                no vlan 30
+            verify:
+                "30" in show("vlan brief").text

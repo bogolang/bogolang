@@ -1,0 +1,12 @@
+# rule: 4.2.4, 7.2
+# says: a minus at the very start of a line is a sign, so -18.5dBm there is a Power literal, not a minus on a Power
+# expect: output
+# | ok
+edition 2027
+
+
+class L60SignAloneOnLine:
+    @staticmethod
+    def main(args: list[str]) -> None:
+        -18.5dBm
+        print("ok")

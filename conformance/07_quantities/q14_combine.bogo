@@ -1,0 +1,12 @@
+# rule: 7.2, 9.1
+# says: combine adds two power levels
+# expect: output
+# | True
+edition 2027
+
+
+class Q14Combine:
+    @staticmethod
+    def main(args: list[str]) -> None:
+        c = combine(-10dBm, -10dBm)
+        print(-7.1dBm < c < -6.9dBm)

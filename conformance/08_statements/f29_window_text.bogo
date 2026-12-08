@@ -1,0 +1,11 @@
+# rule: 8.5.1
+# says: each TIME is a ClockTime, not a text
+# expect: error 10
+edition 2027
+
+
+class F29WindowText:
+    @staticmethod
+    def main(args: list[str]) -> None:
+        only between "22:00" and "04:00" UTC:
+            print("x")

@@ -1,0 +1,14 @@
+# rule: 8.7.3
+# says: alert when inside a loop with no per is an error
+# expect: error 12
+edition 2027
+
+
+class F34AlertLoopNoPer:
+    @staticmethod
+    def main(args: list[str]) -> None:
+        every 1s:
+            for n in [1, 2]:
+                alert when n > 0 for 1s:
+                    print(n)
+            break

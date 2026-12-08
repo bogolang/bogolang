@@ -1,0 +1,18 @@
+# rule: 8.5.1, 8.5.2
+# says: inside the window the block runs
+# expect: output
+# | inside
+# | after
+edition 2027
+from datetime import UTC, datetime, timedelta
+
+
+class F25WindowInside:
+    @staticmethod
+    def main(args: list[str]) -> None:
+        now = datetime.now(UTC)
+        start = ClockTime((now + timedelta(hours=-1)).strftime("%H:%M"))
+        end = ClockTime((now + timedelta(hours=1)).strftime("%H:%M"))
+        only between start and end UTC:
+            print("inside")
+        print("after")

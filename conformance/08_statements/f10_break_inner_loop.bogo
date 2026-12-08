@@ -1,0 +1,17 @@
+# rule: 8.1.3
+# says: break of an inner loop inside a parallel block ends that inner loop only
+# expect: output
+# | [10, 20]
+edition 2027
+
+
+class F10BreakInnerLoop:
+    @staticmethod
+    def main(args: list[str]) -> None:
+        out: list[int] = []
+        for n in [1, 2] parallel 2:
+            for k in range(5):
+                if k == 1:
+                    break
+                out.append(n * 10 + k)
+        print(sorted(out))

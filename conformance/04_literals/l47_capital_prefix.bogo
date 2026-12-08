@@ -1,0 +1,11 @@
+# rule: 4.3.1
+# says: only the five words in small letters make a prefixed text
+# expect: error 10
+edition 2027
+
+
+class L47CapitalPrefix:
+    @staticmethod
+    def main(args: list[str]) -> None:
+        a = IP"192.0.2.1"
+        print(a)

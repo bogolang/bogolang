@@ -1,0 +1,14 @@
+edition 2027
+
+
+class Net:
+    """types-and-units.md: a class of the file with the name of the type of a literal."""
+
+    def __init__(self) -> None:
+        self.size: int = 0
+
+
+class OwnNet:
+    @staticmethod
+    def main(args: list[str]) -> None:
+        print(192.0.2.0/24)

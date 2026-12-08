@@ -1,0 +1,14 @@
+# rule: 8.9.1
+# says: each test of a rule stands on one line
+# expect: error
+edition 2027
+
+
+class F51RuleTwoLines:
+    rule "long" for d:
+        (config.has("a")
+         and config.has("b"))
+
+    @staticmethod
+    def main(args: list[str]) -> None:
+        print("x")

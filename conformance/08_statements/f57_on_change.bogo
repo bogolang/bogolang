@@ -1,0 +1,21 @@
+# rule: 8.10.4
+# says: a change block inside an on block is an error
+# expect: error 11
+edition 2027
+
+
+class F57OnChange:
+    devices: list[Device] = [Device(name="lab-sw1", ip=192.0.2.21, platform="iosxe")]
+
+    on syslog port 5514 from devices as e:
+        change on F57OnChange.devices[0]:
+            apply:
+                vlan 30
+            rollback:
+                no vlan 30
+            verify:
+                1 < 2
+
+    @staticmethod
+    def main(args: list[str]) -> None:
+        print("x")

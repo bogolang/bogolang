@@ -1,0 +1,16 @@
+# rule: 4.2.4, 8.0.1
+# says: a variable named where stays a variable, and a minus after it is a subtraction
+# expect: output
+# | 7dB
+# | 7dB
+edition 2027
+
+
+class L66WhereNameSubtraction:
+    @staticmethod
+    def main(args: list[str]) -> None:
+        where: Gain = 10dB
+        x: Gain = where - 3dB
+        y: Gain = where -3dB
+        print(x)
+        print(y)

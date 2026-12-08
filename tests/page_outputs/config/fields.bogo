@@ -1,0 +1,9 @@
+edition 2027
+
+
+class Fields:
+    @staticmethod
+    def main(args: list[str]) -> None:
+        cfg: Config = load_config("configs/core-sw1.cfg", platform="iosxe")
+        for i in cfg.interfaces:
+            print(i.name, repr(i.description), i.shutdown, i.address, repr(i.mode), i.access_vlan, i.trunk_vlans)

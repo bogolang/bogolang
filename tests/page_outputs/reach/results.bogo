@@ -1,0 +1,10 @@
+edition 2027
+
+
+class Results:
+    """reach.md: a ping result printed, with answers and with none."""
+
+    @staticmethod
+    def main(args: list[str]) -> None:
+        print(ping(192.0.2.1, count=3))
+        print(ping(192.0.2.2, count=3))

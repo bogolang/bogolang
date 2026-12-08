@@ -1,0 +1,13 @@
+# rule: 5.2.2
+# says: a for loop in a class body is refused
+# expect: error 8 "this line cannot stand in the body of a class"
+edition 2027
+
+
+class S15ForInBody:
+    for i in range(2):
+        pass
+
+    @staticmethod
+    def main(args: list[str]) -> None:
+        print("x")

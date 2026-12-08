@@ -1,0 +1,18 @@
+# rule: 8.0.4, 8.3.1
+# says: a retry header continued with a backslash at the end of a line is one header
+# expect: output
+# | 2
+edition 2027
+
+
+class F70RetryHeaderBackslash:
+    runs: int = 0
+
+    @staticmethod
+    def main(args: list[str]) -> None:
+        retry 3 \
+                every 10ms:
+            F70RetryHeaderBackslash.runs += 1
+            if F70RetryHeaderBackslash.runs < 2:
+                raise ValueError("not yet")
+        print(F70RetryHeaderBackslash.runs)

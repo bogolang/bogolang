@@ -1,0 +1,10 @@
+edition 2027
+
+
+class Comprehension:
+    """roadmap.md, rule 8.1.6: parallel in a comprehension."""
+
+    @staticmethod
+    def main(args: list[str]) -> None:
+        xs: list[int] = [x for x in [1, 2] parallel 2]
+        print(xs)

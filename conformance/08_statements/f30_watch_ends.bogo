@@ -1,0 +1,15 @@
+# rule: 8.6.1
+# says: watch with for stops when the time is over
+# expect: prints "after"
+edition 2027
+
+
+class F30WatchEnds:
+    @staticmethod
+    def level() -> int:
+        return 1
+
+    @staticmethod
+    def main(args: list[str]) -> None:
+        watch F30WatchEnds.level() every 50ms for 200ms
+        print("after")

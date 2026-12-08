@@ -1,0 +1,11 @@
+# rule: 5.3.1
+# says: the start class is a class at the top, not one inside another class
+# expect: raises
+edition 2027
+
+
+class Outer:
+    class S26NestedStart:
+        @staticmethod
+        def main(args: list[str]) -> None:
+            print("nested")

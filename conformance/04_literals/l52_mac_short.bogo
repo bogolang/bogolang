@@ -1,0 +1,11 @@
+# rule: 4.3.3
+# says: a MAC with 11 hex digits is not valid
+# expect: error 10
+edition 2027
+
+
+class L52MacShort:
+    @staticmethod
+    def main(args: list[str]) -> None:
+        m = mac"001a.2b3c.4d5"
+        print(m)

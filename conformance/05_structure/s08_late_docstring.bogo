@@ -1,0 +1,12 @@
+# rule: 5.1.1, 5.1.2
+# says: a text after an import is not the describing text, and is refused
+# expect: error 6 "code must be inside a class"
+edition 2027
+import math
+"""Late text."""
+
+
+class S08LateDocstring:
+    @staticmethod
+    def main(args: list[str]) -> None:
+        print("x")

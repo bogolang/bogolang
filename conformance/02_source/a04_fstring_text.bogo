@@ -1,0 +1,12 @@
+# rule: 2.3
+# says: the text of an f-string outside its braces is not read
+# expect: output
+# | 3 at 192.0.2.256 and 20Mbs
+edition 2027
+
+
+class A04FstringText:
+    @staticmethod
+    def main(args: list[str]) -> None:
+        n = 3
+        print(f"{n} at 192.0.2.256 and 20Mbs")

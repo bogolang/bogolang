@@ -1,0 +1,11 @@
+# rule: 4.1.2
+# says: 1.2.3.4.5 is not a literal
+# expect: error 10
+edition 2027
+
+
+class L11FiveNumbers:
+    @staticmethod
+    def main(args: list[str]) -> None:
+        a = 1.2.3.4.5
+        print(a)

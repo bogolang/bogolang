@@ -1,0 +1,19 @@
+# rule: 8.8.3
+# says: an address in a device line stays text, so a bad one is not an error
+# expect: ok
+edition 2027
+
+
+class F45ChangeAddressText:
+    @staticmethod
+    def main(args: list[str]) -> None:
+        sw = Device(name="lab-sw1", ip=192.0.2.21, platform="iosxe")
+        change on sw:
+            apply:
+                interface Vlan30
+                 ip address 192.0.2.256 255.255.255.0
+            rollback:
+                interface Vlan30
+                 no ip address
+            verify:
+                1 < 2

@@ -1,0 +1,30 @@
+Building configuration...
+
+Current configuration : 1184 bytes
+!
+! Last configuration change at 09:12:40 UTC Mon Nov 9 2026
+!
+version 17.9
+service timestamps log datetime msec
+service password-encryption
+!
+hostname edge-rt1
+!
+interface GigabitEthernet0/0/0
+ description Internet uplink
+ ip address 203.0.113.2 255.255.255.252
+!
+interface GigabitEthernet0/0/1
+ description Link to core-sw1
+ ip address 192.0.2.1 255.255.255.192
+!
+interface GigabitEthernet0/0/2
+ no ip address
+ shutdown
+!
+router ospf 1
+ network 192.0.2.0 0.0.0.63 area 0
+!
+ip route 0.0.0.0 0.0.0.0 203.0.113.1
+!
+end

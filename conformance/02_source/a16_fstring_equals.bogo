@@ -1,0 +1,11 @@
+# rule: 13.10
+# says: with = after a literal the f-string shows the text of the written Python, not the text of the engineer
+# expect: output
+# | Rate(20, "Mbps")=Rate(20000000.0, "bps")
+edition 2027
+
+
+class A16FstringEquals:
+    @staticmethod
+    def main(args: list[str]) -> None:
+        print(f"{20Mbps=}")

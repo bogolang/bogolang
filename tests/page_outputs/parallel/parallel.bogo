@@ -1,0 +1,13 @@
+edition 2027
+
+
+class Parallel:
+    """devices.md: a parallel loop whose failures the program never asks for."""
+
+    @staticmethod
+    def main(args: list[str]) -> None:
+        switches: list[Device] = [Device(name="sw1", ip=192.0.2.11, platform="iosxe"),
+                                  Device(name="sw2", ip=192.0.2.12, platform="iosxe")]
+        for d in switches parallel 10:
+            with ssh(d) as s:
+                print(f"{d.name}: {len(s.show('vlan brief').text)} characters")

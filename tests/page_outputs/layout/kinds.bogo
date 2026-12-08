@@ -1,0 +1,9 @@
+edition 2027
+import json
+
+
+class Kinds:
+    @staticmethod
+    def main(args: list[str]) -> None:
+        data = json.loads("{}")
+        print(data)

@@ -1,0 +1,12 @@
+# rule: 6.4
+# says: typing.Any is Any too
+# expect: error 11
+edition 2027
+import typing
+
+
+class T16TypingAny:
+    @staticmethod
+    def main(args: list[str]) -> None:
+        x: typing.Any = 1
+        print(x)

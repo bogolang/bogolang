@@ -1,0 +1,10 @@
+# rule: 5.3.2
+# says: main with a default value for args is not written exactly so
+# expect: raises
+edition 2027
+
+
+class S30MainDefault:
+    @staticmethod
+    def main(args: list[str] = []) -> None:
+        print("default")

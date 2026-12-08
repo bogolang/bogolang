@@ -1,0 +1,1220 @@
+# DESIGN.md 87.6: every fenced block of the pages in docs that is not a block of code.
+#
+# A block is found by its page and its first line (nth: the nth block of the page that starts so).
+# how:
+#   "made"        the test makes it again and compares it line for line
+#   "made by a test"  a test function of tests/test_page_outputs.py makes it in the process of
+#                 the test (bogo uninstall, which would remove the Bogolang that runs it)
+#   "example"     tests/test_examples.py compares it with the output of that example
+#   "not output"  a command, a form of the syntax, a signature or a file to read
+#   "excused"     not made again, for the reason given
+#
+# For a block that is made:
+#   code        the first line of a block of code of the same page: written as page.bogo, as
+#               tests/test_docs.py writes it (a block that does not start with edition is put in main)
+#   code_files  [name, first line, nth]: blocks of code of the page written as they are
+#   program     a file of the case folder (the command names it)
+#   case        a folder of tests/page_outputs copied into the run folder
+#   example     a folder of examples copied into the run folder
+#   files       name = first line of a plain block of the page, written as that file
+#   shared      entries with the same name run one after the other in one folder
+#   command     the words after bogo; by default run --replay saved --dry page.bogo
+#   dry         false: the run carries --replay and not --dry (Bernard, 2026-11-25). Only for what
+#               only such a run prints. Never by default: the test refuses it without --replay. A
+#               replayed run sends nothing (DESIGN.md 87.15 names the guards).
+#   stdin       what is typed; now: the time Bogolang believes it is (BOGO_NOW)
+#   output      a file the command writes, compared in place of what it prints
+#   part        the block stands inside the output, not the whole of it
+#   cover       what changes from run to run: "path" (a folder of the run, shown as ...),
+#               "record" (the two time columns of the run record), "clock" (a time of day),
+#               "echo" (the shell: a pipe does not show what is typed, so it is put back)
+#   env         more environment for the run
+# A line of the page that ends with ... stands for a line that starts with the text before it.
+
+# ---------------------------------------------------------------- apis-platforms.md
+
+[[block]]
+page = "apis-platforms.md"
+first = "bogo login --api nms"
+how = "not output"
+reason = "commands"
+
+[[block]]
+page = "apis-platforms.md"
+first = "Reply(200, 350 characters, https://nms.example.com/api/v1/devices)"
+how = "made"
+code = 'r: Reply = http_get("https://nms.example.com/api/v1/devices", token="nms")'
+case = "web_nms"
+
+[[block]]
+page = "apis-platforms.md"
+first = "bogo login --webhook noc"
+how = "not output"
+reason = "commands"
+
+[[block]]
+page = "apis-platforms.md"
+first = "DRY RUN: webhook noc would post this text. Nothing is sent."
+how = "made"
+program = "hook.bogo"
+case = "webhook"
+command = "run --replay saved --dry hook.bogo"
+
+[[block]]
+page = "apis-platforms.md"
+first = "Example Org (500100): 2 networks, 6 devices"
+how = "example"
+example = "meraki_inventory"
+
+[[block]]
+page = "apis-platforms.md"
+first = "core-sw1 192.0.2.1 iosxe hq {'serial': 'FOC0001', 'api_platform': 'cisco_xe'}"
+how = "made"
+code = 'devices: list[Device] = inventory_api("https://nms.example.com/api/v1/devices", token="nms",'
+case = "web_nms"
+part = true
+
+[[block]]
+page = "apis-platforms.md"
+first = "Packet(2026-11-18 11:06:40.000000 UTC 198.51.100.7:5060 > 192.0.2.20:5060 udp 76B)"
+how = "made"
+code = 'packets: list[Packet] = read_capture("trace.pcap")'
+case = "capture"
+
+# ---------------------------------------------------------------- changes.md
+
+[[block]]
+page = "changes.md"
+first = "bogo run --dry --replay saved change_vlan.bogo"
+how = "not output"
+reason = "a command"
+
+[[block]]
+page = "changes.md"
+first = "DRY RUN: change on core-sw1. Nothing is sent."
+how = "example"
+example = "change_vlan"
+
+[[block]]
+page = "changes.md"
+first = "norb.bogo:8:9: error: this change has no rollback"
+how = "made"
+program = "norb.bogo"
+case = "norb"
+command = "check norb.bogo"
+cover = ["name"]
+
+[[block]]
+page = "changes.md"
+first = 'The change on sw1 failed: the verify line `"CAMERAS" in show("vlan brief")` is false. The rollback lines were sent.'
+how = "made"
+program = "msg.bogo"
+case = "replay_change"
+command = "run --replay saved msg.bogo"
+dry = false
+
+[[block]]
+page = "changes.md"
+first = "bogo run --replay saved --record chg.bogo"
+how = "not output"
+reason = "a command"
+
+[[block]]
+page = "changes.md"
+first = 'ChangeError: The change on sw1 failed: the verify line `"CAMERAS" in show("vlan brief")` is false. The rollback lines were sent.'
+how = "made"
+program = "chg.bogo"
+case = "replay_change"
+command = "run --replay saved --record chg.bogo"
+dry = false
+cover = ["record"]
+
+[[block]]
+page = "changes.md"
+first = "dry_run() -> bool"
+how = "not output"
+reason = "signatures"
+
+[[block]]
+page = "changes.md"
+first = "DRY RUN: change on core-sw1. Nothing is sent."
+nth = 2
+how = "made"
+code = 'sw: Device = Device(name="core-sw1", ip=192.0.2.11, platform="iosxe")'
+code_nth = 3
+
+[[block]]
+page = "changes.md"
+first = "BogoWindowError: this block may only run between 22:00 and 02:00 UTC. It is now 17:14 UTC."
+how = "made"
+code = 'sw: Device = Device(name="core-sw1", ip=192.0.2.11, platform="iosxe")'
+code_nth = 4
+command = "run --replay saved page.bogo"
+dry = false
+now = "2026-11-20T17:14:00+00:00"
+part = true
+
+# ---------------------------------------------------------------- config-audit-templates.md
+
+[[block]]
+page = "config-audit-templates.md"
+first = "line vty 5 15: ['transport input ssh telnet']"
+how = "made"
+code = 'cfg: Config = load_config("configs/core-sw1.cfg", platform="iosxe")'
+code_nth = 2
+case = "config"
+
+[[block]]
+page = "config-audit-templates.md"
+first = "Gi1/0/2: no description, mode access"
+how = "made"
+code = 'cfg: Config = load_config("configs/core-sw1.cfg", platform="iosxe")'
+code_nth = 3
+case = "config"
+
+[[block]]
+page = "config-audit-templates.md"
+first = "Gi1/0/1 'uplink to edge-rt1' False None 'trunk' None 10,20"
+how = "made"
+program = "fields.bogo"
+case = "config"
+command = "run --replay saved --dry fields.bogo"
+
+[[block]]
+page = "config-audit-templates.md"
+first = "diff(a: Config, b: Config) -> ConfigDiff"
+how = "not output"
+reason = "a signature"
+
+[[block]]
+page = "config-audit-templates.md"
+first = "audit(devices: list[Device], configs: str = '', parallel: int = 10) -> AuditResult"
+how = "not output"
+reason = "a signature"
+
+[[block]]
+page = "config-audit-templates.md"
+first = "bogo run audit_rules.bogo"
+how = "not output"
+reason = "a command"
+
+[[block]]
+page = "config-audit-templates.md"
+first = "device      rule                        detail"
+how = "example"
+example = "audit_rules"
+
+[[block]]
+page = "config-audit-templates.md"
+first = "template(path: str) -> Template"
+how = "not output"
+reason = "signatures"
+
+[[block]]
+page = "config-audit-templates.md"
+first = "interface {port}"
+how = "not output"
+reason = "a file to read: the template access-port.txt"
+
+[[block]]
+page = "config-audit-templates.md"
+first = "interface Gi1/0/7"
+how = "made"
+code = 't: Template = template("access-port.txt")'
+files = { "access-port.txt" = "interface {port}" }
+
+[[block]]
+page = "config-audit-templates.md"
+first = "ValueError: access-port.txt, line 4: the hole {vlan} has no value for device core-sw1. Give it as fill(d, vlan=...) or fill the 'vlan' column of the inventory."
+how = "made"
+program = "hole.bogo"
+case = "template"
+files = { "access-port.txt" = "interface {port}" }
+command = "run --replay saved --dry hole.bogo"
+part = true
+
+# ---------------------------------------------------------------- devices.md
+
+[[block]]
+page = "devices.md"
+first = "class Device(*, name: str, ip: IP, platform: str = 'ios', role: str = '', site: str = '', extra: dict[str, str] | None = None)"
+how = "not output"
+reason = "a signature"
+
+[[block]]
+page = "devices.md"
+first = "inventory(path: str) -> list[Device]"
+how = "not output"
+reason = "a signature"
+
+[[block]]
+page = "devices.md"
+first = "name,ip,platform,role,site,login"
+how = "not output"
+reason = "a file to read: an inventory"
+
+[[block]]
+page = "devices.md"
+first = 'bogo login                 the profile "default"'
+how = "not output"
+reason = "commands"
+
+[[block]]
+page = "devices.md"
+first = "ssh(d: Device, via: Device | None = None) -> Session"
+how = "not output"
+reason = "signatures"
+
+[[block]]
+page = "devices.md"
+first = "'show running-config > bootflash:x.txt' was refused: on nxos a '>' can write a file on the device, and a session is read-only. To search for the sign itself, put the pattern in double quotes."
+how = "made"
+program = "refused.bogo"
+case = "sessions"
+command = "run --replay saved --dry refused.bogo"
+part = true
+
+[[block]]
+page = "devices.md"
+first = "                    ^"
+how = "excused"
+reason = "the text of a device, not of Bogolang"
+
+[[block]]
+page = "devices.md"
+first = "warning: core-sw1 refused 'show interfaces Gi9/9/99': % Invalid input detected at '^' marker."
+how = "made"
+program = "refused.bogo"
+case = "sessions"
+command = "run --replay saved --dry refused.bogo"
+part = true
+
+[[block]]
+page = "devices.md"
+first = "1 item(s) of a parallel loop failed:"
+how = "made"
+program = "parallel.bogo"
+case = "parallel"
+command = "run --replay saved --dry parallel.bogo"
+part = true
+cover = ["path"]
+
+[[block]]
+page = "devices.md"
+first = "snmp_get(d: Device, oid: str, timeout: Duration = 2s) -> SnmpValue"
+how = "not output"
+reason = "signatures"
+
+[[block]]
+page = "devices.md"
+first = "backup(d: Device) -> Config"
+how = "not output"
+reason = "signatures"
+
+[[block]]
+page = "devices.md"
+first = "core-sw1: 4 lines removed, 7 added, in 5 sections"
+how = "example"
+example = "backup_diff"
+
+[[block]]
+page = "devices.md"
+first = "snapshot(d: Device) -> Snapshot"
+how = "not output"
+reason = "signatures"
+
+[[block]]
+page = "devices.md"
+first = "bogo run --record device_table.bogo                  print it on standard error at the end"
+how = "not output"
+reason = "commands"
+
+[[block]]
+page = "devices.md"
+first = "device      command       start_local                start_utc                  seconds  ok    error"
+how = "made"
+example = "device_table"
+program = "device_table.bogo"
+command = "run --replay saved --dry --record device_table.bogo"
+cover = ["record", "order"]
+
+[[block]]
+page = "devices.md"
+first = "RuntimeError: Replay mode has no saved output for 'show running-config'. The file needed is ...\\saved\\core-sw1\\show_running_config.txt."
+how = "made"
+program = "nothing_saved.bogo"
+case = "backup"
+command = "run --replay saved --dry nothing_saved.bogo"
+part = true
+cover = ["path"]
+
+# ---------------------------------------------------------------- first-program.md
+# The steps of the page, in one folder, in their order: the project, the check, the tests, the run.
+
+[[block]]
+page = "first-program.md"
+first = "bogo new linkcheck"
+how = "not output"
+reason = "a command"
+
+[[block]]
+page = "first-program.md"
+first = "Made project linkcheck in ...\\linkcheck"
+how = "made"
+command = "new linkcheck"
+cover = ["path"]
+
+[[block]]
+page = "first-program.md"
+first = "[project]"
+how = "made"
+command = "new linkcheck"
+output = "linkcheck/bogo.toml"
+
+[[block]]
+page = "first-program.md"
+first = "cd linkcheck"
+how = "not output"
+reason = "commands"
+
+[[block]]
+page = "first-program.md"
+first = "Hello from linkcheck"
+how = "made"
+shared = "first_program"
+files = { "bogo.toml" = "[project]" }
+code_files = [["main.bogo", "edition 2027", 1]]
+program = "main.bogo"
+command = "run --replay saved --dry main.bogo"
+
+[[block]]
+page = "first-program.md"
+first = "bogo check"
+how = "not output"
+reason = "a command"
+
+[[block]]
+page = "first-program.md"
+first = "main.bogo: no errors"
+how = "made"
+shared = "first_program"
+code_files = [["main.bogo", "edition 2027", 2]]
+program = "main.bogo"
+command = "check"
+
+[[block]]
+page = "first-program.md"
+first = "...\\link_check.bogo:9:25: error: cannot use + between Rate and Power"
+how = "made"
+code_files = [["link_check.bogo", "edition 2027", 3]]
+program = "link_check.bogo"
+command = "check link_check.bogo"
+cover = ["path"]
+
+[[block]]
+page = "first-program.md"
+first = "bogo test"
+how = "not output"
+reason = "a command"
+
+[[block]]
+page = "first-program.md"
+first = "tests/test_main.bogo"
+how = "made"
+shared = "first_program"
+code_files = [["tests/test_main.bogo", "edition 2027", 4]]
+program = "tests/test_main.bogo"
+command = "test"
+
+[[block]]
+page = "first-program.md"
+first = "  FAILED  TestState.test_wrong_on_purpose"
+how = "made"
+shared = "first_program"
+case = "first_program"
+program = "tests/test_main.bogo"
+command = "test"
+part = true
+
+[[block]]
+page = "first-program.md"
+first = '{"sent": 3, "times_ms": [1.2, 1.4, 1.1], "reason": ""}'
+how = "not output"
+reason = "a file to read: a saved answer"
+
+[[block]]
+page = "first-program.md"
+first = '{"sent": 3, "times_ms": [null, null, null], "reason": ""}'
+how = "not output"
+reason = "a file to read: a saved answer"
+
+[[block]]
+page = "first-program.md"
+first = "bogo run --replay saved main.bogo"
+how = "not output"
+reason = "a command"
+
+[[block]]
+page = "first-program.md"
+first = "192.0.2.1  ok    3 sent, 3 received, 0% loss, min/avg/max 1.1ms/1.233ms/1.4ms, jitter 0.25ms"
+how = "made"
+shared = "first_program"
+files = { "saved/reach/ping_192.0.2.1.txt" = '{"sent": 3, "times_ms": [1.2, 1.4, 1.1], "reason": ""}', "saved/reach/ping_192.0.2.2.txt" = '{"sent": 3, "times_ms": [null, null, null], "reason": ""}' }
+program = "main.bogo"
+command = "run --replay saved --dry main.bogo"
+
+[[block]]
+page = "first-program.md"
+first = "bogo run --replay saved --record main.bogo"
+how = "not output"
+reason = "a command"
+
+[[block]]
+page = "first-program.md"
+first = "device     command  start_local                start_utc                  seconds  ok     error"
+how = "made"
+shared = "first_program"
+program = "main.bogo"
+command = "run --replay saved --dry --record main.bogo"
+part = true
+cover = ["record"]
+
+# ---------------------------------------------------------------- install.md
+
+[[block]]
+page = "install.md"
+first = "bogo version"
+how = "not output"
+reason = "a command"
+
+[[block]]
+page = "install.md"
+first = "Bogolang 0.2.0, engine Python 3.15"
+how = "made"
+command = "version"
+
+[[block]]
+page = "install.md"
+first = "sh bogolang-0.2.0-linux-x64.run"
+how = "not output"
+reason = "a command"
+
+[[block]]
+page = "install.md"
+first = "Bogolang cannot run on this machine: its engine does not start here."
+how = "excused"
+reason = "printed by the Linux installer, compared by hand at the release (87.6)"
+
+[[block]]
+page = "install.md"
+first = 'export PATH="$HOME/.local/bin:$PATH"'
+how = "excused"
+reason = "printed by the Linux installer, compared by hand at the release (87.6)"
+
+[[block]]
+page = "install.md"
+first = "Bogolang's own ping needs one setting of this system, which is closed here."
+how = "excused"
+reason = "printed by the Linux installer, compared by hand at the release (87.6)"
+
+[[block]]
+page = "install.md"
+first = """sudo sh -c "echo 'net.ipv4.ping_group_range = 0 2147483647' > /etc/sysctl.d/60-bogolang-ping.conf && sysctl -p /etc/sysctl.d/60-bogolang-ping.conf\""""
+how = "excused"
+reason = "printed by the Linux installer, compared by hand at the release (87.6)"
+
+[[block]]
+page = "install.md"
+first = "bogo engine list"
+how = "not output"
+reason = "commands"
+
+[[block]]
+page = "install.md"
+first = "bogo uninstall"
+how = "not output"
+reason = "a command"
+
+[[block]]
+page = "install.md"
+first = "Remove Bogolang from /home/USER/.local/share/bogolang?"
+how = "made by a test"
+test = "test_bogo_uninstall_says_what_the_page_shows"
+reason = """bogo uninstall removes the Bogolang that runs it, so it is not run as a command. The test \
+calls it on a folder of the test, with the keyboard and sudo replaced."""
+
+[[block]]
+page = "install.md"
+first = "To remove it: sudo rm /etc/sysctl.d/60-bogolang-ping.conf"
+how = "made by a test"
+test = "test_bogo_uninstall_prints_the_line_to_type"
+reason = """bogo uninstall removes the Bogolang that runs it, so it is not run as a command. The test \
+calls it in the four cases of 87.7, and with no sudo."""
+
+# ---------------------------------------------------------------- language-reference.md
+
+[[block]]
+page = "language-reference.md"
+first = "edition 2027"
+how = "not output"
+reason = "a form of the syntax"
+
+[[block]]
+page = "language-reference.md"
+first = "    @staticmethod"
+how = "not output"
+reason = "a form of the syntax"
+
+[[block]]
+page = "language-reference.md"
+first = "for TARGET in ITEMS [where CONDITION] [parallel NUMBER]:"
+how = "not output"
+reason = "a form of the syntax"
+
+[[block]]
+page = "language-reference.md"
+first = "wait until CONDITION timeout DURATION [every DURATION]"
+how = "not output"
+reason = "a form of the syntax"
+
+[[block]]
+page = "language-reference.md"
+first = "retry NUMBER [every DURATION]:"
+how = "not output"
+reason = "a form of the syntax"
+
+[[block]]
+page = "language-reference.md"
+first = "every DURATION:"
+how = "not output"
+reason = "a form of the syntax"
+
+[[block]]
+page = "language-reference.md"
+first = "only between TIME and TIME ZONE:"
+how = "not output"
+reason = "a form of the syntax"
+
+[[block]]
+page = "language-reference.md"
+first = "watch EXPRESSION every DURATION [for DURATION]"
+how = "not output"
+reason = "a form of the syntax"
+
+[[block]]
+page = "language-reference.md"
+first = "alert when CONDITION for DURATION [per KEY] [as NAME]:"
+how = "not output"
+reason = "a form of the syntax"
+
+[[block]]
+page = "language-reference.md"
+first = "change on DEVICE [revert_after DURATION]:"
+how = "not output"
+reason = "a form of the syntax"
+
+[[block]]
+page = "language-reference.md"
+first = 'rule "NAME" for DEVICE_NAME [where CONDITION]:'
+how = "not output"
+reason = "a form of the syntax"
+
+[[block]]
+page = "language-reference.md"
+first = "on KIND [port NUMBER] [address IP] from SENDERS [matching TEXT] [as NAME]:"
+how = "not output"
+reason = "a form of the syntax"
+
+# ---------------------------------------------------------------- language.md
+
+[[block]]
+page = "language.md"
+first = "top.bogo:3:1: error: code must be inside a class"
+how = "made"
+program = "top.bogo"
+case = "layout"
+command = "check top.bogo"
+part = true
+cover = ["name"]
+
+[[block]]
+page = "language.md"
+first = "top.bogo:6:5: error: this line cannot stand in the body of a class"
+how = "made"
+program = "top.bogo"
+case = "layout"
+command = "check top.bogo"
+part = true
+cover = ["name"]
+
+[[block]]
+page = "language.md"
+first = "kinds.bogo:8:16: error: the type of this value is unknown"
+how = "made"
+program = "kinds.bogo"
+case = "layout"
+command = "check kinds.bogo"
+part = true
+cover = ["name"]
+
+[[block]]
+page = "language.md"
+first = "bogo add requests"
+how = "not output"
+reason = "commands"
+
+# ---------------------------------------------------------------- logs-topology.md
+
+[[block]]
+page = "logs-topology.md"
+first = "Nov 18 07:30:02 192.0.2.1 120: Nov 18 07:30:01.512: %LINK-3-UPDOWN: Interface GigabitEthernet1/0/24, changed state to down"
+how = "not output"
+reason = "a file to read: a file of a syslog server"
+
+[[block]]
+page = "logs-topology.md"
+first = "2026-11-18 07:30:01 UTC 192.0.2.1 LINK-3-UPDOWN 3 Interface GigabitEthernet1/0/24, changed state to down"
+how = "made"
+code = 'events: list[LogEvent] = read_logs("syslog.log", zone="UTC")'
+files = { "syslog.log" = "Nov 18 07:30:02 192.0.2.1 120: Nov 18 07:30:01.512: %LINK-3-UPDOWN: Interface GigabitEthernet1/0/24, changed state to down" }
+now = "2026-11-20T12:00:00+00:00"
+
+[[block]]
+page = "logs-topology.md"
+first = "Gi1/0/1 access-sw2.example.net GigabitEthernet1/0/49 cisco C9300-48P 192.0.2.2 cdp"
+how = "made"
+code = 'sw1: Device = Device(name="core-sw1", ip=192.0.2.1, platform="iosxe")'
+case = "neighbors"
+
+[[block]]
+page = "logs-topology.md"
+first = "Topology(3 nodes, 2 links, 0 failed)"
+how = "made"
+code = 'sw1: Device = Device(name="core-sw1", ip=192.0.2.1, platform="iosxe")'
+code_nth = 2
+case = "neighbors"
+
+[[block]]
+page = "logs-topology.md"
+first = "graph topology {"
+how = "made"
+code = 'sw1: Device = Device(name="core-sw1", ip=192.0.2.1, platform="iosxe")'
+code_nth = 2
+case = "neighbors"
+output = "topology.dot"
+
+# ---------------------------------------------------------------- output-reports-mail.md
+
+[[block]]
+page = "output-reports-mail.md"
+first = "host      state  loss"
+how = "made"
+code = 'table([{"host": "core-sw1", "state": "up"}, {"host": "edge-rt2", "loss": 5pct}])'
+
+[[block]]
+page = "output-reports-mail.md"
+first = "host      ip         state"
+how = "made"
+code = "rows: list[dict[str, str]] = ["
+
+[[block]]
+page = "output-reports-mail.md"
+first = "<!doctype html>"
+how = "not output"
+reason = "a file to read: the template of the example report_chart"
+
+[[block]]
+page = "output-reports-mail.md"
+first = "<h1>Uplink report: edge-rt2 Gi0/0/1</h1>"
+how = "made"
+example = "report_chart"
+program = "report_chart.bogo"
+command = "run --replay saved --dry report_chart.bogo"
+output = "out/report.html"
+part = true
+
+[[block]]
+page = "output-reports-mail.md"
+first = "bad.html, line 2: '{ margin: 2em; }' is not a hole. A hole is a plain name of letters, digits and _, such as {vlan}. Work out values in Bogolang and pass them by name. For a real brace, as in CSS, write it twice: {{ and }}."
+how = "made"
+program = "holes.bogo"
+case = "report"
+command = "run --replay saved --dry holes.bogo"
+
+[[block]]
+page = "output-reports-mail.md"
+first = "bogo login --mail"
+how = "not output"
+reason = "a command"
+
+[[block]]
+page = "output-reports-mail.md"
+first = "DRY RUN: mail to noc@example.com, oncall@example.com. Nothing is sent."
+how = "made"
+code = 'if confirm("Send the loss report to the NOC?"):'
+case = "mail"
+command = "run --replay saved --dry --yes page.bogo"
+
+# ---------------------------------------------------------------- planning-routes-acl.md
+
+[[block]]
+page = "planning-routes-acl.md"
+first = "192.0.2.64/26"
+how = "made"
+code = "block: Net = 192.0.2.0/24"
+
+[[block]]
+page = "planning-routes-acl.md"
+first = "10.40.12.0/23: no, it overlaps 10.40.12.0/24"
+how = "example"
+example = "address_plan"
+
+[[block]]
+page = "planning-routes-acl.md"
+first = "routes(source: Device | Snapshot, vrf: str = '') -> RouteTable"
+how = "not output"
+reason = "a signature"
+
+[[block]]
+page = "planning-routes-acl.md"
+first = "S 0.0.0.0/0 via 203.0.113.1"
+how = "made"
+code = 'before: Snapshot = load_snapshot("before/edge-rt1.json")'
+example = "snapshot_compare"
+
+[[block]]
+page = "planning-routes-acl.md"
+first = "acl(cfg: Config, name: str) -> Acl"
+how = "not output"
+reason = "signatures"
+
+[[block]]
+page = "planning-routes-acl.md"
+first = "permitted by line 1: permit tcp any host 198.51.100.10 eq 443"
+how = "made"
+code = 'cfg: Config = load_config("edge-rt1.cfg", platform="iosxe")'
+example = "acl_test"
+
+[[block]]
+page = "planning-routes-acl.md"
+first = "ValueError: There is no access list 'NOPE' in the configuration of edge-rt1. Lists found: OUTSIDE-IN."
+how = "made"
+example = "acl_test"
+case = "acl"
+program = "no_list.bogo"
+command = "run --replay saved --dry no_list.bogo"
+part = true
+
+[[block]]
+page = "planning-routes-acl.md"
+first = "denied: implicit deny"
+how = "made"
+code = 'text: str = ("hostname r1\n"'
+
+[[block]]
+page = "planning-routes-acl.md"
+first = "flow                      from          to             service    answer      why"
+how = "example"
+example = "acl_test"
+
+[[block]]
+page = "planning-routes-acl.md"
+first = "AclError: The filter test does not understand the condition 'icmp-type echo-request' in term ping of filter MGMT-IN."
+how = "made"
+case = "acl"
+program = "junos_acl.bogo"
+command = "run --replay saved --dry junos_acl.bogo"
+part = true
+
+# ---------------------------------------------------------------- reach.md
+
+[[block]]
+page = "reach.md"
+first = "ping(host, count=5, timeout=2s, size=56B, interval=1s, ttl=64, source=None,"
+how = "not output"
+reason = "a signature"
+
+[[block]]
+page = "reach.md"
+first = "ValueError: size must be a whole number of bytes from 0 to 65500, got 70000 B."
+how = "made"
+case = "reach"
+program = "refusals.bogo"
+command = "run --replay saved --dry refusals.bogo"
+part = true
+
+[[block]]
+page = "reach.md"
+first = "3 sent, 2 received, 33.3% loss, min/avg/max 2.1ms/2.35ms/2.6ms, jitter 0.5ms"
+how = "made"
+case = "reach"
+program = "results.bogo"
+command = "run --replay saved --dry results.bogo"
+
+[[block]]
+page = "reach.md"
+first = "ping_all(hosts, count=3, timeout=2s, size=56B, interval=200ms, ttl=64, source=None,"
+how = "not output"
+reason = "a signature"
+
+[[block]]
+page = "reach.md"
+first = "tcping(host, port, timeout=2s) -> bool"
+how = "not output"
+reason = "a signature"
+
+[[block]]
+page = "reach.md"
+first = "trace(host, max_hops=30, probes=3, timeout=2s, dscp=0) -> list[Hop]"
+how = "not output"
+reason = "a signature"
+
+[[block]]
+page = "reach.md"
+first = "3  *  *  100% loss"
+how = "made"
+code = "for hop in trace(203.0.113.20, max_hops=10, probes=2):"
+example = "reach_hosts"
+part = true
+
+[[block]]
+page = "reach.md"
+first = "resolve(target) -> list[IP] | str"
+how = "not output"
+reason = "a signature"
+
+[[block]]
+page = "reach.md"
+first = "scan(net, allow_large=False, port=None) -> list[IP]"
+how = "not output"
+reason = "a signature"
+
+[[block]]
+page = "reach.md"
+first = "ValueError: 2001:db8::/117 is larger than a /22. A wide scan can trip security monitoring. If you mean it, write scan(net, allow_large=True)."
+how = "made"
+case = "reach"
+program = "refusals.bogo"
+command = "run --replay saved --dry refusals.bogo"
+part = true
+
+[[block]]
+page = "reach.md"
+first = "vendor(mac) -> str"
+how = "not output"
+reason = "a signature"
+
+[[block]]
+page = "reach.md"
+first = "ValueError: On Windows, trace cannot put a DSCP mark on its probes: the ICMP interface of Windows drops the mark. Leave dscp out here, or run this on Linux."
+how = "excused"
+reason = "depends on the machine: said on Windows only, and on Linux the same call would trace"
+
+[[block]]
+page = "reach.md"
+first = "bogo: this system does not allow Bogolang's own ping to this user, so the ping command of the system is used."
+how = "excused"
+reason = "depends on the machine: a Linux whose ICMP socket is closed to the user. tests/test_ping_cannot_run_independent.py compares its two lines, with a stand-in for the socket (DESIGN.md 87.20)"
+
+[[block]]
+page = "reach.md"
+first = "RuntimeError: the system tool 'ping' could not run here (it ended with code 2: ping: socket: Operation not permitted). No packet was sent, so nothing is known about the target. On Linux, open the ping setting of the system: see the page install."
+how = "excused"
+reason = "depends on the machine: a Linux where neither the ICMP socket nor the ping tool may run. tests/test_ping_cannot_run_independent.py compares it line for line, with stand-ins for both (DESIGN.md 87.20)"
+
+[[block]]
+page = "reach.md"
+first = "bogo run --replay saved reach_hosts.bogo"
+how = "not output"
+reason = "a command"
+
+[[block]]
+page = "reach.md"
+first = "host          received  loss     avg       jitter  state"
+how = "example"
+example = "reach_hosts"
+
+[[block]]
+page = "reach.md"
+first = "RuntimeError: Replay mode has no saved answer for tcping 192.0.2.1 port 443. The file needed is ...\\saved\\reach\\tcping_192.0.2.1_port_443.txt."
+how = "made"
+case = "reach"
+program = "refusals.bogo"
+command = "run --replay saved --dry refusals.bogo"
+part = true
+cover = ["path"]
+
+# ---------------------------------------------------------------- README.md, releasing.md, vscode.md
+
+[[block]]
+page = "README.md"
+first = "bogo run --replay saved reach_hosts.bogo"
+how = "not output"
+reason = "commands"
+
+[[block]]
+page = "releasing.md"
+first = "python tools/make_release.py --new-key"
+how = "not output"
+reason = "commands of the owner, at his own keyboard"
+
+[[block]]
+page = "releasing.md"
+first = "python tools/build_installer.py --engine ENGINE.tar.gz --out OUT --vsix VSIX --iscc ISCC.exe"
+how = "not output"
+reason = "commands"
+
+[[block]]
+page = "vscode.md"
+first = "bogo vscode [FILE]"
+how = "not output"
+reason = "a form of a command"
+
+[[block]]
+page = "vscode.md"
+first = "bogo check --json --stdin FILE"
+how = "not output"
+reason = "forms of commands"
+
+# ---------------------------------------------------------------- editors.md
+
+[[block]]
+page = "editors.md"
+first = 'vim.filetype.add({ extension = { bogo = "bogo" } })'
+how = "not output"
+reason = "a file to read: the settings of Neovim"
+
+[[block]]
+page = "editors.md"
+first = '(define-derived-mode bogo-mode python-mode "Bogolang"'
+how = "not output"
+reason = "a file to read: the settings of Emacs"
+
+# ---------------------------------------------------------------- telecom-optics.md
+
+[[block]]
+page = "telecom-optics.md"
+first = "rx -47.137dBm, margin 22.863dB: the link closes"
+how = "made"
+code = "loss: Gain = fspl(12km, 18GHz)"
+
+[[block]]
+page = "telecom-optics.md"
+first = "23.855dB"
+how = "made"
+code = 'fade: Gain = rain_fade(12km, 18GHz, 42.0, "vertical")'
+
+[[block]]
+page = "telecom-optics.md"
+first = "Hop site-a to site-b: 12km at 18GHz, vertical polarization"
+how = "example"
+example = "radio_link"
+
+[[block]]
+page = "telecom-optics.md"
+first = "5.8dB"
+how = "made"
+code = "print(fibre_loss(12km, 1310nm, connectors=2, splices=6))"
+
+[[block]]
+page = "telecom-optics.md"
+first = "3.65pct"
+how = "made"
+code = "print(erlang_b(10erl, 15))"
+
+[[block]]
+page = "telecom-optics.md"
+first = "port      tx       rx        rx_low    rx_high  temperature  status"
+how = "made"
+code = 'sw1: Device = Device(name="core-sw1", ip=192.0.2.1, platform="iosxe")'
+case = "optics"
+
+[[block]]
+page = "telecom-optics.md"
+first = "46 34 0"
+how = "made"
+code = 'print(dscp("EF"), dscp("af41"), dscp("BE"))'
+
+# ---------------------------------------------------------------- tools.md
+
+[[block]]
+page = "tools.md"
+first = "bogo run --replay saved --dry change_vlan.bogo"
+how = "not output"
+reason = "commands"
+
+[[block]]
+page = "tools.md"
+first = "--replay stands after the file. There it is given to the program and bogo does not apply it."
+how = "made"
+case = "late_option"
+program = "reach_hosts.bogo"
+command = "run --dry reach_hosts.bogo --replay saved"
+
+[[block]]
+page = "tools.md"
+first = "bogo run --replay saved --dry change_vlan.bogo"
+nth = 2
+how = "not output"
+reason = "a command"
+
+[[block]]
+page = "tools.md"
+first = "DRY RUN: change on core-sw1. Nothing is sent."
+how = "made"
+example = "change_vlan"
+program = "change_vlan.bogo"
+command = "run --replay saved --dry change_vlan.bogo"
+
+[[block]]
+page = "tools.md"
+first = "bogo run --replay saved --record device_table.bogo"
+how = "not output"
+reason = "a command"
+
+[[block]]
+page = "tools.md"
+first = "device      command       start_local                start_utc                  seconds  ok    error"
+how = "made"
+example = "device_table"
+program = "device_table.bogo"
+command = "run --replay saved --dry --record device_table.bogo"
+cover = ["record", "order"]
+
+[[block]]
+page = "tools.md"
+first = "bogo check link_check.bogo"
+how = "not output"
+reason = "commands"
+
+[[block]]
+page = "tools.md"
+first = ">>> 1Gbps + 500Mbps"
+how = "made"
+command = "shell --replay saved"
+stdin = """1Gbps + 500Mbps
+n = 192.0.2.0/24
+n.split(26)
+192.0.2.77 in n
+exit
+"""
+cover = ["echo"]
+part = true
+
+[[block]]
+page = "tools.md"
+first = "bogo fmt --check messy.bogo"
+how = "not output"
+reason = "a command"
+
+[[block]]
+page = "tools.md"
+first = "messy.bogo: would be tidied"
+how = "made"
+case = "fmt"
+program = "messy.bogo"
+command = "fmt --check messy.bogo"
+
+[[block]]
+page = "tools.md"
+first = "bogo doc pingall"
+how = "not output"
+reason = "a command"
+
+[[block]]
+page = "tools.md"
+first = "pingall is not a built-in name. Did you mean: ping_all, ping, tcping?"
+how = "made"
+command = "doc pingall"
+
+# ---------------------------------------------------------------- types-and-units.md
+
+[[block]]
+page = "types-and-units.md"
+first = "256 255.255.255.0 0.0.0.255 192.0.2.255 254"
+how = "made"
+code = "n = 192.0.2.0/24"
+
+[[block]]
+page = "types-and-units.md"
+first = "Gi1/0/24 GigabitEthernet1/0/24 (1, 0, 24) True"
+how = "made"
+code = 'p = intf"Gi1/0/24"'
+
+[[block]]
+page = "types-and-units.md"
+first = "10-21,30 10-14,30 12 [5, 6, 7]"
+how = "made"
+code = 'v = vlan"10-20,30"'
+
+[[block]]
+page = "types-and-units.md"
+first = "1.5Gbps 80Mbps 150MB 1.333min"
+how = "made"
+code = "print(1Gbps + 500Mbps, 100MB / 10s, 20Mbps * 1min, 1GB / 100Mbps)"
+
+# ---------------------------------------------------------------- watch-listen.md
+
+[[block]]
+page = "watch-listen.md"
+first = "watch EXPR every DURATION [for DURATION]"
+how = "not output"
+reason = "a form of the syntax"
+
+[[block]]
+page = "watch-listen.md"
+first = "18:15:14 192.0.2.10 0pct"
+how = "made"
+example = "watch_alert"
+program = "watch_alert.bogo"
+command = "run --replay saved --dry watch_alert.bogo"
+part = true
+cover = ["clock"]
+
+[[block]]
+page = "watch-listen.md"
+first = "bogo: stopped by Ctrl+C."
+how = "excused"
+reason = """Printed only when Ctrl+C stops a run. tests/test_ctrl_c_independent.py checks this very \
+line, and the exit code 130, on a real stop of the system and on a program that raises KeyboardInterrupt."""
+
+[[block]]
+page = "watch-listen.md"
+first = "alert when EXPR for DURATION [per EXPR] [as NAME]:"
+how = "not output"
+reason = "a form of the syntax"
+
+[[block]]
+page = "watch-listen.md"
+first = "error: alert when must be inside an every block"
+how = "excused"
+reason = """A short form of what the check prints: the file, line and column and the source line are \
+left out. Its two messages and their hints are checked as quoted messages (messages.toml)."""
+
+[[block]]
+page = "watch-listen.md"
+first = "Alert when the loss stays above 5pct for 2s:"
+how = "example"
+example = "watch_alert"
+
+[[block]]
+page = "watch-listen.md"
+first = "on syslog|trap|netflow [port NUMBER] [address IP] from EXPR [matching STRING] [as NAME]:"
+how = "not output"
+reason = "a form of the syntax"
+
+[[block]]
+page = "watch-listen.md"
+first = "error: an on block is written in a class, beside its methods"
+how = "excused"
+reason = """A short form of what the check prints: the file, line and column and the source line are \
+left out. Its message and hint are checked as quoted messages (messages.toml)."""
+
+[[block]]
+page = "watch-listen.md"
+first = "Serious events as they arrive:"
+how = "made"
+example = "syslog_listener"
+program = "syslog_listener.bogo"
+command = "run --replay saved --dry syslog_listener.bogo"
+cover = ["moment"]

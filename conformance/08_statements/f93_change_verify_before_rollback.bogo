@@ -1,0 +1,18 @@
+# rule: 8.8.1
+# says: a rollback written after verify is a wrong order, also on the last line of a file with no line end
+# expect: error 12 "the sections of a change come in this order: apply, rollback, verify"
+# expect: only
+edition 2027
+
+
+class F93ChangeVerifyBeforeRollback:
+    @staticmethod
+    def main(args: list[str]) -> None:
+        sw = Device(name="lab-sw1", ip=192.0.2.21, platform="iosxe")
+        change on sw:
+            apply:
+                vlan 30
+            verify:
+                1 < 2
+            rollback:
+                no vlan 30

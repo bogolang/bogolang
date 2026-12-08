@@ -1,0 +1,11 @@
+# rule: 7.2
+# says: Gain - Power is not in the table, so an error
+# expect: error 10
+edition 2027
+
+
+class Q20GainMinusPower:
+    @staticmethod
+    def main(args: list[str]) -> None:
+        x = 3dB - -10dBm
+        print(x)

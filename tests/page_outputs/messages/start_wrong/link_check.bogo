@@ -1,0 +1,8 @@
+edition 2027
+
+
+class LinkCheck:
+    """language.md: a main written another way than a program starts."""
+
+    def main(self) -> None:
+        print(1)

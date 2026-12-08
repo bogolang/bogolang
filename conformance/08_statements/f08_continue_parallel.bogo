@@ -1,0 +1,16 @@
+# rule: 8.1.3
+# says: continue in a parallel block skips the item
+# expect: output
+# | [1, 3]
+edition 2027
+
+
+class F08ContinueParallel:
+    @staticmethod
+    def main(args: list[str]) -> None:
+        out: list[int] = []
+        for n in [1, 2, 3] parallel 2:
+            if n == 2:
+                continue
+            out.append(n)
+        print(sorted(out))

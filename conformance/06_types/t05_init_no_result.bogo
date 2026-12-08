@@ -1,0 +1,15 @@
+# rule: 6.2
+# says: __init__ may leave out -> None when an input has a type
+# expect: ok
+edition 2027
+
+
+class T05InitNoResult:
+    @staticmethod
+    def main(args: list[str]) -> None:
+        print(Box(1).n)
+
+
+class Box:
+    def __init__(self, n: int):
+        self.n = n

@@ -1,0 +1,58 @@
+edition 2027
+"""Listen for syslog from two devices, count the events and print the serious ones."""
+
+
+class SyslogListener:
+    """Counts the syslog events of each device by severity.
+
+    The `on syslog` block stands in the class body. Its listener opens when the class
+    is read, before main runs. Packets from a sender not in `devices` are not handled.
+    """
+
+    devices = [
+        Device(name="core-sw1", ip=192.0.2.1, platform="iosxe"),
+        Device(name="edge-rt2", ip=192.0.2.2, platform="iosxe"),
+    ]
+    serious = 3  # severity 0 to 3: emergency, alert, critical, error
+    counts: dict[str, int] = {}
+
+    on syslog port 5514 from devices as e:
+        SyslogListener.tally(SyslogListener.counts, e.device, e.severity)
+        if SyslogListener.is_serious(e.severity):
+            print(f"{e.received}  {e.device:9} {e.code}: {e.message}")
+
+    @staticmethod
+    def is_serious(severity: int) -> bool:
+        return severity <= SyslogListener.serious
+
+    @staticmethod
+    def tally(counts: dict[str, int], device: str, severity: int) -> None:
+        key = f"{device} severity {severity}"
+        counts[key] = counts.get(key, 0) + 1
+
+    @staticmethod
+    def main(args: list[str]) -> None:
+        print("Serious events as they arrive:")
+        for c in listen(1min):
+            print()
+            print(
+                f"{c.received} received, {c.handled} handled, {c.not_from} from other senders, "
+                f"{c.unreadable} unreadable"
+            )
+        print()
+        for key, n in sorted(SyslogListener.counts.items()):
+            print(f"{n:4}  {key}")
+
+
+class TestSyslogListener:
+    def test_serious_is_error_or_worse(self) -> None:
+        assert SyslogListener.is_serious(0)
+        assert SyslogListener.is_serious(3)
+        assert not SyslogListener.is_serious(5)
+
+    def test_tally_counts_per_device_and_severity(self) -> None:
+        counts: dict[str, int] = {}
+        SyslogListener.tally(counts, "core-sw1", 3)
+        SyslogListener.tally(counts, "core-sw1", 3)
+        SyslogListener.tally(counts, "edge-rt2", 5)
+        assert counts == {"core-sw1 severity 3": 2, "edge-rt2 severity 5": 1}

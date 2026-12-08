@@ -1,0 +1,11 @@
+# rule: 2.3.2
+# says: a brace inside the format part opens an expression again, and a literal is read there
+# expect: output
+# | [    7]
+edition 2027
+
+
+class A13FstringBraceInFormat:
+    @staticmethod
+    def main(args: list[str]) -> None:
+        print(f"[{7:>{len(str(20Mbps)) - 1}}]")

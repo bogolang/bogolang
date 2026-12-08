@@ -1,0 +1,15 @@
+# rule: 6.2
+# says: a method that states every type passes
+# expect: output
+# | 4
+edition 2027
+
+
+class T06AllTyped:
+    @staticmethod
+    def double(n: int) -> int:
+        return n * 2
+
+    @staticmethod
+    def main(args: list[str]) -> None:
+        print(T06AllTyped.double(2))

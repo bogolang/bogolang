@@ -1,0 +1,12 @@
+# rule: 8.1.2, 13.4
+# says: a variable given a value in a parallel block belongs to that run: read after the loop, the program stops
+# expect: raises
+edition 2027
+
+
+class F05ParallelVariableAfter:
+    @staticmethod
+    def main(args: list[str]) -> None:
+        for n in [1, 2] parallel 2:
+            last = n
+        print(last)

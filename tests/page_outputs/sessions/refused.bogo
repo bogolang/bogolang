@@ -1,0 +1,17 @@
+edition 2027
+
+
+class Refused:
+    """devices.md: a '>' on nxos is refused; a command the device refuses gives a warning."""
+
+    @staticmethod
+    def main(args: list[str]) -> None:
+        n9: Device = Device(name="dc-sw1", ip=192.0.2.21, platform="nxos")
+        with ssh(n9) as s:
+            try:
+                s.run("show running-config > bootflash:x.txt")
+            except PermissionError as e:
+                print(e)
+        sw: Device = Device(name="core-sw1", ip=192.0.2.11, platform="iosxe")
+        with ssh(sw) as s:
+            s.run("show interfaces Gi9/9/99")

@@ -1,0 +1,16 @@
+# rule: 5.4.1
+# says: a Test class inside another class is not at the top, so it is not run
+# expect: ok
+# expect: test ok
+edition 2027
+
+
+class Outer:
+    class TestInner:
+        def test_wrong(self) -> None:
+            assert False
+
+
+class TestTop:
+    def test_right(self) -> None:
+        assert True

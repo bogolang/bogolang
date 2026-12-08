@@ -1,0 +1,11 @@
+# rule: 4.1.2
+# says: letters right after an address keep it from ending, so it is not a valid literal
+# expect: error 10
+edition 2027
+
+
+class L14LettersAfter:
+    @staticmethod
+    def main(args: list[str]) -> None:
+        a = 192.0.2.1abc
+        print(a)

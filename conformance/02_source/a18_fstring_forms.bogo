@@ -1,0 +1,13 @@
+# rule: 2.3.1, 2.3.3
+# says: a literal is read in the braces of an f-string of three quotes, of a raw one, and of single quotes
+# expect: output
+# | 20Mbps and {braces}
+# | 1.5s\n 3dB 5min
+edition 2027
+
+
+class A18FstringForms:
+    @staticmethod
+    def main(args: list[str]) -> None:
+        print(f"""{20Mbps} and {{braces}}""")
+        print(rf"{1.5s}\n", fr'{3dB}', f'{5min}')

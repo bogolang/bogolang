@@ -1,0 +1,15 @@
+# rule: 9.3
+# says: its own class Net forbids only the Net literal
+# expect: output
+# | True
+edition 2027
+
+
+class B09OwnNetOtherLiteral:
+    @staticmethod
+    def main(args: list[str]) -> None:
+        print(20Mbps == 20000kbps)
+
+
+class Net:
+    size: int = 1

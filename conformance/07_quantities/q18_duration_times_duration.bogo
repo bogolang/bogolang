@@ -1,0 +1,11 @@
+# rule: 7.2
+# says: Duration * Duration is an error
+# expect: error 10
+edition 2027
+
+
+class Q18DurationTimesDuration:
+    @staticmethod
+    def main(args: list[str]) -> None:
+        x = 5s * 5s
+        print(x)
