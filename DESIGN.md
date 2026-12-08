@@ -6449,14 +6449,14 @@ package inside it and no build step.
 ### 60.5 Part 4: what publication needs
 
 **What was found on 2026-11-20.** One file of the project names private
-things: `CONTRIBUTING.md` (a personal folder, the lab addresses, the company).
+things: the owner's private guide (a personal folder, the lab addresses, the company).
 No other file does. But the history of the repository holds every past
 state of that file, and a published repository shows its history.
 
 | Point | Proposal |
 |---|---|
 | The history | The public repository starts with one first commit, made from the cleaned project. The present repository, with its 42 commits, stays on the PC as the private record |
-| `CONTRIBUTING.md` | Cleaned as the guide of the public project. The private lines (personal folder, lab, trial rules that name the PC) move to a private note outside the project |
+| the owner's private guide | Cleaned as the guide of the public project. The private lines (personal folder, lab, trial rules that name the PC) move to a private note outside the project |
 | The folder `proof` | Stays: it is the record of the first proof tests. Its two files about native compilation are marked as history |
 | The version | The first public file is 0.1.0, said to be a first version for trial. 1.0.0 comes after other engineers have used it |
 | Where the installers are | The releases of the public repository: the two installers, a file of their SHA-256 sums, the source of binutils (the GPL asks for it) |
@@ -6664,7 +6664,7 @@ network is a mistake of the statement.
   is the same as before.
 - **`README.md` is the front page** (what Bogolang is, one program, what
   it does, where to read more). Its text of before is in
-  `docs/decisions.md`, unchanged. `CONTRIBUTING.md` points there.
+  `docs/decisions.md`, unchanged. the owner's private guide points there.
 - **`tests/test_docs.py`.** The reference page must be the one the code
   gives. Every built-in name must have a text. Every block of code in a
   page that opens with the word `bogo` must pass the check: 81 blocks. A
@@ -6927,7 +6927,7 @@ Built to 60.5. Named by Bernard on 2026-11-21 ("1-4 Yes").
 
 | Point of 60.5 | What exists now |
 |---|---|
-| `CONTRIBUTING.md` | Rewritten as the guide of the public project. The earlier text is kept whole in a private note outside the repository, and a file that git ignores loads it on the owner's PC |
+| the owner's private guide | Rewritten as the guide of the public project. The earlier text is kept whole in a private note outside the repository, and a file that git ignores loads it on the owner's PC |
 | No private word | `tools/check_public.py WORDS_FILE` reads every tracked file. The words file stays outside the repository. Result on 2026-11-21: no private word in any tracked file |
 | The folder `proof` | A `README.md` there says it is history, and that four of its files tried native compilation |
 | `bogo upgrade` | `bogolang/upgrade.py`, with `--check` and `--yes` |
@@ -9518,7 +9518,7 @@ this section.
 - A ruling on addresses: a test may use a private range, since several
   test what a private range is and none can contact one; pages and
   examples use the documentation ranges, but where a private range is
-  itself the subject (`CONTRIBUTING.md`).
+  itself the subject (the owner's private guide).
 - The name of the owner is out of the comment of the installed icon
   file. This file keeps it: it is the record of his decisions.
 
@@ -10903,7 +10903,7 @@ changed by this section.
   its warnings at their lines and the output of the run. Checked and run
   by hand on Windows with the words of the runner; the runner itself was
   not run (it runs on Linux). The four tests of the runner that read
-  only the headers and the reference pass. `CONTRIBUTING.md` counts 343 cases.
+  only the headers and the reference pass. the owner's private guide counts 343 cases.
 - Found by trials beyond what 87.11 to 87.16 say:
   1. 87.10 point 5 asked for one line in section 13 on a class made
      from a unit. It was not there. It is 13.16.
@@ -12432,7 +12432,7 @@ Built from 89.9, way A.
 - Kept as before: the two run commands, the formatter, the starting pieces, the grammar, the
   setting `bogolang.command`, "off in a folder that is not trusted".
 - Pages: `docs/vscode.md` (the row of the three features, and the limit of an older Bogolang),
-  the page and the change list of the extension, the line of `CONTRIBUTING.md` on the extension.
+  the page and the change list of the extension, the line of the owner's private guide on the extension.
 
 **The extension file** holds 329 entries, 509 633 bytes, and 8 packages, not one: the client
 brings 7 others. This answers the count asked in 89.9.
@@ -12909,7 +12909,7 @@ raised: that is the first step of the release.
   network on the build machine.
 - `docs/check-an-installation.md`: one step, since 0.2.0, to see that the server answers in
   VS Code.
-- The help line of `bogo upgrade` names the signature. `CONTRIBUTING.md`: `lsp.py`, 111 test files,
+- The help line of `bogo upgrade` names the signature. the owner's private guide: `lsp.py`, 111 test files,
   62 source files.
 
 **Found.**
