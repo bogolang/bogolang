@@ -12,6 +12,13 @@ license = "MIT"
 license-files = ["LICENSE"]
 dependencies = []
 
+[project.urls]
+Homepage = "https://bogolang.org"
+Documentation = "https://bogolang.org/docs/"
+Downloads = "https://bogolang.org/downloads/"
+Source = "https://github.com/bogolang/bogolang"
+Issues = "https://github.com/bogolang/bogolang/issues"
+
 [project.scripts]
 bogolang-install = "bogolang_starter:main"
 
