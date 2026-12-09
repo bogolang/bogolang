@@ -1,0 +1,19 @@
+# rule: 8.8.8
+# says: a tab in the indentation of a rollback gets a warning at that line
+# expect: ok
+# expect: warning 17 "a tab in the indentation: this rollback will stop at its first refused line"
+edition 2027
+
+
+class F101RollbackTabWarning:
+    @staticmethod
+    def main(args: list[str]) -> None:
+        sw = Device(name="lab-sw1", ip=192.0.2.21, platform="iosxe")
+        change on sw:
+            apply:
+                vlan 30
+            rollback:
+                interface GigabitEthernet1/0/2
+                	description old
+            verify:
+                "30" in show("vlan brief").text

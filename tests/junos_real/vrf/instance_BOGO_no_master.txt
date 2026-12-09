@@ -1,0 +1,27 @@
+<rpc-reply xmlns:junos="http://xml.juniper.net/junos/26.2R1.7/junos">
+    <instance-information xmlns="http://xml.juniper.net/junos/26.2R0/junos-routing" junos:style="terse">
+        <instance-core>
+            <instance-name>BOGO-A</instance-name>
+            <instance-type>virtual-router</instance-type>
+            <instance-rib>
+                <irib-name>BOGO-A.inet.0</irib-name>
+                <irib-active-count>2</irib-active-count>
+                <irib-holddown-count>0</irib-holddown-count>
+                <irib-hidden-count>0</irib-hidden-count>
+            </instance-rib>
+        </instance-core>
+        <instance-core>
+            <instance-name>BOGO-B</instance-name>
+            <instance-type>virtual-router</instance-type>
+            <instance-rib>
+                <irib-name>BOGO-B.inet.0</irib-name>
+                <irib-active-count>1</irib-active-count>
+                <irib-holddown-count>0</irib-holddown-count>
+                <irib-hidden-count>0</irib-hidden-count>
+            </instance-rib>
+        </instance-core>
+    </instance-information>
+    <cli>
+        <banner></banner>
+    </cli>
+</rpc-reply>

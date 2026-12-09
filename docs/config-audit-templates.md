@@ -69,7 +69,8 @@ How lines are matched:
 - Lines that start with `!`, empty lines, and the two lines IOS writes on top of `show
   running-config` are not content.
 - The text of a banner is kept under its banner line and is never searched, so a banner that
-  holds lines that look like configuration gives no false match.
+  holds lines that look like configuration gives no false match. On an ASA (platform `asa`)
+  each `banner` line is one line, as the ASA writes it, and is searched like any other.
 - An interface is never read as inside another interface, even where IOS-XE writes one a space
   in.
 

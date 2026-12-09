@@ -1,0 +1,17 @@
+# rule: 8.8.9
+# says: as needs one plain name after it
+# expect: error 11 "as needs one plain name"
+edition 2027
+
+
+class F110ChangeAsNoPlainName:
+    @staticmethod
+    def main(args: list[str]) -> None:
+        sw = Device(name="lab-sw1", ip=192.0.2.21, platform="iosxe")
+        change on sw as c.state:
+            apply:
+                vlan 30
+            rollback:
+                no vlan 30
+            verify:
+                1 < 2

@@ -150,6 +150,9 @@ def fetch(folder: Path, look: bool = False) -> tuple[tuple[int, int, int], Path]
         web.download(f"{address}/{name}", file, seconds=600.0)
     except OSError as e:
         raise UpgradeError(f"The installer could not be downloaded: {e}") from None
+    except KeyboardInterrupt:  # stopped: no half installer is left (DESIGN.md 90.18, 2)
+        file.unlink(missing_ok=True)
+        raise
     if project._sha256(file) != digest:
         file.unlink(missing_ok=True)
         raise UpgradeError("The file that arrived does not match its published sum. It was removed. Nothing was installed.")
@@ -170,13 +173,56 @@ def _signature_fault(address: str, digest: str, name: str) -> str:
     return "" if good else "Its signature does not match."
 
 
-def start(file: Path) -> int:
+# The seam of start (DESIGN.md 90.60, 5.1): the tests replace these names on this module only.
+_popen = subprocess.Popen
+_execv = os.execv
+_WINDOWS = os.name == "nt"
+# With --yes on Windows the installer shows its progress and asks nothing (DESIGN.md 90.60, U1).
+_SWITCHES = ["/SILENT", "/SUPPRESSMSGBOXES", "/NORESTART", "/NOCANCEL"]
+
+
+def _open_log(path: str) -> None:
+    """Make the folder of the log and open the log for appending (U8): Setup stops when it cannot."""
+    Path(path).parent.mkdir(parents=True, exist_ok=True)
+    with open(path, "a"):
+        pass
+
+
+def _reason(e: OSError) -> str:
+    return e.strerror or str(e)
+
+
+def start(file: Path, yes: bool = False) -> int:
     """Run the installer. It replaces this Bogolang, so this process must not stay in its way."""
-    if os.name == "nt":
-        subprocess.Popen([str(file)], close_fds=True)  # its own window; this command ends now
+    if not _WINDOWS:
+        _execv("/bin/sh", ["sh", str(file)])  # the installer takes the terminal: it may ask a question
+        return 2  # execv never returns; if it ever did, nothing may fall through to the Windows start
+    folder = project.home() / "upgrade"
+    cmd = [str(file)]
+    log = ""
+    if yes:
+        cmd += _SWITCHES
+        log = str((folder / "install.log").resolve())
+        try:
+            _open_log(log)
+            cmd.append("/LOG=" + log)
+        except OSError as e:
+            print(f"The log could not be made at {log}: {_reason(e)}. The installer runs without a log.", file=sys.stderr)
+            log = ""
+    try:
+        p = _popen(cmd, close_fds=True, cwd=str(folder))  # this command ends now: it waits for nothing
+    except OSError as e:
+        print(f"The installer could not be started: {_reason(e)}. Nothing was installed. "
+              f"The file stays at {file}: run it by hand.", file=sys.stderr)
+        return 2
+    if not yes:
         print("The installer has started. Follow its pages.")
         return 0
-    os.execv("/bin/sh", ["sh", str(file)])  # the installer takes the terminal: it may ask a question
+    print("The installer has started. It shows its progress and asks nothing. Wait until it ends before you use bogo again.")
+    print(f"Installer process: {p.pid}")
+    if log:
+        print(f"Its log: {log}")
+    return 0
 
 
 def run(check: bool, yes: bool) -> int:
@@ -209,4 +255,4 @@ def run(check: bool, yes: bool) -> int:
         if typed.strip().lower() not in ("y", "yes"):
             print("Nothing was installed. The file stays where it is.")
             return 0
-    return start(file)
+    return start(file, yes)

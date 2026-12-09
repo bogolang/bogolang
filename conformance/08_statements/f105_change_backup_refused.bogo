@@ -1,0 +1,25 @@
+# rule: 8.8.5
+# says: a backup read the device refuses stops the change before any line is sent
+# with: change_refused
+# run: no-dry
+# expect: prints "rolled back: False"
+# expect: prints "the device refused the backup read"
+# expect: prints "no line of the change was sent, and no backup was written"
+edition 2027
+
+
+class F105ChangeBackupRefused:
+    @staticmethod
+    def main(args: list[str]) -> None:
+        sw = Device(name="lab-sw2", ip=127.0.0.1, platform="iosxe")
+        try:
+            change on sw:
+                apply:
+                    vlan 30
+                rollback:
+                    no vlan 30
+                verify:
+                    1 == 1
+        except ChangeError as e:
+            print(f"rolled back: {e.rolled_back}")
+            print(str(e))

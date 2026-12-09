@@ -1,0 +1,23 @@
+# rule: 10.8, 9.2
+# says: in a project with strict_host_keys = true, a file that gives ssh its own meaning may write strict=False
+# with: strict
+# expect: output
+# | x 22 False
+# | y 22 False
+edition 2027
+
+
+class C16StrictOwnSsh:
+    @staticmethod
+    def main(args: list[str]) -> None:
+        a: ssh = ssh("x", 22, False)
+        b: ssh = ssh("y", strict=False)
+        print(a.name, a.port, a.strict)
+        print(b.name, b.port, b.strict)
+
+
+class ssh:
+    def __init__(self, name: str, port: int = 22, strict: bool = True) -> None:
+        self.name: str = name
+        self.port: int = port
+        self.strict: bool = strict

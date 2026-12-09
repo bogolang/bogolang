@@ -1,0 +1,21 @@
+# rule: 8.10.4, 8.8.9
+# says: a change block with as inside an on block is an error, as any change is
+# expect: error 11 "a change cannot be inside an on block"
+edition 2027
+
+
+class F115ChangeAsInOn:
+    devices: list[Device] = [Device(name="lab-sw1", ip=192.0.2.21, platform="iosxe")]
+
+    on syslog port 5514 from devices as e:
+        change on F115ChangeAsInOn.devices[0] as c:
+            apply:
+                vlan 30
+            rollback:
+                no vlan 30
+            verify:
+                1 < 2
+
+    @staticmethod
+    def main(args: list[str]) -> None:
+        print("x")

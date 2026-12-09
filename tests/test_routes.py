@@ -221,9 +221,11 @@ def test_snapshot_rows_vrf_and_asa() -> None:
 
 
 def test_bad_row_skipped(replay: Path) -> None:
+    # DESIGN.md 90.61 C7: a row that makes no route is refused (it was left out in silence up to 0.2.0)
     _write(replay, "R1", "show ip route", IOS.replace("O        10.20.40.0/24", "O        10.20.40.7/24"))
-    t = routes(R1)
-    assert len(t) == 11 and all(str(r.net) != "10.20.40.7/24" for r in t)
+    with pytest.raises(ValueError, match=r"^R1 answered 'show ip route' with a route whose network Bogolang cannot "
+                                         r"read as a subnet, line 17: 'O        10\.20\.40\.7/24 "):
+        routes(R1)
 
 
 def test_speed() -> None:

@@ -94,21 +94,40 @@ def test_the_pinned_type_checker_gives_the_map(tmp_path: Path) -> None:
 # reads of the type checker, beyond the map of the check. A newer type checker enters only when
 # each is there and the test below passes.
 EXTRA_READ = {
-    "mypy.build.State": ["xpath"], "mypy.build.BuildManager": ["options", "modules"],
+    "mypy.build.State": ["xpath"], "mypy.build.BuildManager": ["options", "modules", "search_paths"],
     "mypy.nodes.NameExpr": ["node", "name"], "mypy.nodes.MemberExpr": ["node", "name", "expr"],
-    "mypy.nodes.TypeInfo": ["fullname", "names", "mro", "get"],
-    "mypy.nodes.Decorator": ["func"], "mypy.nodes.OverloadedFuncDef": ["items"],
+    "mypy.nodes.TypeInfo": ["fullname", "names", "mro", "get", "defn", "fallback_to_any", "metaclass_type",
+                            "calculate_metaclass_type"],
+    "mypy.nodes.Decorator": ["func"], "mypy.nodes.OverloadedFuncDef": ["items", "impl"],
     "mypy.nodes.FuncBase": ["type", "is_static", "is_property"],
     "mypy.nodes.SymbolNode": ["line", "column", "fullname"], "mypy.nodes.SymbolTableNode": ["node"],
-    "mypy.types.CallableType": ["is_type_obj", "type_object", "ret_type"], "mypy.types.TypeType": ["item"],
+    "mypy.types.CallableType": ["is_type_obj", "type_object", "ret_type", "arg_types"], "mypy.types.TypeType": ["item"],
     "mypy.types.Overloaded": ["items"], "mypy.options.Options": [],
     "mypy.messages.format_type_bare": [], "mypy.messages.pretty_callable": [],
     "mypy.lookup.lookup_fully_qualified": [], "mypy.typeops.bind_self": [],
     # the names a file defines, at their own place (DESIGN.md 89.6 row 4, ruling of part 3)
-    "mypy.nodes.ClassDef": ["info", "defs", "name", "line", "column"], "mypy.nodes.Block": ["body"],
-    "mypy.nodes.FuncDef": ["arguments", "name", "is_class", "is_static", "is_property", "type", "line", "column"],
+    "mypy.nodes.ClassDef": ["info", "defs", "name", "line", "column", "type_vars"], "mypy.nodes.Block": ["body"],
+    "mypy.nodes.FuncDef": ["arguments", "name", "is_class", "is_static", "is_property", "type", "line", "column", "body"],
     "mypy.nodes.Argument": ["variable", "line", "column"], "mypy.nodes.Var": ["name", "type"],
-    "mypy.nodes.MypyFile": ["defs"],
+    "mypy.nodes.MypyFile": ["defs", "names", "imports"],
+    # a class name written after a colon (DESIGN.md 90.59, step 6a: A1 and A2)
+    "mypy.nodes.AssignmentStmt": ["type", "rvalue"], "mypy.nodes.IfStmt": ["body", "else_body"],
+    "mypy.nodes.ForStmt": ["body", "else_body"], "mypy.nodes.WhileStmt": ["body", "else_body"],
+    "mypy.nodes.WithStmt": ["body"], "mypy.nodes.TryStmt": ["body", "handlers", "else_body", "finally_body"],
+    "mypy.nodes.MatchStmt": ["bodies"], "mypy.nodes.TypeAlias": [],
+    "mypy.nodes.Context": ["line", "column", "end_line", "end_column"], "mypy.nodes.TempNode": ["no_rhs"],
+    "mypy.types.Instance": ["type", "args"], "mypy.types.UnionType": ["items"], "mypy.types.TupleType": ["items"],
+    # the defaults of the type parameters of a class, whose places mark the arguments the type checker
+    # filled in (90.59 A2, the code review of step 6a; TypeInfo.defn and ClassDef.type_vars above)
+    "mypy.types.TypeVarLikeType": ["default"], "mypy.types.UnpackType": ["type"],
+    # the full name of a name of a package and the folders of the run (90.59, step 6b: P1 and W3);
+    # RefExpr.node tells a module before the dot, which gives no receiver (P1 point 5)
+    "mypy.modulefinder.SearchPaths": ["package_path"], "mypy.nodes.RefExpr": ["node"],
+    # the amendment of the code review of step 6b: the module the program named (L-D28: its imports,
+    # and MypyFile.names and .imports above); TypeInfo.fallback_to_any above, the type checker's own
+    # mark of a base it treats as Any (L-D29); TypeInfo.metaclass_type and calculate_metaclass_type
+    # above, the metaclass of a class reached as an object (L-D38, the second code review)
+    "mypy.nodes.ImportFrom": ["id", "names", "relative"], "mypy.nodes.ImportAll": [],
 }
 
 

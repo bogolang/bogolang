@@ -44,6 +44,11 @@ class Info:
     text: str
     where: tuple[str, int, int] | None
     classes: tuple[str, ...]
+    written: bool = False  # a class name written in an annotation (DESIGN.md 90.59 A4): checked again in the .bogo text
+    # DESIGN.md 90.59 P1: the module, the rest of the full name, the file the type checker read for
+    # that module, the kind of the node (class, def, value or None), the class of the receiver, and
+    # the module the program named with the name looked up in it (90.59 L-D28)
+    full: tuple[str, str, str | None, str | None, str | None, str | None, str | None] | None = None
 
 
 Member = tuple[str, str, tuple[str, ...]]  # role (def or value), the text of its type, the classes of its type
@@ -86,11 +91,12 @@ class TypeMap:
     """The types of the expressions of one generated file."""
 
     def __init__(self, lines: list[str], found: dict[Place, ExprType | None], info: list[Info] | None = None,
-                 members: dict[str, dict[str, Member]] | None = None) -> None:
+                 members: dict[str, dict[str, Member]] | None = None, folders: list[str] | None = None) -> None:
         self._lines = lines
         self._found = found
         self.info = info or []  # with EXTRA only: one for each place with a type, the first met there
         self.members = members or {}  # with EXTRA only: the public members of each class met, by full name
+        self.folders = folders or []  # with EXTRA only: the package folders of the run (DESIGN.md 90.59 W3)
 
     def type_at(self, line: int, col: int, end_line: int, end_col: int) -> ExprType | None:
         """The type of the expression that spans this place of the generated Python, as Python's
@@ -232,6 +238,7 @@ def _map(res: object, module: str, text: str) -> TypeMap:
     met: set[Place] = set()
     files = {mid: st.xpath for mid, st in res.graph.items()}
     options = res.manager.options
+    imports = _imports(state.tree)
 
     def line_of(n: int) -> str:
         return lines[n - 1] if 1 <= n <= len(lines) else ""
@@ -244,10 +251,15 @@ def _map(res: object, module: str, text: str) -> TypeMap:
         if place in met:  # the first expression met at a place answers for it
             continue
         met.add(place)
-        one = _info(e, t, res, files, module, seen[t], options)
+        one = _info(e, t, res, files, module, seen[t], options, imports, state.tree)
         here = (e.line, chars(line_of(e.line), e.column), e.end_line, chars(line_of(e.end_line), e.end_column))
-        info.append(Info(here, *one))
+        info.append(Info(here, *one[:5], full=one[5]))
     info += _defs(state.tree, files.get(module), options, line_of)
+    taken = {i.place for i in info}
+    for a in _annotations(state.tree, files, module, line_of):
+        if a.place not in taken:  # DESIGN.md 90.59 A5: a row of today, or the first candidate met, wins
+            taken.add(a.place)
+            info.append(a)
     for i in info:
         for c in i.classes:
             if c not in members:
@@ -257,7 +269,7 @@ def _map(res: object, module: str, text: str) -> TypeMap:
     for c in {k for ms in list(members.values()) for _, _, ks in ms.values() for k in ks}:
         if c not in members:
             members[c] = _members(c, res, options)
-    return TypeMap(lines, found, info, members)
+    return TypeMap(lines, found, info, members, list(res.manager.search_paths.package_path))
 
 
 def _defs(tree: object, path: str | None, options: object, line_of: Callable[[int], str]) -> list[Info]:
@@ -313,6 +325,96 @@ def _defs(tree: object, path: str | None, options: object, line_of: Callable[[in
     return out
 
 
+# a dotted name that starts a word (DESIGN.md 90.59 A3 point 5)
+_DOTTED = re.compile(r"(?<![\w.])[^\W\d]\w*(\s*\.\s*[^\W\d]\w*)*")
+
+
+def _annotations(tree: object, files: dict[str, str], module: str, line_of: Callable[[int], str]) -> list[Info]:
+    """The class names written in the annotations of a file (DESIGN.md 90.59 A1 to A4, with points 1
+    to 6 of A3): from the type checker's analysed annotation, one row on the last name of each.
+    Every walk keeps its own list."""
+    from mypy.nodes import (AssignmentStmt, Block, ClassDef, Decorator, ForStmt, FuncDef, IfStmt, MatchStmt,
+                            MypyFile, OverloadedFuncDef, TempNode, TryStmt, WhileStmt, WithStmt)
+    from mypy.types import CallableType, Instance, TupleType, Type, TypeType, UnionType, UnpackType
+
+    assert isinstance(tree, MypyFile)
+    out: list[Info] = []
+    imports = _imports(tree)
+
+    def inner(t: Type) -> list[Type]:  # A2: no alias is expanded, so an alias, a type parameter and the rest give nothing
+        if isinstance(t, Instance):
+            return list(t.args)
+        if isinstance(t, (UnionType, TupleType)):
+            return list(t.items)
+        if isinstance(t, CallableType):
+            return [*t.arg_types, t.ret_type]
+        if isinstance(t, TypeType):
+            return [t.item]
+        return [t.type] if isinstance(t, UnpackType) else []
+
+    def types(roots: list[Type], start: tuple[int, int], end: tuple[int, int]) -> None:
+        todo = list(roots)
+        for t in todo:
+            if isinstance(t, Instance):
+                one(t, start, end)
+                # an argument the type checker filled from a default of the class keeps the place of
+                # that default, in the file of the class: such an argument is not walked (90.59 A2)
+                made = [v.default for v in t.type.defn.type_vars]
+                for d in made:
+                    made.extend(inner(d))
+                places = {(d.line, d.column) for d in made}
+                todo.extend(a for a in t.args if (a.line, a.column) not in places)
+            else:
+                todo.extend(inner(t))
+
+    def one(t: Instance, start: tuple[int, int], end: tuple[int, int]) -> None:
+        name = t.type.fullname
+        if t.line < 1 or t.column < 0 or name.startswith("bogolang."):  # points 1 and 2
+            return
+        if not start <= (t.line, t.column) < end:  # point 3: inside its own statement
+            return
+        s = line_of(t.line)
+        if not s.isascii():  # point 4: the column is a character only on a line of ASCII
+            return
+        m = _DOTTED.match(s, t.column)  # point 5
+        if m is None or s[m.end():m.end() + 1] in ("'", '"'):  # point 6
+            return
+        if s[m.end():].lstrip()[:1] in (".", "\\"):  # A4: a dotted name cut by a line end gets no row
+            return
+        parts = [p.strip() for p in m[0].split(".")]
+        last = parts[-1]
+        named = _named(tree, parts, imports)  # 90.59 L-D28: none known, no tenth value
+        out.append(Info((t.line, m.end() - len(last), t.line, m.end()), last, "class", last,
+                        _where(t.type, files, module), (name,), True,
+                        _full(t.type, files, None, named) if named else None))
+
+    todo: list[object] = list(tree.defs)
+    for s in todo:  # A1: every statement at any depth
+        if isinstance(s, AssignmentStmt) and s.type is not None:
+            v = s.rvalue
+            end = (s.end_line, s.end_column) if isinstance(v, TempNode) and v.no_rhs else (v.line, v.column)
+            if end[0] is not None and end[1] is not None:
+                types([s.type], (s.line, s.column), (end[0], end[1]))
+        elif isinstance(s, Decorator):
+            todo.append(s.func)
+        elif isinstance(s, OverloadedFuncDef):
+            todo.extend([*s.items, *([s.impl] if s.impl is not None else [])])
+        elif isinstance(s, FuncDef):
+            if isinstance(s.type, CallableType) and s.body.body:
+                first = s.body.body[0]
+                types([*s.type.arg_types, s.type.ret_type], (s.line, 0), (first.line, first.column))
+            todo.extend(s.body.body)
+        elif isinstance(s, ClassDef):
+            todo.extend(s.defs.body)
+        elif isinstance(s, (IfStmt, ForStmt, WhileStmt, WithStmt, TryStmt, MatchStmt)):
+            for part in ("body", "else_body", "handlers", "finally_body", "bodies"):
+                got = getattr(s, part, None)
+                for b in got if isinstance(got, list) else [got]:
+                    if isinstance(b, Block):
+                        todo.extend(b.body)
+    return out
+
+
 def _text(t: object, options: object, role: str = "value") -> str:
     """A type as the messages of the check write it (checker._clean); for a def, its signature."""
     from mypy.messages import format_type_bare, pretty_callable
@@ -344,11 +446,53 @@ def _role(node: object) -> str:
     return "value"
 
 
-def _info(e: object, t: object, res: object, files: dict[str, str], module: str,
-          kind: ExprType, options: object) -> tuple[str, str, str, tuple[str, int, int] | None, tuple[str, ...]]:
-    """The name, the role, the text, the definition and the classes of one expression."""
+Full = tuple[str, str, str | None, str | None, str | None, str | None, str | None]
+
+
+def _imports(tree: object) -> dict[str, set[tuple[str, str]]]:
+    """90.59 L-D28: each name the program binds by `from M import NAME [as LOCAL]`, as LOCAL: the set
+    of (M, NAME). A relative import gives M "", which is never followed. A program with a star
+    import gives nothing: the name could come from it."""
+    from mypy.nodes import ImportAll, ImportFrom, MypyFile
+
+    assert isinstance(tree, MypyFile)
+    out: dict[str, set[tuple[str, str]]] = {}
+    for i in tree.imports:
+        if isinstance(i, ImportAll):
+            return {}
+        if isinstance(i, ImportFrom):
+            for n, a in i.names:
+                out.setdefault(a or n, set()).add(("" if i.relative else i.id, n))
+    return out
+
+
+def _named(tree: object, parts: list[str], imports: dict[str, set[tuple[str, str]]]) -> tuple[str, str] | None:
+    """90.59 L-D28: the module a name written as parts (a.b.C) was named from, and the name looked up
+    in it; None when it is not known."""
+    from mypy.nodes import MypyFile
+
+    assert isinstance(tree, MypyFile)
+    sym = tree.names.get(parts[0])
+    cur = sym.node if sym is not None else None
+    if not isinstance(cur, MypyFile):  # the first name was imported from a module, or is not known
+        got = imports.get(parts[0], set())
+        one = next(iter(got)) if len(got) == 1 else None
+        return one if one is not None and one[0] else None
+    for p in parts[1:]:
+        sym = cur.names.get(p)
+        if sym is None or not isinstance(sym.node, MypyFile):
+            return cur.fullname, p
+        cur = sym.node
+    return None
+
+
+def _info(e: object, t: object, res: object, files: dict[str, str], module: str, kind: ExprType,
+          options: object, imports: dict[str, set[tuple[str, str]]], tree: object
+          ) -> tuple[str, str, str, tuple[str, int, int] | None, tuple[str, ...], Full | None]:
+    """The name, the role, the text, the definition, the classes and the full name (90.59 P1) of
+    one expression."""
     from mypy.build import BuildResult
-    from mypy.nodes import MemberExpr, MypyFile, NameExpr, TypeInfo
+    from mypy.nodes import MemberExpr, MypyFile, NameExpr, RefExpr, TypeInfo
     from mypy.types import CallableType, Instance, Type, TypeType, get_proper_type
 
     assert isinstance(res, BuildResult)
@@ -359,25 +503,63 @@ def _info(e: object, t: object, res: object, files: dict[str, str], module: str,
     elif isinstance(p, TypeType) and isinstance(p.item, Instance):
         classes = (p.item.type.fullname,)
     if not isinstance(e, (NameExpr, MemberExpr)):
-        return "", "value", _text(t, options), None, classes
+        return "", "value", _text(t, options), None, classes, None
     node = e.node
-    if node is None and isinstance(e, MemberExpr):  # an attribute of an object: look in its class
+    owner = None  # the class of the object before the dot (90.59 P1 point 5: for every attribute)
+    on_class = False  # the object before the dot is the class itself (L-D38)
+    if isinstance(e, MemberExpr) and not (isinstance(e.expr, RefExpr) and isinstance(e.expr.node, MypyFile)):
         base = get_proper_type(res.types.get(e.expr))
-        owner = None
         if isinstance(base, Instance):
             owner = base.type
         elif isinstance(base, CallableType) and base.is_type_obj():  # a class named as a value: Note.say
-            owner = base.type_object()
+            owner, on_class = base.type_object(), True
         elif isinstance(base, TypeType) and isinstance(base.item, Instance):
-            owner = base.item.type
-        sym = owner.get(e.name) if owner is not None else None
+            owner, on_class = base.item.type, True
+    if node is None and owner is not None:  # an attribute of an object: look in its class
+        sym = owner.get(e.name)
         node = sym.node if sym is not None else None
     role = _role(node)
+    if owner is not None:  # 90.59 L-D29 and L-D33: a member the class order makes uncertain has no tenth value
+        mro = owner.mro
+        stop = next((k for k, c in enumerate(mro) if e.name in c.names), None)
+        sure = stop is not None and not any(c.fallback_to_any for c in mro[:stop + 1]) \
+            and not any("__getattribute__" in c.names for c in mro if c.fullname != "builtins.object")
+        if sure and on_class:  # L-D38: the metaclass may give or catch the name first
+            meta = owner.metaclass_type or owner.calculate_metaclass_type()
+            sure = not any(c.fallback_to_any or "__getattribute__" in c.names or e.name in c.names
+                           for c in (meta.type.mro if meta is not None else [])
+                           if c.fullname not in ("builtins.type", "builtins.object"))
+        full = _full(node, files, owner.fullname) if sure else None
+    else:  # a name after a module (L-D28: the module the program named), or imported by `from M import`
+        before = e.expr.node if isinstance(e, MemberExpr) and isinstance(e.expr, RefExpr) else None
+        named = (before.fullname, e.name) if isinstance(before, MypyFile) else \
+            None if isinstance(e, MemberExpr) else _named(tree, [e.name], imports)
+        full = _full(node, files, None, named) if named else None
     if isinstance(node, TypeInfo):
-        return e.name, role, e.name, _where(node, files, module), (node.fullname,)
+        return e.name, role, e.name, _where(node, files, module), (node.fullname,), full
     if isinstance(node, MypyFile):
-        return e.name, role, _text(t, options), None, classes
-    return e.name, role, _text(t, options, role), _where(node, files, module), classes
+        return e.name, role, _text(t, options), None, classes, None
+    return e.name, role, _text(t, options, role), _where(node, files, module), classes, full
+
+
+def _full(node: object, files: dict[str, str], receiver: str | None,
+          named: tuple[str, str] | None = None) -> Full | None:
+    """DESIGN.md 90.59 P1: the module of a definition (the longest start of its full name that is a
+    module of the run, as _where finds it), the rest of the name, the file read for that module, the
+    kind of the node, the receiver, and the module the program named with the name looked up in it
+    (L-D28). None for a module or a name with no module."""
+    from mypy.nodes import Decorator, FuncBase, MypyFile, SymbolNode, TypeAlias, TypeInfo, Var
+
+    if not isinstance(node, SymbolNode) or isinstance(node, MypyFile):
+        return None
+    parts = node.fullname.split(".")
+    module = next((m for m in (".".join(parts[:k]) for k in range(len(parts) - 1, 0, -1)) if m in files), None)
+    if module is None:
+        return None
+    kind = ("class" if isinstance(node, TypeInfo) else "def" if isinstance(node, (FuncBase, Decorator))
+            else "value" if isinstance(node, (Var, TypeAlias)) else None)
+    return (module, node.fullname[len(module) + 1:], files.get(module), kind, receiver,
+            named[0] if named else None, named[1] if named else None)
 
 
 def _where(node: object, files: dict[str, str], module: str) -> tuple[str, int, int] | None:

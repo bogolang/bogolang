@@ -1,0 +1,20 @@
+# rule: 8.7.4, 8.8.9
+# says: a change block with as inside an alert is an error, as any change is
+# expect: error 13 "a change cannot be inside an alert block"
+edition 2027
+
+
+class F114ChangeAsInAlert:
+    @staticmethod
+    def main(args: list[str]) -> None:
+        sw = Device(name="lab-sw1", ip=192.0.2.21, platform="iosxe")
+        every 1s:
+            alert when 1 < 2 for 1s as a:
+                change on sw as c:
+                    apply:
+                        vlan 30
+                    rollback:
+                        no vlan 30
+                    verify:
+                        1 < 2
+            break

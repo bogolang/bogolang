@@ -125,7 +125,7 @@ def _batch(jobs: list[tuple[str, str]], home: Path, out: Path) -> dict[str, obje
 @pytest.fixture(scope="session")
 def results(request: pytest.FixtureRequest) -> dict[str, object]:
     chosen = [i.callspec.params["name"] for i in request.session.items
-              if getattr(i, "callspec", None) is not None and "name" in i.callspec.params]
+              if getattr(i, "function", None) is test_the_same_lines]
     every = corpus()
     with tempfile.TemporaryDirectory(prefix="bogo-proof-", ignore_cleanup_errors=True) as tmp:
         top = Path(tmp)

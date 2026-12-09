@@ -76,6 +76,12 @@ ALLOWED: dict[tuple[str, int], tuple[str, str]] = {
     (F77, 17): (_HEADER, "from 'no vlan 30'"),
     (F78, 15): (_HEADER, "from 'vlan 30'"),
     (F78, 17): (_HEADER, "from 'no vlan 30'"),
+    # DESIGN.md 90.44 B14: the four cases of a header with as over two lines; no new token, the reason of
+    # 76.15 above
+    **{(f"conformance/08_statements/{n}.bogo", line): (_HEADER, f"from {text!r}")
+       for n, first in (("f118_change_as_brackets_device_error", 15), ("f119_change_as_brackets_name_error", 14),
+                        ("f120_change_as_backslash_device_error", 15), ("f121_change_as_backslash_name_error", 14))
+       for line, text in ((first, "vlan 30"), (first + 2, "no vlan 30"))},
     (F80, 14): (_COMMENT, "from 'vlan 30'"),
     (F80, 16): (_COMMENT, "from 'no vlan 30'"),
     # Part 5 (76.21 A): a literal in the braces of an f-string or of a template string is read. Each

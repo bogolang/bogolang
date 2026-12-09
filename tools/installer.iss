@@ -24,6 +24,7 @@ Compression=lzma2/max
 SolidCompression=yes
 WizardStyle=modern
 ChangesEnvironment=yes
+CloseApplicationsFilter=*.*
 
 [Tasks]
 Name: "desktopicon"; Description: "Put a Bogolang Shell icon on the desktop"; Flags: unchecked

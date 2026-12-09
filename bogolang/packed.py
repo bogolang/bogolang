@@ -52,8 +52,12 @@ def about() -> int:
     return bad
 
 
-def main(entry: str) -> None:
-    """entry: the program, as a path inside the folder `root`."""
+def main(entry: str, strict_host_keys: bool = False) -> None:
+    """entry: the program, as a path inside the folder `root`. strict_host_keys: the program was
+    packed from a project with that rule; every session it opens checks host keys (DESIGN.md 90.45 6.7)."""
+    from bogolang import diag
+
+    diag.one_stop_per_key()  # DESIGN.md 90.18, 1: before the imports of the run, which take time
     base = Path(getattr(sys, "_MEIPASS", ""))  # where a packed program finds what it carries
     args = sys.argv[1:]
     if args[:1] in (["--login"], ["--logout"]):
@@ -90,6 +94,13 @@ def main(entry: str) -> None:
               "Nothing was run. To give the program this very word, write it after --", file=sys.stderr)
         sys.exit(2)
     del args[cut:cut + 1]  # the words after -- go to the program as they are
-    from bogolang import _exec
-
+    os.environ.pop("BOGO_STRICT_HOST_KEYS", None)  # a variable of the shell decides nothing
+    if strict_host_keys:
+        os.environ["BOGO_STRICT_HOST_KEYS"] = "1"
+    try:
+        from bogolang import _exec
+    except KeyboardInterrupt:  # stopped before the run began: the same end as a run (89.38)
+        diag.stop_under_way()
+        print(diag.STOPPED, file=sys.stderr)
+        sys.exit(130)
     _exec.main([str(base / "root"), str(base / "gen"), str(base / "root" / entry), *args])

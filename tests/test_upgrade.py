@@ -76,6 +76,17 @@ def release(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Iterator[Path]:
     server.server_close()
 
 
+@pytest.fixture(autouse=True)
+def no_real_start(monkeypatch: pytest.MonkeyPatch) -> None:
+    """No test of this file may start a real installer (DESIGN.md 90.60, 5.1): the seam of
+    upgrade.py fails unless a case sets its own recorder. The process's Popen and execv stay."""
+    def never(*a: object, **k: object) -> None:
+        pytest.fail("a real installer would have been started")
+
+    monkeypatch.setattr(upgrade, "_popen", never)
+    monkeypatch.setattr(upgrade, "_execv", never)
+
+
 def publish(folder: Path, version: str, data: bytes = b"installer", end: str = END, sums: bool = True,
             key: Ed25519PrivateKey | None = KEY) -> Path:
     """An installer, its NAME.sig made with key (none when key is None), then SHA256SUMS by the tool."""
@@ -187,7 +198,7 @@ def test_a_newer_installer_is_fetched_checked_and_started(release: Path, tmp_pat
                                                          capsys: pytest.CaptureFixture[str]) -> None:
     publish(release, "99.1.0", b"the real installer")
     started: list[Path] = []
-    monkeypatch.setattr(upgrade, "start", lambda file: started.append(file) or 0)
+    monkeypatch.setattr(upgrade, "start", lambda file, yes: started.append(file) or 0)
     assert upgrade.run(check=False, yes=True) == 0
     file = tmp_path / "home" / "upgrade" / f"bogolang-99.1.0-{END}"
     assert started == [file]
@@ -199,7 +210,7 @@ def test_a_newer_installer_is_fetched_checked_and_started(release: Path, tmp_pat
 def test_without_yes_it_asks_and_no_means_nothing_is_started(release: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     publish(release, "99.1.0")
     started: list[Path] = []
-    monkeypatch.setattr(upgrade, "start", lambda file: started.append(file) or 0)
+    monkeypatch.setattr(upgrade, "start", lambda file, yes: started.append(file) or 0)
     monkeypatch.setattr("builtins.input", lambda: "n")
     assert upgrade.run(check=False, yes=False) == 0 and started == []
     monkeypatch.setattr("builtins.input", lambda: "y")
@@ -211,7 +222,7 @@ def test_a_file_that_does_not_match_its_sum_is_removed_and_never_started(release
                                                                          capsys: pytest.CaptureFixture[str]) -> None:
     publish(release, "99.1.0", b"as published").write_bytes(b"changed after the sums were written")
     started: list[Path] = []
-    monkeypatch.setattr(upgrade, "start", lambda file: started.append(file) or 0)
+    monkeypatch.setattr(upgrade, "start", lambda file, yes: started.append(file) or 0)
     assert upgrade.run(check=False, yes=True) == 2
     assert "does not match its published sum" in capsys.readouterr().err
     assert started == [] and not (tmp_path / "home" / "upgrade" / f"bogolang-99.1.0-{END}").exists()
@@ -312,7 +323,7 @@ def _refused(capsys: pytest.CaptureFixture[str], reason: str) -> None:
 
 def test_an_installer_with_no_right_signature_is_never_downloaded(release: Path, monkeypatch: pytest.MonkeyPatch,
                                                                    capsys: pytest.CaptureFixture[str]) -> None:
-    monkeypatch.setattr(upgrade, "start", lambda file: pytest.fail("started"))
+    monkeypatch.setattr(upgrade, "start", lambda file, yes: pytest.fail("started"))
     name = f"bogolang-99.1.0-{END}"
     publish(release, "99.1.0", key=None)
     _refused(capsys, "Its signature file could not be read.")
@@ -404,3 +415,370 @@ def test_make_release_writes_one_line_for_each_file(tmp_path: Path) -> None:
     (tmp_path / "binutils-2.44.tar.xz").unlink()
     r = subprocess.run([sys.executable, str(REPO / "tools" / "make_release.py"), str(tmp_path)], capture_output=True, text=True)
     assert "no source of binutils" in r.stdout  # the licence of what the Linux installer carries asks for it
+
+
+# --- bogo upgrade --yes on Windows, through the seam (DESIGN.md 90.60, cases T1 to T22) -----------------
+
+STARTED = "The installer has started. It shows its progress and asks nothing. Wait until it ends before you use bogo again."
+FOLLOW = "The installer has started. Follow its pages."
+SWITCHES = ["/SILENT", "/SUPPRESSMSGBOXES", "/NORESTART", "/NOCANCEL"]
+_REAL_HOME = upgrade.project.home
+
+
+class _Proc:
+    """What the recorder of _popen returns: a pid, and nothing may wait on it."""
+
+    def __init__(self, pid: int) -> None:
+        self.pid = pid
+
+    def wait(self, *a: object, **k: object) -> None:
+        pytest.fail("bogo upgrade waited on the installer")
+
+    communicate = poll = wait
+
+
+class _Execd(Exception):
+    """Raised by the recorder of _execv, which never returns."""
+
+
+def _record(monkeypatch: pytest.MonkeyPatch, pid: int = 4242,
+            raises: OSError | None = None) -> list[tuple[list[str], dict[str, object]]]:
+    calls: list[tuple[list[str], dict[str, object]]] = []
+
+    def fake(cmd: list[str], **kw: object) -> _Proc:
+        calls.append((list(cmd), kw))
+        if raises is not None:
+            raise raises
+        return _Proc(pid)
+
+    monkeypatch.setattr(upgrade, "_popen", fake)
+    return calls
+
+
+def _record_execv(monkeypatch: pytest.MonkeyPatch) -> list[tuple[str, list[str]]]:
+    calls: list[tuple[str, list[str]]] = []
+
+    def fake(path: str, argv: list[str]) -> None:
+        calls.append((path, list(argv)))
+        raise _Execd
+
+    monkeypatch.setattr(upgrade, "_execv", fake)
+    return calls
+
+
+@pytest.fixture
+def windows(release: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
+    """The release fixture, with Bogolang told it runs on Windows and input failing if asked."""
+    monkeypatch.setattr(upgrade, "_WINDOWS", True)
+
+    def no_question(*a: object) -> str:
+        pytest.fail("input was asked")
+
+    monkeypatch.setattr("builtins.input", no_question)
+    return release
+
+
+def _answer(monkeypatch: pytest.MonkeyPatch, typed: str) -> None:
+    monkeypatch.setattr("builtins.input", lambda *a: typed)
+
+
+def _home() -> Path:
+    return upgrade.project.home()
+
+
+def _file() -> Path:
+    return _home() / "upgrade" / f"bogolang-99.1.0-{END}"
+
+
+def _log() -> str:
+    return str((_home() / "upgrade" / "install.log").resolve())
+
+
+def _download_line() -> str:
+    return f"Downloading bogolang-99.1.0-{END}"
+
+
+def test_t1_yes_starts_the_installer_with_its_switches_and_waits_for_nothing(
+        windows: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]) -> None:
+    publish(windows, "99.1.0")
+    calls = _record(monkeypatch)
+    assert upgrade.run(False, True) == 0
+    assert calls == [([str(_file()), *SWITCHES, "/LOG=" + _log()], {"close_fds": True, "cwd": str(_home() / "upgrade")})]
+    out = capsys.readouterr()
+    got = f"Bogolang 99.1.0 is downloaded. Its signature and its sum are right: {_file()}"
+    assert out.out.splitlines()[-4:] == [got, STARTED, "Installer process: 4242", f"Its log: {_log()}"]
+    assert out.err.splitlines() == [_download_line()]
+
+
+def _no_switch(windows: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str], typed: str) -> None:
+    publish(windows, "99.1.0")
+    calls = _record(monkeypatch)
+    _answer(monkeypatch, typed)
+    assert upgrade.run(False, False) == 0
+    assert calls == [([str(_file())], {"close_fds": True, "cwd": str(_home() / "upgrade")})]
+    out = capsys.readouterr().out
+    assert out.splitlines()[-1].endswith("[y/N] " + FOLLOW)  # the question has no line end: input gave none
+    assert "Installer process:" not in out and "Its log:" not in out
+    assert not Path(_log()).exists()
+
+
+def test_t2_without_yes_the_answer_y_starts_the_installer_with_no_switch(
+        windows: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]) -> None:
+    _no_switch(windows, monkeypatch, capsys, "y")
+
+
+def test_t3_the_answer_yes_in_capitals_with_spaces(windows: Path, monkeypatch: pytest.MonkeyPatch,
+                                                   capsys: pytest.CaptureFixture[str]) -> None:
+    _no_switch(windows, monkeypatch, capsys, " YES ")
+
+
+def test_t4_the_answer_no_or_no_keyboard_starts_nothing(windows: Path, monkeypatch: pytest.MonkeyPatch,
+                                                         capsys: pytest.CaptureFixture[str]) -> None:
+    publish(windows, "99.1.0")
+    _answer(monkeypatch, "n")
+    assert upgrade.run(False, False) == 0
+    assert capsys.readouterr().out.splitlines()[-1].endswith("[y/N] Nothing was installed. The file stays where it is.")
+
+    def no_keyboard(*a: object) -> str:
+        raise EOFError
+
+    monkeypatch.setattr("builtins.input", no_keyboard)
+    assert upgrade.run(False, False) == 0
+    assert capsys.readouterr().out.splitlines()[-1].endswith("[y/N] Nothing was installed. The file stays where it is.")
+    assert _file().exists()
+
+
+@pytest.mark.parametrize("yes", [True, False])
+def test_t5_t6_linux_runs_sh_with_no_switch(release: Path, monkeypatch: pytest.MonkeyPatch, yes: bool) -> None:
+    publish(release, "99.1.0")
+    monkeypatch.setattr(upgrade, "_WINDOWS", False)
+    _answer(monkeypatch, "y")
+    calls = _record_execv(monkeypatch)
+    with pytest.raises(_Execd):
+        upgrade.run(False, yes)
+    assert calls == [("/bin/sh", ["sh", str(_file())])]
+    assert not Path(_log()).exists()
+
+
+def test_t7_no_signature_file_starts_nothing(windows: Path, capsys: pytest.CaptureFixture[str]) -> None:
+    publish(windows, "99.1.0", key=None)
+    assert upgrade.run(False, True) == 2
+    assert capsys.readouterr().err.strip() == ("The signature of this release is not right. Nothing was downloaded. "
+                                               "Its signature file could not be read.")
+
+
+def test_t8_a_wrong_sum_starts_nothing(windows: Path, capsys: pytest.CaptureFixture[str]) -> None:
+    publish(windows, "99.1.0", b"as published").write_bytes(b"changed after the sums were written")
+    assert upgrade.run(False, True) == 2
+    assert capsys.readouterr().err.splitlines()[-1] == ("The file that arrived does not match its published sum. "
+                                                        "It was removed. Nothing was installed.")
+    assert not _file().exists()
+
+
+def test_t9_check_with_yes_only_looks(windows: Path, capsys: pytest.CaptureFixture[str]) -> None:
+    publish(windows, "99.1.0")
+    assert upgrade.run(True, True) == 1
+    now = upgrade.bogolang.__version__
+    assert capsys.readouterr().out.splitlines()[-1] == f"Bogolang 99.1.0 is published. This one is {now}. Type: bogo upgrade"
+
+
+def test_t10_the_newest_version_starts_nothing(windows: Path, capsys: pytest.CaptureFixture[str]) -> None:
+    now = upgrade.bogolang.__version__
+    publish(windows, now)
+    assert upgrade.run(False, True) == 0
+    assert capsys.readouterr().out.splitlines()[-1] == f"Bogolang {now} is the newest version."
+
+
+def test_t11_the_download_line_comes_first(windows: Path, monkeypatch: pytest.MonkeyPatch,
+                                           capsys: pytest.CaptureFixture[str]) -> None:
+    publish(windows, "99.1.0")
+    _record(monkeypatch)
+    assert upgrade.run(False, True) == 0
+    lines = capsys.readouterr().out.splitlines()
+    got = f"Bogolang 99.1.0 is downloaded. Its signature and its sum are right: {_file()}"
+    assert lines.index(got) < lines.index(STARTED)
+
+
+def test_t12_the_help_of_yes(monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]) -> None:
+    from bogolang import cli
+
+    monkeypatch.setenv("COLUMNS", "200")  # one line for each option
+    with pytest.raises(SystemExit):
+        cli.main(["upgrade", "--help"])
+    line = next(x for x in capsys.readouterr().out.splitlines() if x.strip().startswith("--yes"))
+    assert line.split(None, 1)[1].strip() == "do not ask; on Windows the installer then runs with no question"
+
+
+def _not_started(err: str, reason: str) -> None:
+    line = (f"The installer could not be started: {reason}. Nothing was installed. "
+            f"The file stays at {_file()}: run it by hand.")
+    assert err.splitlines() == [_download_line(), line]
+    assert "Traceback" not in err and _file().exists()
+
+
+def test_t13_a_start_that_fails_is_one_line_and_code_2(windows: Path, monkeypatch: pytest.MonkeyPatch,
+                                                       capsys: pytest.CaptureFixture[str]) -> None:
+    publish(windows, "99.1.0")
+    _record(monkeypatch, raises=OSError(13, "Access is denied"))
+    assert upgrade.run(False, True) == 2
+    _not_started(capsys.readouterr().err, "Access is denied")
+
+
+def test_t14_a_start_that_fails_through_the_command(windows: Path, monkeypatch: pytest.MonkeyPatch,
+                                                    capsys: pytest.CaptureFixture[str]) -> None:
+    from bogolang import cli
+
+    publish(windows, "99.1.0")
+    _record(monkeypatch, raises=OSError(13, "Access is denied"))
+    assert cli.main(["upgrade", "--yes"]) == 2
+    _not_started(capsys.readouterr().err, "Access is denied")
+
+
+def test_t15_a_start_that_fails_without_yes(windows: Path, monkeypatch: pytest.MonkeyPatch,
+                                            capsys: pytest.CaptureFixture[str]) -> None:
+    publish(windows, "99.1.0")
+    _record(monkeypatch, raises=OSError(13, "Access is denied"))
+    _answer(monkeypatch, "y")
+    assert upgrade.run(False, False) == 2
+    _not_started(capsys.readouterr().err, "Access is denied")
+
+
+def test_t16_a_start_that_fails_with_no_strerror(windows: Path, monkeypatch: pytest.MonkeyPatch,
+                                                 capsys: pytest.CaptureFixture[str]) -> None:
+    publish(windows, "99.1.0")
+    _record(monkeypatch, raises=OSError("no reason given"))
+    assert upgrade.run(False, True) == 2
+    _not_started(capsys.readouterr().err, "no reason given")
+
+
+def test_t17_a_log_path_with_a_space_is_one_absolute_item(windows: Path, tmp_path: Path,
+                                                          monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setattr(upgrade.project, "home", _REAL_HOME)
+    monkeypatch.setenv("BOGOLANG_HOME", str(tmp_path / "First Last" / "home"))
+    publish(windows, "99.1.0")
+    calls = _record(monkeypatch)
+    assert upgrade.run(False, True) == 0
+    log = _log()
+    assert " " in log and os.path.isabs(log) and _home() == tmp_path / "First Last" / "home"
+    cmd = calls[0][0]
+    assert cmd[-1] == "/LOG=" + log and len(cmd) == 6
+    assert f'"/LOG={log}"' in subprocess.list2cmdline(cmd)
+
+
+def test_t18_a_log_that_cannot_be_made_is_said_and_the_installer_runs_without_it(
+        windows: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]) -> None:
+    publish(windows, "99.1.0")
+    (_home() / "upgrade" / "install.log").mkdir(parents=True)
+    try:
+        open(_log(), "a").close()
+        pytest.fail("a folder was opened as a file")
+    except OSError as e:
+        reason = e.strerror
+    calls = _record(monkeypatch)
+    assert upgrade.run(False, True) == 0
+    out = capsys.readouterr()
+    assert out.err.splitlines() == [_download_line(),
+                                    f"The log could not be made at {_log()}: {reason}. The installer runs without a log."]
+    assert calls == [([str(_file()), *SWITCHES], {"close_fds": True, "cwd": str(_home() / "upgrade")})]
+    assert out.out.splitlines()[-2:] == [STARTED, "Installer process: 4242"] and "Its log:" not in out.out
+
+
+def test_t19_a_log_refused_by_the_system(windows: Path, monkeypatch: pytest.MonkeyPatch,
+                                         capsys: pytest.CaptureFixture[str]) -> None:
+    publish(windows, "99.1.0")
+
+    def refused(*a: object) -> None:
+        raise PermissionError(13, "Permission denied")
+
+    monkeypatch.setattr(upgrade, "_open_log", refused)
+    calls = _record(monkeypatch)
+    assert upgrade.run(False, True) == 0
+    out = capsys.readouterr()
+    assert out.err.splitlines()[-1] == f"The log could not be made at {_log()}: Permission denied. The installer runs without a log."
+    assert len(calls) == 1 and calls[0][0] == [str(_file()), *SWITCHES]
+    assert "Its log:" not in out.out
+
+
+def test_t20_the_pid_of_the_installer(windows: Path, monkeypatch: pytest.MonkeyPatch,
+                                      capsys: pytest.CaptureFixture[str]) -> None:
+    publish(windows, "99.1.0")
+    _record(monkeypatch, pid=7)
+    assert upgrade.run(False, True) == 0
+    lines = capsys.readouterr().out.splitlines()
+    assert lines[lines.index(STARTED) + 1] == "Installer process: 7"
+
+
+def _section(text: str, name: str) -> list[str]:
+    lines: list[str] = []
+    inside = False
+    for line in text.splitlines():
+        s = line.strip()
+        if s.startswith("[") and s.endswith("]"):
+            inside = s.lower() == f"[{name.lower()}]"
+        elif inside:
+            lines.append(s)
+    return lines
+
+
+def test_t21_the_installer_closes_programs_and_asks_nothing_more() -> None:
+    text = (REPO / "tools" / "installer.iss").read_text(encoding="utf-8")
+    setup = [s for s in _section(text, "Setup") if s and not s.startswith(";")]
+    assert setup.count("CloseApplicationsFilter=*.*") == 1
+    assert "PrivilegesRequired=lowest" in setup
+    keys = [s.split("=", 1)[0].strip().lower() for s in text.splitlines() if "=" in s and not s.strip().startswith(";")]
+    assert keys.count("closeapplicationsfilter") == 1
+    for key in ("closeapplications", "appmutex", "setupmutex", "password", "restartifneededbyrun"):
+        assert key not in keys, key
+    flat = [s.replace(" ", "").lower() for s in text.splitlines() if not s.strip().startswith(";")]
+    for line in ("disablestartupprompt=no", "restartapplications=no", "alwaysrestart=yes"):
+        assert line not in flat, line
+    assert "[languages]" not in [s.strip().lower() for s in text.splitlines()]
+    code = "\n".join(_section(text, "Code"))
+    assert "MsgBox(" not in code and "TaskDialogMsgBox(" not in code
+    for line in _section(text, "Run"):
+        assert "postinstall" not in line.lower() or "skipifsilent" in line.lower(), line
+
+
+def test_t22_upgrade_never_names_the_switches_left_out() -> None:
+    text = (REPO / "bogolang" / "upgrade.py").read_text(encoding="utf-8")
+    for word in ("/VERYSILENT", "/FORCECLOSEAPPLICATIONS", "/NOCLOSEAPPLICATIONS"):
+        assert word not in text, word
+
+
+# --- the corrections of the code review of step 7a (C1 is in T1) -----------------------------------------
+
+
+def test_n1_the_guard_itself_fails_a_start() -> None:
+    with pytest.raises(pytest.fail.Exception, match="a real installer would have been started"):
+        upgrade._popen([])
+    with pytest.raises(pytest.fail.Exception, match="a real installer would have been started"):
+        upgrade._execv("/bin/sh", ["sh"])
+
+
+def test_n2_the_process_starts_only_through_the_seam() -> None:
+    text = (REPO / "bogolang" / "upgrade.py").read_text(encoding="utf-8")
+    assert text.count("subprocess.Popen") == 1 and "_popen = subprocess.Popen" in text
+    assert text.count("os.execv") == 1 and "_execv = os.execv" in text
+
+
+def test_n3_a_relative_home_with_a_space_gives_an_absolute_log(windows: Path, tmp_path: Path,
+                                                               monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.chdir(tmp_path)
+    monkeypatch.setattr(upgrade.project, "home", _REAL_HOME)
+    monkeypatch.setenv("BOGOLANG_HOME", os.path.join("rel home", "h"))
+    assert not _home().is_absolute()
+    publish(windows, "99.1.0")
+    calls = _record(monkeypatch)
+    assert upgrade.run(False, True) == 0
+    item = calls[0][0][-1]
+    assert item.startswith("/LOG=") and os.path.isabs(item[len("/LOG="):])
+    assert item == "/LOG=" + str((tmp_path / "rel home" / "h" / "upgrade" / "install.log").resolve())
+
+
+def test_n4_on_linux_nothing_falls_through_to_the_windows_start(release: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    publish(release, "99.1.0")
+    monkeypatch.setattr(upgrade, "_WINDOWS", False)
+    calls: list[tuple[str, list[str]]] = []
+    monkeypatch.setattr(upgrade, "_execv", lambda path, argv: calls.append((path, list(argv))))  # returns, unlike execv
+    assert upgrade.run(False, True) == 2
+    assert calls == [("/bin/sh", ["sh", str(_file())])]

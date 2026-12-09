@@ -73,7 +73,8 @@ bogo logout branch         remove it
 `bogo login` asks for the user, the password and the enable secret (empty when there is none).
 A device uses the profile named in its `login` column. When no login is stored and a person is
 at the keyboard, the program asks once per profile and keeps the answer for the rest of the
-run. With no keyboard it stops and says which `bogo login` to run.
+run. With no keyboard it stops and says which `bogo login` to run. An input that ends before
+the login is typed counts as no keyboard.
 
 In a program a password is a `Secret`: it prints as `<secret>`, cannot be put in device text
 or a template, and only `.reveal()` gives the text.
@@ -81,7 +82,7 @@ or a template, and only `.reveal()` gives the text.
 ## Sessions
 
 ```
-ssh(d: Device, via: Device | None = None) -> Session
+ssh(d: Device, via: Device | None = None, strict: bool = False) -> Session
 ```
 
 `ssh(d)` opens a read-only session. Use it in a `with` block, so it is always closed.
@@ -184,6 +185,7 @@ device, its address and the port, and says how long it waited. It never holds th
 | The login was refused | `PermissionError`: `core-sw1 (192.0.2.11, port 22) refused the login, after 1.2 seconds. Check the login stored for it.` |
 | The enable password was refused | `PermissionError` |
 | Anything else, such as a closed port | `ConnectionError`, with the reason given by the system |
+| A host key refused, with `strict=True` | `HostKeyError`, a kind of `ConnectionError`: see [Host keys](#host-keys) |
 
 The run record gets one failed line, with the command `ssh` and the same message. Through a
 jump host, a jump host that fails names itself in the message. Catch the kinds above to go on
@@ -192,6 +194,122 @@ with the other devices; a `parallel` loop already does, see below.
 Once the session is open, each command waits up to 10 seconds for the end of its answer. A
 device that takes longer stops the program with `TimeoutError: The device did not finish its
 answer to 'COMMAND' in time.` A line of a change on Junos waits up to 120 seconds.
+
+### Host keys
+
+An SSH server shows a key when a session opens, so that the client can tell it is the right
+machine. By default Bogolang accepts any key, as it always did. With `strict=True` the key must
+be known, or the session is refused before any login is sent:
+
+```bogo
+sw: Device = Device(name="core-sw1", ip=192.0.2.11, platform="iosxe")
+try:
+    with ssh(sw, strict=True) as s:
+        print(s.show("clock").text)
+except HostKeyError as e:
+    print(e.case, e.device, e.address)
+```
+
+With a jump host, `ssh(sw, via=jump, strict=True)`, the key of the jump host and the key of the
+device must both be known. The device is never contacted when the jump host is refused.
+
+**Where the keys are read.** Known keys are read from one file only: `known_hosts` in the folder
+`.ssh` of the home, the file the OpenSSH client keeps (on Windows
+`C:\Users\NAME\.ssh\known_hosts`). The home is the one Python reads: on Linux `$HOME`. Under
+some `sudo` setups it is not the home OpenSSH uses. The file is read each time a session opens.
+Bogolang never writes it.
+
+**How to make a key known.** Connect once with OpenSSH from the same computer, check the
+fingerprint it shows with the owner of the device, and answer `yes`:
+
+```text
+ssh 192.0.2.11
+ssh -J 198.51.100.5 192.0.2.11
+```
+
+The second line is for a device behind the jump host 198.51.100.5. When a key has changed and the
+new one is right, remove the old one first with `ssh-keygen -R 192.0.2.11`. An older device whose
+key OpenSSH 8.8 or later refuses may need `ssh -o HostKeyAlgorithms=+ssh-rsa 192.0.2.11`, and
+sometimes a `KexAlgorithms` option as well.
+
+**The cases.** `e.case` says which one. The message says which host, what happened and what to do.
+
+| `case` | When | Sent to the host |
+|---|---|---|
+| `unknown` | No key is known for its address, or the file is missing or cannot be read | Nothing |
+| `two keys` | The file holds two different keys of one type for it | Nothing |
+| `no key` | The platform runs over Telnet or a serial line (a `netmiko:` name with `_telnet` or `_serial`): there is no key to check | Nothing |
+| `changed` | It offered a key of a known type, and that key is another | The opening only, no login |
+| `other type` | It offered no key of the types known for it | The opening only, no login |
+| `revoked` | It offered a key that a `@revoked` line of the file names | The opening only, no login |
+
+For example:
+
+```text
+HostKeyError: The host key of core-sw1 (192.0.2.11, port 22) is not known, and this session checks host keys. Nothing was sent to it. Known keys are read from /home/eng/.ssh/known_hosts only. To make its key known, connect once with OpenSSH from this computer, check the fingerprint it shows with the owner of the device, and answer yes: ssh 192.0.2.11
+```
+
+`changed`, `revoked` and some `other type` messages show the fingerprint of the key offered, in
+the form `SHA256:...` that OpenSSH shows. A `HostKeyError` is a `ConnectionError`:
+`except ConnectionError` and a `parallel` loop treat it as any session that could not open, and
+the run record gets one failed line `ssh` with the same message. Through a jump host, the line is
+the device's, and the message names the jump host when it is the one refused. `retry` tries it
+again as any failed opening, though a key the file does not hold will not change by trying again.
+
+Under `strict=True` Bogolang offers the server only the key types the file knows for it. So a
+device known by an `ssh-rsa` line is still reached when the server prefers another type of key.
+
+**What it covers.** `strict=True` covers the session it opens, and a `change` block on that
+session: `change on ssh(sw, strict=True):`. The key is checked once, when the session opens.
+Outside a project with the rule below, a built-in command that opens its own session from a
+`Device`, such as `backup(sw)`, does not check host keys. `serial(...)` has no host key and no
+`strict`. A session a program opens itself with a Python package is not covered. With
+`--replay` nothing is contacted and the file is not read.
+
+**The rule of a project.** A line in `bogo.toml`, under `[project]`, makes every session of the
+project check host keys:
+
+```text
+[project]
+name = "linkcheck"
+edition = "2027"
+engine = "3.15"
+strict_host_keys = true
+```
+
+Then every session that `ssh` opens is strict, with or without `strict`, and so is every
+built-in command that opens its own session (`backup`, `snapshot`, `routes`, `logs`, `optics`,
+`topology`, `neighbors`, `audit`) and every `change` block on a `Device`. A written
+`strict=False` is refused by the check (rule 10.8 of the
+[language reference](language-reference.md)); a `strict=False` the check cannot see, such as a
+value computed when the program runs, is made strict. The rule holds for `bogo run` and
+`bogo shell` in the project, and for a program packed from it with `bogo pack`, on whatever
+computer it runs, with the `known_hosts` of that computer's user. A variable
+`BOGO_STRICT_HOST_KEYS` that you set yourself decides nothing there: Bogolang sets it from
+`bogo.toml`. With `--replay` and in `bogo test` nothing is contacted, so the rule changes
+nothing. The rule needs Bogolang 0.3.0: an older Bogolang ignores the line and checks nothing.
+It stops a plain `strict=False`, not a session a program opens itself with a Python package,
+nor a program that sets out to go around it. A program that starts `bogo run` itself on a file
+of another project runs that file under the other project's rule.
+
+**Limits.**
+
+- A host is found by its address only, as written in the file: no host name, no pattern (a line
+  with `*`, `?` or `!` is skipped), no zone such as `%eth0`. A hashed name is read; a hashed IPv6
+  name is found only when OpenSSH wrote it in the short lower-case form, such as `2001:db8::1`.
+- No certificate: a `@cert-authority` line is skipped. A host that OpenSSH trusts through such a
+  line is `unknown` to Bogolang, and `ssh ADDRESS` does not help, since OpenSSH then asks nothing
+  and writes no line. Such a host needs a plain key line of its own in the file.
+- A `@revoked` line revokes its key for every host, whatever names it holds.
+- A line Bogolang cannot read is skipped, never trusted. A `@revoked` line it cannot read
+  revokes nothing.
+- Two different keys of one type for one host are refused, where OpenSSH accepts either.
+- A failure of a strict opening that is not one of the cases above, such as no common key
+  exchange method, gives the error of the table above, not a `HostKeyError`. Nothing is accepted
+  that the file does not hold; only the message is less exact.
+- For each opening Bogolang hands the SSH package a copy of the known keys of that host, in a
+  private temporary folder, removed as soon as the opening ends. A hard kill of the program may
+  leave it behind. It holds public keys only.
 
 ### Tables and rows
 
@@ -240,6 +358,12 @@ line. With 80, a long line of an answer can come back wrapped; this was not trie
 if `configure terminal` is ever written, so a later version of the package cannot bring such a
 step back unseen.
 
+With that step off, the package no longer waits for the echo of a command on `asa`. A prompt left
+over from before could then end a read with no answer at all. So on `asa` Bogolang waits itself:
+a read ends only at the prompt that comes after the echo of its command, followed by a quiet of 1
+second. Every read on `asa` lasts about 1 second longer; the limit stays 10 seconds. A `netmiko:`
+platform reads as the package does: Bogolang does not know the shape of its prompt.
+
 ### The jump host
 
 `ssh(d, via=jump)` logs in to the jump host with its own login, then opens the session to the
@@ -253,8 +377,8 @@ with ssh(sw, via=jump) as s:
 ```
 
 The jump host must be an SSH server that allows forwarding: a Linux server does, a Cisco
-device does not, and the error says so. An unknown host key is accepted, for the jump host as
-for the device. With `--replay` it is not contacted. It was tried once for real: a Linux server
+device does not, and the error says so. Without strict host keys, an unknown key is accepted, for
+the jump host as for the device ([Host keys](#host-keys)). With `--replay` it is not contacted. It was tried once for real: a Linux server
 as the jump host and one switch behind it, which showed the address of the jump host as the
 source of the session.
 
@@ -377,7 +501,7 @@ A backup holds the secrets of the device. Keep the files as carefully as the dev
 ## Snapshot and compare
 
 ```
-snapshot(d: Device) -> Snapshot
+snapshot(d: Device, vrfs: list[str] = []) -> Snapshot
 compare(a: Snapshot, b: Snapshot) -> SnapshotDiff
 load_snapshot(path: str) -> Snapshot
 ```
@@ -404,8 +528,46 @@ print(len(moved.routes_added), len(moved.interfaces_changed))
   the same route when its VRF, protocol, network, prefix length and next hop are the same.
 - A thing the platform does not have is an empty list: no routes on AireOS, no neighbours on
   an ASA. Neighbours come from CDP, and from LLDP on Junos. The routes are those of the global
-  table.
+  table, unless VRFs are named (below).
 - Two snapshots of two different devices are refused.
+
+A snapshot can also keep the table of each VRF it is given, on IOS, IOS-XE, NX-OS and Junos. Take
+both pictures around a change with the VRFs the device has at that moment:
+
+```bogo
+rt: Device = Device(name="edge-rt1", ip=192.0.2.1, platform="iosxe")
+before: Snapshot = snapshot(rt, vrfs=vrfs(rt))
+# the change goes here
+after: Snapshot = snapshot(rt, vrfs=vrfs(rt))
+print(compare(before, after))
+print(after.vrfs)
+```
+
+- The global routes are read first, then the table of each VRF in the order given (a name given
+  twice is read once), then the neighbours, the interfaces and the configuration, in one session.
+- `s.routes` stays the global table. `s.vrf_routes` holds the rows of each VRF read, by name, in
+  the order read; `s.vrfs` is the list of those names. An empty table is an empty list.
+  `routes(s, vrf="NAME")` gives the table of a VRF the snapshot read.
+- All or nothing: a VRF whose table the device does not prove (as for `routes(d, vrf=...)`) is a
+  `VrfError`, the snapshot stops there and nothing is returned. So `vrfs=before.vrfs` for the
+  second picture fails when the change removed a VRF; `vrfs=vrfs(d)` does not, and `compare` then
+  shows that VRF as read before only. The same holds for a routing table, global or of a VRF, that
+  cannot be read whole: it is a `ValueError` that ends with `snapshot() returned nothing.`, and no
+  snapshot is returned ([planning-routes-acl.md](planning-routes-acl.md#route-lookup)).
+- `compare` compares the global table, then each VRF read by both snapshots. A VRF read by one
+  snapshot only is listed in `vrfs_only_before` or `vrfs_only_after`, in a section `VRFs` of the
+  text, and its routes are not compared. The diff is then true, so `if compare(a, b):` never
+  passes over a table it did not compare.
+- `vrfs` takes a list (or a tuple) of names; `vrfs="BLUE"` is a `TypeError`. A name must pass the
+  rule of `routes(d, vrf=...)`. On NX-OS the names `default` (the global table, which every
+  snapshot already holds) and `all` (every VRF in one answer) are refused. On Junos the name
+  `master` (the global table) is refused.
+- A snapshot that read a VRF is saved as a file of version 2, which Bogolang 0.2.0 refuses with
+  a clear sentence. A snapshot with no VRF is saved as version 1, as before, and every older file
+  still loads.
+- Keep a snapshot with `save` and `load_snapshot`. A `Snapshot` kept with Python's `pickle` by
+  Bogolang 0.2.0 has no VRF tables when this version reads it back: `routes(s)` still works, but
+  printing it, `==`, `save`, `compare` and anything about its VRFs fail with `AttributeError`.
 
 The output of [`snapshot_compare`](../examples/snapshot_compare) under `--replay` lists each
 route, neighbour, interface and configuration line that moved, by section, and `No difference.`
@@ -419,7 +581,12 @@ lines of a change block, and the reach commands of [reach.md](reach.md). A sessi
 the read-only rules refused is a line too, marked as failed, and so are a command the device
 refused and a session that could not open (above). Each line holds the
 device, the command, the start time in local time and in UTC, how long it took, whether it
-worked, and the error. Secrets never enter it.
+worked, and the error. A last column, `said`, holds what a device answered to a line of a change
+it took ([changes.md](changes.md#the-run-record-of-a-change)); the table on standard error shows
+it only when a line has something in it. Secrets never enter it. A line that worked (`ok`) is a
+command the device did not refuse: it does not say the answer was the one asked. A VRF table
+that the answer does not prove keeps its line and still raises `VrfError`
+([planning-routes-acl.md](planning-routes-acl.md#route-lookup)).
 
 ```
 bogo run --record device_table.bogo                  print it on standard error at the end
@@ -487,13 +654,14 @@ table: `logs()` checks no platform, and RESTCONF keeps its own list (`iosxe` and
 | `ssh`, `show`, `run`, saved outputs | yes | yes | yes | yes | yes | yes | yes |
 | `serial` | yes | yes | | | | | |
 | `backup` | yes | yes | yes | yes | yes | yes | |
-| `snapshot` | yes | yes | yes, no neighbours | yes | yes, no routes | yes | |
-| `routes` | yes | yes | yes, no `vrf` | yes | | yes | |
+| `snapshot` | yes | yes | yes, no neighbours, no `vrfs` | yes, no `vrfs` named `default` or `all` | yes, no routes, no `vrfs` | yes, no `vrfs` named `master` | |
+| `routes` | yes | yes | yes, no `vrf` | yes, no `vrf="all"` | | yes | |
+| `vrfs` | yes | yes | | yes | | yes | |
 | Neighbours by CDP | yes | yes | | yes | yes | | |
 | Neighbours by LLDP | yes | yes | | yes | | yes | |
 | `optics` | yes | yes | | | | yes | |
 | Configuration object, `audit` | yes | yes | yes | yes | | yes | |
-| `acl` test | yes | yes | | | | yes | |
+| `acl` test, with `.applied` and `.other_uses` | yes | yes | yes | yes, IPv4 and IPv6 lists in block form; not the MDS one-line form | | yes | |
 | `change` block | yes | yes | yes | yes | | yes | |
 | Device timer (`revert_after`) | yes | yes | | | | yes | |
 | `logs` (no check: `show logging`, on Junos `show log messages \| no-more`) | yes | yes | yes | yes | yes | yes | yes |

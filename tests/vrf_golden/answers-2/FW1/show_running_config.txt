@@ -1,0 +1,13 @@
+: Saved
+:
+ASA Version 9.16(4)
+!
+hostname LAB-FW1
+!
+interface GigabitEthernet0/0
+ nameif outside
+ security-level 0
+ ip address 198.51.100.10 255.255.255.0
+!
+route inside 10.60.0.0 255.255.0.0 10.20.40.2 1
+: end

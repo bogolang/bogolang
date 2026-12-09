@@ -64,6 +64,13 @@ Ctrl+C ends it with 130, on Windows and on Linux. It is a stop, not an error: th
 `bogo: stopped by Ctrl+C.` A program that catches `KeyboardInterrupt` itself keeps its own end
 ([Watching and listening](watch-listen.md#stopped-by-ctrlc)).
 
+Every command of `bogo` ends a stop by Ctrl+C the same way: the one line, printed once, no
+traceback, and the code 130. This holds for a packed program too. `bogo test` stopped runs no
+other test file and prints no totals; the test that was running is not counted. `bogo pack`
+stopped leaves no half-made file where the packed file goes, and `bogo upgrade` stopped during
+the download leaves no installer file. `bogo shell` is the one exception: there Ctrl+C stops
+the running line, and the shell goes on.
+
 In a project the check covers every `.bogo` file of the project, not only FILE and the files
 it imports: a project is kept whole. So a file with an error anywhere in the project stops
 the run. Keep a draft or a trial with a mistake outside the project folder.
@@ -370,11 +377,6 @@ for an error that the program does not catch, 2 when the file refuses an option,
 Ctrl+C stops it, and the code the program gives otherwise, as with `sys.exit(3)`. A packed
 program was checked when it was packed, so it is not checked again when it runs.
 
-A fault of 0.2.0, on Linux: a packed program gets the stop of Ctrl+C twice. It still stops,
-with the line `bogo: stopped by Ctrl+C.` and the code 130 most times, but the summary of a
-`watch` can be missing, and a stop very early in the run was seen to end with a traceback
-and the code 1. `bogo run` does not have this fault. On Windows it was not tried.
-
 ## Projects and packages
 
 | Command | What it does |
@@ -390,6 +392,19 @@ The environment is the folder `.bogo` of the project. It sees the packages of Bo
 so a new project downloads nothing. `bogo.lock` holds the packages the project added, at exact
 versions; its first line names the Bogolang release. Commands that need a project say so when
 they are typed outside one.
+
+When the install of the packages of `bogo.lock` or `bogo.toml` fails or is stopped, the
+environment is not used. The next command makes it again and shows the error, until the install
+passes. So `bogo env`, `bogo add` and `bogo remove` end with that error and the code 1 until then.
+Correct the line in `bogo.lock` when the project has one, else in `bogo.toml` (or the network),
+then run any command.
+
+`bogo.toml` holds, under `[project]`, the lines `name`, `edition` and `engine`, and may hold one
+more: `strict_host_keys = true`. Then every device session of the project checks host keys, a
+written `strict=False` is refused by the check, and a program packed from the project keeps the
+rule ([devices.md](devices.md#host-keys)). The value must be `true` or `false`, with no quotes;
+any other value is an error of `bogo.toml` at its line. The line needs Bogolang 0.3.0: an older
+Bogolang ignores it. `bogo add`, `bogo remove` and `bogo engine use` keep it.
 
 ## Engines
 
@@ -427,7 +442,7 @@ starts the installer. Projects and stored logins are kept.
 | Option | Meaning |
 |---|---|
 | `--check` | Only say whether a newer version is published. Exit code 0 when this one is the newest, 1 when a newer one is published, 2 when the list of the releases cannot be read. `--check` works for any Bogolang, however it was installed |
-| `--yes` | Do not ask before the installer starts |
+| `--yes` | Do not ask. On Windows the installer then runs with no question |
 
 The installer is downloaded into the folder `upgrade` of `~/.bogolang`, beside the file
 `SHA256SUMS` it was checked against. It stays there, also when the answer is no. Delete it by
@@ -444,6 +459,43 @@ hand when you want.
 - A company that keeps its own copy of the releases gives its address in the environment
   variable `BOGO_RELEASES`. The address must start with `https://`. The one exception is an address of the PC itself (`127.0.0.1` or `localhost`), which may start with `http://`: it serves trials.
   Such a copy must hold the `.sig` files of the release too, or the upgrade stops.
+
+### `--yes` on Windows (since 0.3.0)
+
+- With `--yes` on Windows the installer shows only its progress and asks nothing. Its Cancel
+  button is off.
+- The installer closes the programs that hold a file of the installation. In the trials, a
+  program with a console that held such a file was stopped as by Ctrl+C, and the install went
+  on. Close your programs yourself first if you want them to end their own way.
+- In the trials, a program with no console, or one that did not stop, was not closed: the
+  installer ended with code 5 and changed nothing, so the old version stayed whole. Close such a
+  program and run `bogo upgrade --yes` again.
+- The language server of an editor was not tried.
+- After the start, `bogo upgrade --yes` prints three lines:
+  `The installer has started. It shows its progress and asks nothing. Wait until it ends before you use bogo again.`,
+  then `Installer process: PID` and `Its log: LOGPATH`. The third line is there only when the
+  log could be made.
+- When the log cannot be made, the error output says
+  `The log could not be made at LOGPATH: REASON. The installer runs without a log.`, the
+  installer starts without it, and the code stays 0.
+- When the installer cannot be started, with or without `--yes`, the error output says
+  `The installer could not be started: REASON. Nothing was installed. The file stays at PATH: run it by hand.`
+  and the code is 2.
+- The exit code of `bogo upgrade --yes` is 0 when the installer has started, not when it has
+  ended. A script waits for the process named on the line `Installer process: PID`. In
+  PowerShell, for example: `Wait-Process -Id PID`, or `(Get-Process -Id PID).WaitForExit()` and
+  then its `ExitCode`. This way to wait has not been tried yet ([What is not proven](not-proven.md)).
+- The exit code of that process: 0, the new version is installed. 5, the upgrade did not
+  happen and the old version is whole: run it again when nothing holds a file of Bogolang. Any
+  other code: the installer did not end well. Read its log, and check with `bogo version`.
+- The log is at the path of the line `Its log:`. It is overwritten at each upgrade.
+- The upgrade is run by the version already installed. From 0.2.0 the installer still shows
+  its pages, also with `--yes`. The first upgrade with no question is the one from 0.3.0.
+- Run one `bogo upgrade` at a time. When two run together, one may end with 5 and the other
+  complete. This was seen once, in a trial, with an installer that did not have the filter
+  line `CloseApplicationsFilter=*.*`.
+- Run it as the user who installed Bogolang: the installer installs into the folder of the user
+  who runs it.
 
 ### The signature (since 0.2.0)
 
@@ -479,7 +531,7 @@ right:` and the path of the file. The exit code is 2 when the upgrade could not 
 ## `bogo version` and `bogo uninstall`
 
 `bogo version` prints the version of Bogolang and of the engine, such as
-`Bogolang 0.2.0, engine Python 3.15`. Inside a project it names the engine of the project,
+`Bogolang 0.3.0, engine Python 3.15`. Inside a project it names the engine of the project,
 which `bogo engine use` may have changed.
 
 `bogo uninstall` removes a Bogolang put in place by the Linux installer. It asks first;

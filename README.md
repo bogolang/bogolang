@@ -14,7 +14,7 @@
 </p>
 
 <p align="center">
-  <a href="https://bogolang.org/downloads/"><img src="https://img.shields.io/badge/version-0.2.0-1F3864" alt="Version 0.2.0"></a>
+  <a href="https://bogolang.org/downloads/"><img src="https://img.shields.io/badge/version-0.3.0-1F3864" alt="Version 0.3.0"></a>
   <img src="https://img.shields.io/badge/Windows%20%7C%20Linux-64--bit%20x86-1F3864" alt="Windows and Linux, 64-bit x86">
   <img src="https://img.shields.io/badge/built%20on-Python%203.15-1F3864" alt="Built on Python 3.15">
   <a href="LICENSE"><img src="https://img.shields.io/badge/licence-MIT-FFC247" alt="MIT licence"></a>
@@ -29,7 +29,7 @@ Addresses, subnets, interfaces and units are real types. Reaching hosts, reading
 access list or planning a radio link are built-in commands. A change to a device
 is refused when it has no rollback.
 
-Version 0.2.0 is an early version, for trial.
+Version 0.3.0 is an early version, for trial.
 
 ## One program
 

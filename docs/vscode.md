@@ -82,6 +82,11 @@ for h in sorted(hosts,
 - The types under the mouse, completion and go to the definition have the limits of the
   language server, the same in every editor. [editors.md](editors.md#what-works-and-what-does-not)
   lists them. For example, a line you have changed shows no type until the next check ends.
+- When the install of a project's packages did not finish, the language server shows one mistake
+  on `bogo.toml` and asks for `bogo sync` in a terminal. It does not install by itself. After
+  `bogo sync`, save the file to check it again. When the extension checks without the language
+  server (see the first point above), each check runs `bogo check --json`, which tries the
+  install again, so a check then takes much longer. Run `bogo sync` in a terminal to end it.
 
 ## For another editor
 
@@ -97,7 +102,8 @@ bogo fmt --stdin FILE
   `file`, `line`, `col`, `end_col`, `level`, `message`, `hint`, `end_line`. Lines and columns
   start at 1 and count characters; `end_col` is the last character of the mistake, on the line
   `end_line` (the line itself for a mistake on one line). The exit code is 0 with no error, 1 with
-  errors, 2 when the check could not run.
+  errors, 2 when the check could not run. An error of the project file `bogo.toml` comes as a
+  line too, with `file` naming `bogo.toml`, and the code 1.
 - `--stdin FILE` checks the text given on the standard input as if it were the content of
   `FILE`. The file on the disk is not read and never written. The other files of the folder
   are read as usual.

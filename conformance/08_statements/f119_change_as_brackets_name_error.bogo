@@ -1,0 +1,18 @@
+# rule: 8.0.4, 8.8.9
+# says: a change header with as continued inside brackets keeps the place of an error after as
+# expect: error 11 "as comes last in change on"
+edition 2027
+
+
+class F119ChangeAsBracketsNameError:
+    @staticmethod
+    def main(args: list[str]) -> None:
+        sw = Device(name="lab-sw1", ip=192.0.2.21, platform="iosxe")
+        change on (sw
+                   ) revert_after 5min as c d:
+            apply:
+                vlan 30
+            rollback:
+                no vlan 30
+            verify:
+                1 < 2

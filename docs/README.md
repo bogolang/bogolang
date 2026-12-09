@@ -1,6 +1,6 @@
 # Bogolang documentation
 
-These pages describe Bogolang 0.2.0, a language for network and telecom engineers built on
+These pages describe Bogolang 0.3.0, a language for network and telecom engineers built on
 Python 3.15. Start with [install.md](install.md) and [first-program.md](first-program.md).
 
 ## The pages
@@ -29,7 +29,7 @@ Python 3.15. Start with [install.md](install.md) and [first-program.md](first-pr
 | [language-reference.md](language-reference.md) | The definition of the language, in numbered rules: literals, statements, structure, types, editions |
 | [reference.md](reference.md) | Every built-in name with its signature and its text, made from the code |
 | [not-proven.md](not-proven.md) | What was tried on real equipment and what was not, said plainly |
-| [roadmap.md](roadmap.md) | What 0.1.1, 0.1.2 and 0.2.0 changed, and what is planned after them, in which version, and about when |
+| [roadmap.md](roadmap.md) | What 0.1.1, 0.1.2, 0.2.0 and 0.3.0 changed, and what is planned after them, in which version, and about when |
 | [decisions.md](decisions.md) | The history: the plan, the decisions and the open points, as they were written |
 
 In the terminal, `bogo doc NAME` prints the entry of one built-in name.

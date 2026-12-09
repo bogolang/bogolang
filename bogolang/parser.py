@@ -14,6 +14,7 @@ import keyword
 import re
 from typing import TypeVar
 
+from . import platforms
 from .lexer import Mistake, Token, lex
 from .tree import DeviceLine, File, Node, PyBlock, PyLine, Section, Span, Statement, walk
 
@@ -100,6 +101,48 @@ def _starts_value(t: Token) -> bool:
 
 def _plain_name(t: Token) -> bool:
     return t.kind == "name" and not keyword.iskeyword(t.text)
+
+
+_AS_HINT = "Write it as: change on sw revert_after 5min as c:"
+_OTHER_NAME = "Give the result another name, for example: change on sw as c:"
+
+
+def _opener(h: _Head, i: int) -> str:
+    """The bracket that opens the depth of the token at i."""
+    j = i - 1
+    while j >= 0 and h.depth[j] >= h.depth[i]:
+        j -= 1
+    return h.t[j].text if j >= 0 else ""
+
+
+def _named(h: _Head, at: int, parts: Parts) -> Bad | None:
+    """The five refusals of `as NAME` in a change header, in their order (DESIGN.md 90.44 B2.3); None
+    when the name may be used. at: the place of `as`."""
+    c, last = h.t, len(h.t) - 1
+    after = c[at + 1:last]  # the tokens between as and the colon
+    if not after or not _plain_name(after[0]) or (len(after) > 1 and after[1].kind != "name"):
+        return "as needs one plain name", _AS_HINT
+    if len(after) > 1:
+        return "as comes last in change on", _AS_HINT
+    name = after[0].text
+    if name == "show":
+        return "show is the name a verify line reads the device with", _OTHER_NAME
+    if name.startswith("__bogo_"):
+        return "a name that starts with __bogo_ belongs to Bogolang", _OTHER_NAME
+    # case 5: NAME read in the header itself, at any depth and in the braces of an f-string; not after a
+    # dot (an attribute), nor as the name of a keyword argument (P3)
+    for a, b in parts.values():
+        for i in range(a, b + 1):
+            t = c[i]
+            if t.kind != "name" or t.text != name:
+                continue
+            if c[i - 1].kind == "op" and c[i - 1].text == ".":
+                continue
+            if (h.depth[i] > 0 and c[i - 1].kind == "op" and c[i - 1].text in ("(", ",") and i + 1 < len(c)
+                    and c[i + 1].kind == "op" and c[i + 1].text == "=" and _opener(h, i) == "("):
+                continue  # a keyword argument; in the braces of an f-string `c=` is a read (its debug mark)
+            return "the name after as is also used in this header", _OTHER_NAME
+    return None
 
 
 def _form(h: _Head) -> tuple[str, Parts | Bad] | None:
@@ -233,12 +276,20 @@ def _form(h: _Head) -> tuple[str, Parts | Bad] | None:
         return w, parts
 
     if w == "change" and h.word(1, "on") and h.block() and last >= 3:
-        timer = h.find("revert_after", 3)
-        if timer is not None and timer + 1 > last - 1:
+        # change on TARGET [revert_after DURATION] [as NAME]: as stands last (DESIGN.md 90.44 B2)
+        named = h.find("as", 3, plain=True)
+        head = last if named is None else named  # where the parts before as end
+        timer = h.find("revert_after", 3, stop=head)
+        if timer is not None and timer + 1 > head - 1:
             return None
-        parts = {"on": (2, (timer or last) - 1)}
+        parts = {"on": (2, (timer or head) - 1)}
         if timer is not None:
-            parts["revert_after"] = (timer + 1, last - 1)
+            parts["revert_after"] = (timer + 1, head - 1)
+        if named is not None:
+            bad = _named(h, named, parts)
+            if bad is not None:
+                return w, bad
+            parts["as"] = (named + 1, named + 1)
         return w, parts
 
     if w == "rule" and last >= 4 and c[1].kind == "string" and h.word(2, "for") and _plain_name(c[3]) and h.block():
@@ -684,6 +735,7 @@ class _Parser:
                 else:
                     bad, lines = self._device_lines(section)
                     wrong, count[name] = wrong or bad, count[name] + lines
+                    self._device_warnings(section)
                 body.append(self._end(section, section.lines))
             # a comment line at the level of the sections is not a section, as in 0.1.0 (reference 8.8.1)
             for c in self.toks[end + 1:self.i]:
@@ -731,6 +783,35 @@ class _Parser:
             section.lines.append(line)
             self.i = last + 1
         return wrong, counted
+
+    def _device_warnings(self, section: Section) -> None:
+        """The warnings of DESIGN.md 90.42 point 11, never a refusal, in `rollback` only (correction A):
+        an indentation that cannot be read, a tab or uneven indentation, each at its first line (a line
+        to the left of the first is already an error); a line that opens a place with nothing under it
+        and its sibling after it. A line made by a placeholder is not seen."""
+        rows = [d for d in section.lines if isinstance(d, DeviceLine)]
+        if not rows or section.name != "rollback":
+            return
+        first = self.toks[rows[0].first].col
+        rows = [d for d in rows if self.toks[d.first].col >= first]
+        texts = [self.src[d.line - 1][first:] for d in rows]
+        shape = platforms.Shape(texts)
+        stop = "this rollback will stop at its first refused line"
+        if shape.fault:
+            for i, kind in shape.fault:
+                if kind in ("tab", "uneven"):
+                    what = "a tab in the indentation" if kind == "tab" else "uneven indentation"
+                    self._say_line(rows[i].line, f"{what}: {stop}", "", "warning")
+            return
+        for i, text in enumerate(texts):
+            j, nested = shape.next[i], not shape.first(i)
+            if not shape.command[i] or not platforms.opens(text, nested) or shape.under(i) or not shape.sibling(i, j):
+                continue
+            if platforms.opens(texts[j], nested) or texts[j].split()[0].lower() in ("no", "default"):
+                continue
+            line = text.strip()
+            self._say_line(rows[i].line, f"the lines after `{line}` stand at its level; if they belong to it, write "
+                           f"them under it; if `{line}` is refused, this rollback stops there", "", "warning")
 
     def _rule_lines(self, node: Statement, h: _Head) -> None:
         """Each line of a rule is one test on one line (8.9.1), checked line by line as in 0.1.0. head is

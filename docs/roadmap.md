@@ -1,6 +1,6 @@
 # Roadmap
 
-This page says what versions 0.1.1, 0.1.2 and 0.2.0 changed, and what is planned after them, in which version,
+This page says what versions 0.1.1, 0.1.2, 0.2.0 and 0.3.0 changed, and what is planned after them, in which version,
 and about when. The dates are estimates, not promises: Bogolang is built at about five project
 days a week since 26 November 2026. A version is released when it has passed its checks,
 not when its date comes.
@@ -25,7 +25,7 @@ edition.
 | 0.1.1 | The parser | Released |
 | 0.1.2 | The check made exact | Released |
 | 0.2.0 | The editor and the release | Released |
-| 0.3.0 | Devices, first part | February 2027 |
+| 0.3.0 | Devices, first part | Released |
 | 0.4.0 | Devices, second part | March 2027 |
 | 0.5.0 | More systems | May 2027 |
 | 1.0.0 | Proven on real equipment | June 2027 |
@@ -201,17 +201,145 @@ proven on a project. Version 0.2.0 holds:
 The extension goes on the VS Code Marketplace with version 1.0.0. Until then `bogo vscode`
 installs it from the file the installer carries.
 
-## 0.3.0: devices, first part
+## 0.3.0: devices, first part (released)
 
-- The access-list test on ASA lists, NX-OS lists, IPv6 lists and object groups, and where a
-  list is applied and in which direction. It still never guesses.
-- `snapshot` and `routes` inside a VRF.
-- The record of a change shows which line went in before a refused one.
-- A warning of the device during a change is noticed and shown.
-- Strict host keys as an option of a session.
-- In the language server: the type under the mouse and go to the definition for a type of
-  your own written after a colon, such as the `Link` of `link: Link`; and go to the
-  definition into the file of a Python package.
+Version 0.3.0 reads devices more exactly and says more of what it does. A change goes one line
+at a time and its result is a value; sessions can require known host keys; routes are read
+inside a VRF, and whole or not at all; the access-list test reads many more lists, and where
+each is applied. Version 0.3.0 holds:
+
+- One press of Ctrl+C is one stop: a second signal within half a second is dropped, so a
+  packed program on Linux keeps the summary of a `watch`. Every command of `bogo` ends a stop
+  with the one line `bogo: stopped by Ctrl+C.` and the code 130, `bogo test` included. A stop
+  leaves no half-made file from `bogo pack` or `bogo upgrade`
+  ([The tools](tools.md)).
+- The lines of a change go one at a time on IOS, IOS-XE, ASA and NX-OS. The run record has
+  one line for each, with its own time: taken, refused, or not sent with the reason. A refused
+  apply line is named in the `ChangeError`, with how many apply lines went in before it
+  ([Changes](changes.md#what-the-device-answers)).
+- Each answer of the device is a refusal, a warning or an information, by marks read in the
+  makers' pages. A warning is printed and kept, and never stops a change; a log message of the
+  device is set apart. The run record gains a last column `said`.
+- On an ASA every read waits for the prompt that follows the echo of its command, then a quiet
+  of 1 second. Before, a prompt left over from the opening of a session could end a read with
+  no answer at all. Each read on an ASA now takes about 1 second longer
+  ([Devices](devices.md#what-a-session-sends-by-itself)).
+- `ChangeError`, `HostKeyError`, `VrfError` and `BogoError` can be copied and sent to another
+  process (with `pickle`), with their words and fields. Before, Python code that ran Bogolang in a process pool got
+  `BrokenProcessPool` when a worker raised one. A `ChangeError` that comes back from another
+  process has no result: reading its `change` there is an error that says so.
+- A refused `rollback` line does not always stop the rollback: Bogolang reads the indentation
+  of the lines and the prompt after each one, goes on where it can tell where the device is, and
+  stops where it cannot. On Junos the draft is emptied and nothing is committed
+  ([Changes](changes.md#when-a-rollback-line-is-refused)).
+- A backup read the device refuses stops the change before any line is sent. This differs
+  from 0.2.0: before, the change went on with the device's refusal words saved as its backup
+  file, so the program reported a backup that did not exist. A change with no backup is not a
+  change that worked. The rule fires only when the first line of the answer to the backup read
+  is a refusal mark, and nothing is sent, so the device is as before. It is an exception of
+  rule 12.2 of the [language reference](language-reference.md), written for safety.
+- The result of a change as a value: `change on DEVICE as NAME:` gives a `Change`, read in the
+  `verify` lines, after the block, and in `except ChangeError as e:` as `e.change`. It says how the
+  change ended, what the device's timer does now, and each line with its answer
+  ([Changes](changes.md#the-result-of-a-change)).
+- The access-list test reads ASA lists, NX-OS lists (IPv4 and IPv6 lists in block form, read from
+  the maker's pages), IPv6 lists on IOS and IOS-XE, `family inet6` filters on Junos, and object
+  groups. It still never guesses ([NX-OS lists](planning-routes-acl.md#nx-os-lists)).
+- On `ios` and `iosxe`, an extended list line whose protocol is the number `0`, or a number
+  written another way than plain digits from 1 to 255, stops the access-list test with
+  `AclError` when its addresses match the question or cannot be read. Before, it was passed
+  over for a `tcp`, `udp` or `icmp` question, and a deny line could be skipped. It is an
+  exception of rule 12.2 of the [language reference](language-reference.md), written for safety.
+- Where a list is applied: an `Acl` read by `acl` has `.applied`, a list of `AclUse` (place,
+  name, direction and line), and `.other_uses`, the other lines that name the list, on `ios`,
+  `iosxe`, `asa`, `nxos` and `junos`. `AclUse` is a new built-in name. A list built by hand
+  raises `AclError` there ([Where a list is applied](planning-routes-acl.md#where-a-list-is-applied)).
+  Python code that put its own attribute `applied` or `other_uses` on an `Acl` now gets an
+  `AttributeError`; a checked `.bogo` program cannot have done it.
+- On an ASA configuration, each `banner` line is one line, as the ASA writes it, and no longer
+  hides the lines after it. This differs from 0.2.0: before, the lines after a banner line could
+  be hidden from `find`, `has`, `section`, `interfaces`, `hostname` and the audit rules, so a rule
+  that checks that a line is absent could pass on a configuration that holds that line. It is an
+  exception of rule 12.2 of the [language reference](language-reference.md), written for safety.
+- The configuration object reads a text indented to any depth, the same in every process.
+  Before, a text indented about 1000 levels deep raised Python's `RecursionError`, and the
+  depth that worked depended on the process.
+- A routing table read by `routes(d)` or `snapshot(d)` is given whole or not at all. This differs
+  from 0.2.0, where a line the known layout did not read was passed over in silence and the table
+  lacked that route. Now, on IOS and IOS-XE, a line the layout cannot read, a route line read only
+  in part, a network line with no route line after it, a via line under no network, a route with no
+  mask and no `is subnetted` line above it, and an answer with no `Gateway of last resort` line (but
+  the answer of a switch with no IP routing) are each a `ValueError` that names the line. An answer
+  that is only the device's refusal of the command is a `ValueError` too (0.2.0 gave an empty table,
+  with a warning). On every platform a route whose network is not a subnet is a `ValueError` (in
+  `routes` it was left out; in `snapshot` it was kept), and so is a Junos route the answer does not
+  give whole. On NX-OS and ASA the error of an unknown line now names the line. `snapshot(d)`
+  raises that error and gives no snapshot when one of its tables is refused. A log message inside the answer is left out
+  with a warning on all four platforms (on NX-OS and ASA it was an error). Saved answers under
+  `--replay` are read the same way. A route shown with no mask, no `via` and no time, only an
+  interface (`S  198.51.100.158 [0/0], TLS-VIF0`, under an `is subnetted` line), is now in the table
+  of `routes(d)` and `snapshot(d)`; 0.2.0 left it out in silence. A project that runs a textfsm
+  whose hooks changed gets a `RuntimeError`. `Output.table()`, `routes(s)`, `load_snapshot`,
+  `compare` and `vrfs(d)` do not change. It is an exception of rule 12.2 of the [language
+  reference](language-reference.md), written for safety ([Planning, routes and
+  lists](planning-routes-acl.md#route-lookup)).
+- `routes(d, vrf="NAME")` on IOS, IOS-XE and NX-OS gives a table only when the answer proves it
+  is the table of that VRF (the line `Routing Table: NAME`, or `IP Route Table for VRF "NAME"`);
+  else `VrfError`, a `ValueError`, never an empty table. A new built-in `vrfs(d)` lists the VRFs
+  of a device that have an IPv4 table ([Planning, routes and lists](planning-routes-acl.md#route-lookup)).
+- An unknown VRF on IOS and IOS-XE is now `VrfError`. This differs from 0.2.0: before, it gave
+  an empty table, which reads as "this network is not routed", a false fact on a live network.
+  A saved answer of 0.2.0 for a VRF with no `Routing Table:` line now fails in the same way. On
+  NX-OS it was already an error; now it is a `VrfError` with a clearer sentence. A program that
+  took an empty table for a missing VRF now catches `VrfError`, or checks `name in vrfs(d)`
+  first. A saved answer of 0.2.0 that now fails is saved again with `--save-replay`. It is an
+  exception of rule 12.2 of the [language reference](language-reference.md), written for safety.
+- `routes(d, vrf="all")` on NX-OS is refused with `VrfError` before anything is sent. This differs
+  from 0.2.0: before, it gave one table that mixed the routes of every VRF, and a route does not
+  say its VRF, so a lookup could answer with a route of another VRF in silence. A program that used
+  it now reads one VRF at a time, `for name in vrfs(d): t = routes(d, vrf=name)`, and the global
+  table with `routes(d)`. Under `--replay`, a saved answer for `all` is no longer read. It is an
+  exception of rule 12.2 of the [language reference](language-reference.md), written for safety.
+- `snapshot(d, vrfs=[...])` keeps the table of each VRF named, on IOS, IOS-XE, NX-OS and Junos
+  (`vrfs=vrfs(d)` reads them all); `routes(s, vrf="NAME")` and `compare` use those tables, and
+  `compare` says which VRFs were read by one snapshot only ([Devices](devices.md#snapshot-and-compare)).
+  A snapshot that read a VRF is saved as a file of version 2, which 0.2.0 refuses with a clear
+  sentence; a snapshot with no VRF is saved as version 1, as before, and older files still load.
+  On a snapshot, a VRF it did not read is now a `VrfError` (a `ValueError`, as before) with a
+  sentence that says how to read it.
+- On Junos, `routes(d, vrf="NAME")` gives a table only when the answer holds the table
+  `NAME.inet.0`, letters in their case; else `VrfError`, never an empty table. `vrfs(d)` lists
+  the routing instances that have such a table, and `snapshot(d, vrfs=[...])` keeps them. This
+  differs from 0.2.0: Junos matches a table name in any letter case, so a name typed in other
+  letters gave an empty table, which reads as "no route" on a live network; an instance with
+  no IPv4 table gave an empty table too. A name that does not exist gave a `RuntimeError`; it
+  is now a `VrfError`, which is still a `RuntimeError`. It is part of the same exception of rule
+  12.2 of the [language reference](language-reference.md) as the bullet on IOS and IOS-XE above:
+  on every platform, a VRF table the device does not prove is an error.
+- Strict host keys as an option of a session, and as a rule of a project,
+  `strict_host_keys = true` in `bogo.toml` ([Devices](devices.md#host-keys)).
+- `bogo check --json` writes an error of `bogo.toml` as a line of JSON that names `bogo.toml`,
+  with the code 1. Before, it wrote nothing on the output, and the VS Code extension, when it
+  checks without the language server, showed no mistake ([VS Code](vscode.md)).
+- An environment whose install failed or was stopped is made again at the next command, which
+  shows the error again. Before, the next command took the half-made environment and said
+  nothing of the failed install ([The tools](tools.md#projects-and-packages)).
+- In the language server: the mouse on any class written after a colon, such as the `Link` of
+  `link: Link`, shows `class Link`, and go to the definition leads to a class of a `.bogo`
+  file, also when it is named through an alias, such as `H` after `from hops import Hop as H`
+  ([Editors](editors.md#what-works-and-what-does-not)). Go to the definition on a name of a
+  Python package, of Python itself or of a `.py` file of your folder opens its source file, when
+  the server finds one and only one definition of it; it goes nowhere when it is not sure
+  ([Editors](editors.md#into-a-python-package)).
+- `bogo upgrade --yes` on Windows runs the installer with no question: it shows only its
+  progress, and it closes the programs that hold its files (in the trials, a program with a
+  console was stopped as by Ctrl+C). The last line of the output was
+  `The installer has started. Follow its pages.`; it is now three lines:
+  `The installer has started. It shows its progress and asks nothing. Wait until it ends before you use bogo again.`,
+  `Installer process: PID` and `Its log: LOGPATH`. A start that fails now gives, with or without
+  `--yes`, the sentence `The installer could not be started: REASON. Nothing was installed. The file stays at PATH: run it by hand.`
+  in place of the system's error text. The help of `--yes` changed. No exit code moves. The
+  first upgrade with no question is the one from 0.3.0 ([The tools](tools.md#bogo-upgrade)).
 
 ## 0.4.0: devices, second part
 

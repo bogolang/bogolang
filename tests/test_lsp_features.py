@@ -5,10 +5,14 @@ The server is ended in a finally and killed with its children if it stays (test_
 from __future__ import annotations
 
 import json
+import os
 import re
+import sysconfig
 from collections.abc import Iterator
 from pathlib import Path
 from typing import Any
+from urllib.parse import urlparse
+from urllib.request import url2pathname
 
 import pytest
 
@@ -187,8 +191,16 @@ def test_definition_in_this_file_and_in_another(server: tuple[Client, Path]) -> 
     assert ask(c, "definition", main, at(MAIN, 13, "r.loss")) =={"uri": uri_of(main), "range": place(11, 8, 9)}
     assert ask(c, "definition", main, at(MAIN, 10, "label")) == {"uri": uri_of(helper), "range": place(6, 8, 13)}
     assert ask(c, "definition", main, at(MAIN, 9, "Link", 2)) == {"uri": uri_of(helper), "range": place(3, 6, 10)}
-    # a built-in name, a name of Python, a statement word, a literal, a comment, a keyword: nowhere
-    for pos in (at(MAIN, 11, "ping"), at(MAIN, 13, "loss"), at(MAIN, 16, "dumps"), at(MAIN, 16, "json"),
+    # a name of Python's standard library: None in 0.2.0, its source file since DESIGN.md 90.59 (step 6b).
+    # It depends on the engine: the one line of the engine's json/__init__.py that starts with def dumps(
+    lib = Path(sysconfig.get_path("stdlib")) / "json" / "__init__.py"
+    lines = lib.read_bytes().decode("utf-8").replace("\r\n", "\n").split("\n")
+    [n] = [k for k, s in enumerate(lines) if s.startswith("def dumps(")]
+    got = ask(c, "definition", main, at(MAIN, 16, "dumps"))
+    assert got is not None and got["range"] == place(n, 4, 9)
+    assert os.path.normcase(url2pathname(urlparse(got["uri"]).path)) == os.path.normcase(str(lib))
+    # a built-in name, a module name, a statement word, a literal, a comment, a keyword: nowhere
+    for pos in (at(MAIN, 11, "ping"), at(MAIN, 13, "loss"), at(MAIN, 16, "json"),
                 at(MAIN, 10, "print"), at(MAIN, 12, "retry"), at(MAIN, 11, "192"), at(MAIN, 10, "comment"),
                 at(MAIN, 12, ":"), at(MAIN, 7, "def")):
         assert ask(c, "definition", main, pos) is None, pos
@@ -263,7 +275,8 @@ def test_the_names_where_they_are_defined(server: tuple[Client, Path]) -> None:
         assert shown(c, sized, pos) == code(said), word
         assert ask(c, "definition", sized, pos) == {"uri": uri_of(sized), "range": {
             "start": pos, "end": at(SIZED, line, word, nth, shift=len(word))}}, word
-    assert shown(c, sized, at(SIZED, 6, "Sized")) is None  # an annotation
+    # an annotation: None in 0.2.0; a class name after a colon has a row since DESIGN.md 90.59 (step 6a)
+    assert shown(c, sized, at(SIZED, 6, "Sized")) == code("class Sized")
 
 
 def test_after_self_name_and_a_parameter_name_on_new_lines(server: tuple[Client, Path]) -> None:

@@ -6,8 +6,10 @@ netmiko's ConnectHandler is a fake. Nothing connects and no serial port is opene
 from __future__ import annotations
 
 import json
+import re
 import sys
 from pathlib import Path
+from types import SimpleNamespace
 from typing import Any
 
 import keyring
@@ -289,14 +291,35 @@ def test_change_refused(replay: Path, d: Device, timer: Duration | None, words: 
     assert device.record() == []
 
 
-@pytest.mark.parametrize("platform, words", [
-    ("asa", "acl\\(\\) does not work on platform 'asa'"), ("nxos", "'nxos'"), ("aireos", "'aireos'")])
+@pytest.mark.parametrize("platform, words", [("aireos", "'aireos'")])
 def test_acl_later_or_no(tmp_path: Path, platform: str, words: str) -> None:
     p = tmp_path / "x.cfg"
     p.write_text("ip access-list extended EDGE\n permit ip any any\n", encoding="utf-8")
     assert acl(load_config(str(p)), "EDGE").name == "EDGE"  # ios: built
     with pytest.raises(ValueError, match=words + ".*Supported platforms: ios, iosxe"):
         acl(load_config(str(p), platform=platform), "EDGE")
+
+
+def test_acl_ios_form_on_asa(tmp_path: Path) -> None:  # DESIGN.md 90.53: acl() works on asa
+    p = tmp_path / "x.cfg"
+    p.write_text("ip access-list extended EDGE\n permit ip any any\n", encoding="utf-8")
+    with pytest.raises(ValueError) as e:
+        acl(load_config(str(p), platform="asa"), "EDGE")
+    assert type(e.value) is ValueError
+    assert str(e.value) == ("Access list 'EDGE' is written as on IOS ('ip access-list extended EDGE'), but "
+                            "the configuration of x is read as platform 'asa'. An ASA writes its lists as "
+                            "'access-list EDGE extended ...'.")
+
+
+def test_acl_ios_form_on_nxos(tmp_path: Path) -> None:  # DESIGN.md 90.54: acl() works on nxos
+    p = tmp_path / "x.cfg"
+    p.write_text("ip access-list extended EDGE\n permit ip any any\n", encoding="utf-8")
+    with pytest.raises(ValueError) as e:
+        acl(load_config(str(p), platform="nxos"), "EDGE")
+    assert type(e.value) is ValueError
+    assert str(e.value) == ("Access list 'EDGE' is written as on IOS ('ip access-list extended EDGE'), but "
+                            "the configuration of x is read as platform 'nxos'. Read it as platform 'ios', "
+                            "for example load_config(path, platform=\"ios\").")
 
 
 # --- NX-OS ---------------------------------------------------------------------------------------
@@ -460,12 +483,19 @@ class FakeConn:
     def enable(self) -> None:
         self.calls.append("enable")
 
-    def send_command(self, command: str) -> str:
+    def send_command(self, command: str, **kw: Any) -> str:
         self.calls.append(command)
+        if kw:  # a line of a change, sent one at a time with the prompt to wait for (DESIGN.md 90.21)
+            # the echo of the line, then the prompt, as the package's own wait gives it: the entry needs
+            # the top prompt (DESIGN.md 90.26, 90.27), and every line ends at a prompt (90.34)
+            return f"{command}\n" + ("R1#" if command == "end" else "R1(config)#")
         return "hostname LAB-RTR1\n!\nend\n" if command == "show running-config" else f"output of {command}\n"
 
     def send_config_set(self, lines: list[str], **kw: Any) -> str:
         self.calls.append(("config", tuple(lines)))
+        return ""
+
+    def read_channel(self) -> str:  # the quiet after the prompt of a line of a change (DESIGN.md 90.33)
         return ""
 
     def disconnect(self) -> None:
@@ -483,6 +513,9 @@ def live(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
     monkeypatch.setattr(netmiko, "ConnectHandler", FakeConn)
     monkeypatch.setattr(FakeConn, "made", [])
     monkeypatch.setattr(keyring, "get_password", lambda service, profile: None)
+    clock = {"t": 0.0}  # a false clock for the quiet after each line of a change (DESIGN.md 90.33): no sleep
+    monkeypatch.setattr(device, "time", SimpleNamespace(monotonic=lambda: clock["t"],
+                                                        sleep=lambda s: clock.update(t=clock["t"] + s)))
 
     def no_keyboard(*a: object) -> str:
         raise AssertionError("the keyboard was asked")
@@ -490,6 +523,34 @@ def live(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
     monkeypatch.setattr("builtins.input", no_keyboard)
     monkeypatch.setattr("getpass.getpass", no_keyboard)
     return tmp_path
+
+
+def test_a_show_cut_short_on_aireos_sends_no_cancel_key(live: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    """DESIGN.md 90.27 point 3: only the platforms of the line-by-line change are settled after a read
+    cut short. On AireOS nothing is written to the channel, and the next command is read as before."""
+    from netmiko.exceptions import ReadTimeout
+
+    class Slow(FakeConn):
+        def send_command(self, command: str, **kw: Any) -> str:
+            if command == "show slow":
+                self.calls.append(command)
+                raise ReadTimeout("x")
+            return super().send_command(command, **kw)
+
+        def write_channel(self, data: str) -> None:
+            self.calls.append(("write", data))
+
+        def clear_buffer(self, **kw: Any) -> str:
+            self.calls.append("clear")
+            return ""
+
+    monkeypatch.setattr(netmiko, "ConnectHandler", Slow)
+    monkeypatch.setattr(device, "_login", lambda d, ask=True: ("ops", Secret("pw-in-test"), None))
+    with ssh(Device(name="W1", ip=IP("192.0.2.5"), platform="aireos")) as s:
+        with pytest.raises(TimeoutError):
+            s.show("slow")
+        assert s.show("sysinfo").text == "output of show sysinfo\n"
+    assert FakeConn.last.calls == ["show slow", "show sysinfo", "disconnect"]
 
 
 def test_serial_without_login(live: Path) -> None:
@@ -523,7 +584,9 @@ def test_serial_change_and_saved_outputs(live: Path, monkeypatch: pytest.MonkeyP
             c.line("interface GigabitEthernet1")
             c.section("rollback")
             c.line("default interface GigabitEthernet1")
-        assert ("config", ("interface GigabitEthernet1",)) in FakeConn.last.calls
+        calls = FakeConn.last.calls
+        i = calls.index("configure terminal")
+        assert calls[i:i + 3] == ["configure terminal", "interface GigabitEthernet1", "end"]
     assert (live / "saved" / "COM4" / "show_running_config.txt").is_file()
     assert "[apply] interface GigabitEthernet1" in commands()
 
@@ -648,36 +711,81 @@ class FalseDevice:
     def __init__(self, kind: str) -> None:
         self.kind, self.mode, self.secret_next = kind, 0, False
         self.out, self.part, self.lines = "", "", []  # type: str, str, list[str]
+        self.answers = dict(self.ANSWERS)
+        # a line in `late` is answered only when the next line comes (a timeout); a line in `stop`
+        # makes the next read raise KeyboardInterrupt (Ctrl+C). After either, the device gives what
+        # it printed for each line in its own read, as a real device may: chunks
+        self.late: set[str] = set()
+        self.stop: set[str] = set()
+        self.chunks: list[str] | None = None
+        self.held, self.interrupt = "", False
+        self.place = ""  # `if` after an `interface` line in configuration mode: its prompt shows it (90.42)
 
     def _prompt(self) -> str:
-        return self.PROMPTS[self.kind][self.mode]
+        p = self.PROMPTS[self.kind][self.mode]
+        return p.replace("(config)", f"(config-{self.place})") if self.mode == 2 and self.place else p
+
+    def _put(self, text: str) -> None:
+        if self.chunks is None:
+            self.out += text
+        else:
+            self.chunks.append(text)
 
     def write_channel(self, data: str) -> None:
+        if data == "\x03":  # the cancel key (DESIGN.md 90.26): what was held comes, configuration mode is left
+            self._line_done()
+            self.mode, self.place = min(self.mode, 1), ""
+            self._put(f"^C\n{self._prompt()}")
+            return
         self.part += data.replace("\r\n", "\n").replace("\r", "\n")
         while "\n" in self.part:
             line, self.part = self.part.split("\n", 1)
             self._line(line)
 
+    def _line_done(self) -> None:
+        if self.held:
+            self._put(self.held)
+            self.held = ""
+
     def _line(self, line: str) -> None:
+        self._line_done()
         if self.secret_next:  # the enable secret: never kept
             self.lines.append("<enable secret>")
             self.secret_next, self.mode = False, 1
-            self.out += f"\n{self._prompt()}"
+            self._put(f"\n{self._prompt()}")
             return
         if line.strip():
             self.lines.append(line.strip())
         word = line.strip().lower()
         if word == "enable" and self.mode == 0 and self.kind in ("cisco_ios", "cisco_asa"):
-            self.out += f"{line}\nPassword: "
+            self._put(f"{line}\nPassword: ")
             self.secret_next = True
             return
         if word in CONFIG_MODE:
-            self.mode = 2
+            self.mode, self.place = 2, ""
+        elif word == "exit" and self.mode == 2 and self.place:
+            self.place = ""
         elif word in ("end", "exit") and self.mode == 2:
-            self.mode = 1
-        self.out += f"{line}\n{self.ANSWERS.get(line.strip(), '')}{self._prompt()}"
+            self.mode, self.place = 1, ""
+        elif word.startswith("interface ") and self.mode == 2 and self.kind != "cisco_wlc_ssh":
+            self.place = "if"
+        text = f"{line}\n{self.answers.get(line.strip(), '')}{self._prompt()}"
+        if line.strip() in self.late | self.stop:
+            self.chunks = [self.out] if self.out else []
+            self.out, self.interrupt = "", line.strip() in self.stop
+            self.late.discard(line.strip())
+            self.stop.discard(line.strip())
+            if not self.interrupt:
+                self.held = text
+                return
+        self._put(text)
 
     def read_channel(self) -> str:
+        if self.interrupt:
+            self.interrupt = False
+            raise KeyboardInterrupt
+        if self.chunks is not None:
+            return self.chunks.pop(0) if self.chunks else ""
         out, self.out = self.out, ""
         return out
 
@@ -713,10 +821,12 @@ def test_a_session_never_enters_configuration_mode(false_device: dict[str, False
 
 def test_nxos_change_with_a_refused_line_rolls_back(false_device: dict[str, FalseDevice]) -> None:
     """DESIGN.md 81.8 point 14: the words of NX-OS stop the change, through the package's own
-    send_config_set, and the rollback lines are sent."""
+    driver, one line at a time, and the rollback lines are sent (DESIGN.md 90.21)."""
     from bogolang.change import ChangeError
 
-    with pytest.raises(ChangeError, match=r"did not take the apply lines.*The rollback lines were sent") as e:
+    with pytest.raises(ChangeError, match=r"refused the apply line `switchport descriptionn x` "
+                                          r"\(% Invalid command at '\^' marker\.\)\. 1 of 3 apply lines went in "
+                                          r"before it\. The rollback lines were sent") as e:
         with __bogo_change__(Device(name="N1", ip=IP("192.0.2.1"), platform="nxos")) as c:
             c.section("apply")
             c.line("interface fc1/5")
@@ -729,7 +839,107 @@ def test_nxos_change_with_a_refused_line_rolls_back(false_device: dict[str, Fals
     sent = false_device["cisco_nxos"].lines
     assert "no shutdown" not in sent  # the first refused line stops the apply lines
     assert sent.index("no switchport description") > sent.index("switchport descriptionn x")
-    assert [r.ok for r in device.record() if r.command.startswith("[apply]")] == [False, False, False]
+    assert [r.ok for r in device.record() if r.command.startswith("[apply]")] == [True, False, False]
+
+
+INVALID = "% Invalid input detected at '^' marker."
+
+
+def _cut_short(false_device: dict[str, FalseDevice], monkeypatch: pytest.MonkeyPatch, how: str) -> FalseDevice:
+    """A false IOS device that answers `description slow` late (`late`) or is stopped there by Ctrl+C
+    (`stop`), and refuses the rollback line `bad line`. The package waits 1 second, not 120."""
+    sim = false_device["cisco_ios"] = FalseDevice("cisco_ios")
+    sim.answers["description slow"] = "% a note of the device\n"
+    sim.answers["bad line"] = INVALID + "\n"
+    getattr(sim, how).add("description slow")
+    monkeypatch.setattr(netmiko, "ConnectHandler", lambda **kw: REAL_CONNECT(read_timeout_override=1, **kw))
+    return sim
+
+
+def _change_cut_short() -> None:
+    with __bogo_change__(Device(name="R1", ip=IP("192.0.2.1"), platform="ios")) as c:
+        c.section("apply")
+        c.line("interface Gi1")
+        c.line(" description slow")
+        c.line(" no shutdown")
+        c.section("rollback")
+        c.line("interface Gi1")
+        c.line(" no description")
+        c.line(" bad line")
+        c.line(" shutdown")
+
+
+def test_after_a_timeout_each_line_gets_its_own_answer(false_device: dict[str, FalseDevice],
+                                                        monkeypatch: pytest.MonkeyPatch,
+                                                        capsys: pytest.CaptureFixture[str]) -> None:
+    """The review of 2026-11-30, F1 and F4. A line whose prompt did not come in time leaves its answer
+    in the channel: it must not be read as the answer to `end` or to the rollback lines. The refused
+    rollback line is seen on its own line, and the timeout is one sentence."""
+    from bogolang.change import ChangeError
+
+    sim = _cut_short(false_device, monkeypatch, "late")
+    with pytest.raises(ChangeError) as e:
+        _change_cut_short()
+    msg = str(e.value)
+    assert msg.startswith("The change on R1 failed: the session failed at the apply line `description slow` (the "
+                          "device did not give its prompt back within 120 seconds after `description slow`): the device "
+                          "may or may not have taken it. 1 of 3 apply lines went in before it. THE ROLLBACK WAS NOT "
+                          "COMPLETED (the lines after `bad line` in `interface Gi1` may depend on it): 2 of 4 rollback "
+                          f"lines went in; the device refused 1, `bad line` ({INVALID}); 1 was not sent.")  # DESIGN.md 90.42
+    assert e.value.rolled_back is False and "Pattern not detected" not in msg
+    assert "warning:" not in capsys.readouterr().err
+    got = {r.command: (r.ok, r.error, r.said) for r in device.record()}
+    assert got["[apply]  description slow"][:2] == (False, "the device did not give its prompt back within "
+                                                           "120 seconds after `description slow`")
+    assert got["[rollback] interface Gi1"] == (True, "", "")
+    assert got["[rollback]  no description"] == (True, "", "")
+    assert got["[rollback]  bad line"] == (False, INVALID, "")
+    assert "shutdown" not in sim.lines and "no shutdown" not in sim.lines
+
+
+def test_after_ctrl_c_each_line_gets_its_own_answer(false_device: dict[str, FalseDevice],
+                                                    monkeypatch: pytest.MonkeyPatch,
+                                                    capsys: pytest.CaptureFixture[str]) -> None:
+    """The same after Ctrl+C during a line: the answer the program did not wait for is not the answer
+    of the lines after it."""
+    sim = _cut_short(false_device, monkeypatch, "stop")
+    sim.answers.pop("bad line")
+    with pytest.raises(KeyboardInterrupt):
+        _change_cut_short()
+    err = capsys.readouterr().err
+    assert "warning:" not in err and "The rollback lines were sent." in err
+    rollback = [(r.command, r.ok, r.error, r.said) for r in device.record() if r.command.startswith("[rollback]")]
+    assert rollback == [(f"[rollback] {x}", True, "", "") for x in
+                        ("interface Gi1", " no description", " bad line", " shutdown")]
+    assert not [r for r in device.record() if r.command == "[apply] end"]
+
+
+@pytest.mark.parametrize(("printed", "ends"), [
+    ("x\nfw1/ctx/admin(config)# ", True),  # an ASA prompt with several slashes
+    ("end\nR1#\n*Nov 29 08:00:01.123: %SYS-5-CON", False),  # half a log line: the rest is still to come
+    ("end\nR1#\n%SYS-5", False),
+    ("end\nR1#\nx%LINK-3-UPDOWN: Interface Gi1, changed state to up", False),  # one rule of a log message
+    ("end\nR1#\nWARNING: see %FOO-3-BAR: x", False),
+    ("end\nN1#\n2026 Nov 29 08:00:01 N1 %ETHPORT-5-IF_UP: Interface Ethernet1/1 is up", True),
+])
+def test_where_the_wait_ends_more(printed: str, ends: bool) -> None:
+    assert bool(re.search(device.CISCO_PROMPT, printed)) is ends
+
+
+@pytest.mark.parametrize(("printed", "ends"), [
+    ("interface Gi1\nR1(config-if)#", True),
+    ("end\nR1#", True),
+    ("x\nfw1/ctx(config)# ", True),
+    ("end\nR1#\n*Nov 29 08:00:01.123: %SYS-5-CONFIG_I: Configured from console by ops", True),  # a log message after
+    ("end\r\nR1#\r\n%LINK-3-UPDOWN: Interface Gi1, changed state to up\r\n", True),
+    ("description to R2#", False),  # the echo of a line is not a prompt
+    ("interface Gi1\n% Invalid input detected at '^' marker.", False),
+    ("R1(config)#\nBuilding configuration...", False),
+])
+def test_where_the_wait_for_a_line_of_a_change_ends(printed: str, ends: bool) -> None:
+    """DESIGN.md 90.21: a line is sent, and the prompt that follows ends the wait. The package looks
+    for the pattern with no option, at the end of what the device printed so far."""
+    assert bool(re.search(device.CISCO_PROMPT, printed)) is ends
 
 
 def test_the_false_device_sees_configuration_mode(false_device: dict[str, FalseDevice]) -> None:
@@ -750,3 +960,107 @@ def test_a_platform_word_of_an_inventory_system_is_understood() -> None:
     assert platforms.from_word("juniper_junos") == "junos"  # DESIGN.md 30.1: the second maker
     assert platforms.from_word("netmiko:hp_procurve") == "netmiko:hp_procurve"
     assert platforms.from_word("something_else") == "" and platforms.from_word("") == ""
+
+
+class _BlankSpy(FalseDevice):
+    """Keeps what is written after `interface Gi1`; a Ctrl+C comes while the answer to the next,
+    blank, line is read (DESIGN.md 90.40 point 1)."""
+
+    def __init__(self, kind: str) -> None:
+        super().__init__(kind)
+        self.writes: list[str] = []
+        self.armed = False
+
+    def write_channel(self, data: str) -> None:
+        if self.armed:
+            self.writes.append(data)
+        super().write_channel(data)
+
+    def _line(self, line: str) -> None:
+        if line.strip() == "interface Gi1" and not self.armed:
+            self.armed = True
+            self.stop.add("")
+        super()._line(line)
+
+
+def _blank_cut_short(false_device: dict[str, FalseDevice]) -> _BlankSpy:
+    sim = _BlankSpy("cisco_ios")
+    false_device["cisco_ios"] = sim
+    with pytest.raises(KeyboardInterrupt):
+        with __bogo_change__(Device(name="R1", ip=IP("192.0.2.1"), platform="ios")) as c:
+            c.section("apply")
+            c.line("interface Gi1\n\n no shutdown")  # a filled template with a blank line
+            c.section("rollback")
+            c.line("interface Gi1")
+            c.line(" shutdown")
+    return sim
+
+
+def test_a_written_blank_line_is_not_recorded_not_sent(false_device: dict[str, FalseDevice]) -> None:
+    sim = _blank_cut_short(false_device)
+    assert sim.writes[0] == "\n", "the blank line was handed to the package"
+    blank = [(r.ok, r.error) for r in device.record() if r.command == "[apply] "]
+    assert blank and not blank[0][1].startswith("not sent"), f"a written blank line is recorded {blank}"
+
+
+def test_a_blank_line_cut_short_is_settled(false_device: dict[str, FalseDevice]) -> None:
+    sim = _blank_cut_short(false_device)
+    assert sim.writes[0] == "\n"
+    assert sim.writes[1] == "\x03", "no cancel key after a blank line cut short"
+
+
+# --- DESIGN.md 90.42 point 1: the structure of the rollback lines, read alone ---------------------
+
+BGP = ["router bgp 64500", " address-family ipv4", "  network 192.0.2.0 mask 255.255.255.0",
+       "  exit-address-family", " address-family ipv6", "  network 2001:db8::/32", "  exit-address-family",
+       "no vlan 30"]
+
+
+def test_shape_levels_parents_under_and_siblings() -> None:
+    s = platforms.Shape(BGP)
+    assert s.fault == []
+    assert s.level == [0, 1, 2, 2, 1, 2, 2, 0]
+    assert s.parent == [-1, 0, 1, 1, 0, 4, 4, -1]
+    assert [s.under(i) for i in range(8)] == [True, True, False, False, True, False, False, False]
+    assert s.sibling(1, 4) and s.sibling(2, 3) and not s.sibling(3, 5) and s.sibling(0, 7)
+    assert s.block(0) == [1, 2, 3, 4, 5, 6] and s.block(1) == [2, 3] and s.block(7) == []
+    assert s.levels == 3 and s.first(0) and not s.first(1)
+    assert s.next == [1, 2, 3, 4, 5, 6, 7, -1]
+
+
+def test_shape_lines_with_no_command() -> None:
+    s = platforms.Shape(["!", "interface Gi1", "", " description a", "  ", " ! a note", "no vlan 30"])
+    assert s.command == [False, True, False, True, False, False, True]
+    assert s.fault == []
+    assert s.next == [1, 3, 3, 6, 6, 6, -1]
+    assert s.under(1) and not s.under(3) and s.parent[3] == 1 and s.parent[6] == -1
+    assert s.levels == 2
+
+
+@pytest.mark.parametrize("lines, kind", [
+    (["interface Gi1", "\tdescription a"], "tab"),
+    (["interface Gi1", " description a", "\t!"], "tab"),  # a line with no command counts too
+    (["interface Gi1", " \t", " description a"], "tab"),  # white space only, with a tab
+    (["  description a", "interface Gi1"], "parent"),  # no line above it to belong to
+    (["interface Gi1", "  description a", " shutdown"], "uneven"),  # 0 / 2 / 1
+    (["a", " b", "   c", "  d"], "uneven"),  # 0 / 1 / 3 / 2
+])
+def test_shape_that_cannot_be_read(lines: list[str], kind: str) -> None:
+    assert [k for _, k in platforms.Shape(lines).fault] == [kind]
+
+
+def test_shape_even_dedents_stay_readable() -> None:
+    s = platforms.Shape(["a", "  b", "    c", "  d", "e"])  # 0 / 2 / 4 / 2 / 0
+    assert s.fault == [] and s.parent == [-1, 0, 1, 0, -1] and s.levels == 3
+
+
+def test_shape_first_level_is_the_least_level() -> None:
+    s = platforms.Shape(["  a", "   b", "  c"])
+    assert s.fault == [] and s.first(0) and s.first(2) and s.parent[1] == 0
+
+
+def test_openers_by_first_words() -> None:
+    assert platforms.opens("interface GigabitEthernet1/0/2") and platforms.opens(" ip access-list extended A")
+    assert platforms.opens("Interface Gi1") and platforms.opens("class C1")
+    assert not platforms.opens("ip address 192.0.2.1 255.255.255.0") and not platforms.opens("router-id 1.1.1.1")
+    assert not platforms.opens("no interface Gi1") and not platforms.opens("")

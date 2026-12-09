@@ -1,0 +1,899 @@
+{
+ "device": "N1",
+ "platform": "nxos",
+ "calls": {
+  "routes(d)": {
+   "result": [
+    [
+     "0.0.0.0/0",
+     "static",
+     "192.0.2.1",
+     "",
+     1,
+     0
+    ],
+    [
+     "10.20.30.0/24",
+     "direct",
+     "None",
+     "Vlan10",
+     0,
+     0
+    ],
+    [
+     "10.20.30.1/32",
+     "local",
+     "None",
+     "Vlan10",
+     0,
+     0
+    ],
+    [
+     "10.20.40.0/24",
+     "ospf-1 intra",
+     "10.20.31.2",
+     "Eth1/1",
+     110,
+     41
+    ],
+    [
+     "10.20.40.0/24",
+     "ospf-1 intra",
+     "10.20.32.2",
+     "Eth1/2",
+     110,
+     41
+    ],
+    [
+     "10.99.0.0/16",
+     "bgp-65000 external",
+     "192.0.2.9",
+     "",
+     20,
+     0
+    ]
+   ],
+   "record": [
+    [
+     "N1",
+     "show ip route",
+     true,
+     ""
+    ]
+   ]
+  },
+  "routes(d, vrf='BLUE')": {
+   "result": [
+    [
+     "0.0.0.0/0",
+     "static",
+     "192.0.2.1",
+     "",
+     1,
+     0
+    ],
+    [
+     "10.20.30.0/24",
+     "direct",
+     "None",
+     "Vlan10",
+     0,
+     0
+    ],
+    [
+     "10.20.30.1/32",
+     "local",
+     "None",
+     "Vlan10",
+     0,
+     0
+    ],
+    [
+     "10.20.40.0/24",
+     "ospf-1 intra",
+     "10.20.31.2",
+     "Eth1/1",
+     110,
+     41
+    ],
+    [
+     "10.20.40.0/24",
+     "ospf-1 intra",
+     "10.20.32.2",
+     "Eth1/2",
+     110,
+     41
+    ],
+    [
+     "10.99.0.0/16",
+     "bgp-65000 external",
+     "192.0.2.9",
+     "",
+     20,
+     0
+    ]
+   ],
+   "record": [
+    [
+     "N1",
+     "show ip route vrf BLUE",
+     true,
+     ""
+    ]
+   ]
+  },
+  "routes(d, vrf='NOSUCH')": {
+   "raises": [
+    "ValueError",
+    "The known layout for 'show ip route vrf NOSUCH' on platform nxos cannot read this answer. .text and .lines hold the raw output."
+   ],
+   "record": [
+    [
+     "N1",
+     "show ip route vrf NOSUCH",
+     true,
+     ""
+    ]
+   ]
+  },
+  "routes(d, vrf=None)": {
+   "result": [
+    [
+     "0.0.0.0/0",
+     "static",
+     "192.0.2.1",
+     "",
+     1,
+     0
+    ],
+    [
+     "10.20.30.0/24",
+     "direct",
+     "None",
+     "Vlan10",
+     0,
+     0
+    ],
+    [
+     "10.20.30.1/32",
+     "local",
+     "None",
+     "Vlan10",
+     0,
+     0
+    ],
+    [
+     "10.20.40.0/24",
+     "ospf-1 intra",
+     "10.20.31.2",
+     "Eth1/1",
+     110,
+     41
+    ],
+    [
+     "10.20.40.0/24",
+     "ospf-1 intra",
+     "10.20.32.2",
+     "Eth1/2",
+     110,
+     41
+    ],
+    [
+     "10.99.0.0/16",
+     "bgp-65000 external",
+     "192.0.2.9",
+     "",
+     20,
+     0
+    ]
+   ],
+   "record": [
+    [
+     "N1",
+     "show ip route",
+     true,
+     ""
+    ]
+   ]
+  },
+  "routes(d, vrf='')": {
+   "result": [
+    [
+     "0.0.0.0/0",
+     "static",
+     "192.0.2.1",
+     "",
+     1,
+     0
+    ],
+    [
+     "10.20.30.0/24",
+     "direct",
+     "None",
+     "Vlan10",
+     0,
+     0
+    ],
+    [
+     "10.20.30.1/32",
+     "local",
+     "None",
+     "Vlan10",
+     0,
+     0
+    ],
+    [
+     "10.20.40.0/24",
+     "ospf-1 intra",
+     "10.20.31.2",
+     "Eth1/1",
+     110,
+     41
+    ],
+    [
+     "10.20.40.0/24",
+     "ospf-1 intra",
+     "10.20.32.2",
+     "Eth1/2",
+     110,
+     41
+    ],
+    [
+     "10.99.0.0/16",
+     "bgp-65000 external",
+     "192.0.2.9",
+     "",
+     20,
+     0
+    ]
+   ],
+   "record": [
+    [
+     "N1",
+     "show ip route",
+     true,
+     ""
+    ]
+   ]
+  },
+  "routes(d, vrf=False)": {
+   "result": [
+    [
+     "0.0.0.0/0",
+     "static",
+     "192.0.2.1",
+     "",
+     1,
+     0
+    ],
+    [
+     "10.20.30.0/24",
+     "direct",
+     "None",
+     "Vlan10",
+     0,
+     0
+    ],
+    [
+     "10.20.30.1/32",
+     "local",
+     "None",
+     "Vlan10",
+     0,
+     0
+    ],
+    [
+     "10.20.40.0/24",
+     "ospf-1 intra",
+     "10.20.31.2",
+     "Eth1/1",
+     110,
+     41
+    ],
+    [
+     "10.20.40.0/24",
+     "ospf-1 intra",
+     "10.20.32.2",
+     "Eth1/2",
+     110,
+     41
+    ],
+    [
+     "10.99.0.0/16",
+     "bgp-65000 external",
+     "192.0.2.9",
+     "",
+     20,
+     0
+    ]
+   ],
+   "record": [
+    [
+     "N1",
+     "show ip route",
+     true,
+     ""
+    ]
+   ]
+  },
+  "routes(d, vrf=0)": {
+   "result": [
+    [
+     "0.0.0.0/0",
+     "static",
+     "192.0.2.1",
+     "",
+     1,
+     0
+    ],
+    [
+     "10.20.30.0/24",
+     "direct",
+     "None",
+     "Vlan10",
+     0,
+     0
+    ],
+    [
+     "10.20.30.1/32",
+     "local",
+     "None",
+     "Vlan10",
+     0,
+     0
+    ],
+    [
+     "10.20.40.0/24",
+     "ospf-1 intra",
+     "10.20.31.2",
+     "Eth1/1",
+     110,
+     41
+    ],
+    [
+     "10.20.40.0/24",
+     "ospf-1 intra",
+     "10.20.32.2",
+     "Eth1/2",
+     110,
+     41
+    ],
+    [
+     "10.99.0.0/16",
+     "bgp-65000 external",
+     "192.0.2.9",
+     "",
+     20,
+     0
+    ]
+   ],
+   "record": [
+    [
+     "N1",
+     "show ip route",
+     true,
+     ""
+    ]
+   ]
+  },
+  "routes(d, vrf=1)": {
+   "raises": [
+    "TypeError",
+    "expected string or bytes-like object, got 'int'"
+   ],
+   "record": []
+  },
+  "routes(d, vrf=True)": {
+   "raises": [
+    "TypeError",
+    "expected string or bytes-like object, got 'bool'"
+   ],
+   "record": []
+  },
+  "routes(d, vrf='default')": {
+   "result": [
+    [
+     "0.0.0.0/0",
+     "static",
+     "192.0.2.1",
+     "",
+     1,
+     0
+    ],
+    [
+     "10.20.30.0/24",
+     "direct",
+     "None",
+     "Vlan10",
+     0,
+     0
+    ],
+    [
+     "10.20.30.1/32",
+     "local",
+     "None",
+     "Vlan10",
+     0,
+     0
+    ],
+    [
+     "10.20.40.0/24",
+     "ospf-1 intra",
+     "10.20.31.2",
+     "Eth1/1",
+     110,
+     41
+    ],
+    [
+     "10.20.40.0/24",
+     "ospf-1 intra",
+     "10.20.32.2",
+     "Eth1/2",
+     110,
+     41
+    ],
+    [
+     "10.99.0.0/16",
+     "bgp-65000 external",
+     "192.0.2.9",
+     "",
+     20,
+     0
+    ]
+   ],
+   "record": [
+    [
+     "N1",
+     "show ip route vrf default",
+     true,
+     ""
+    ]
+   ]
+  },
+  "routes(d, vrf='all')": {
+   "result": [
+    [
+     "0.0.0.0/0",
+     "static",
+     "192.0.2.1",
+     "",
+     1,
+     0
+    ],
+    [
+     "10.20.30.0/24",
+     "direct",
+     "None",
+     "Vlan10",
+     0,
+     0
+    ],
+    [
+     "10.20.30.1/32",
+     "local",
+     "None",
+     "Vlan10",
+     0,
+     0
+    ],
+    [
+     "10.20.40.0/24",
+     "ospf-1 intra",
+     "10.20.31.2",
+     "Eth1/1",
+     110,
+     41
+    ],
+    [
+     "10.20.40.0/24",
+     "ospf-1 intra",
+     "10.20.32.2",
+     "Eth1/2",
+     110,
+     41
+    ],
+    [
+     "10.99.0.0/16",
+     "bgp-65000 external",
+     "192.0.2.9",
+     "",
+     20,
+     0
+    ],
+    [
+     "0.0.0.0/0",
+     "static",
+     "192.0.2.1",
+     "",
+     1,
+     0
+    ],
+    [
+     "10.20.30.0/24",
+     "direct",
+     "None",
+     "Vlan10",
+     0,
+     0
+    ],
+    [
+     "10.20.30.1/32",
+     "local",
+     "None",
+     "Vlan10",
+     0,
+     0
+    ],
+    [
+     "10.20.40.0/24",
+     "ospf-1 intra",
+     "10.20.31.2",
+     "Eth1/1",
+     110,
+     41
+    ],
+    [
+     "10.20.40.0/24",
+     "ospf-1 intra",
+     "10.20.32.2",
+     "Eth1/2",
+     110,
+     41
+    ],
+    [
+     "10.99.0.0/16",
+     "bgp-65000 external",
+     "192.0.2.9",
+     "",
+     20,
+     0
+    ]
+   ],
+   "record": [
+    [
+     "N1",
+     "show ip route vrf all",
+     true,
+     ""
+    ]
+   ]
+  }
+ },
+ "snapshot": {
+  "routes": [
+   [
+    "vrf",
+    "protocol",
+    "type",
+    "network",
+    "prefix_length",
+    "distance",
+    "metric",
+    "nexthop_ip",
+    "nexthop_if",
+    "uptime",
+    "nexthop_vrf",
+    "tag",
+    "segid",
+    "tunnelid",
+    "encap"
+   ],
+   [
+    "vrf",
+    "protocol",
+    "type",
+    "network",
+    "prefix_length",
+    "distance",
+    "metric",
+    "nexthop_ip",
+    "nexthop_if",
+    "uptime",
+    "nexthop_vrf",
+    "tag",
+    "segid",
+    "tunnelid",
+    "encap"
+   ],
+   [
+    "vrf",
+    "protocol",
+    "type",
+    "network",
+    "prefix_length",
+    "distance",
+    "metric",
+    "nexthop_ip",
+    "nexthop_if",
+    "uptime",
+    "nexthop_vrf",
+    "tag",
+    "segid",
+    "tunnelid",
+    "encap"
+   ],
+   [
+    "vrf",
+    "protocol",
+    "type",
+    "network",
+    "prefix_length",
+    "distance",
+    "metric",
+    "nexthop_ip",
+    "nexthop_if",
+    "uptime",
+    "nexthop_vrf",
+    "tag",
+    "segid",
+    "tunnelid",
+    "encap"
+   ],
+   [
+    "vrf",
+    "protocol",
+    "type",
+    "network",
+    "prefix_length",
+    "distance",
+    "metric",
+    "nexthop_ip",
+    "nexthop_if",
+    "uptime",
+    "nexthop_vrf",
+    "tag",
+    "segid",
+    "tunnelid",
+    "encap"
+   ],
+   [
+    "vrf",
+    "protocol",
+    "type",
+    "network",
+    "prefix_length",
+    "distance",
+    "metric",
+    "nexthop_ip",
+    "nexthop_if",
+    "uptime",
+    "nexthop_vrf",
+    "tag",
+    "segid",
+    "tunnelid",
+    "encap"
+   ]
+  ],
+  "neighbors": [
+   [
+    "chassis_id",
+    "neighbor_name",
+    "mgmt_address",
+    "platform",
+    "neighbor_interface",
+    "local_interface",
+    "neighbor_description",
+    "interface_ip",
+    "capabilities"
+   ]
+  ],
+  "interfaces": [
+   [
+    "vrf",
+    "interface",
+    "ip_address",
+    "status",
+    "link",
+    "proto"
+   ],
+   [
+    "vrf",
+    "interface",
+    "ip_address",
+    "status",
+    "link",
+    "proto"
+   ]
+  ],
+  "config": "!Command: show running-config\n!Running configuration last done at: Mon Nov 16 02:10:11 2026\n!Time: Mon Nov 16 03:00:00 2026\n\nversion 9.3(8) Bios:version 05.45\nhostname LAB-N1\n\nfeature interface-vlan\nfeature lacp\n\nvlan 1,10,20\n\ninterface Vlan10\n  no shutdown\n  ip address 10.20.30.1/24\n\ninterface port-channel10\n  description Peer link\n  switchport mode trunk\n  switchport trunk allowed vlan 10,20\n\ninterface Ethernet1/1\n  description Uplink to Core\n  switchport mode trunk\n  switchport trunk allowed vlan 10,20,30-40\n  channel-group 10 mode active\n\ninterface Ethernet1/49\n  no switchport\n  ip address 192.0.2.10/24\n  no shutdown\n\ninterface mgmt0\n  vrf member management\n  ip address 10.0.0.5/24\nline console\n",
+  "record": [
+   [
+    "N1",
+    "show ip route",
+    true,
+    ""
+   ],
+   [
+    "N1",
+    "show cdp neighbors detail",
+    true,
+    ""
+   ],
+   [
+    "N1",
+    "show ip interface brief",
+    true,
+    ""
+   ],
+   [
+    "N1",
+    "show running-config",
+    true,
+    ""
+   ]
+  ]
+ },
+ "compare": {
+  "str": "No difference.",
+  "bool": false,
+  "repr": "SnapshotDiff(no difference)"
+ },
+ "snapshot_calls": {
+  "routes(s)": {
+   "result": [
+    [
+     "0.0.0.0/0",
+     "static",
+     "192.0.2.1",
+     "",
+     1,
+     0
+    ],
+    [
+     "10.20.30.0/24",
+     "direct",
+     "None",
+     "Vlan10",
+     0,
+     0
+    ],
+    [
+     "10.20.30.1/32",
+     "local",
+     "None",
+     "Vlan10",
+     0,
+     0
+    ],
+    [
+     "10.20.40.0/24",
+     "ospf-1 intra",
+     "10.20.31.2",
+     "Eth1/1",
+     110,
+     41
+    ],
+    [
+     "10.20.40.0/24",
+     "ospf-1 intra",
+     "10.20.32.2",
+     "Eth1/2",
+     110,
+     41
+    ],
+    [
+     "10.99.0.0/16",
+     "bgp-65000 external",
+     "192.0.2.9",
+     "",
+     20,
+     0
+    ]
+   ],
+   "record": []
+  },
+  "routes(s, vrf=None)": {
+   "result": [
+    [
+     "0.0.0.0/0",
+     "static",
+     "192.0.2.1",
+     "",
+     1,
+     0
+    ],
+    [
+     "10.20.30.0/24",
+     "direct",
+     "None",
+     "Vlan10",
+     0,
+     0
+    ],
+    [
+     "10.20.30.1/32",
+     "local",
+     "None",
+     "Vlan10",
+     0,
+     0
+    ],
+    [
+     "10.20.40.0/24",
+     "ospf-1 intra",
+     "10.20.31.2",
+     "Eth1/1",
+     110,
+     41
+    ],
+    [
+     "10.20.40.0/24",
+     "ospf-1 intra",
+     "10.20.32.2",
+     "Eth1/2",
+     110,
+     41
+    ],
+    [
+     "10.99.0.0/16",
+     "bgp-65000 external",
+     "192.0.2.9",
+     "",
+     20,
+     0
+    ]
+   ],
+   "record": []
+  },
+  "routes(s, vrf='BLUE')": {
+   "raises": [
+    "ValueError",
+    "The snapshot of N1 holds no route of the vrf 'BLUE'. It holds: default."
+   ],
+   "record": []
+  },
+  "routes(s, vrf='default')": {
+   "result": [
+    [
+     "0.0.0.0/0",
+     "static",
+     "192.0.2.1",
+     "",
+     1,
+     0
+    ],
+    [
+     "10.20.30.0/24",
+     "direct",
+     "None",
+     "Vlan10",
+     0,
+     0
+    ],
+    [
+     "10.20.30.1/32",
+     "local",
+     "None",
+     "Vlan10",
+     0,
+     0
+    ],
+    [
+     "10.20.40.0/24",
+     "ospf-1 intra",
+     "10.20.31.2",
+     "Eth1/1",
+     110,
+     41
+    ],
+    [
+     "10.20.40.0/24",
+     "ospf-1 intra",
+     "10.20.32.2",
+     "Eth1/2",
+     110,
+     41
+    ],
+    [
+     "10.99.0.0/16",
+     "bgp-65000 external",
+     "192.0.2.9",
+     "",
+     20,
+     0
+    ]
+   ],
+   "record": []
+  }
+ }
+}

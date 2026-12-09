@@ -189,7 +189,43 @@ _R78_WATCH = "78.1: watch before a word of Python is a plain name; 0.1.0 read it
 V68 = "vscode.md:71"  # a block of a page: the page and the line where the block opens (68 until 0.2.0, part 4)
 # The differences allowed, each by its case: (proof, program, line) -> its reason, with the section of
 # DESIGN.md that allows it. Line 0 stands for a rule that is not tied to one line.
+_NEW_WARNINGS = {("front", f"conformance/08_statements/{n}.bogo", line) for n, line in
+                 (("f101_rollback_tab_warning", 17), ("f102_rollback_uneven_warning", 18),
+                  ("f103_opener_sibling_warning", 16))}
+# DESIGN.md 90.44 B13: change on ... as NAME (0.3.0, piece 2c-2). 0.1.0 wrote __bogo_change__(d as c), which
+# Python refuses; the new front writes the form of B2.4, or refuses the header by B2.3.
+_AS_WHY = ("90.44 B2: change on ... as NAME is written with __bogo_result__() first; 0.1.0 wrote "
+           "__bogo_change__(d as c), which Python refuses")
+_AS_REFUSED_WHY = ("90.44 B2.3: a refusal of as NAME in a change header, new in 0.3.0; 0.1.0 wrote "
+                   "__bogo_change__(d as c) and left the refusal to Python")
+_AS_BLOCK_WHY = "90.44 B2 and 76.15: the block under a header with as continued over lines is read as its block"
+_AS_FMT_WHY = ("90.44 B2: a header with as is now read, so fmt tidies the program or refuses it with the words "
+               "of the check; 0.1.0 refused it with Python's words")
+_AS_REFUSED = {_S8 + n + ".bogo" for n in (
+    "f109_change_as_words_after", "f110_change_as_no_plain_name", "f111_change_as_show", "f112_change_as_bogo_name",
+    "f116_change_as_name_in_header", "f119_change_as_brackets_name_error", "f121_change_as_backslash_name_error")}
+_AS_FIRST = {_S8 + n + ".bogo": line for n, line in (
+    ("f106_change_as", 13), ("f107_change_as_revert_after", 13), ("f108_change_as_except", 14),
+    ("f109_change_as_words_after", 11), ("f110_change_as_no_plain_name", 11), ("f111_change_as_show", 11),
+    ("f112_change_as_bogo_name", 11), ("f113_change_as_in_retry", 12), ("f114_change_as_in_alert", 13),
+    ("f115_change_as_in_on", 11), ("f116_change_as_name_in_header", 11), ("f117_change_as_dry", 11),
+    ("f118_change_as_brackets_device_error", 12), ("f119_change_as_brackets_name_error", 11),
+    ("f120_change_as_backslash_device_error", 12), ("f121_change_as_backslash_name_error", 11))}
+_AS_ENTRIES: dict[tuple[str, str, int], str] = {
+    **{("front", n, line): _AS_REFUSED_WHY if n in _AS_REFUSED else _AS_WHY for n, line in _AS_FIRST.items()},
+    **{("front", _S8 + n + ".bogo", line): _AS_WHY if line == 13 else _AS_BLOCK_WHY
+       for n in ("f118_change_as_brackets_device_error", "f120_change_as_backslash_device_error")
+       for line in range(13, 20)},
+    **{("fmt", n, line): _AS_FMT_WHY for n, line in _AS_FIRST.items()},
+    ("front", "changes.md:697", 5): _AS_WHY,  # the block of the result of a change in docs/changes.md
+    ("fmt", "changes.md:697", 5): _AS_FMT_WHY,
+}
 ALLOWED: dict[tuple[str, str, int], str] = {
+    **_AS_ENTRIES,
+    # DESIGN.md 90.42 point 11: the warnings of the indentation of a change (0.3.0)
+    ("front", "conformance/08_statements/f101_rollback_tab_warning.bogo", 17): "90.42 point 11: the warnings of the indentation of a change, new in 0.3.0; 0.1.0 had none",
+    ("front", "conformance/08_statements/f102_rollback_uneven_warning.bogo", 18): "90.42 point 11: the warnings of the indentation of a change, new in 0.3.0; 0.1.0 had none",
+    ("front", "conformance/08_statements/f103_opener_sibling_warning.bogo", 16): "90.42 point 11: the warnings of the indentation of a change, new in 0.3.0; 0.1.0 had none",
     ("front", L47, 10): "76.13 and 76.17: a prefix word in capital letters before a text; the reader of 0.1.0 "
                         "rewrote the address inside the text, the lexer reads nothing inside a text",
     ("front", L61, 13): "76.13, 76.17 and 76.18 point 8 (13.7 lifted): a minus that opens a line inside brackets "
@@ -955,7 +991,11 @@ def test_every_entry_of_the_table_quotes_its_section() -> None:
     for key, reason in ALLOWED.items():
         # the parser (76), or a difference ruled after it (78.1, 79.1)
         assert key[0] in ("front", "columns", "places", "fmt", "shell"), key
-        assert any(s in reason for s in ("76.", "78.1", "79.1")), key
+        # 90.42: only the three warnings of the indentation of a change (0.3.0) cite it; 90.44: only the
+        # headers with as of piece 2c-2 (B13)
+        cites = (("76.", "78.1", "79.1", "90.42") if key in _NEW_WARNINGS else
+                 ("76.", "78.1", "79.1", "90.44") if key in _AS_ENTRIES else ("76.", "78.1", "79.1"))
+        assert any(s in reason for s in cites), key
         page = re.fullmatch(r"([^/:]+\.md):\d+", key[1])
         if page:  # DESIGN.md 87.18: the page exists and a checked bogo block opens at that line of it
             assert (REPO / "docs" / page[1]).is_file() and key[1] in checked, key
@@ -1020,10 +1060,11 @@ def test_the_front_proof_sees_a_column_moved_on_a_line_not_rewritten() -> None:
 def test_the_lines_read_from_the_tree_hold_every_line_0_1_0_rewrote() -> None:
     # the proofs take the lines 0.1.0 rewrote as a whole from the tree; where 0.1.0 reads the program it
     # says them itself, and each must be there, but for the text of a08 that 0.1.0 rewrote by fault (76.9)
+    # and the headers with as that the new front refuses (90.44 B2.3): they open no change block
     missing = []
     for name, text in _files(REPO / "conformance") + _files(REPO / "examples") + blocks(False):
         old = _outcome(oracle_reader.source_of, _P, text, None)
-        if old[0] == "ok" and name != A08:
+        if old[0] == "ok" and name != A08 and name not in _AS_REFUSED:
             missing += [f"{name}:{n}" for n in sorted(set(old[1].coarse) - set(rewritten(text)))]
     assert not missing, missing[:20]
 

@@ -1,0 +1,19 @@
+# rule: 12.2
+# says: a routing table with a line the known layout cannot read is an error, not a table that lacks that route
+# with: routes_not_whole
+# expect: prints "caught ValueError"
+# expect: prints "names line 8: True"
+# expect: not prints "no error"
+edition 2027
+
+
+class F126RoutesNotWhole:
+    @staticmethod
+    def main(args: list[str]) -> None:
+        r1 = Device(name="lab-r1", ip=127.0.0.1, platform="iosxe")
+        try:
+            t = routes(r1)
+            print(f"no error: {t}")
+        except ValueError as e:
+            print(f"caught {type(e).__name__}")
+            print(f"names line 8: {'line 8:' in str(e)}")

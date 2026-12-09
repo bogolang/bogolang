@@ -1,0 +1,140 @@
+policy-options {
+    prefix-list BOGO-V6-PL {
+        2001:db8:bad::/48;
+        2001:db8:bad:1::1/128;
+    }
+}
+firewall {
+    family inet6 {
+        filter BOGO-V6 {
+            term t-ssh {
+                from {
+                    source-address {
+                        2001:db8:a::/48;
+                    }
+                    next-header tcp;
+                    destination-port ssh;
+                }
+                then accept;
+            }
+            term t-num {
+                from {
+                    destination-address {
+                        2001:0db8:0000:0000:0000:0000:0000:000b/128;
+                    }
+                    next-header 6;
+                    source-port 1024-65535;
+                    destination-port [ 80 443 8080-8081 ];
+                }
+                then {
+                    count BOGO-V6-NUM;
+                    accept;
+                }
+            }
+            term t-nd {
+                from {
+                    next-header icmp6;
+                    icmp-type [ neighbor-solicit neighbor-advertisement ];
+                }
+                then accept;
+            }
+            term t-icmpnum {
+                from {
+                    next-header 58;
+                    icmp-type 128;
+                    icmp-code 0;
+                }
+                then accept;
+            }
+            term t-nolen {
+                from {
+                    source-address {
+                        2001:db8:f::1/128;
+                    }
+                }
+                then {
+                    count BOGO-V6-NOLEN;
+                    next term;
+                }
+            }
+            term t-exc {
+                from {
+                    address {
+                        2001:db8:e::/48;
+                        2001:db8:e:1::/64 except;
+                    }
+                }
+                then discard;
+            }
+            term t-pl {
+                from {
+                    source-prefix-list {
+                        BOGO-V6-PL;
+                    }
+                    destination-prefix-list {
+                        BOGO-V6-PL except;
+                    }
+                }
+                then {
+                    reject;
+                }
+            }
+            term t-udp {
+                from {
+                    next-header udp;
+                    port domain;
+                }
+                then {
+                    syslog;
+                    discard;
+                }
+            }
+            term t-bits {
+                from {
+                    source-address {
+                        2001:db8:c::1/48;
+                    }
+                }
+                then count BOGO-V6-BITS;
+            }
+            term t-hop {
+                from {
+                    hop-limit 255;
+                }
+                then accept;
+            }
+            term t-tc {
+                from {
+                    traffic-class ef;
+                }
+                then accept;
+            }
+            term t-est {
+                from {
+                    next-header tcp;
+                    tcp-established;
+                }
+                then accept;
+            }
+            term t-flags {
+                from {
+                    next-header tcp;
+                    tcp-flags "syn & !ack";
+                }
+                then accept;
+            }
+            term t-pp {
+                from {
+                    payload-protocol tcp;
+                }
+                then accept;
+            }
+            term t-nhx {
+                from {
+                    next-header-except tcp;
+                }
+                then accept;
+            }
+        }
+    }
+}

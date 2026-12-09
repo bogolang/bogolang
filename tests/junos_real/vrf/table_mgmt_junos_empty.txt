@@ -1,0 +1,8 @@
+<rpc-reply xmlns:junos="http://xml.juniper.net/junos/26.2R1.7/junos">
+    <route-information xmlns="http://xml.juniper.net/junos/26.2R0/junos-routing">
+        <!-- keepalive -->
+    </route-information>
+    <cli>
+        <banner></banner>
+    </cli>
+</rpc-reply>

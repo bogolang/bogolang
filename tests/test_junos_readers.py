@@ -17,7 +17,7 @@ from bogolang.logs import logs, read_logs
 from bogolang.net import IP, Intf
 from bogolang.optics import optics
 from bogolang.routes import routes
-from bogolang.snapshot import compare, load_snapshot, snapshot
+from bogolang.snapshot import VrfError, compare, load_snapshot, snapshot
 from bogolang.topology import Link, neighbors, topology
 from bogolang.units import Power
 from conftest import in_main, make_build, show, where
@@ -173,7 +173,9 @@ def test_routes_of_a_vrf(folder: Path) -> None:
 
 def test_routes_of_a_vrf_never_read_inet0(folder: Path) -> None:
     put(folder, "sw1", "show route active-path table BLUE.inet.0 | display xml", real(ROUTES))
-    assert len(routes(SW1, vrf="BLUE")) == 0  # the answer holds no BLUE.inet.0
+    # the answer holds no BLUE.inet.0: an error, not an empty table (DESIGN.md 90.48 "Step 4c, 11.", DECISION 52)
+    with pytest.raises(VrfError, match=r"the answer holds the tables 'inet\.0', 'inet6\.0' and no table 'BLUE\.inet\.0'\."):
+        routes(SW1, vrf="BLUE")
 
 
 # --- answers that are not what was asked -----------------------------------------------------------

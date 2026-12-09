@@ -1,0 +1,6 @@
+<rpc-reply xmlns:junos="http://xml.juniper.net/junos/24.4R1/junos">
+<xnm:error xmlns:xnm="http://xml.juniper.net/xnm/1.1/xnm"><message>this table does not exist</message></xnm:error>
+    <cli>
+        <banner></banner>
+    </cli>
+</rpc-reply>

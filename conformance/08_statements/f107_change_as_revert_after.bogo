@@ -1,0 +1,20 @@
+# rule: 8.8.9, 8.8.12
+# says: as comes after revert_after; in a replay the confirmation is taken and no prompt is read
+# with: change
+# run: no-dry
+# expect: prints "done confirmed True"
+edition 2027
+
+
+class F107ChangeAsRevertAfter:
+    @staticmethod
+    def main(args: list[str]) -> None:
+        sw = Device(name="lab-sw1", ip=127.0.0.1, platform="iosxe")
+        change on sw revert_after 5min as c:
+            apply:
+                vlan 30
+            rollback:
+                no vlan 30
+            verify:
+                1 < 2
+        print(f"{c.state} {c.timer} {all(x.prompt == '' for x in c.lines)}")

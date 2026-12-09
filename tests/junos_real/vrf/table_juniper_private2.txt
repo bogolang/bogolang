@@ -1,0 +1,16 @@
+<rpc-reply xmlns:junos="http://xml.juniper.net/junos/26.2R1.7/junos">
+    <route-information xmlns="http://xml.juniper.net/junos/26.2R0/junos-routing">
+        <!-- keepalive -->
+        <route-table>
+            <table-name>__juniper_private2__.inet.0</table-name>
+            <destination-count>1</destination-count>
+            <total-route-count>1</total-route-count>
+            <active-route-count>0</active-route-count>
+            <holddown-route-count>0</holddown-route-count>
+            <hidden-route-count>1</hidden-route-count>
+        </route-table>
+    </route-information>
+    <cli>
+        <banner></banner>
+    </cli>
+</rpc-reply>

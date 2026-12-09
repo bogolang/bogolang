@@ -1,0 +1,8 @@
+Codes: L - local, C - connected, S - static, R - RIP, M - mobile, B - BGP
+       D - EIGRP, EX - EIGRP external, O - OSPF, IA - OSPF inter area
+       + - replicated route, % - next hop override, p - overrides from PfR
+
+Gateway of last resort is 192.0.2.1 to network 0.0.0.0
+
+S*    0.0.0.0/0 [1/0] via 192.0.2.1
+B  +     198.51.100.64/26 [20/0] via 192.0.2.1, 1w2d

@@ -1,0 +1,17 @@
+# rule: 8.8.9
+# says: the name after as cannot be read in the device expression of the same header
+# expect: error 11 "the name after as is also used in this header"
+edition 2027
+
+
+class F116ChangeAsNameInHeader:
+    @staticmethod
+    def main(args: list[str]) -> None:
+        devs: dict[str, Device] = {"c": Device(name="lab-sw1", ip=192.0.2.21, platform="iosxe")}
+        change on devs["c"] if len(devs) > 1 else devs[c] as c:
+            apply:
+                vlan 30
+            rollback:
+                no vlan 30
+            verify:
+                1 < 2

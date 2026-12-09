@@ -895,13 +895,64 @@ def _never_equal(bogo: Path, tree: ast.Module, src: Source, types: TypeMap, head
     return sorted(diags, key=lambda d: (d.line, d.col))
 
 
-def _rules(bogo: Path, tree: ast.Module, src: Source) -> list[Diag]:
+def _rules(bogo: Path, tree: ast.Module, src: Source, strict: bool = False) -> list[Diag]:
     """The messages of Bogolang's own rules on the written Python of one file, before the type check,
-    in the order of their places."""
+    in the order of their places. strict: the project has the rule strict_host_keys."""
     return sorted(_parallel_mistakes(bogo, tree, src) + _parallel_reads(bogo, tree, src)
                   + _retried_changes(bogo, tree, src) + _alert_mistakes(bogo, tree, src)
                   + _on_mistakes(bogo, tree, src) + _class_mistakes(bogo, tree, src)
-                  + _untyped_results(bogo, tree, src), key=lambda d: (d.line, d.col))
+                  + _untyped_results(bogo, tree, src) + (_strict_false(bogo, tree, src) if strict else []),
+                  key=lambda d: (d.line, d.col))
+
+
+def _strict_false(bogo: Path, tree: ast.Module, src: Source) -> list[Diag]:
+    """Rule 10.8 (DESIGN.md 90.45 6.4): in a project with strict_host_keys = true, a call of the
+    built-in ssh whose strict is the literal False, by keyword or as the third argument, is refused.
+    A call is left alone where the name ssh has its own meaning (9.2): bound at the top of the file,
+    or in the function that holds the call or one that encloses it. A method named ssh or a binding
+    in another function does not count; an import of the built-in itself is the built-in."""
+    scopes = (ast.FunctionDef, ast.AsyncFunctionDef, ast.Lambda, ast.ClassDef)
+
+    def own(scope: ast.AST) -> bool:
+        """The name ssh is bound in this scope itself (nested scopes give only their own name)."""
+        todo = list(ast.iter_child_nodes(scope))
+        while todo:
+            n = todo.pop()
+            if isinstance(n, ast.ImportFrom) and n.module in ("bogolang.device", "bogolang.prelude"):
+                todo += [a for a in n.names if a.name != "ssh"]  # the built-in itself
+            elif (isinstance(n, ast.Name) and n.id == "ssh" and not isinstance(n.ctx, ast.Load)
+                  or isinstance(n, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef, ast.ExceptHandler,
+                                    ast.MatchAs, ast.MatchStar)) and n.name == "ssh"
+                  or isinstance(n, ast.MatchMapping) and n.rest == "ssh"
+                  or isinstance(n, ast.arg) and n.arg == "ssh"
+                  or isinstance(n, ast.alias) and (n.asname or n.name).split(".")[0] == "ssh"):
+                return True
+            elif not isinstance(n, scopes):
+                todo += ast.iter_child_nodes(n)
+        return False
+
+    found: list[Diag] = []
+
+    def visit(scope: ast.AST, seen: bool) -> None:
+        here = seen or own(scope)
+        down = seen if isinstance(scope, ast.ClassDef) else here  # a method does not see its class body
+        todo = list(ast.iter_child_nodes(scope))
+        while todo:
+            call = todo.pop()
+            if isinstance(call, scopes):
+                visit(call, down)
+                continue
+            todo += ast.iter_child_nodes(call)
+            if not here and isinstance(call, ast.Call) and isinstance(call.func, ast.Name) and call.func.id == "ssh":
+                given: list[tuple[ast.AST, ast.expr]] = [(k, k.value) for k in call.keywords if k.arg == "strict"]
+                for at, v in given + [(a, a) for a in call.args[2:3]]:
+                    if isinstance(v, ast.Constant) and v.value is False:
+                        found.append(_at(bogo, src, at, "error", "this project checks host keys (strict_host_keys = "
+                                         "true in bogo.toml), so strict=False is refused",
+                                         "Remove strict=False: every session of this project checks host keys.", True))
+
+    visit(tree, False)
+    return found
 
 
 def _syntax(bogo: Path, src: Source, e: SyntaxError) -> Diag:
@@ -1975,8 +2026,9 @@ def _lock(path: Path, wait: float) -> Iterator[bool]:
 
 def build(entry: Path, root: Path, gen: Path, python: Path | None = None,
           project_edition: str | None = None, lone: bool = False, skip: frozenset[Path] = frozenset(),
-          main: bool = False) -> Build:
-    """main: the entry file is to be run, so it must hold the class and the main method a program
+          main: bool = False, strict_host_keys: bool = False) -> Build:
+    """strict_host_keys: the rule of the project (DESIGN.md 90.45 6.4).
+    main: the entry file is to be run, so it must hold the class and the main method a program
     starts in (DESIGN.md 53.4). A file that is only checked may be a library.
     skip: files left out of the build, as if they were not there (bogo test leaves out a
     test file with an error, so that the other files are still checked in full).
@@ -1991,13 +2043,13 @@ def build(entry: Path, root: Path, gen: Path, python: Path | None = None,
     cache = home() / "cache" / "mypy" if lone else gen.resolve().parent / "mypy_cache"
     with _lock(cache.with_name(cache.name + ".lock"), LOCK_WAIT) as got:
         if got:
-            return _build(entry, root, gen, python, project_edition, lone, skip, main, cache)
+            return _build(entry, root, gen, python, project_edition, lone, skip, main, cache, strict_host_keys)
         with tempfile.TemporaryDirectory(prefix="bogo-mypy-", ignore_cleanup_errors=True) as own:
-            return _build(entry, root, gen, python, project_edition, lone, skip, main, Path(own))
+            return _build(entry, root, gen, python, project_edition, lone, skip, main, Path(own), strict_host_keys)
 
 
 def _build(entry: Path, root: Path, gen: Path, python: Path | None, project_edition: str | None,
-           lone: bool, skip: frozenset[Path], main: bool, cache: Path) -> Build:
+           lone: bool, skip: frozenset[Path], main: bool, cache: Path, strict: bool = False) -> Build:
     root, gen, entry = root.resolve(), gen.resolve(), entry.resolve()
     result = Build(root, gen)
     if gen.name != "gen":  # the folder beside it is emptied below: never accept an arbitrary one
@@ -2033,7 +2085,7 @@ def _build(entry: Path, root: Path, gen: Path, python: Path | None, project_edit
                                "an Untyped object: what is done with it is not checked before the program runs")
                            for n in ast.walk(tree) if isinstance(n, ast.AnnAssign)
                            and isinstance(n.annotation, ast.Name) and n.annotation.id == "Untyped"]
-        result.diags += _rules(bogo, tree, src)
+        result.diags += _rules(bogo, tree, src, strict)
         if main and bogo == entry:
             result.diags += _main_mistakes(bogo, tree, src)
         _write(out, _with_prelude(src.text, tree, f.header, out))

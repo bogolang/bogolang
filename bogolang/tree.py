@@ -59,7 +59,7 @@ class Statement(Node):
         for: target, in, where, parallel           wait: until, timeout, every
         retry: number, every                       every: duration
         only: between, and, zone                   watch: expression, every, for
-        alert: when, for, per, as                  change: on, revert_after
+        alert: when, for, per, as                  change: on, revert_after, as
         rule: name, for, where                     on: kind, port, address, from, matching, as
     body: the statements of its block; for change, its Sections. A statement with a block ends
     at the last token of its body, one with none at its last token before the line end.

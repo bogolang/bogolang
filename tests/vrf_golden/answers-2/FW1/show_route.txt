@@ -1,0 +1,13 @@
+Codes: L - local, C - connected, S - static, R - RIP, M - mobile, B - BGP
+       D - EIGRP, EX - EIGRP external, O - OSPF, IA - OSPF inter area
+       * - candidate default, U - per-user static route, o - ODR
+       P - periodic downloaded static route, + - replicated route
+
+Gateway of last resort is 198.51.100.1 to network 0.0.0.0
+
+S*       0.0.0.0 0.0.0.0 [1/0] via 198.51.100.1, outside
+C        10.20.40.0 255.255.255.0 is directly connected, inside
+L        10.20.40.1 255.255.255.255 is directly connected, inside
+S        10.61.0.0 255.255.0.0 [1/0] via 10.20.40.2, inside
+C        198.51.100.0 255.255.255.0 is directly connected, outside
+L        198.51.100.10 255.255.255.255 is directly connected, outside

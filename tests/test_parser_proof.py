@@ -361,6 +361,24 @@ ALLOWED: dict[tuple[str, int], tuple[str, str]] = {
                                                "tree only: 'retry needs a time after every'"),
     (_S + "f97_wait_timeout_no_time.bogo", 11): ("79.1 point 3: a word of a header with no value after it gets words of its own",
                                                 "tree only: 'wait until needs a time after timeout'"),
+    # DESIGN.md 90.42 point 11: the warnings of the indentation of a change (0.3.0)
+    (_S + "f101_rollback_tab_warning.bogo", 17): ("90.42 point 11: the warnings of the indentation of a change, new in 0.3.0; 0.1.0 had none",
+                                                  "warning tree only: 'a tab in the indentation"),
+    (_S + "f102_rollback_uneven_warning.bogo", 18): ("90.42 point 11: the warnings of the indentation of a change, new in 0.3.0; 0.1.0 had none",
+                                                     "warning tree only: 'uneven indentation"),
+    (_S + "f103_opener_sibling_warning.bogo", 16): ("90.42 point 11: the warnings of the indentation of a change, new in 0.3.0; 0.1.0 had none",
+                                                    "warning tree only: 'the lines after `interface"),
+    # DESIGN.md 90.44 B2.3: the refusals of `as NAME` in a change header (0.3.0); 0.1.0 wrote
+    # __bogo_change__(d as c) and left the refusal to Python
+    **{(_S + n, 11): ("90.44 B2.3: a refusal of as NAME in a change header, new in 0.3.0; today Python refuses the line",
+                      f"tree only: {w!r}")
+       for n, w in (("f109_change_as_words_after.bogo", "as comes last in change on"),
+                    ("f110_change_as_no_plain_name.bogo", "as needs one plain name"),
+                    ("f111_change_as_show.bogo", "show is the name a verify line reads the device with"),
+                    ("f112_change_as_bogo_name.bogo", "a name that starts with __bogo_ belongs to Bogolang"),
+                    ("f116_change_as_name_in_header.bogo", "the name after as is also used in this header"),
+                    ("f119_change_as_brackets_name_error.bogo", "as comes last in change on"),
+                    ("f121_change_as_backslash_name_error.bogo", "as needs one plain name"))},
 }
 FORGIVEN: dict[tuple[str, int], list[str]] = {}  # what each entry of ALLOWED forgave in this run
 

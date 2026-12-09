@@ -2,7 +2,7 @@
 
 A line belongs to the nearest line above it that is less indented. Lines that
 are empty or start with "!" are not content. A banner's text is kept whole under
-its first line and is never read as configuration.
+its first line and is never read as configuration (on `asa` each banner line is one line).
 """
 from __future__ import annotations
 
@@ -43,7 +43,7 @@ def _banner_end(line: str) -> str | None:
     return None if delim in body[len(delim):] else delim
 
 
-def _parse(text: str) -> _Node:
+def _parse(text: str, *, platform: str = "") -> _Node:
     root = _Node("", -1)
     stack = [root]
     banner: _Node | None = None
@@ -67,7 +67,7 @@ def _parse(text: str) -> _Node:
             stack.pop()
         stack[-1].children.append(node)
         stack.append(node)
-        end = _banner_end(stripped)
+        end = None if platform == "asa" else _banner_end(stripped)
         if end is not None:
             banner, delim = node, end
     return root
@@ -76,10 +76,12 @@ def _parse(text: str) -> _Node:
 def _walk(node: _Node) -> list[_Node]:
     """Every line under node, in order, at any depth, banner text left out."""
     out: list[_Node] = []
-    for c in node.children:
+    todo = node.children[::-1]  # no recursion: any depth, the same in every process (DESIGN.md 90.58)
+    while todo:
+        c = todo.pop()
         if not c.is_text:
             out.append(c)
-            out.extend(_walk(c))
+            todo += c.children[::-1]
     return out
 
 
@@ -93,9 +95,11 @@ def _sections(node: _Node, start: str) -> list[Section]:
 
 def _lines(node: _Node, base: int) -> list[str]:
     out: list[str] = []
-    for c in node.children:
+    todo = node.children[::-1]
+    while todo:
+        c = todo.pop()
         out.append(c.raw if c.is_text else c.raw[min(base, c.indent):])
-        out.extend(_lines(c, base))
+        todo += c.children[::-1]
     return out
 
 
@@ -194,10 +198,10 @@ class InterfaceConfig(Section):
             self.trunk_vlans = _vlans(self.trunk_vlans, w[4:])
 
 
-def interfaces(text: str) -> list[InterfaceConfig]:
+def interfaces(text: str, *, platform: str = "") -> list[InterfaceConfig]:
     """Every top-level interface block. One whose name Intf cannot read is left out."""
     out: list[InterfaceConfig] = []
-    for n in _parse(text).children:
+    for n in _parse(text, platform=platform).children:
         if n.text.startswith("interface ") and len(n.text.split()) > 1:
             try:
                 out.append(InterfaceConfig(n))
@@ -206,20 +210,20 @@ def interfaces(text: str) -> list[InterfaceConfig]:
     return out
 
 
-def hostname(text: str) -> str:
-    for n in _parse(text).children:
+def hostname(text: str, *, platform: str = "") -> str:
+    for n in _parse(text, platform=platform).children:
         w = n.text.split()
         if w[0] == "hostname" and len(w) > 1:
             return w[1]
     return ""
 
 
-def find(text: str, start: str) -> list[str]:
-    return _find(_parse(text), start)
+def find(text: str, start: str, *, platform: str = "") -> list[str]:
+    return _find(_parse(text, platform=platform), start)
 
 
-def sections(text: str, start: str) -> list[Section]:
-    return _sections(_parse(text), start)
+def sections(text: str, start: str, *, platform: str = "") -> list[Section]:
+    return _sections(_parse(text, platform=platform), start)
 
 
 def load_config(path: str, platform: str = "ios") -> Config:
@@ -232,5 +236,5 @@ def load_config(path: str, platform: str = "ios") -> Config:
         from bogolang import junos
         name = junos.hostname(text)
     else:
-        name = hostname(text)
+        name = hostname(text, platform=word)
     return Config(Device(name=name or p.stem, ip=IP("0.0.0.0"), platform=word), text, taken)

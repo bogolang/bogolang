@@ -6,7 +6,7 @@ them, or on the machine itself (127.0.0.1). A test proves the code does what its
 expected; only a trial proves that a device answers as expected. Read this page before you
 trust a command on a network that matters.
 
-Version 0.2.0 is an early version for trial.
+Version 0.3.0 is an early version for trial.
 
 ## What was tried on real equipment
 
@@ -49,12 +49,64 @@ So that the lists below read in proportion, this is what has met the real thing:
   device timer, confirmed, after the program died, and after the connection was cut. The
   device took the change back by itself each time it was not confirmed
   ([changes.md](changes.md#not-proven)).
+- Version 0.3.0, on 1 December 2026, with the lines of a change sent one at a time: a Catalyst
+  9300 on IOS-XE 17.3 (four changes) and a Fibre Channel switch on NX-OS 6.2 (three changes), a
+  description on an unused port that was down, the port read again after each change and found
+  as before. Proven there: the lines sent one at a time, each answer sorted, a refused line
+  (`% Invalid input detected at '^' marker.`, `% Invalid command at '^' marker.`) with the rollback
+  after it, the rollback after a false `verify` line, and on IOS-XE 17.3 the timer: its entry
+  answered with two lines of information, `configure confirm` answered with nothing, and no timer
+  left pending. Each line took about 1.05 seconds (up to 1.44 on the Fibre Channel switch), of
+  which about 1 second is the quiet after the prompt (inferred from the times). No log message, no text before a line and no
+  warning came. On 2 December 2026 the same three cases on an ASA 9.12, no timer (an ASA has
+  none): the firewall answered nothing on any configuration line; the refused line was answered
+  `ERROR: % Invalid input detected at '^' marker.`, with the rollback after it; each read gave
+  the full answer in about 1.1 seconds.
+- Version 0.3.0, on 4 December 2026, read only, VRFs on three IOS-XE devices: a router of the
+  ISR 4000 family on 16.6, a Catalyst 9500 on 16.9 and a Catalyst 9300 on 17.3. `vrfs(d)` gave
+  the names in the device's order, also where the interface list of a VRF goes on in a second
+  row. Each answer of `routes(d, vrf=NAME)` opened with an empty line, then `Routing Table:
+  NAME`, also for a VRF with no route, which gave an empty table; tables of 5 and 6 routes
+  equalled the raw answer. An unknown name was answered `% IP routing table vrf NAME does not
+  exist` on all three, and gave a `VrfError`; on 16.6 a name typed in other letters was
+  refused the same way. `snapshot(d, vrfs=[...])` on two of them read the VRFs after the
+  global table; two snapshots in a row compared as `No difference.`; the file was version 2
+  and loaded equal; route lookups in a VRF gave the same answer from the saved answer and from
+  the snapshot file. The same day the Fibre Channel switch on NX-OS 6.2, which has no VRF
+  commands, gave only refusals.
+- Version 0.3.0, on 6 December 2026, read only, object groups in the access-list test on an
+  IOS-XE 17.3 core switch: 12 IPv4 lists read from its configuration, 194 questions, 184 answers
+  and 10 refusals, all for `established` at the end of a line (as in 0.2.0). Its groups are
+  network groups of `host` members and nested groups, two deep at most. On the three list lines
+  that name a group, six answers worked out by hand from `show object-group` agreed with the
+  test's. The same day a switch pair on IOS 15.2 held one IPv6 list of one line, read before the test knew IPv6 lists (below).
+- Version 0.3.0, on 7 December 2026, read only, where a list is applied (`Acl.applied`,
+  `Acl.other_uses`), on four devices, each configuration read once and kept in memory: an IOS-XE
+  17.3 switch and an NX-OS 6.2 Fibre Channel switch held no list and no line that applies one,
+  and the test found none; the lab vJunos-switch on Junos 26.2 held one filter, applied nowhere,
+  and the test found no use; an ASA 9.12 held five lists (four extended, one standard), applied
+  by three `access-group ... in interface` lines, all three found with their direction, and
+  named in one `split-tunnel-network-list` line, shown as an other use. No error other than
+  `AclError` came. On the ASA the configuration object read each of its 6 banner lines as one
+  line and saw every object and object-group head after them.
 - One Meraki organisation read through the Dashboard API, four reads in the trial of 0.1.1,
   and one inventory read from the API of a monitoring system.
 - Junos 26.2 on virtual switches: read-only collection, the readers, and a `change` block
   with `commit confirmed`. Again with version 0.1.1, on the same release: the readers, and three
   changes (with the timer, add, verify and remove; a false `verify` line; a line the switch
   refuses).
+- Version 0.3.0, on 4 December 2026, read only, routing instances on one virtual switch,
+  vJunos-switch on Junos 26.2, which held two test instances. `vrfs(d)` listed those two and
+  left out `master` and the instances of Junos's own. `routes(d, vrf=NAME)` gave the table of
+  each; a name typed in other letters, an instance with no IPv4 table, an unknown name,
+  `master`, and a name that is only the start of two instance names each gave a `VrfError`
+  with the sentence written for it, which `except RuntimeError` and `except ValueError` both
+  caught. `snapshot(d, vrfs=vrfs(d))` read the instances after the global table; two snapshots
+  in a row compared as `No difference.`; the file was version 2 and loaded equal; a route
+  lookup in an instance gave the same answer from the snapshot and from the device.
+  `vrfs=["master"]` was refused before any read, and a list with an unknown name stopped at
+  that name. With `--save-replay`, two names that differ only by case gave the warning that
+  they share one saved file; under `--replay` the true name was still read from that file.
 - `ping`, `trace` and "do not fragment" to a public address, from Windows and from Linux,
   with routers on the way answering; DSCP marks checked on arrival.
 
@@ -76,19 +128,261 @@ So that the lists below read in proportion, this is what has met the real thing:
 - **The refusal of `>`** on NX-OS and on the `netmiko:NAME` platforms ([devices.md](devices.md))
   is written from the makers' documents. It was never tried on a device.
 - **The jump host** (`ssh(d, via=jump)`) met one Linux server, with one switch behind it.
+- **Strict host keys** (`ssh(d, strict=True)`, [devices.md](devices.md#host-keys)) were tried on
+  one real device, an IOS-XE switch (release 17.03.05) with one RSA host key, read only, from
+  Windows. Four cases went as written: an address with no line in `known_hosts` was refused as
+  `unknown`, with no line in the device log; once its key was in the file, the session opened;
+  another RSA key in the file was refused as `changed`, with the fingerprint of the key the
+  device offered; a file with only an Ed25519 key was refused as `other type`, and the device logged
+  that the client offered only Ed25519 types, so only the known types went on the wire. The
+  device logged no login for the three refusals. That the refusals stopped before the login is
+  inferred: the device logs nothing for such a stop. The file was kept by the OpenSSH of
+  Windows, plain lines, and the key line was made by its `ssh-keyscan`. The rest was tried in
+  the tests only, on small SSH servers made with paramiko on this machine. Not proven: the cases
+  `revoked`, `two keys` and `no key` on a device; a hashed line (`ssh-keyscan -H`, the same
+  format as on Linux, inferred); a line written by a first interactive `ssh`; ECDSA or Ed25519
+  host keys on a device; other platforms (IOS, ASA, NX-OS, Junos, AireOS) and other releases,
+  above all an old device known by `ssh-rsa`; what a real OpenSSH server (8.8 and later) chooses
+  when only the known key types are offered, shown only on a paramiko server set up to behave
+  as OpenSSH does; the advice `ssh -o HostKeyAlgorithms=+ssh-rsa` for an older device (from
+  OpenSSH's release notes; check it against `ssh -V`); the jump host with strict keys on a real
+  Linux server; and that a device behind a jump host offers the same key when OpenSSH made it
+  known with `ssh -J` (inferred). The rule of a project, `strict_host_keys = true` in
+  `bogo.toml`, was tried in the tests only: the check, `bogo run` and `bogo shell` with a false
+  session, and the start of a packed program with the packing tool replaced. A real packed file of a project with the rule was made and run on
+  Windows and on Linux, against test servers on this machine only. It was not copied to
+  another computer, and not run against a real device.
 - **The serial console** has not met a real console port.
 - **RESTCONF** has not met a real device. NETCONF is not built.
 - **`optics`** has not read a real transceiver, on IOS or on Junos. Its reader was written
   from the known form of the command; another release may word its table differently and
   give no readings.
-- **`snapshot` and `compare`** have not found a real change on a device, nor read an ASA, a
-  device with CDP turned off, or a router with VRFs (the plain command reads the global table
-  only).
+- **A routing table read whole or not at all** (`routes(d)`, `snapshot(d)`). Read only on three
+  IOS-XE devices (16.6, 16.9, 17.3) and on saved answers of one fleet: no line was refused there.
+  Refused until seen on a device, on IOS and IOS-XE: a route with a flag after spaces (`%` next
+  hop override, `+` replicated route, `&` replicated local route); the line
+  `is directly connected, IF` under a route; an IPv4 route with an IPv6 next hop; a route with no
+  mask and a next-hop VRF in brackets (`via 192.0.2.1 (red)`); a route line of any code that the
+  layout reads only in part; a network alone on its line with no `[x/y] via` line after it;
+  `--More--` and any line the session did not clean; the answer of a switch with no IP routing in
+  any form other than `Default gateway is ...` with its redirect cache. Read as today but never
+  seen on a device: the codes `H`, `n`, `Ni`, `No`, `Nd`, `m`, `G`, `g`, `l`, `a`, `p`. Not
+  proven either: the answer of an IOS switch with no IP routing; log messages inside an answer on
+  a console session, and how they cut route lines; that a release in the field prints no line
+  that refuses a table engineers use today; that a later textfsm keeps the two methods the reader
+  hooks (it refuses loudly if not). A table cut after some of its routes cannot be seen: no
+  platform prints an end mark. On NX-OS and ASA a line that a rule of the layout matches only in
+  part is read as before, and no real NX-OS or ASA route answer was read for this check.
+- **A route on an interface with no mask, no `via` and no time** (`S  198.51.100.158 [0/0],
+  TLS-VIF0` under an `is subnetted` line). Read from saved answers of two devices only. It was
+  never checked on a device with `show ip route NETWORK`, and the meaning of the interface name is
+  not used.
+- **The answer of a switch with no default gateway set** (`Default gateway is not set`, with its
+  redirect cache) is read as an empty table. This form was seen once, in one saved answer. It
+  was never checked on a device.
+- **The folder of layouts that the route reader opens** (`NTC_TEMPLATES_DIR`, else the folder of
+  the ntc-templates package) is found the way that package finds it today, and is not checked
+  while running. A later ntc-templates that finds it another way could make `routes(d)` read
+  another layout file than `Output.table()`. This is proven for the pinned versions of textfsm and
+  ntc-templates only.
+- **`snapshot` and `compare`** have not found a real change on a device, nor read an ASA or a
+  device with CDP turned off. With VRFs (`snapshot(d, vrfs=[...])`) they read two IOS-XE
+  devices and one virtual Junos switch only (above): two snapshots in a row compared as `No difference.` `compare` of VRF
+  tables around a real change, and a snapshot that fails in the middle of its VRF reads, were
+  tried on saved answers written by hand only. A VRF whose state is Down on NX-OS may block
+  `snapshot(d, vrfs=vrfs(d))` there (below).
+- **A VRF on a device** (`routes(d, vrf=...)`, `vrfs(d)`, `snapshot(d, vrfs=...)`) is proven
+  read only on IOS-XE 16.6, 16.9 and 17.3 (above): the list, the proof line, the empty VRF,
+  the unknown name, a name in other letters (16.6 only), and a snapshot with VRFs and its file.
+  Not proven: IOS (not IOS-XE); a VRF with IPv6 only, or `<not set>` in the protocols column
+  of `show vrf`; what IOS and IOS-XE `show vrf` print on a device with no VRF (nothing, or the
+  header only, both read as `[]`, from memory); a VRF that is down; a snapshot that fails in
+  the middle of its VRF reads; `compare` of VRF tables around a real change. The only NX-OS
+  device met is a Fibre Channel switch, which refuses `show vrf` and `show ip route vrf NAME`:
+  there only the refusals are proven (`vrfs(d)` says the device refused, `routes(d,
+  vrf=NAME)` is a `VrfError`), and `routes(d, vrf="all")` was refused before anything was
+  sent. For an Ethernet switch on NX-OS, from memory: the header `IP Route Table for VRF
+  "NAME"`; the words for an unknown VRF (the proof does not depend on them); that `show vrf`
+  always lists `default` and `management` (if a real NX-OS does not list `default`, `vrfs(d)`
+  fails there with a `ValueError`; a device read settles it), and that a VRF there has an IPv4
+  table with no address family configured; whether NX-OS prints the header of a VRF whose
+  state is Down (if it does not, reading that VRF is a `VrfError`); that a VRF name is
+  case-sensitive there (if a device prints the stored case of a name typed in another case,
+  the sentence "a vrf name is case-sensitive" is wrong there, but the error is still safe);
+  the shape of the answer to `show ip route vrf all` (one header per VRF); and that NX-OS
+  takes `all` as its keyword, while whether it takes `ALL` or `All` so is not known (another
+  case is sent, and an answer with the headers of other VRFs is refused after the read). The
+  sentence for a refused VRF command (`... refused '...': .... The table of the vrf '...' could
+  not be read.`) has not met a device; the NX-OS refusal it answers was seen. On nxos, an answer
+  that opens with a refusal line and then holds a table is not read: the `ValueError` of a layout
+  that cannot read the answer. On ios and iosxe the table is given, with the warning line. No
+  device was seen to answer so.
+- **A VRF on Junos** (a routing instance) is proven read only on one virtual switch,
+  vJunos-switch on Junos 26.2 (above): the list, the proof of the table, the errors, a snapshot
+  with instances and its file, and the `--save-replay` warning. No Junos hardware, no other
+  release. Seen there only: that `table NAME.inet.0`
+  matches in any letter case and by the start of the name (the proof does not depend on it; the
+  hint "Junos matched the name in other letters" does); an empty answer for an instance with no
+  IPv4 table, and an error (`No routing tables matching specification`) for a name with no
+  instance and for `master` (the proof does not depend on the words); that `show route
+  instance` always lists `master`. The empty answer was seen on Junos's own instances only
+  (`mgmt_junos` and a private one), not on a user instance with no `family inet`. Not made: an
+  unknown name answered with `<xnm:error>` on another release (there the error stays the
+  `RuntimeError` of 0.2.0, which `except RuntimeError` catches and `except VrfError` does not);
+  an instance of type `vrf` with a route distinguisher and route targets (only `virtual-router`
+  and the `forwarding` instances Junos makes itself); an instance with IPv6 only (`vrfs(d)`
+  leaves it out by its rule); an instance whose table holds no route at all (an interface with
+  no link kept its Local route): if Junos then drops the table, `routes` says the instance may
+  hold no route now, and `vrfs(d)` stops listing it, so a snapshot taken with `vrfs=vrfs(d)`
+  after such a loss shows the instance as read before only; `mgmt_junos` with
+  `management-instance` set (it would be listed). Logical systems are not in scope and not
+  tried: a login that lands in one may list its master instance under another name, and
+  `vrfs(d)` then says "Read it again" each time (the safe side).
 - **SNMP version 2c** has not been tried on a device.
 - **The configuration object and the audit rules:** the object read 86 real backup files with
   no error, and five audit rules ran over the 78 IOS and IOS-XE devices among them. The other
   tests use configurations written for them. Watch for a banner whose text holds its own end
-  mark, long VLAN lists wrapped over several lines, and the layouts of ASA and NX-OS.
+  mark, long VLAN lists wrapped over several lines, and the layouts of ASA and NX-OS. Since
+  version 0.3.0 an ASA `banner` line is read as one line. This rests on the maker's page and on
+  four configuration copies, and was seen on one ASA 9.12, read only, on 7 December 2026: each
+  of its 6 banner lines was read as one line, and every object and object-group head after them
+  was seen. A configuration nested more than about 1 700 levels deep is read, but a `Section`
+  of it cannot be pickled, and `copy.deepcopy` of a `Section` fails past about 125 levels, as
+  before 0.3.0.
+- **Object groups in the access-list test** (version 0.3.0, IOS and IOS-XE). The forms were
+  taken from three real configuration copies; no packet was ever sent through a list with
+  groups on a device to check an answer. Known only from the maker's published syntax: the
+  network members `range`, `any`, `A /len` and `A/len`, nesting deeper than two levels, and
+  what a device does with an empty group (refused here); a lone address as a member (refused
+  here); the service members `ip`, `icmp`, `icmp KIND`, a protocol by name or number, `source`
+  port tests, `lt`, `gt`, `neq` and a group inside a service group; a member `0` (refused
+  here), and what a device stores for the protocol `0` in a plain line, and what it matches
+  (such a line is refused here when its addresses match or cannot be read); a port test right
+  after a network group; the letter case of group names on a device (compared letter for letter
+  here); and what IOS-XE 16 and 17 accept beyond the published IOS 15.2 page (IPv6 members,
+  `v6-network` groups).
+  Read only on one IOS-XE 17.3 device (6 December 2026, above): network groups whose members are
+  `host A` and `group-object NAME`, nested two deep, gave the answers worked out by hand. Not met
+  there: a member with a mask, any form listed here, and a service group.
+  A program whose own calls are already very deep, within about 120 calls of Python's recursion
+  limit, may get the refusal "nested too deep" for a chain the test would otherwise follow. Closer
+  than about 10 calls, Python's own error comes from the program's side, as for any program that deep.
+- **IPv6 lists in the access-list test** (version 0.3.0, IOS and IOS-XE). No IPv6 list of a real
+  network was read but one line, `permit ipv6 any FF02::/124`, and no IPv6 packet was ever sent
+  through a list on a device to check an answer. Every form below comes from the maker's
+  published pages: the entries `permit` and `deny` with `ipv6`, `tcp`, `udp`, `icmp`, `sctp`,
+  `ahp`, `esp`, `pcp` and numbers; 6, 17 and 58 read as `tcp`, `udp` and `icmp`, and 1 as another
+  protocol (inferred from the meaning of the field); `icmp` meaning ICMP for IPv6 (inferred);
+  `any`, `host X` and `X/len`, upper case and the full form a device writes, an IPv4-mapped or
+  dotted address in a line or a question, read as 128 bits; the port names of IOS for IPv6,
+  taken from the IPv4 table; `sequence N` written first in the running configuration, and the
+  number of an entry written with none (the number above plus 10), both read from one published
+  example; a list whose numbers do not go up is refused, never put in order; the end of the
+  list: the neighbour discovery rules `nd-na` and `nd-ns` (refused for `icmp` and for a question
+  with no protocol, so not needed for an answer; also the command that removes them), and the
+  deny for `tcp` and `udp` on every platform; what a device does with an empty IPv6 list
+  (refused here); a prefix with bits set after its length (refused here); the words refused by
+  name: extension headers as the protocol (`ahp` and 51 among them), `hbh`, `routing`,
+  `routing-type`, `mobility`, `mobility-type`, `dest-option-type`, `fragments`, `flow-label`,
+  `dscp`, `undetermined-transport`, `auth`, `reflect`, `evaluate`, `time-range`, the TCP flags,
+  `established` and object groups; and that a TCP or UDP question means the upper-layer protocol
+  of the packet, which the device finds past any extension header (a question names traffic in
+  clear; traffic inside ESP is ESP to the device).
+- **ASA lists in the access-list test** (version 0.3.0). One ASA 9.12 was read once, read only,
+  on 7 December 2026: its five lists (four extended, one standard) were read with no error, the
+  four extended lists answered and the standard list was refused with its sentence. No answer
+  was checked by hand, and no packet was ever sent through an ASA list to check an answer.
+  Every form comes from two configuration copies of
+  one release (9.12) and from the maker's pages for 9.20 and 9.23; that those pages describe 9.12
+  in the points used is inferred. Not on the pages read, so refused where it would make an answer:
+  a mask that is not a network mask and an address with bits outside its mask; the forms before
+  8.3 and 9.0; an entry with no kind word; a list with no active line. A group of ports in the
+  place of the source port is refused too: the pages speak of it and disagree. Not on the pages
+  read, and taken: the eight level names after `log`, letter for letter, beside the digits 0 to 7;
+  that `log` changes nothing of the match (inferred). `host A6` in a line is out for an IPv4
+  question, by its family. The port names follow the maker's table of port names with its protocol
+  columns; another page of the maker lists some names under other protocols (such as `syslog`
+  under TCP and UDP), so a device may save `port-object eq syslog` in a `tcp-udp` group, which the
+  test refuses. Also only from the pages: a group of ports nested in one of another protocol
+  (refused), an object written in a second block that holds only its NAT line, protocol groups in
+  the place of the protocol, and an object with no body (refused). A flow whose real address is
+  IPv6 (NAT64 and the like) cannot be asked. What a line does once NAT, the security levels,
+  inspection and the state table act is not known: the test reads the list alone.
+- **NX-OS lists in the access-list test** (version 0.3.0). Every form comes from the maker's pages
+  only: the Nexus 9000 guides (6.x, 9.3, 10.6) and the Nexus 7000 guide and command reference. No
+  NX-OS configuration copy that holds an IP list was at hand, no device that holds one was asked
+  (an NX-OS 6.2 Fibre Channel switch read on 7 December 2026 held none), and no packet
+  was ever sent through an NX-OS list to check an answer. Other Nexus families (3000, 5000, 6000
+  and others) share the platform word `nxos`, but no page of theirs was read. The MDS one-line
+  form is refused. Protocol numbers are read as the Internet standards define the protocol field;
+  no NX-OS page says which protocol a number stands for, nor what words a number line takes. A
+  wildcard with holes is read from the Nexus 9000 guides (the Nexus 7000 guide read is silent);
+  an address with bits set under the ones of its wildcard is refused, since no Nexus page says
+  what it means. On an IPv6 list the pages can be read two ways on ICMPv6 neighbour
+  solicitations and advertisements, so the test answers `tcp` and `udp` questions only and
+  refuses `icmp` and `ip`. That the running configuration writes wildcards, port names and
+  protocol numbers as typed is not known; nor is the meaning of IPv6 wildcards on models that do
+  not take them. Whether two groups or two lists of one name can exist, and whether a remark uses
+  up a sequence number, were not found: refused where they matter. `Verdict.number` counts the
+  lines of `Acl.lines`, a `fragments permit-all` line and a kept remark included; it is not the
+  sequence number of the entry.
+- **Where a list is applied** (version 0.3.0, `Acl.applied` and `Acl.other_uses`). Four devices
+  were read once, read only, on 7 December 2026 (see the trials above): an ASA 9.12 applied lists
+  by `access-group NAME in interface W` only (3 lines, all found) and named one in a
+  `split-tunnel-network-list` line (an other use); the IOS-XE, NX-OS and Junos devices applied
+  none. So no IOS-XE, NX-OS or Junos apply form was met on a device, and no IOS device was read.
+  The IOS and IOS-XE forms seen in configuration copies are only `ip access-group NAME|N
+  in|out` under VLAN, GigabitEthernet and Tunnel interfaces, and `access-class NAME in|out` under
+  `line vty N N`; the ASA form seen is only `access-group NAME in interface W`. Every other
+  applied form (`ipv6 traffic-filter`, `ipv6 access-class`, `vrf-also`, sub-interfaces, port
+  channels, the other `access-group` forms of the ASA, all of NX-OS, all of Junos) is read from
+  the makers' pages only. `access-class NAME` with a name on IOS rests on 8 lines of the copies:
+  the page read prints a number only, and another page says a vty uses only numbered lists.
+  `access-class` under a line other than `line vty` on IOS is an other use, because the page
+  speaks of a vty only; what a device does with it is not known. No NX-OS copy and no Junos copy
+  applies a list, and the lab Junos switch holds no applied filter. Each word that takes a list
+  number is printed on a page; over 78 IOS copies the number rule finds the 9 uses and no other
+  line. The NX-OS, ASA and Junos words, `traffic-filter` on IOS and the rule for several numbers
+  after `match ip address` have no copy behind them; whether ASA and NX-OS take several numbers
+  there was not looked for, so that rule is for IOS only. For a list whose name is a number, on
+  every platform, a use is shown only where the number follows such a word (the misses and the
+  noise listed on [the page](planning-routes-acl.md#where-a-list-is-applied)). Not known: whether a
+  device writes `ip access-group N` with no direction; whether it writes brackets in a Junos set
+  line (`input-list [ F G ]`, read as an other use) or a plain Junos filter name in quotes
+  (`input "F";` does not name `F`); where a macro is called and which ports an NX-OS range typed
+  by hand covers; what a device takes from outside the text (RADIUS downloadable lists, the result
+  of `per-user-override`, Junos `apply-groups` and `interface-range` unless read with
+  inheritance, IOS-XE interface templates); whether a list name shared with another object changes
+  how a device reads a line; what a device does with a line one level further in under a single
+  line (the copies hold no applying line deeper than one level). That a Junos interface range or
+  interface set never gives a path of nine words with `unit` third is read from the forms of the
+  pages. An IPv6 list on IOS whose name is a number is read (the page says a device refuses such a
+  name). A run over 82 real copies of two platforms counted the uses by form, place, head and
+  direction, and found the forms an earlier count of the copies had found: it proves that the
+  reader runs on whole real files, not that a device applies what it finds.
+- **IPv6 filters on Junos** (version 0.3.0, `firewall family inet6`). No packet was ever sent
+  through an inet6 filter on a device to check an answer. One small test filter was written on
+  one virtual switch, vJunos-switch on Junos 26.2R1.7, on no interface: it shows what the device
+  accepts and stores, never what it matches. No Junos hardware, no MX, SRX or QFX, no other
+  release; the condition words refused by name are the help list of that one release. Not seen:
+  what `next-header` and `payload-protocol` match when a packet carries extension headers (a
+  question means a packet with none); `payload-protocol` matching (read from the maker's pages,
+  accepted by the lab switch); which protocol the name `icmp` matches in an inet6 filter (the lab
+  switch accepts it beside `icmp6`; the test refuses an ICMP question there and passes the term
+  over for TCP and UDP; the number 1 is read as another protocol); the source list made of
+  `source-address` and `source-prefix-list` together, and the same for the destination and for
+  `address` with `prefix-list`, judged as one longest-prefix list (the rule of family inet, kept);
+  the end of a filter for neighbour discovery (refused); a prefix with bits set after its length,
+  which the lab switch keeps as typed (refused); a prefix list with IPv4 and IPv6 prefixes,
+  which the lab switch accepts (refused); a condition whose values are all `except`, which never
+  matches (for prefix lists not read on a maker page); and the port names of Junos, taken from
+  the table for family inet.
+  On 6 December 2026, read only, the test filter was read live from that one switch with the
+  built code: `acl()` found it in the configuration, in the set form and in braces, and its
+  answers to the questions of the contract (`DESIGN.md` 90.52) agreed with the contract, live, on
+  the saved answer and on the saved files (one expected sentence, worked out on a configuration
+  with no IPv4 filter, held for that kind of configuration only; the test was right). So the forms the device stores are the forms the test
+  reads and accepts. No packet was judged: the filter was on no interface, then removed.
 - **The thirteen examples** ran on saved answers written by hand, or contact nothing. Programs
   in the class form have run against devices in the trial of 0.1.1 above.
 
@@ -97,6 +391,32 @@ So that the lists below read in proportion, this is what has met the real thing:
 - **`revert_after`**: the device timer commands were accepted by one release, IOS-XE 17.3.
   Check them on the release of your device before you trust them. Each use saves one file in
   the configuration archive of the device.
+- **The guard against the device's timer on IOS and IOS-XE** (version 0.3.0): tried in the tests
+  only, with a false clock. It reads no state of the timer from the device and works from the time
+  alone: a timer that another session had already started, or a device clock that runs at another
+  pace, is not seen. The margin of 30 seconds is a choice, the same as on Junos, not a measure.
+  The time counted is the larger of the steady clock and the wall clock, so that a computer that
+  sleeps during a change does not hide time; a sleep was tried with false clocks only. After the
+  session had to find its prompt again, the time is read again before the line is written.
+- **The answer of `configure confirm`** (version 0.3.0). The confirmation counts as taken only when
+  the device answers nothing, log messages apart, or an answer known to mean so. On IOS-XE 17.3,
+  with version 0.3.0, the device answered nothing, and a read of its timer about ten seconds later
+  showed none pending. No answer with words
+  is known, and no other release was read. Any other words stop the change with a message that
+  says the device may have taken it.
+- **A line that leaves configuration mode** (version 0.3.0), such as `end` or `exit` at the top,
+  among the `apply` or `rollback` lines: Bogolang reads the prompt after each line and stops that
+  part there. Tried in the tests only, on a false device. A prompt with a part in brackets counts
+  as inside configuration mode, so the places whose prompt has no `config` in it
+  (`R1(dhcp-config)#`, `R1(ca-trustpoint)#`, `R1(cfg-crypto-trans)#`, `R1(cfg-call-home)#`,
+  `R1(conf-ssh-pubkey)#`, on NX-OS `switch(config-vsan-db)#`, on an ASA `fw1(config-pmap-c)#`) do
+  not stop a change. These forms come from the makers' guides; none was read on a device.
+- **A prompt with a bracket that is not a mode of configuration** (version 0.3.0): NX-OS
+  maintenance mode `switch(maint-mode)#`, the console of a standby supervisor `switch(standby)#`,
+  the IOS Tcl shell `R1(tcl)#`. Bogolang reads any bracket as "inside configuration mode". On such
+  a prompt the entry into configuration mode fails its own checks and nothing is changed, or a line
+  is refused and the rollback lines are sent. That is safe, but a change cannot succeed there:
+  leave that mode first. These forms come from the makers' guides; none was seen on a device.
 - A change on an ASA 9.12, on a port that was shut down and held no configuration, with no
   timer (an ASA has none): add, verify and remove; a false `verify` line (the rollback lines
   were sent); a line the firewall refused (the rollback lines were sent). The log of the
@@ -108,11 +428,120 @@ So that the lists below read in proportion, this is what has met the real thing:
 - Not seen for real: Ctrl+C during a change on a real device, a change on an Ethernet switch
   on NX-OS, a change on another release than IOS-XE 17.3 and 03.06, ASA 9.12, NX-OS 6.2 and
   virtual Junos 26.2.
-- When a device refuses one line of several, the run record marks all the apply lines as
-  failed. It does not show which went in before the refused one. The rollback is sent in
-  every case.
-- A warning from the device that is not a refusal is not noticed. The `verify` lines are the
-  real test.
+- **The lines of a change sent one at a time** (version 0.3.0), the answers sorted in three
+  kinds, and the run record with its column `said`: proven on IOS-XE 17.3 and on NX-OS 6.2 on a
+  Fibre Channel switch (above), with plain answers, refusals and the timer entry; on an ASA 9.12
+  with plain answers and a refusal. Not proven: other releases; the marks below whose source is not `seen`
+  ([changes.md](changes.md#what-the-device-answers)). The trial met no log message during a
+  change, no output in pieces, no prompt drawn again, no text before a line, no line cut short,
+  no cancel key, no timer guard that fired and no Ctrl+C: those are proven on false devices only.
+  No change went over a console port, serial or telnet. The run record does not hold a plain
+  `configure terminal` or `end` that went well, so the device's words at those two lines were
+  not read.
+- **Tried in the tests only** (version 0.3.0): a `configure confirm` the device does not take,
+  and a device that refuses to open configuration mode. The words a real device prints in the
+  two cases were not read.
+- **Tried in the tests only** (version 0.3.0): the prompt that shows the top of configuration
+  mode, read after `configure terminal` (a name then `(config)#`, from the makers' guides; the
+  forms were not read on a real device); a rollback that sends no `configure terminal` when a
+  refused `end` left the device at the top of configuration mode; an entry into
+  configuration mode that fails or is stopped, with no rollback after it; a refused `end`, and a
+  session lost at `end`. No real device refused `end` in a trial. Not seen either: what IOS, ASA
+  and NX-OS answer to `configure terminal` inside configuration mode. Bogolang takes it to be
+  refused there, as IOS is believed to do.
+- **Ctrl+C during `configure confirm`, and a second Ctrl+C during the rollback** (version
+  0.3.0): tried in the tests only. Not proven on a device. A stop after `configure confirm` was
+  written says the device may have taken it; a stop before it was written says the timer runs.
+  After a stop during the rollback, or a second stop before the rollback started, nothing more
+  is written on the session, not even when it is closed.
+- **The cancel key after a line cut short** (version 0.3.0). After a time-out or a Ctrl+C in the
+  middle of a line, or of a `show` of a `verify` line, Bogolang sends Ctrl+C to find the prompt
+  again before the next line, on IOS, IOS-XE, ASA and NX-OS only. On another platform a read cut
+  short leaves the session as it was, and on Junos a `verify` read cut short is not settled
+  before the rollback (not examined). Never an empty line, which
+  would say yes to a question such as `[confirm]`. Not proven on a device: what each platform
+  prints for the cancel key at a question and at a plain prompt, and that IOS leaves
+  configuration mode with it. A device that prints no prompt for it ends the wait after 10
+  seconds with an error, and nothing more is sent on that session: a rollback not yet sent is
+  then reported as THE ROLLBACK COULD NOT BE SENT, or as THE ROLLBACK WAS NOT COMPLETED with the
+  count of the rollback lines sent when some had gone. This holds through the close of the session
+  too. When the prompt was lost, or a line is still cut short at the end, Bogolang writes
+  nothing more, not even the empty line, `end` and `exit` the SSH package writes when it
+  closes a session: only the connection is closed. A Ctrl+C while Bogolang looks for the prompt
+  is a stop like any other: during the apply lines the rollback follows, starting with the
+  cancel key again; during the rollback nothing more is written. A Ctrl+C during the SSH
+  package's own close, after a change that failed, writes the sentence of the failure first, then
+  the stop goes on, and the connection is closed. Tried in the tests only, through the SSH
+  package's own close, on a false device.
+- **The answer of a line begins at its echo** (version 0.3.0). A log message and the prompt drawn
+  again between two lines (IOS with `logging synchronous`) do not end the wait for the next line.
+  A line the device draws again after a log message is part of the echo, not an answer. The wait
+  ends after 120 seconds even when log messages keep coming. Tried in the tests only, through the
+  SSH package's own reading, on a false device. Text other than a log message printed before
+  the echo is kept and shown as a warning; a refusal mark in it stops the change and the rollback
+  follows, but before the entry into configuration mode and in a `verify` read. A piece of the line printed before
+  a log message, then the whole line drawn again, is taken for the echo. Not proven on a device:
+  that IOS draws the line again in this form, or echoes a line in pieces; such text before the
+  echo on a real device; that a device draws its prompt again after the echo of a line, so that
+  its refusal arrives before the next line; a device that does not echo a line would end each line
+  in a time-out; none is known.
+- **`end` checked by its prompt** (version 0.3.0). After the apply lines, an `end` after which the
+  prompt still shows configuration mode counts as refused, and the rollback follows. Tried in the
+  tests only. Not seen on a device: an `end` that leaves a device in configuration mode without a
+  refusal.
+- **`configure confirm` and the `verify` reads of a change wait for the prompt after their echo**
+  (version 0.3.0), on IOS, IOS-XE, ASA and NX-OS. Bogolang writes nothing but the line, and a log
+  message such as `%SYS-5-CONFIG_I` printed just after `end` is never taken for the prompt. A
+  `verify` read waits for the exact prompt the device showed last, so a row of a `show` that only
+  looks like a prompt does not end it; a row that is exactly that prompt ends it early when the
+  rest of the output comes later than the quiet below. Tried in the
+  tests only, through the SSH package's own reading, on a false device. A read outside a change
+  is as before, but on ASA (next point).
+- **Every read on ASA waits for the prompt after its echo** (version 0.3.0). The SSH package's ASA
+  driver, as Bogolang opens it, does not wait for the echo, and a prompt left over from its search
+  for the prompt could end a read with nothing in it. This was seen once on an ASA 9.12, on the
+  first read of a session. Now each read on ASA ends at the prompt after its echo, then the quiet
+  below: about 1 second more per read. Seen on the same ASA 9.12 since: five reads in five new
+  sessions, each full, each about 1.1 seconds (0.10 to 0.15 before). Not proven on a device: the
+  left-over prompt itself was not captured in a session log (inferred from the package's code,
+  reproduced on a false device with late answers). A row of an answer that is
+  exactly the prompt, alone on its row, is dropped with the empty rows after it (rare; before, the
+  answer was cut at that row). On a `netmiko:` platform whose driver does not wait for the echo
+  (for example `netmiko:hp_comware`, `netmiko:nokia_sros`), the older fault stays: a prompt left
+  over from before can make a read come back empty.
+- **The quiet after a prompt** (version 0.3.0). On IOS, IOS-XE, ASA and NX-OS each line and each
+  `verify` read of a change ends at a prompt followed by 1 second with nothing more; what comes
+  in that second is read too, up to the next prompt: before the wait ends, the channel is read
+  once more, so text of the last moment of the second is not missed. Empty rows and log messages
+  may follow the prompt, in any order. The value is a choice, half the SSH
+  package's own 2 seconds. On IOS-XE 17.3 and NX-OS 6.2 each line then took 1.03 to 1.44 seconds
+  and each `verify` read 1.1 to 1.6 seconds. Outside a change, short reads took 0.10 to 0.16
+  seconds on the Catalyst, and the same read as the `verify` took 0.64 to 0.75 seconds on the
+  Fibre Channel switch. That no answer came later than the quiet was not tested. Text later than the quiet is text
+  before the next line; after the last line of a change it is not read, so a late refusal of
+  `configure confirm` would not be seen. Log messages, a prompt drawn again and the line drawn
+  again do not start the quiet again; a piece of a log message keeps the wait open until the
+  rest comes. Each read is judged on the whole of what was read, however the device cut it into
+  pieces. Not proven on a device: the quiet time itself; that a device draws its prompt again
+  after an echo; how a device cuts a log message into pieces, on a console port and over SSH; a
+  port that flaps during a change; a late echo of the cancel key (`^C`) before the next line; an
+  empty row before a log message. Tried in the tests only, on a false device placed below the SSH
+  package (its own reading runs, line feeds joined as on a real session), with a false clock. The
+  serial and telnet reads of the package are not tried that way.
+- **How long `configure confirm` takes** (version 0.3.0). Bogolang waits 120 seconds for its
+  answer, as for a line of a change, and says a time-out as not known: the device may have
+  taken it. Not measured on a device.
+- **Nothing after an entry into configuration mode that fails or is stopped** (version 0.3.0).
+  No `end` and no cancel key follow it; nothing is written on the session, not even when it is
+  closed. Tried in the tests only, through the SSH package's own close, on a false device.
+- **A line the device answers with a question** (`[confirm]`, `[yes/no]`) is not answered:
+  Bogolang waits 120 seconds, counts the session as failed, and sends the rollback. Not tried
+  on a device.
+- **A line that opens a text with no prompt** (`crypto pki certificate chain`, a `banner` line
+  whose closing mark is not on the same line) gets the same: 120 seconds, then the rollback. A
+  banner line with its mark at both ends on IOS, IOS-XE and NX-OS, and a `banner` line on an
+  ASA, are ordinary lines. For the ASA and NX-OS this rests on the maker's page; for IOS and
+  IOS-XE on a summary of it only. No device was asked.
 - On every platform but Junos the `apply` and `rollback` lines are sent with no test of their
   first word.
 - On Junos: one release, on a virtual switch only. The 30 second guard, a lost session and
@@ -123,6 +552,105 @@ So that the lists below read in proportion, this is what has met the real thing:
   word.
 - **The rules stop accidents. They are not a security wall.** The real limit is what the
   device account may do.
+
+- **The rollback that goes on (version 0.3.0).** A refused `rollback` line no longer
+  always stops the rollback on IOS, IOS-XE, ASA and NX-OS ([changes.md](changes.md#when-a-rollback-line-is-refused)).
+  Tried on 2 December 2026 on three devices: a Catalyst 9300 on IOS-XE 17.3 (17.03.05), a Fibre
+  Channel switch on NX-OS 6.2(33) and an ASA 9.12(4)30, on one unused port each, with a `verify`
+  line false on purpose. Seen on all three: a refused `no` line under the interface, and the
+  rollback going on to its sibling, which went in; a refused `interface` line of a port that does
+  not exist, the line under it not sent, and the rest sent; a refused last line of a block, then
+  Bogolang's own `exit` and the next block; your own indented `exit` closing a block, with every
+  line taken and `rolled_back` true. On IOS-XE 17.3 also, with `revert_after 5min`: a refused
+  first-level line that does not start with `no` stopped the rollback, no `configure confirm` was
+  sent, and the device went back by itself within the 5 minutes. NX-OS answered the port that does
+  not exist with `Invalid interface format at '^' marker.`, with no `%`; the mark `at '^' marker`
+  made it a refusal. The record holds no prompt, so where the device stood is inferred from the
+  lines Bogolang sent: after a refused line inside an interface it stayed in the interface, on all
+  three (on NX-OS, for a word it does not know under a Fibre Channel port: it did not drop to the
+  top); after a refused first-level line it stayed at the top; `exit` took it from the interface
+  to the top. Still inferred from the makers' pages and from what is known of the IOS parser, and
+  proven on false devices only: a line that runs in a place further out when the place it was sent
+  in does not know it; a warning that does not enter a place; a refused line that moves the device
+  to the top (on NX-OS this may still happen for other lines, or on an Ethernet switch); `exit` at
+  the top and from two levels; nested places such as `router bgp` and `address-family`; `!` taken
+  and moving nothing on NX-OS and the ASA (not tried); that no line starting with `no` or `default`
+  opens a place.
+
+- **What a change says and records (version 0.3.0).** Proven on false devices only:
+  the sentences for a session that fails at `configure confirm`, at an apply line, at a Junos
+  `commit` or at the rollback's `commit`; the entry with a timer refused by its prompt; the Junos
+  sentences for a stop at a `commit`, at a rollback line, and while Bogolang leaves configuration
+  mode; the record line of a `verify` read, the backup read and a Junos step cut by a stop; a
+  backup read the device refuses, which stops the change. A session that fails exactly at a
+  confirming line was never seen on a device.
+
+- **The result of a change (version 0.3.0).** `change on ... as NAME`, `Change`,
+  `ChangeLine` and `ChangeError.change` are proven on false devices and saved answers only. They
+  add nothing on the wire: every line, read and wait is that of the change without `as`, so no
+  trial on a device was made for them. The `prompt` of each row was never printed at a trial; the
+  next trial of a change can print it at no risk.
+
+### The answers of a device to a change
+
+Each mark that sorts an answer, with where it comes from: `seen` on a device, with its
+release; `maker`, the maker's published pages; `quoted`, sessions of real devices quoted in
+public lists and notes (some read only as the short quote a search shows); `kept from 0.2.0`,
+the marks version 0.2.0 stopped a change on; `kept`, the list of 0.2.0 on Junos, not found in
+the maker's pages; `chosen`, found in no page and taken as a refusal
+because the device says the word. A mark is looked for at the start of a line of the answer,
+after its spaces, letters as written, but where the table says otherwise.
+
+| Platform | Mark | Kind | Source |
+|---|---|---|---|
+| IOS, IOS-XE, ASA, NX-OS | `at '^' marker`, anywhere in a line | Refusal | maker |
+| IOS, IOS-XE, ASA, NX-OS | `% ` or `%`, then `Invalid input`, `Invalid command`, `Incomplete command`, `Ambiguous command`, `Unknown command` or `Unrecognized command`, anywhere in a line | Refusal | kept from 0.2.0 |
+| IOS, IOS-XE | `% Invalid input` | Refusal | seen (IOS-XE 17.3), maker |
+| IOS, IOS-XE | `% Incomplete command`, `% Ambiguous command` | Refusal | maker |
+| IOS, IOS-XE | `%ERROR:`, `% Command failed` | Refusal | quoted |
+| IOS, IOS-XE | `Command rejected`, `command rejected`, anywhere in a line | Refusal | quoted |
+| IOS, IOS-XE | `Enter configuration commands, one per line.` | Information | seen (IOS-XE 17.3), maker |
+| IOS, IOS-XE | `Rollback Confirmed Change:` | Information | seen (IOS-XE 17.3), quoted |
+| IOS, IOS-XE | `Enter "configure confirm"` | Information | quoted |
+| ASA | `ERROR:` | Refusal | maker |
+| ASA | `WARNING:` | Warning | maker |
+| ASA | `INFO:` | Information | maker |
+| NX-OS | `% Invalid command` | Refusal | seen (NX-OS 6.2), maker |
+| NX-OS | `% Permission denied`, `%Permission denied`, `Syntax error while parsing` | Refusal | maker and quoted |
+| NX-OS | `ERROR:`, `Error:` | Refusal | chosen |
+| NX-OS | `Warning:` | Warning | maker |
+| NX-OS | `Enter configuration commands, one per line.` | Information | maker |
+| Junos | `syntax error` | Refusal | maker |
+| Junos | `error:` (any case) | Refusal | maker |
+| Junos | `unknown command`, `missing argument` | Refusal | kept |
+| Junos | `warning:` (any case) | Warning | maker |
+
+Any other answer is a warning, but on Junos, where it is information. A log message of the
+device (`%NAME-DIGIT-NAME:`) is set apart, when only a number, a date, an uptime, a time, the
+name of a time zone right after the time (up to 8 characters, any case) and one host name stand
+in front of it. The forms tried are in the table `LOG_FORMS` of
+`tests/test_change_record_independent.py`; those marked `assumed` were not found in a maker's
+page, and none was seen on a device with a long zone name. The table of marks is `MARKS` in
+`bogolang/platforms.py`.
+
+The echo of a long line is not proven on an ASA. Bogolang leaves the ASA's terminal width as it
+is, so a line longer than the width may come back redrawn, starting with `$`. Bogolang takes such
+a row for the echo when it is the end of the line, 10 characters at least. That an ASA redraws
+the line so was read, not seen on a device.
+
+Read on IOS-XE 17.3 with version 0.3.0: at `configure terminal revert timer N` the device
+answered `Rollback Confirmed Change: Backing up current running config to` a file name, then
+`Enter configuration commands, one per line.  End with CNTL/Z.`; at `configure confirm` it
+answered nothing. Refused lines were answered `% Invalid input detected at '^' marker.` there and
+`% Invalid command at '^' marker.` on NX-OS 6.2. Not found in any page, and so not proven until a
+device is read: those words on other releases; the words of Junos at a commit
+that warns and completes; a line of an ASA taken under `ERROR:`. The ASA of the trial of 0.1.1
+answered `% Invalid input` to a refused line; its whole answer was not kept. That mark is a
+refusal on an ASA, as it was in 0.2.0. With version 0.3.0 an ASA 9.12 answered a refused line
+`ERROR: % Invalid input detected at '^' marker.`, which holds three refusal marks of the table. On Junos every step is read, the steps around the lines of
+the change included: a device that answers `configure exclusive` with a line such as
+`warning: uncommitted changes will be discarded on exit` gets it printed as a warning on every
+change.
 
 ## Reach
 
@@ -150,10 +678,20 @@ Not proven, since each needs a real path:
   tracebacks, which is how the fault was found. The quiet end (one line, exit code 130) is
   proven on Windows by a test that sends the Ctrl+C event of the console, and by Ctrl+C pressed
   at a real keyboard with the released 0.2.0 on 28 November 2026, in Windows Terminal and in
-  the classic Windows console; `watch` drew in both. Not proven: Ctrl+C at a real keyboard on
-  Linux, Ctrl+C on a listening program at a real keyboard, Ctrl+C on a packed program on
-  Windows, and Ctrl+C during `bogo test`, `bogo check` and `bogo pack`. On Linux a packed program stopped by Ctrl+C was tried and
-  has a fault in 0.2.0 ([The tools](tools.md)).
+  the classic Windows console; `watch` drew in both. In 0.2.0 a packed program on Linux got
+  the stop twice and could lose the summary of a `watch`; this is corrected in 0.3.0. Since
+  0.3.0 the tests also try: on Windows the Ctrl+C event of the console sent to a packed program
+  and to `bogo test`; on Linux two signals 50 ms apart to a run and to the whole group of a
+  packed program, at four moments of its start, a second stop 0.8 s after a first one that the
+  program caught, and the signal during `bogo test`; and on both systems a stop that reaches
+  the top of a command, a stop during `bogo pack` and during the download of `bogo upgrade`,
+  each with no signal sent. Not proven: Ctrl+C at a real keyboard on Linux, on a packed
+  program, and on a listening program. Three limits are known. A stop in the first quarter
+  second of `bogo run`, before the run has set itself up, still shows a traceback of Python.
+  A packed file stopped while it is still unpacking ends at once, with no line. And on Linux
+  a packed file is started by a small program of the packing tool, which removes its unpack
+  folder when the program has ended: a second Ctrl+C in that moment ends it by the signal,
+  which a shell shows as 130, and can leave that folder, about 120 MB, in the temporary folder.
 - Log events, route lookups and topology have read a few Cisco devices only (above). Other
   makers and releases may show forms the tests do not have, above all the time stamps of logs
   and the port names that neighbours announce.
@@ -194,6 +732,17 @@ Not proven, since each needs a real path:
   installed copy on Linux (above). No such run from an installed copy on Windows is recorded.
 - **`bogo shell` at a real keyboard.** It was tried with lines fed to it: line editing and
   Ctrl+C on a running line are not proven.
+- **A process pool in a `.bogo` program.** A program started with `bogo run` cannot use a
+  process pool (`ProcessPoolExecutor`, `multiprocessing`). Seen on Windows: each worker starts by
+  running the `.bogo` file again as plain Python. With the line `edition 2027` every worker fails
+  on that line and the pool is broken (`BrokenProcessPool`); with no edition line the names every
+  program gets are not defined in the worker. Linux is inferred to be the same, not tried: there
+  Python starts workers with `forkserver`, which also runs the main file again. A packed program
+  was not tried. Threads, and Bogolang's own `parallel`, are not touched: they run in one
+  process. Python code that imports Bogolang can use a pool, and Bogolang's errors come back
+  from a worker with their words and fields (a `ChangeError` without its result). The cure for a
+  `.bogo` program is a later item, with its own design. A `HostKeyError` cannot be pickled with
+  the old protocols 0 and 1; the default protocol works.
 - **`bogo pack`:** on 26 November 2026 a project with two packages added by `bogo add`, one of
   them compiled, was packed from the installed 0.1.2 on Windows and in a Red Hat family
   container. The file ran in another folder with no Python and no Bogolang on its PATH: its
@@ -202,7 +751,8 @@ Not proven, since each needs a real path:
   (on Windows Python was hidden, and the container holds the Python of its system); a packed
   program that opens a real session; `--login` typed at a keyboard inside a packed file;
   `watch` in a packed file; antivirus products other than the one of Windows. The tests
-  written from the pages for a packed project have run on Windows only.
+  written from the pages for a packed project have run on Windows and on Linux, from the
+  development tree.
 - **A project on another engine** than the one Bogolang carries, in the installed layout.
 - **What the independent tests do not cover.** `bogo pack` and the code that keeps Bogolang
   on its own resources now have tests written from the pages by someone other than their
@@ -217,7 +767,18 @@ Not proven, since each needs a real path:
   sum, and the start of the installer. Its window was then closed and the same file was run
   with no window: only the files of 0.1.1 were left, and the pages, the examples and the
   extension file of 0.1.0 were gone. Not tried: the pages of the Windows installer followed by
-  a person during an upgrade, and the real address of the releases.
+  a person during an upgrade, and the real address of the releases. The same was done from
+  0.1.2 to 0.2.0 on Linux and on Windows, with the release served from the same machine.
+  The silent install of `bogo upgrade --yes` on Windows (since 0.3.0) and the closing of the
+  programs that hold its files were tried on a dummy installer of the same Inno Setup, on one
+  PC, not on Bogolang's own installer. `/SILENT` has never run on Bogolang's installer. Not
+  tried: an upgrade from 0.3.0 with `--yes` (no later version exists yet); the language server
+  under an editor; a program of a scheduled task or of another account; a file held by
+  something the installer cannot see; `bogo.exe` as the program that starts the installer;
+  another Windows release, antivirus or Inno Setup; two upgrades at once; the PowerShell way to
+  wait for the installer; a script runner that ends the processes of its job when its script
+  ends, which could end the installer midway. On Linux, `bogo upgrade --yes` may still ask in
+  the terminal.
 - **The colours in VS Code** were looked at in one VS Code, on Windows, with one theme. Their
   test reads the Python colours of that VS Code; another version may colour Python another
   way. The test is skipped where Node is missing, so on Linux it has not run.
@@ -227,16 +788,39 @@ Not proven, since each needs a real path:
   and the jump, on 26 November 2026. The set-ups for Neovim and Emacs in
   [editors.md](editors.md) were tried the same day on Windows, in portable copies of Neovim
   0.12.6 and Emacs 31.1 driven by a script: the marks, the type, the definition and the
-  completion came back in both. Not proven: the server from an installed Bogolang (it comes
-  with the installers of 0.2.0); VS Code on Linux; a large project, many open files, and the
+  completion came back in both. The server of an installed 0.2.0 was tried with a small test
+  client on Windows and on Linux at the release of 0.2.0 (one file with a mistake, one hover). Not
+  proven: an editor on the server of an installed Bogolang; VS Code on Linux; a large project, many open files, and the
   very first check on a PC; the replacement of the worker for its memory or after 60 seconds
   with no answer, which no test drives; another person at the keyboard of an editor; Linux and
   macOS for Neovim and Emacs, and their other versions. A process that the worker itself
   starts, such as the making of a project environment, is not ended when the server ends.
+  Go to the definition into a Python package (0.3.0) was tried with test clients and on
+  folders made by the tests, on Windows and, in the test suite, on Linux. Not proven: VS Code, Neovim and Emacs opening the
+  `.py` file of a jump; a project on a second engine (the standard library of an environment
+  is found from its `pyvenv.cfg`, tried on made-up layouts of both systems only, as is the
+  folder of compiled modules, `DLLs` or `lib-dynload`); an installed Bogolang; a package
+  installed in editable mode through an import hook, which the search does not run; a file
+  kept only in the cloud by a sync tool, which goes nowhere so that the request never waits
+  (tried with the offline mark set by `attrib` and with a stand-in for the file's marks; a
+  real cloud-only file is not tried, and whether reading the marks of a file makes a sync tool
+  fetch it is not known); `PYTHONCASEOK` on Windows. A method called on an object whose class
+  at run time is a subclass of the declared class: the jump goes to the declared class's
+  method, as in any Python editor. The place comes from the source as written, checked against
+  the type checker: a package that changes its names while it runs (its `__path__`, its entry in
+  `sys.modules`, names set from outside, a class bound again after the type checker read it) is
+  not seen, and there the place can differ from the code that runs. The depth at which a
+  machine-made chain of some 30 000 terms or more stops parsing depends on the system, so such a
+  file may answer on one system and go nowhere on the other; it never gives another place. A Python file of up to 256 KB made
+  of one huge expression can hold the editor for one or two seconds when you jump into it; no
+  such file was seen among the files of Python and of the packages Bogolang carries.
 - **The signed release.** The signature and each of its refusals were tried on Windows and on
-  Linux with keys made for the tests and a release served from 127.0.0.1. Not proven: the
-  owner's real key, the three key commands of `tools/make_release.py` at a real keyboard, and a
-  release with its `.sig` files served by the real site.
+  Linux with keys made for the tests and a release served from 127.0.0.1. The release of 0.2.0
+  was signed with the owner's real key, at his keyboard, and each signature was verified against
+  the key Bogolang carries; the installed 0.2.0 verified that signed release, served from
+  127.0.0.1. The real site serves the `.sig` files, and their sums were checked. Not proven: an
+  upgrade that fetches a signed release from the real site and verifies it (the first is the
+  upgrade from 0.2.0 to 0.3.0).
 - **The size of the installation** was measured on 26 November 2026 ([install.md](install.md)):
   the files take 362 MB on Linux and 245 MB on Windows. The Linux layout of 0.1.2 is that of
   0.1.1 but for about 10 kB; the larger figures said before counted three links twice, or the blocks
@@ -250,8 +834,22 @@ Not proven, since each needs a real path:
 
 These are not gaps in the trials; they are how Bogolang works today:
 
-- The access-list test reads the list, not the device: it does not know where a list is
-  applied or in which direction. It knows nothing of ASA lists, IPv6 lists and object groups.
+- The access-list test reads the list, not the device. `.applied` reads where the configuration
+  applies a list, in the forms of the maker's pages only, and `.other_uses` shows the other lines
+  that name it without saying what they do; no chain is followed. On an ASA it does not know NAT, the security levels,
+  inspection or the state table, and it is not asked with IPv6 addresses.
 - The listeners take IPv4 and UDP only, no version 3 trap, no sFlow.
+- Strict host keys find a host by its address only: no host name, no pattern, no certificate,
+  no zone, and a hashed IPv6 name written in another form is not found. A line that cannot be
+  read is skipped; a `@revoked` line that cannot be read revokes nothing. Two different keys of
+  one type for one host are refused, where OpenSSH accepts either. A failure of a strict opening
+  that is not one of the cases of a `HostKeyError` gives the error of today, with a less exact
+  message. `retry` tries a refused key again. A hard kill during an opening may leave the
+  temporary copy of the known keys behind (public keys only). The home is the one Python reads.
+  Only the sessions opened by `ssh(..., strict=True)`, and in a project with
+  `strict_host_keys = true` every session of `ssh`, of the built-in commands and of `change`, are
+  checked; not a program's own sessions with a Python package, nor a program that sets out to go
+  around the rule. A project with the rule, run by Bogolang 0.2.0, is not strict and says nothing
+  ([devices.md](devices.md#host-keys)).
 - `==` between two different units is `False`, not refused before the run. The check gives a
   warning ([types-and-units.md](types-and-units.md)).

@@ -1,0 +1,18 @@
+# rule: 8.8.12
+# says: in a dry run the result is dry and every line is a row not sent
+# expect: prints "Change on lab-sw1: dry, nothing sent (1 apply lines, 1 rollback lines) 2 not sent: dry run"
+edition 2027
+
+
+class F117ChangeAsDry:
+    @staticmethod
+    def main(args: list[str]) -> None:
+        sw = Device(name="lab-sw1", ip=192.0.2.21, platform="iosxe")
+        change on sw as c:
+            apply:
+                vlan 30
+            rollback:
+                no vlan 30
+            verify:
+                1 < 2
+        print(f"{c} {len(c.lines)} {c.lines[0].why}")

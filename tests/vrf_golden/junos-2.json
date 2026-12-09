@@ -1,0 +1,428 @@
+{
+ "format": "bogolang snapshot",
+ "version": 1,
+ "device": "sw1",
+ "ip": "192.0.2.14",
+ "platform": "junos",
+ "taken": "2026-11-16T03:00:00+01:00",
+ "routes": [
+  {
+   "vrf": "",
+   "protocol": "Static",
+   "network": "0.0.0.0",
+   "prefix_length": "0",
+   "nexthop_ip": "192.0.2.1",
+   "nexthop_if": "fxp0.0",
+   "distance": "5",
+   "metric": "",
+   "nexthop_type": ""
+  },
+  {
+   "vrf": "",
+   "protocol": "Direct",
+   "network": "192.0.2.0",
+   "prefix_length": "24",
+   "nexthop_ip": "",
+   "nexthop_if": "fxp0.0",
+   "distance": "0",
+   "metric": "",
+   "nexthop_type": ""
+  },
+  {
+   "vrf": "",
+   "protocol": "Local",
+   "network": "192.0.2.14",
+   "prefix_length": "32",
+   "nexthop_ip": "",
+   "nexthop_if": "fxp0.0",
+   "distance": "0",
+   "metric": "",
+   "nexthop_type": "Local"
+  },
+  {
+   "vrf": "",
+   "protocol": "Local",
+   "network": "192.0.2.1",
+   "prefix_length": "32",
+   "nexthop_ip": "",
+   "nexthop_if": "",
+   "distance": "0",
+   "metric": "",
+   "nexthop_type": "Reject"
+  },
+  {
+   "vrf": "",
+   "protocol": "Direct",
+   "network": "198.51.100.0",
+   "prefix_length": "24",
+   "nexthop_ip": "",
+   "nexthop_if": "irb.10",
+   "distance": "0",
+   "metric": "",
+   "nexthop_type": ""
+  },
+  {
+   "vrf": "",
+   "protocol": "Local",
+   "network": "198.51.100.1",
+   "prefix_length": "32",
+   "nexthop_ip": "",
+   "nexthop_if": "irb.10",
+   "distance": "0",
+   "metric": "",
+   "nexthop_type": "Local"
+  },
+  {
+   "vrf": "",
+   "protocol": "Static",
+   "network": "203.0.113.0",
+   "prefix_length": "24",
+   "nexthop_ip": "",
+   "nexthop_if": "",
+   "distance": "5",
+   "metric": "",
+   "nexthop_type": "Discard"
+  }
+ ],
+ "neighbors": [],
+ "interfaces": [
+  {
+   "interface": "ge-0/0/0",
+   "ip_address": "",
+   "status": "up",
+   "proto": "up"
+  },
+  {
+   "interface": "ge-0/0/0.0",
+   "ip_address": "",
+   "status": "up",
+   "proto": "up"
+  },
+  {
+   "interface": "lc-0/0/0",
+   "ip_address": "",
+   "status": "up",
+   "proto": "up"
+  },
+  {
+   "interface": "lc-0/0/0.32769",
+   "ip_address": "",
+   "status": "up",
+   "proto": "up"
+  },
+  {
+   "interface": "pfe-0/0/0",
+   "ip_address": "",
+   "status": "up",
+   "proto": "up"
+  },
+  {
+   "interface": "pfe-0/0/0.16383",
+   "ip_address": "",
+   "status": "up",
+   "proto": "up"
+  },
+  {
+   "interface": "pfh-0/0/0",
+   "ip_address": "",
+   "status": "up",
+   "proto": "up"
+  },
+  {
+   "interface": "pfh-0/0/0.16383",
+   "ip_address": "",
+   "status": "up",
+   "proto": "up"
+  },
+  {
+   "interface": "pfh-0/0/0.16384",
+   "ip_address": "",
+   "status": "up",
+   "proto": "up"
+  },
+  {
+   "interface": "ge-0/0/1",
+   "ip_address": "",
+   "status": "up",
+   "proto": "up"
+  },
+  {
+   "interface": "ge-0/0/1.0",
+   "ip_address": "",
+   "status": "up",
+   "proto": "up"
+  },
+  {
+   "interface": "ge-0/0/2",
+   "ip_address": "",
+   "status": "down",
+   "proto": "down"
+  },
+  {
+   "interface": "ge-0/0/2.0",
+   "ip_address": "192.0.2.1/30",
+   "status": "up",
+   "proto": "down"
+  },
+  {
+   "interface": "ge-0/0/3",
+   "ip_address": "",
+   "status": "up",
+   "proto": "up"
+  },
+  {
+   "interface": "ge-0/0/3.0",
+   "ip_address": "",
+   "status": "up",
+   "proto": "down"
+  },
+  {
+   "interface": "ge-0/0/4",
+   "ip_address": "",
+   "status": "up",
+   "proto": "down"
+  },
+  {
+   "interface": "ge-0/0/4.0",
+   "ip_address": "",
+   "status": "up",
+   "proto": "down"
+  },
+  {
+   "interface": "ge-0/0/5",
+   "ip_address": "",
+   "status": "up",
+   "proto": "down"
+  },
+  {
+   "interface": "ge-0/0/5.16386",
+   "ip_address": "",
+   "status": "up",
+   "proto": "down"
+  },
+  {
+   "interface": "ge-0/0/6",
+   "ip_address": "",
+   "status": "up",
+   "proto": "down"
+  },
+  {
+   "interface": "ge-0/0/6.16386",
+   "ip_address": "",
+   "status": "up",
+   "proto": "down"
+  },
+  {
+   "interface": "ge-0/0/7",
+   "ip_address": "",
+   "status": "up",
+   "proto": "down"
+  },
+  {
+   "interface": "ge-0/0/7.16386",
+   "ip_address": "",
+   "status": "up",
+   "proto": "down"
+  },
+  {
+   "interface": "ge-0/0/8",
+   "ip_address": "",
+   "status": "up",
+   "proto": "down"
+  },
+  {
+   "interface": "ge-0/0/8.16386",
+   "ip_address": "",
+   "status": "up",
+   "proto": "down"
+  },
+  {
+   "interface": "ge-0/0/9",
+   "ip_address": "",
+   "status": "up",
+   "proto": "down"
+  },
+  {
+   "interface": "ge-0/0/9.16386",
+   "ip_address": "",
+   "status": "up",
+   "proto": "down"
+  },
+  {
+   "interface": "cbp0",
+   "ip_address": "",
+   "status": "up",
+   "proto": "up"
+  },
+  {
+   "interface": "demux0",
+   "ip_address": "",
+   "status": "up",
+   "proto": "up"
+  },
+  {
+   "interface": "demux1",
+   "ip_address": "",
+   "status": "up",
+   "proto": "up"
+  },
+  {
+   "interface": "dsc",
+   "ip_address": "",
+   "status": "up",
+   "proto": "up"
+  },
+  {
+   "interface": "em1",
+   "ip_address": "",
+   "status": "up",
+   "proto": "up"
+  },
+  {
+   "interface": "em1.0",
+   "ip_address": "10.0.0.4/8",
+   "status": "up",
+   "proto": "up"
+  },
+  {
+   "interface": "esi",
+   "ip_address": "",
+   "status": "up",
+   "proto": "up"
+  },
+  {
+   "interface": "fti0",
+   "ip_address": "",
+   "status": "up",
+   "proto": "up"
+  },
+  {
+   "interface": "fxp0",
+   "ip_address": "",
+   "status": "up",
+   "proto": "up"
+  },
+  {
+   "interface": "fxp0.0",
+   "ip_address": "192.0.2.14/24",
+   "status": "up",
+   "proto": "up"
+  },
+  {
+   "interface": "gre",
+   "ip_address": "",
+   "status": "up",
+   "proto": "up"
+  },
+  {
+   "interface": "ipip",
+   "ip_address": "",
+   "status": "up",
+   "proto": "up"
+  },
+  {
+   "interface": "irb",
+   "ip_address": "",
+   "status": "up",
+   "proto": "up"
+  },
+  {
+   "interface": "irb.10",
+   "ip_address": "198.51.100.1/24",
+   "status": "up",
+   "proto": "up"
+  },
+  {
+   "interface": "jsrv",
+   "ip_address": "",
+   "status": "up",
+   "proto": "up"
+  },
+  {
+   "interface": "jsrv.1",
+   "ip_address": "128.0.0.127/2",
+   "status": "up",
+   "proto": "up"
+  },
+  {
+   "interface": "lo0",
+   "ip_address": "",
+   "status": "up",
+   "proto": "up"
+  },
+  {
+   "interface": "lo0.16384",
+   "ip_address": "127.0.0.1",
+   "status": "up",
+   "proto": "up"
+  },
+  {
+   "interface": "lo0.16385",
+   "ip_address": "",
+   "status": "up",
+   "proto": "up"
+  },
+  {
+   "interface": "lsi",
+   "ip_address": "",
+   "status": "up",
+   "proto": "up"
+  },
+  {
+   "interface": "mif",
+   "ip_address": "",
+   "status": "up",
+   "proto": "up"
+  },
+  {
+   "interface": "mtun",
+   "ip_address": "",
+   "status": "up",
+   "proto": "up"
+  },
+  {
+   "interface": "pimd",
+   "ip_address": "",
+   "status": "up",
+   "proto": "up"
+  },
+  {
+   "interface": "pime",
+   "ip_address": "",
+   "status": "up",
+   "proto": "up"
+  },
+  {
+   "interface": "pip0",
+   "ip_address": "",
+   "status": "up",
+   "proto": "up"
+  },
+  {
+   "interface": "pp0",
+   "ip_address": "",
+   "status": "up",
+   "proto": "up"
+  },
+  {
+   "interface": "rbeb",
+   "ip_address": "",
+   "status": "up",
+   "proto": "up"
+  },
+  {
+   "interface": "tap",
+   "ip_address": "",
+   "status": "up",
+   "proto": "up"
+  },
+  {
+   "interface": "vtep",
+   "ip_address": "",
+   "status": "up",
+   "proto": "up"
+  }
+ ],
+ "config": "## Last commit: 2026-11-18 07:43:48 UTC by root\nversion 26.2R1.7;\nsystem {\n    root-authentication {\n        encrypted-password /* SECRET-DATA */; ## SECRET-DATA\n        ssh-rsa /* SECRET-DATA */;\n    }\n    login {\n        class bogo-read {\n            permissions [ view view-configuration ];\n        }\n        user bogo {\n            uid 2000;\n            class bogo-read;\n            authentication {\n                encrypted-password /* SECRET-DATA */; ## SECRET-DATA\n            }\n        }\n    }\n    services {\n        ssh {\n            root-login allow;\n        }\n    }\n    arp {\n        aging-timer 5;\n    }\n    syslog {\n        file interactive-commands {\n            interactive-commands any;\n        }\n        file messages {\n            any notice;\n            authorization info;\n        }\n    }\n    processes {\n        dhcp-service {\n            traceoptions {\n                file dhcp_logfile size 10m;\n                level all;\n                flag packet;\n            }\n        }\n    }\n}\nchassis {\n    auto-image-upgrade;\n}\ninterfaces {\n    fxp0 {\n        unit 0 {\n            family inet {\n                address 192.0.2.14/24;\n            }\n            family inet6 {\n                dhcpv6-client {\n                    client-type stateful;\n                    client-ia-type ia-na;\n                    client-identifier duid-type duid-ll;\n                    vendor-id Juniper:ex9214:VM000000000000;\n                }\n            }\n        }\n    }\n}\nmulti-chassis {\n    mc-lag {\n        consistency-check;\n    }\n}\nrouting-options {\n    static {\n        route 0.0.0.0/0 next-hop 192.0.2.1;\n    }\n}\nprotocols {\n    router-advertisement {\n        interface fxp0.0 {\n            managed-configuration;\n        }\n    }\n    lldp {\n        interface all;\n    }\n    lldp-med {\n        interface all;\n    }\n}\n",
+ "config_taken": "2026-11-16T02:00:00+00:00"
+}

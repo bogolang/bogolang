@@ -93,6 +93,10 @@ F99 = "conformance/08_statements/f99_comment_between_sections.bogo"
 WHY_SIGN = "76.23 B: a minus that opens a part of a header, or the condition after where in a comprehension, is a sign"
 WHY_BLOCK ="76.15 (13.2 lifted): the block under a header continued over lines is now read as its block and written as today's helper calls"
 
+WHY_AS = "90.44 B2: change on ... as NAME is written with __bogo_result__() first; 0.1.0 wrote __bogo_change__(d as c), which Python refuses"
+WHY_AS_REFUSED = "90.44 B2: a header with as that the check refuses (B2.3) is kept as written; 0.1.0 wrote __bogo_change__(d as c), which Python refuses"
+WHY_AS_BLOCK = "90.44 B2 and 76.15: the block under a header with as continued over lines is read as its block"
+
 # The differences allowed by DESIGN.md 76.9, 76.13 and 76.15, each at its place: (program, line) -> (the
 # case and its reason, the line the writer now gives). An entry that forgives nothing fails.
 ALLOWED: dict[tuple[str, int], tuple[str, str]] = {
@@ -193,6 +197,66 @@ ALLOWED: dict[tuple[str, int], tuple[str, str]] = {
     # DESIGN.md 87.18: the block of docs/vscode.md (87.17) shows a header over two lines, cut inside brackets (it opened at line 68 until 0.2.0, part 4)
     ("vscode.md:71", 2): (WHY_F66, 'for h in __bogo_parallel__(((h) for h in sorted(hosts,'),
     ("vscode.md:71", 3): (WHY_F66, '                reverse=True) if h != IP("192.0.2.2")), 2):'),
+    # DESIGN.md 90.44 B13: change on ... as NAME (0.3.0, piece 2c-2)
+    ("changes.md:697", 5): (WHY_AS, '        with __bogo_result__() as c, __bogo_change__(sw, Duration(5, "min"), result=c) as __bogo_c__:'),
+    ('conformance/08_statements/f106_change_as.bogo', 13): (WHY_AS, '        with __bogo_result__() as c, __bogo_change__(sw, result=c) as __bogo_c__:'),
+    ('conformance/08_statements/f107_change_as_revert_after.bogo', 13): (WHY_AS, '        with __bogo_result__() as c, __bogo_change__(sw, Duration(5, "min"), result=c) as __bogo_c__:'),
+    ('conformance/08_statements/f108_change_as_except.bogo', 14): (WHY_AS, '            with __bogo_result__() as c, __bogo_change__(sw, result=c) as __bogo_c__:'),
+    ('conformance/08_statements/f109_change_as_words_after.bogo', 11): (WHY_AS_REFUSED, '        change on sw as c revert_after Duration(5, "min"):'),
+    ('conformance/08_statements/f109_change_as_words_after.bogo', 12): (WHY_AS_REFUSED, '            apply:'),
+    ('conformance/08_statements/f109_change_as_words_after.bogo', 13): (WHY_AS_REFUSED, '                vlan 30'),
+    ('conformance/08_statements/f109_change_as_words_after.bogo', 14): (WHY_AS_REFUSED, '            rollback:'),
+    ('conformance/08_statements/f109_change_as_words_after.bogo', 15): (WHY_AS_REFUSED, '                no vlan 30'),
+    ('conformance/08_statements/f109_change_as_words_after.bogo', 16): (WHY_AS_REFUSED, '            verify:'),
+    ('conformance/08_statements/f109_change_as_words_after.bogo', 17): (WHY_AS_REFUSED, '                1 < 2'),
+    ('conformance/08_statements/f110_change_as_no_plain_name.bogo', 11): (WHY_AS_REFUSED, '        change on sw as c.state:'),
+    ('conformance/08_statements/f110_change_as_no_plain_name.bogo', 12): (WHY_AS_REFUSED, '            apply:'),
+    ('conformance/08_statements/f110_change_as_no_plain_name.bogo', 13): (WHY_AS_REFUSED, '                vlan 30'),
+    ('conformance/08_statements/f110_change_as_no_plain_name.bogo', 14): (WHY_AS_REFUSED, '            rollback:'),
+    ('conformance/08_statements/f110_change_as_no_plain_name.bogo', 15): (WHY_AS_REFUSED, '                no vlan 30'),
+    ('conformance/08_statements/f110_change_as_no_plain_name.bogo', 16): (WHY_AS_REFUSED, '            verify:'),
+    ('conformance/08_statements/f110_change_as_no_plain_name.bogo', 17): (WHY_AS_REFUSED, '                1 < 2'),
+    ('conformance/08_statements/f111_change_as_show.bogo', 11): (WHY_AS_REFUSED, '        change on sw as show:'),
+    ('conformance/08_statements/f111_change_as_show.bogo', 12): (WHY_AS_REFUSED, '            apply:'),
+    ('conformance/08_statements/f111_change_as_show.bogo', 13): (WHY_AS_REFUSED, '                vlan 30'),
+    ('conformance/08_statements/f111_change_as_show.bogo', 14): (WHY_AS_REFUSED, '            rollback:'),
+    ('conformance/08_statements/f111_change_as_show.bogo', 15): (WHY_AS_REFUSED, '                no vlan 30'),
+    ('conformance/08_statements/f111_change_as_show.bogo', 16): (WHY_AS_REFUSED, '            verify:'),
+    ('conformance/08_statements/f111_change_as_show.bogo', 17): (WHY_AS_REFUSED, '                1 < 2'),
+    ('conformance/08_statements/f112_change_as_bogo_name.bogo', 11): (WHY_AS_REFUSED, '        change on sw as __bogo_x:'),
+    ('conformance/08_statements/f112_change_as_bogo_name.bogo', 12): (WHY_AS_REFUSED, '            apply:'),
+    ('conformance/08_statements/f112_change_as_bogo_name.bogo', 13): (WHY_AS_REFUSED, '                vlan 30'),
+    ('conformance/08_statements/f112_change_as_bogo_name.bogo', 14): (WHY_AS_REFUSED, '            rollback:'),
+    ('conformance/08_statements/f112_change_as_bogo_name.bogo', 15): (WHY_AS_REFUSED, '                no vlan 30'),
+    ('conformance/08_statements/f112_change_as_bogo_name.bogo', 16): (WHY_AS_REFUSED, '            verify:'),
+    ('conformance/08_statements/f112_change_as_bogo_name.bogo', 17): (WHY_AS_REFUSED, '                1 < 2'),
+    ('conformance/08_statements/f113_change_as_in_retry.bogo', 12): (WHY_AS, '            with __bogo_result__() as c, __bogo_change__(sw, result=c) as __bogo_c__:'),
+    ('conformance/08_statements/f114_change_as_in_alert.bogo', 13): (WHY_AS, '                with __bogo_result__() as c, __bogo_change__(sw, result=c) as __bogo_c__:'),
+    ('conformance/08_statements/f115_change_as_in_on.bogo', 11): (WHY_AS, '        with __bogo_result__() as c, __bogo_change__(F115ChangeAsInOn.devices[0], result=c) as __bogo_c__:'),
+    ('conformance/08_statements/f116_change_as_name_in_header.bogo', 11): (WHY_AS_REFUSED, '        change on devs["c"] if len(devs) > 1 else devs[c] as c:'),
+    ('conformance/08_statements/f116_change_as_name_in_header.bogo', 12): (WHY_AS_REFUSED, '            apply:'),
+    ('conformance/08_statements/f116_change_as_name_in_header.bogo', 13): (WHY_AS_REFUSED, '                vlan 30'),
+    ('conformance/08_statements/f116_change_as_name_in_header.bogo', 14): (WHY_AS_REFUSED, '            rollback:'),
+    ('conformance/08_statements/f116_change_as_name_in_header.bogo', 15): (WHY_AS_REFUSED, '                no vlan 30'),
+    ('conformance/08_statements/f116_change_as_name_in_header.bogo', 16): (WHY_AS_REFUSED, '            verify:'),
+    ('conformance/08_statements/f116_change_as_name_in_header.bogo', 17): (WHY_AS_REFUSED, '                1 < 2'),
+    ('conformance/08_statements/f117_change_as_dry.bogo', 11): (WHY_AS, '        with __bogo_result__() as c, __bogo_change__(sw, result=c) as __bogo_c__:'),
+    ('conformance/08_statements/f118_change_as_brackets_device_error.bogo', 12): (WHY_AS, '        with __bogo_result__() as c, __bogo_change__((sww'),
+    ('conformance/08_statements/f118_change_as_brackets_device_error.bogo', 13): (WHY_AS, '                   ), Duration(5, "min"), result=c) as __bogo_c__:'),
+    ('conformance/08_statements/f118_change_as_brackets_device_error.bogo', 14): (WHY_AS_BLOCK, '            __bogo_c__.section("apply")'),
+    ('conformance/08_statements/f118_change_as_brackets_device_error.bogo', 15): (WHY_AS_BLOCK, '            __bogo_c__.line("vlan 30")'),
+    ('conformance/08_statements/f118_change_as_brackets_device_error.bogo', 16): (WHY_AS_BLOCK, '            __bogo_c__.section("rollback")'),
+    ('conformance/08_statements/f118_change_as_brackets_device_error.bogo', 17): (WHY_AS_BLOCK, '            __bogo_c__.line("no vlan 30")'),
+    ('conformance/08_statements/f118_change_as_brackets_device_error.bogo', 18): (WHY_AS_BLOCK, '            __bogo_c__.section("verify")'),
+    ('conformance/08_statements/f118_change_as_brackets_device_error.bogo', 19): (WHY_AS_BLOCK, '            __bogo_c__.check(lambda show: (c.state == "applied"), "c.state == \\"applied\\"")'),
+    ('conformance/08_statements/f120_change_as_backslash_device_error.bogo', 12): (WHY_AS, '        with __bogo_result__() as c, __bogo_change__(sww, \\'),
+    ('conformance/08_statements/f120_change_as_backslash_device_error.bogo', 13): (WHY_AS, 'Duration(5, "min"), result=c) as __bogo_c__:'),
+    ('conformance/08_statements/f120_change_as_backslash_device_error.bogo', 14): (WHY_AS_BLOCK, '            __bogo_c__.section("apply")'),
+    ('conformance/08_statements/f120_change_as_backslash_device_error.bogo', 15): (WHY_AS_BLOCK, '            __bogo_c__.line("vlan 30")'),
+    ('conformance/08_statements/f120_change_as_backslash_device_error.bogo', 16): (WHY_AS_BLOCK, '            __bogo_c__.section("rollback")'),
+    ('conformance/08_statements/f120_change_as_backslash_device_error.bogo', 17): (WHY_AS_BLOCK, '            __bogo_c__.line("no vlan 30")'),
+    ('conformance/08_statements/f120_change_as_backslash_device_error.bogo', 18): (WHY_AS_BLOCK, '            __bogo_c__.section("verify")'),
+    ('conformance/08_statements/f120_change_as_backslash_device_error.bogo', 19): (WHY_AS_BLOCK, '            __bogo_c__.check(lambda show: (c.state == "applied"), "c.state == \\"applied\\"")'),
 }
 
 

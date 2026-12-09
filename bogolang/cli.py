@@ -51,7 +51,9 @@ def _build(file: Path, skip: frozenset[Path] = frozenset(), main: bool = False,
         shutil.rmtree(folder / "mypy_cache", ignore_errors=True)  # the old layout: one cache per folder
         if new:
             _prune(folder.parent, folder)
-    b = checker.build(entry, root, gen, python=py, project_edition=edition, lone=p is None, skip=skip, main=main)
+    # the rule is handed over only when it holds: a call without it is the call of 0.2.0
+    rule = {"strict_host_keys": True} if p and p.strict_host_keys else {}
+    b = checker.build(entry, root, gen, python=py, project_edition=edition, lone=p is None, skip=skip, main=main, **rule)
     for d in b.diags if show else []:
         print(render(d), file=sys.stderr)
     return b, py
@@ -111,16 +113,27 @@ def cmd_run(a: argparse.Namespace) -> int:
         env["BOGO_YES"] = "1"
     if a.dry:
         env["BOGO_DRY"] = "1"
+    _strict_rule(env, project.find_project(file.resolve().parent))
     cmd = [str(py), *project.FLAGS, "-m", "bogolang._exec", str(b.root), str(b.gen), str(file.resolve()), *a.args]
     # DESIGN.md 89.38: Ctrl+C stops the run, which says so; this command only waits and gives its code.
-    # A function, not SIG_IGN: an ignored signal would stay ignored in the run too (as cmd_shell).
+    return _wait(cmd, env)
+
+
+def _wait(cmd: list[str], env: dict[str, str]) -> int:
+    """Run cmd and wait for it quietly: Ctrl+C is for the child, which says so (DESIGN.md 89.38,
+    90.18). A function, not SIG_IGN: an ignored signal would stay ignored in the child too."""
     import signal
 
     before = signal.signal(signal.SIGINT, lambda *_: None)
+    code = 0
     try:
-        return subprocess.run(cmd, env=env).returncode
+        code = subprocess.run(cmd, env=env).returncode
+        return code
     finally:
-        signal.signal(signal.SIGINT, before)
+        if code == 130:  # the child was stopped: this command is ending too (DESIGN.md 90.19)
+            diag.stop_under_way()
+        else:
+            signal.signal(signal.SIGINT, before)
 
 
 def cmd_pack(a: argparse.Namespace) -> int:
@@ -161,7 +174,8 @@ def cmd_pack(a: argparse.Namespace) -> int:
             to = gen / f.relative_to(b.gen)
             to.parent.mkdir(parents=True, exist_ok=True)
             shutil.copy2(f, to)
-        made, said = pack.pack(py, b.root, gen, file.resolve(), p is None, out, name, icon)
+        rule = {"strict_host_keys": True} if p and p.strict_host_keys else {}  # as in _build
+        made, said = pack.pack(py, b.root, gen, file.resolve(), p is None, out, name, icon, **rule)
     if made is None:
         return _say("The file could not be made. The builder said:\n" + said)
     print(f"{made}  ({round(made.stat().st_size / 1e6)} MB)")  # 1 MB = 10^6 bytes, as the pages count
@@ -169,6 +183,13 @@ def cmd_pack(a: argparse.Namespace) -> int:
           "It holds no login: on that computer, store one with its option --login. Its other options: --help-options\n"
           "Some antivirus products distrust programs made this way.")
     return 0
+
+
+def _strict_rule(env: dict[str, str], p: project.Project | None) -> None:
+    """DESIGN.md 90.45 6.5: the rule of the project reaches the run, and a variable of the shell decides nothing."""
+    env.pop("BOGO_STRICT_HOST_KEYS", None)
+    if p is not None and p.strict_host_keys:
+        env["BOGO_STRICT_HOST_KEYS"] = "1"
 
 
 def _child_env() -> dict[str, str]:
@@ -235,8 +256,10 @@ def cmd_test(a: argparse.Namespace) -> int:
                 print("  FAILED  the file has an error and was not run")
                 continue
             totals.unlink(missing_ok=True)
-            subprocess.run([str(py), *project.FLAGS, "-m", "bogolang._test", str(b.root), str(b.gen), str(totals), a.k or "", str(f)],
-                           env=env)
+            code = _wait([str(py), *project.FLAGS, "-m", "bogolang._test", str(b.root), str(b.gen), str(totals), a.k or "",
+                          str(f)], env)
+            if code == 130:  # stopped by Ctrl+C: that process said so; no other file, no totals (DESIGN.md 90.18)
+                return 130
             try:
                 ok, bad = (int(x) for x in totals.read_text(encoding="utf-8").split())
             except (OSError, ValueError):
@@ -254,8 +277,6 @@ def cmd_test(a: argparse.Namespace) -> int:
 
 def cmd_shell(a: argparse.Namespace) -> int:
     """DESIGN.md 40.3."""
-    import signal
-
     p = project.find_project(Path.cwd())
     py = project.ensure_env(p) if p else Path(sys.executable)
     env = _child_env()
@@ -263,13 +284,9 @@ def cmd_shell(a: argparse.Namespace) -> int:
         env["BOGO_RECORD"] = "-"
     if a.replay:
         env["BOGO_REPLAY"] = str(Path(a.replay).resolve())
+    _strict_rule(env, p)
     # Ctrl+C stops the running line of the shell, not this command that waits for it.
-    # A function, not SIG_IGN: an ignored signal would stay ignored in the shell too.
-    before = signal.signal(signal.SIGINT, lambda *_: None)
-    try:
-        return subprocess.run([str(py), *project.FLAGS, "-m", "bogolang.shell"], env=env).returncode
-    finally:
-        signal.signal(signal.SIGINT, before)
+    return _wait([str(py), *project.FLAGS, "-m", "bogolang.shell"], env)
 
 
 def cmd_fmt(a: argparse.Namespace) -> int:
@@ -333,7 +350,24 @@ def cmd_fmt(a: argparse.Namespace) -> int:
     return 1 if left or (a.check and changed) else 0
 
 
+def _json_lines(found: list[diag.Diag]) -> None:
+    import json
+
+    for d in found:  # one line each; letters outside ASCII are escaped, so any console encoding carries them
+        print(json.dumps(diag.as_json(d)))
+
+
 def cmd_check(a: argparse.Namespace) -> int:
+    try:
+        return _check(a)
+    except BogoError as e:  # DESIGN.md 90.46: under --json an error of bogo.toml is a mistake like any other
+        if not a.json:
+            raise
+        _json_lines(e.diags)
+        return 1
+
+
+def _check(a: argparse.Namespace) -> int:
     if a.stdin:  # DESIGN.md 60.4: the text being typed in an editor, checked before it is saved
         if a.file:
             return _say("Give a file or --stdin NAME, not both.")
@@ -355,12 +389,10 @@ def cmd_check(a: argparse.Namespace) -> int:
         return _say(f"File not found: {file}")
     if a.json:
         import contextlib
-        import json
 
         with contextlib.redirect_stdout(sys.stderr):  # nothing but the mistakes may reach the output
             b, _ = _build(file, show=False)
-        for d in b.diags:  # one line each; letters outside ASCII are escaped, so any console encoding carries them
-            print(json.dumps(diag.as_json(d)))
+        _json_lines(b.diags)
         return 0 if b.ok else 1
     b, _ = _build(file)
     if not b.ok:
@@ -797,7 +829,7 @@ def _parser() -> argparse.ArgumentParser:
     s = sub.add_parser("upgrade",
                        help="fetch the newest Bogolang, check its signature and its sum, and install it")
     s.add_argument("--check", action="store_true", help="only say whether a newer version is published")
-    s.add_argument("--yes", action="store_true", help="do not ask before the installer starts")
+    s.add_argument("--yes", action="store_true", help="do not ask; on Windows the installer then runs with no question")
     s.set_defaults(func=cmd_upgrade)
 
     s = sub.add_parser("uninstall", help="remove Bogolang from this machine (Linux; on Windows use the settings)")
@@ -854,6 +886,7 @@ def _file_before(words: list[str]) -> bool:
 
 
 def main(argv: list[str] | None = None) -> int:
+    diag.one_stop_per_key()  # DESIGN.md 90.18, 1: the second signal of one key press must not cut the line
     project.own_resources()
     args = sys.argv[1:] if argv is None else list(argv)
     if args and args[0].lower().endswith(".bogo"):  # bogo FILE.bogo, as python file.py (DESIGN.md 53.3)
@@ -879,3 +912,7 @@ def main(argv: list[str] | None = None) -> int:
         return _say(str(e))
     except OSError as e:
         return _say(str(e) if e.args and not e.filename else f"{e.strerror}: {e.filename}")
+    except KeyboardInterrupt:  # a stop, not an error, for every command (DESIGN.md 90.18, 2)
+        diag.stop_under_way()
+        print(diag.STOPPED, file=sys.stderr)
+        return 130

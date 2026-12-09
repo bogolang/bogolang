@@ -93,6 +93,48 @@ def test_a_message_with_letters_outside_ascii_is_carried(tmp_path: Path) -> None
     assert text.splitlines()[int(str(found[0]["line"])) - 1].lstrip().startswith("é")
 
 
+TOML = '[project]\nname = "p"\nedition = "2027"\nengine = "3.15"\n'
+BROKEN = {  # DESIGN.md 90.46: what bogo.toml holds, and the line its mistake names
+    "syntax": ('[project]\nname = "p"\nedition = "2027"\nengine = 3.15.\n', 4),
+    "no_project": ('[other]\nname = "p"\n', 1),
+    "strict_yes": (TOML + 'strict_host_keys = "yes"\n', 5),
+    "engine_not_installed": ('[project]\nname = "p"\nedition = "2027"\nengine = "9.99"\n', 1),
+}
+
+
+def broken(tmp_path: Path, kind: str) -> Path:
+    (tmp_path / "bogo.toml").write_text(BROKEN[kind][0], encoding="utf-8", newline="\n")
+    (tmp_path / "main.bogo").write_text(GOOD, encoding="utf-8", newline="\n")
+    return tmp_path
+
+
+@pytest.mark.parametrize("kind", sorted(BROKEN))
+@pytest.mark.parametrize("how", ["file", "stdin", "no_file"])
+def test_json_gives_an_error_of_bogo_toml_as_a_mistake_on_bogo_toml(tmp_path: Path, kind: str, how: str) -> None:
+    folder = broken(tmp_path, kind)
+    args = {"file": ["main.bogo"], "stdin": ["--stdin", "main.bogo"], "no_file": []}[how]
+    r = bogo(folder, "check", "--json", *args, given=GOOD if how == "stdin" else None)
+    found = mistakes(r)
+    assert r.returncode == 1 and len(found) == 1, r.stdout + r.stderr
+    m = found[0]
+    assert set(m) == {"file", "line", "col", "end_col", "level", "message", "hint", "end_line"}
+    assert Path(str(m["file"])) == (folder / "bogo.toml").resolve()
+    assert (m["line"], m["col"], m["level"]) == (BROKEN[kind][1], 1, "error")
+    assert r.stderr == b""  # under --json the mistake goes to the output only, as every other
+
+
+def test_without_json_an_error_of_bogo_toml_is_text_as_before(tmp_path: Path) -> None:
+    folder = broken(tmp_path, "strict_yes")
+    r = bogo(folder, "check", "main.bogo")
+    assert (r.returncode, r.stdout) == (1, b"")
+    assert b"bogo.toml:5:1: error: strict_host_keys must be true or false" in r.stderr
+
+
+def test_json_still_says_a_check_that_could_not_run_as_text_with_code_2(tmp_path: Path) -> None:
+    r = bogo(tmp_path, "check", "--json", "missing.bogo")
+    assert (r.returncode, r.stdout) == (2, b"") and b"File not found" in r.stderr
+
+
 def test_check_refuses_a_file_and_stdin_together(tmp_path: Path) -> None:
     r = bogo(tmp_path, "check", "a.bogo", "--stdin", "page.bogo", given=GOOD)
     assert r.returncode == 2 and r.stdout == b""

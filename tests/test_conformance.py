@@ -117,7 +117,7 @@ def execute(case: Path) -> dict[str, Done]:
 @pytest.fixture(scope="session")
 def results(request: pytest.FixtureRequest) -> dict[Path, dict[str, Done]]:
     chosen = [i.callspec.params["case"] for i in request.session.items
-              if getattr(i, "callspec", None) is not None and "case" in i.callspec.params]
+              if getattr(i, "function", None) is test_case]
     with ThreadPoolExecutor(WORKERS) as pool:
         return dict(zip(chosen, pool.map(execute, chosen)))
 

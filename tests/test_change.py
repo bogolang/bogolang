@@ -10,6 +10,7 @@ import os
 import re
 import subprocess
 import sys
+import textwrap
 from collections.abc import Callable
 from pathlib import Path
 from typing import Any
@@ -75,11 +76,20 @@ def _errors(tmp_path: Path, text: str) -> set[tuple[str, int]]:
 # --- fake transport for the live steps ---------------------------------------------------------
 
 class FakeTransport:
-    """Records every call in order. `fail(call)` returns an exception to raise for that call, or None."""
+    """Records every call in order. `fail(call)` returns an exception to raise for that call, or None.
+
+    The lines of a change come one at a time (DESIGN.md 90.21). The log keeps one entry for each
+    stay in configuration mode, ("config", lines, enter), so the order of what is sent reads as
+    before. Each line is given to `fail` as ("line", line, n), n counting the entries into
+    configuration mode (1: the apply lines, 2: the rollback), and `answer(line, n)` is its answer."""
 
     def __init__(self, log: list[tuple[Any, ...]], outputs: dict[str, str],
-                 fail: Callable[[tuple[Any, ...]], BaseException | None]) -> None:
-        self.log, self.outputs, self.fail = log, outputs, fail
+                 fail: Callable[[tuple[Any, ...]], BaseException | None],
+                 answer: Callable[[str, int], str]) -> None:
+        self.log, self.outputs, self.fail, self.answer = log, outputs, fail, answer
+        self.batch: list[str] = []
+        self.enter, self.entered = "", 0
+        self.place = ""  # the mode part of the prompt after `config` (DESIGN.md 90.42 point 2.6)
 
     def _call(self, call: tuple[Any, ...]) -> None:
         self.log.append(call)
@@ -87,13 +97,37 @@ class FakeTransport:
         if e is not None:
             raise e
 
-    def send(self, command: str) -> str:
+    last_prompt = ""  # never a prompt: the rollback always sends its entry (DESIGN.md 90.31)
+    before: tuple[str, ...] = ()  # no text before an echo (DESIGN.md 90.32)
+    wrote = ""  # the last line written (DESIGN.md 90.33 point c)
+    handed = False  # the last line was handed over (DESIGN.md 90.40)
+
+    def send(self, command: str, change: bool = False) -> str:
         self._call(("send", command))
         return self.outputs.get(command, "")
 
-    def config(self, lines: list[str], enter: str) -> str:
-        self._call(("config", tuple(lines), enter))
-        return ""
+    def config_line(self, line: str) -> str:
+        self.wrote, self.handed = line, True  # DESIGN.md 90.40
+        if line == "configure confirm":  # read as a line of the change, outside configuration mode (90.31)
+            self._call(("confirm", line))
+            return self.answer(line, self.entered)
+        if line.startswith("configure terminal"):
+            self.batch, self.enter, self.entered = [], "" if line == "configure terminal" else line, self.entered + 1
+        elif line == "end":
+            self.log.append(("config", tuple(self.batch), self.enter))
+        else:
+            self.batch.append(line)
+        e = self.fail(("line", line, self.entered))
+        if e is not None:
+            raise e
+        # the prompt of configuration mode after an entry: without it the entry is refused (DESIGN.md 90.26).
+        # After each line in configuration mode, the prompt a device gives: the top after a first-level line
+        # that opens nothing, a place after one that opens a place (DESIGN.md 90.42 point 2.6)
+        if line.startswith("configure terminal"):
+            self.place = ""
+        elif line.strip() and not line.startswith((" ", "\t")):
+            self.place = "-if" if line.split()[0] in ("interface", "router", "vlan", "line") else ""
+        return self.answer(line, self.entered) + ("" if line == "end" else f"\nR1(config{self.place})#")
 
     def close(self) -> None:
         self._call(("close",))
@@ -106,10 +140,12 @@ class Live:
         self.outputs: dict[str, str] = {"show running-config": RUN_CFG,
                                         "show ip interface brief": "Gi1 10.20.30.1 YES up up\n"}
         self.fail: Callable[[tuple[Any, ...]], BaseException | None] = lambda call: None
+        self.answer: Callable[[str, int], str] = lambda line, n: ""
 
     def ssh(self, d: Device, via: Device | None = None) -> Session:
         self.opened += 1
-        return Session(d, FakeTransport(self.log, self.outputs, lambda call: self.fail(call)))
+        return Session(d, FakeTransport(self.log, self.outputs, lambda call: self.fail(call),
+                                        lambda line, n: self.answer(line, n)))
 
 
 @pytest.fixture
@@ -662,7 +698,7 @@ def test_p7_raising_verify_rolls_back(live: Live) -> None:
 
 
 def test_p7_p10_refused_apply_rolls_back_without_verify(live: Live) -> None:
-    live.fail = lambda call: RuntimeError("% Invalid input detected") if call[:2] == ("config", tuple(APPLY)) else None
+    live.answer = lambda line, n: "% Invalid input detected" if (line, n) == (APPLY[0], 1) else ""
     checked: list[int] = []
     with pytest.raises(ChangeError) as e:
         _change(R1, [(lambda show: bool(checked.append(1)) or True, "x")])
@@ -677,7 +713,7 @@ def test_p7_p10_refused_apply_rolls_back_without_verify(live: Live) -> None:
 
 def test_p7_session_lost_rollback_not_sent_no_timer(live: Live) -> None:
     def fail(call: tuple[Any, ...]) -> BaseException | None:
-        if call == ("send", "show ip interface brief") or call[0] == "config" and call[1] == tuple(ROLLBACK):
+        if call == ("send", "show ip interface brief") or call == ("line", ROLLBACK[0], 2):
             return ConnectionError("session closed by the device")
         return None
 
@@ -686,7 +722,7 @@ def test_p7_session_lost_rollback_not_sent_no_timer(live: Live) -> None:
         _change(R1, [UP])
     msg = str(e.value)
     assert e.value.rolled_back is False and e.value.device == "R1"
-    assert "could not be sent" in msg.lower()
+    assert "the rollback was not completed (session closed by the device): 0 of 2 rollback lines" in msg.lower()  # the first rollback line was written when the session failed: DESIGN.md 90.35 point 7
     assert "no timer" in msg.lower()
     assert "\u2014" not in msg
     assert [r.ok for r in device.record() if r.command.startswith("[rollback]")] == [False, False]
@@ -694,11 +730,11 @@ def test_p7_session_lost_rollback_not_sent_no_timer(live: Live) -> None:
 
 def test_p7_p8_rollback_not_sent_says_the_timer_will_undo(live: Live) -> None:
     live.fail = lambda call: (ConnectionError("lost") if call in (("send", "show ip interface brief"),
-                                                                 ("config", tuple(ROLLBACK), "")) else None)
+                                                                 ("line", ROLLBACK[0], 2)) else None)
     with pytest.raises(ChangeError) as e:
         _change(R1, [UP], revert=Duration(10, "min"))
     msg = str(e.value)
-    assert e.value.rolled_back is False and "could not be sent" in msg.lower()
+    assert e.value.rolled_back is False and "the rollback was not completed (lost): 0 of 2" in msg.lower()  # the first rollback line was written when the session failed: DESIGN.md 90.35 point 7
     assert "timer" in msg.lower() and "10" in msg and "no timer" not in msg.lower()
 
 
@@ -712,7 +748,7 @@ def test_p8_revert_timer_and_confirm(live: Live, dur: Duration, minutes: int) ->
         ("send", "show running-config"),
         ("config", tuple(APPLY), f"configure terminal revert timer {minutes}"),
         ("send", "show ip interface brief"),
-        ("send", "configure confirm"),
+        ("confirm", "configure confirm"),
         ("close",),
     ]
     assert ("[confirm] configure confirm", True) in _rec()
@@ -722,12 +758,12 @@ def test_p8_confirm_after_a_rollback_that_worked(live: Live) -> None:
     with pytest.raises(ChangeError) as e:
         _change(R1, [(lambda show: False, "False")], revert=Duration(5, "min"))
     assert e.value.rolled_back is True
-    assert live.log[-3:] == [("config", tuple(ROLLBACK), ""), ("send", "configure confirm"), ("close",)]
+    assert live.log[-3:] == [("config", tuple(ROLLBACK), ""), ("confirm", "configure confirm"), ("close",)]
 
 
 def test_p8_no_confirm_without_timer(live: Live) -> None:
     _change(R1, [UP])
-    assert ("send", "configure confirm") not in live.log
+    assert ("confirm", "configure confirm") not in live.log
 
 
 def test_p8_dry_run_shows_the_timer_lines(live: Live, monkeypatch: pytest.MonkeyPatch,
@@ -783,7 +819,7 @@ def test_p14_stopped_during_verify_rolls_back(live: Live) -> None:
 
 
 def test_p14_stopped_during_apply_rolls_back(live: Live) -> None:
-    live.fail = lambda call: KeyboardInterrupt() if call[:2] == ("config", tuple(APPLY)) else None
+    live.fail = lambda call: KeyboardInterrupt() if call == ("line", APPLY[0], 1) else None
     with pytest.raises(KeyboardInterrupt):
         _change(R1, [UP])
     assert ("config", tuple(ROLLBACK), "") in live.log
@@ -791,7 +827,7 @@ def test_p14_stopped_during_apply_rolls_back(live: Live) -> None:
 
 
 def test_p14_stopped_during_apply_rolls_back_without_verify(live: Live) -> None:
-    live.fail = lambda call: KeyboardInterrupt() if call[:2] == ("config", tuple(APPLY)) else None
+    live.fail = lambda call: KeyboardInterrupt() if call == ("line", APPLY[0], 1) else None
     with pytest.raises(KeyboardInterrupt):
         _change(R1, None)
     assert ("config", tuple(ROLLBACK), "") in live.log
@@ -852,3 +888,43 @@ def test_p8_revert_after_must_be_a_duration(tmp_path: Path, value: str) -> None:
             verify:
                 1 == 1
         """))) == {("main.bogo", 6)}
+
+
+# --- DESIGN.md 90.35 point 6: a ChangeError reaches the engineer once, in each of the three ways --
+
+_FAILING = """\
+d = Device(name="R1", ip=10.20.30.101, platform="iosxe")
+change on d:
+    apply:
+        interface Gi1
+    rollback:
+        default interface Gi1
+    verify:
+        1 // 0 == 0
+"""
+
+
+@pytest.mark.parametrize("way", ["run", "caught", "test"])
+def test_a_change_error_reaches_the_engineer_once(tmp_path: Path, way: str) -> None:
+    folder = tmp_path / "replay"
+    _save(folder, "R1", "show running-config", RUN_CFG)
+    env = {"BOGO_REPLAY": str(folder)}
+    if way == "run":
+        p = _build_run(tmp_path, in_main(_FAILING), env)
+    elif way == "caught":
+        p = _build_run(tmp_path, in_main("try:\n" + textwrap.indent(_FAILING, "    ") +
+                                         "except ChangeError as e:\n    print(e)\n"), env)
+    else:
+        top = "class TestChange:\n    def test_it(self) -> None:\n" + textwrap.indent(_FAILING, "        ")
+        b = make_build(tmp_path, {"main.bogo": in_main("pass\n", top=top)})
+        assert b.ok, show(b)
+        full = {k: v for k, v in os.environ.items() if not k.startswith("BOGO_")}
+        full.update(env, PYTHONPATH=os.pathsep.join(filter(None, [str(PROJECT), os.environ.get("PYTHONPATH")])),
+                    PYTHONIOENCODING="utf-8")
+        root = tmp_path / "src"
+        p = subprocess.run([sys.executable, "-m", "bogolang._test", str(root), str(tmp_path / "gen"),
+                            str(tmp_path / "totals"), "", str(root / "main.bogo")], cwd=tmp_path, env=full,
+                           stdin=subprocess.DEVNULL, capture_output=True, text=True, encoding="utf-8",
+                           errors="replace", timeout=120)
+    said = p.stdout + p.stderr
+    assert said.count("The change on R1 failed: the verify line") == 1, said

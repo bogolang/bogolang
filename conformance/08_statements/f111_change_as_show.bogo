@@ -1,0 +1,17 @@
+# rule: 8.8.9
+# says: the result of a change cannot be named show
+# expect: error 11 "show is the name a verify line reads the device with"
+edition 2027
+
+
+class F111ChangeAsShow:
+    @staticmethod
+    def main(args: list[str]) -> None:
+        sw = Device(name="lab-sw1", ip=192.0.2.21, platform="iosxe")
+        change on sw as show:
+            apply:
+                vlan 30
+            rollback:
+                no vlan 30
+            verify:
+                1 < 2

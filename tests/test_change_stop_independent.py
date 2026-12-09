@@ -19,6 +19,8 @@ from bogolang.net import IP
 
 SENT = "rollback lines were sent"  # compared in lower case
 NOT_SENT = "THE ROLLBACK COULD NOT BE SENT"
+# on Cisco the first rollback line was written when the session failed: it may have gone in (DESIGN.md 90.35 point 7)
+NOT_DONE = "THE ROLLBACK WAS NOT COMPLETED (session closed by the device): 0 of 2 rollback lines were sent"
 NOTHING = "nothing was applied"  # compared in lower case
 
 Fail = Callable[[tuple[Any, ...]], BaseException | None]
@@ -61,10 +63,21 @@ class Lab:
 
 
 class FakeTransport:
+    """The lines of a change on Cisco come one at a time (DESIGN.md 90.21). The log keeps one entry
+    for each stay in configuration mode, ("config", lines, enter); `fail` gets each line as
+    ("line", line, n), n counting the entries into configuration mode (1: apply, 2: rollback)."""
+
     def __init__(self, lab: Lab) -> None:
         self.lab = lab
+        self.batch: list[str] = []
+        self.enter, self.entered = "", 0
 
-    def send(self, command: str) -> str:
+    last_prompt = ""  # never a prompt: the rollback always sends its entry (DESIGN.md 90.31)
+    before: tuple[str, ...] = ()  # no text before an echo (DESIGN.md 90.32)
+    wrote = ""  # the last line written (DESIGN.md 90.33 point c)
+    handed = False  # the last line was handed over (DESIGN.md 90.40)
+
+    def send(self, command: str, change: bool = False) -> str:
         self.lab.call(("send", command))
         if command == "show configuration":
             return "set system host-name edge1\n"
@@ -76,9 +89,26 @@ class FakeTransport:
         self.lab.call(("step", command))
         return self.lab.answer(command)
 
-    def config(self, lines: list[str], enter: str) -> str:
-        self.lab.call(("config", tuple(lines), enter))
-        return ""
+    place = ""  # the mode part of the prompt after `config` (DESIGN.md 90.42 point 2.6)
+
+    def config_line(self, line: str) -> str:
+        self.wrote, self.handed = line, True  # DESIGN.md 90.40
+        if line.startswith("configure terminal"):
+            self.batch, self.enter, self.entered = [], "" if line == "configure terminal" else line, self.entered + 1
+        elif line == "end":
+            self.lab.log.append(("config", tuple(self.batch), self.enter))
+        else:
+            self.batch.append(line)
+        e = self.lab.fail(("line", line, self.entered))
+        if e is not None:
+            raise e
+        # the prompt of configuration mode after an entry: without it the entry is refused (DESIGN.md 90.26).
+        # After each line in configuration mode, the prompt a device gives (DESIGN.md 90.42 point 2.6)
+        if line.startswith("configure terminal"):
+            self.place = ""
+        elif line.strip() and not line.startswith((" ", "\t")):
+            self.place = "-if" if line.split()[0] in ("interface", "router", "vlan", "line") else ""
+        return "" if line == "end" else f"R1(config{self.place})#"
 
     def close(self) -> None:
         self.lab.log.append(("close",))
@@ -129,12 +159,12 @@ class Form:
     def fail_apply(self, e: BaseException) -> Fail:
         if self.junos:
             return lambda c: e if c == ("step", self.apply[0]) else None
-        return lambda c: e if c[:2] == ("config", tuple(self.apply)) else None
+        return lambda c: e if c == ("line", self.apply[0], 1) else None
 
     def fail_rollback(self, e: BaseException) -> Fail:
         if self.junos:
             return lambda c: e if c == ("step", self.rollback[0]) else None
-        return lambda c: e if c[:2] == ("config", tuple(self.rollback)) else None
+        return lambda c: e if c == ("line", self.rollback[0], 2) else None
 
 
 CISCO = [Form(p, ["interface GigabitEthernet1", " description new"],
@@ -208,7 +238,7 @@ def test_ctrl_c_rollback_not_sent_is_said(lab: Lab, f: Form, capsys: pytest.Capt
     with pytest.raises(KeyboardInterrupt):
         _change(f, [_ctrl_c])
     err = capsys.readouterr().err
-    assert _on_one_line(err, NOT_SENT), err
+    assert _on_one_line(err, NOT_SENT if f.junos else NOT_DONE), err
 
 
 @pytest.mark.parametrize("f", FORMS, ids=IDS)
@@ -217,7 +247,7 @@ def test_error_in_body_rollback_not_sent_is_said(lab: Lab, f: Form, capsys: pyte
     with pytest.raises(ValueError):
         _change(f, after_verify=ValueError("bad value in the program"))
     err = capsys.readouterr().err
-    assert _on_one_line(err, NOT_SENT), err
+    assert _on_one_line(err, NOT_SENT if f.junos else NOT_DONE), err
 
 
 # --- (c) Ctrl+C while the apply lines go out -------------------------------------------------

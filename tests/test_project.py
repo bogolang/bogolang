@@ -252,3 +252,149 @@ def test_sync_goes_on_when_those_packages_cannot_be_installed(proj: Project, mon
     monkeypatch.setattr(project, "engine_python", lambda version, where=None: Path(sys.executable))
     project.sync(proj)  # must not raise: a program that opens no session still runs
     assert "warning" in capsys.readouterr().err
+    assert not (proj.root / ".bogo" / "env-unfinished").exists()  # DESIGN.md 90.47 point 2
+
+
+# ---------------------------------------------------------------- an install that did not end (DESIGN.md 90.47)
+
+def _fake_pip(monkeypatch: pytest.MonkeyPatch, p: Project, fail: object = None) -> list[list[str]]:
+    """subprocess.run faked: venv makes the two files ensure_env reads; pip install fails as told
+    (an exit code, or an exception raised)."""
+    log: list[list[str]] = []
+
+    def fake_run(cmd: list[str], **kw: object) -> subprocess.CompletedProcess[str]:
+        log.append([str(c) for c in cmd])
+        if "venv" in cmd:
+            py = project.env_python(p)
+            py.parent.mkdir(parents=True, exist_ok=True)
+            py.write_text("")
+            (project.env_dir(p) / "pyvenv.cfg").write_text(f"version = {p.engine}.0\n", encoding="utf-8")
+        if "install" in cmd and fail is not None:
+            if isinstance(fail, BaseException):
+                raise fail
+            return subprocess.CompletedProcess(cmd, 1, "", "ERROR: No matching distribution")
+        return subprocess.CompletedProcess(cmd, 0, "netmiko==4.3.0\n" if "freeze" in cmd else "", "")
+
+    monkeypatch.setattr(subprocess, "run", fake_run)
+    monkeypatch.setattr(project, "RUNTIME", [])
+    return log
+
+
+def _marker(p: Project) -> Path:
+    return p.root / ".bogo" / "env-unfinished"
+
+
+def test_failed_lock_install_is_made_again(proj: Project, monkeypatch: pytest.MonkeyPatch) -> None:
+    (proj.root / "bogo.lock").write_text("netmiko==4.1.0\n", encoding="utf-8")
+    log = _fake_pip(monkeypatch, proj, fail=1)
+    with pytest.raises(BogoError, match="could not install the packages in bogo.lock"):
+        project.sync(proj)
+    assert project.env_python(proj).is_file() and _marker(proj).is_file()
+    # the next command does not take the half-made environment: it makes it again, the same error
+    with pytest.raises(BogoError, match="could not install the packages in bogo.lock"):
+        project.ensure_env(proj)
+    assert sum("venv" in c for c in log) == 2
+    assert _marker(proj).is_file()
+
+
+def test_failed_toml_install_is_made_again(proj: Project, monkeypatch: pytest.MonkeyPatch) -> None:
+    proj.packages = {"netmiko": ">=4"}
+    project.save(proj)
+    log = _fake_pip(monkeypatch, proj, fail=1)
+    with pytest.raises(BogoError, match="could not install the packages in bogo.toml"):
+        project.sync(proj)
+    assert _marker(proj).is_file() and not (proj.root / "bogo.lock").exists()
+    with pytest.raises(BogoError, match="could not install the packages in bogo.toml"):
+        project.ensure_env(proj)
+    assert sum("venv" in c for c in log) == 2
+
+
+def test_good_sync_leaves_no_marker(proj: Project, monkeypatch: pytest.MonkeyPatch) -> None:
+    (proj.root / "bogo.lock").write_text("netmiko==4.1.0\n", encoding="utf-8")
+    _fake_pip(monkeypatch, proj)
+    py = project.sync(proj)
+    assert not _marker(proj).exists()
+    monkeypatch.setattr(project, "sync", lambda p, source=None: pytest.fail("rebuilt a good environment"))
+    assert project.ensure_env(proj) == py
+
+
+def test_environment_with_no_marker_is_kept(proj: Project, monkeypatch: pytest.MonkeyPatch) -> None:
+    # as an older Bogolang leaves it: the two files, no marker
+    _fake_pip(monkeypatch, proj)
+    subprocess.run(["python", "-m", "venv", "x"])
+    monkeypatch.setattr(project, "sync", lambda p, source=None: pytest.fail("rebuilt a good environment"))
+    assert project.ensure_env(proj) == project.env_python(proj)
+
+
+def test_stopped_install_leaves_the_marker(proj: Project, monkeypatch: pytest.MonkeyPatch) -> None:
+    (proj.root / "bogo.lock").write_text("netmiko==4.1.0\n", encoding="utf-8")
+    _fake_pip(monkeypatch, proj, fail=KeyboardInterrupt())
+    with pytest.raises(KeyboardInterrupt):
+        project.sync(proj)
+    assert _marker(proj).is_file()
+
+
+def test_marker_goes_only_after_the_lock(proj: Project, monkeypatch: pytest.MonkeyPatch) -> None:
+    proj.packages = {"netmiko": ">=4"}
+    project.save(proj)
+    _fake_pip(monkeypatch, proj)
+
+    def no_lock(p: Project, py: Path) -> None:
+        raise project._fail(p.root / "bogo.toml", "could not list the installed packages")
+
+    monkeypatch.setattr(project, "_write_lock", no_lock)
+    with pytest.raises(BogoError):
+        project.sync(proj)
+    assert _marker(proj).is_file()
+
+
+def test_marker_that_cannot_be_written(proj: Project, monkeypatch: pytest.MonkeyPatch) -> None:
+    (proj.root / ".bogo").write_text("")  # a file where the folder should be
+    _fake_pip(monkeypatch, proj)
+    with pytest.raises(BogoError) as e:
+        project.sync(proj)
+    d = e.value.diags[0]
+    assert d.path == proj.root / "bogo.toml" and d.message == "could not make the project environment"
+    assert "Check that the folder .bogo of the project can be written." in d.hint
+
+
+def test_marker_is_written_before_anything_is_deleted(proj: Project, monkeypatch: pytest.MonkeyPatch) -> None:
+    _fake_pip(monkeypatch, proj)
+    project.sync(proj)  # a good environment
+    _marker(proj).mkdir()  # the marker cannot be written: a folder stands in its place
+    with pytest.raises(BogoError, match="could not make the project environment"):
+        project.sync(proj)
+    assert project.env_python(proj).is_file()  # the environment is still there
+
+
+def test_hint_names_the_file_to_correct(proj: Project, monkeypatch: pytest.MonkeyPatch) -> None:
+    (proj.root / "bogo.lock").write_text("netmiko==4.1.0\n", encoding="utf-8")
+    _fake_pip(monkeypatch, proj, fail=1)
+    with pytest.raises(BogoError) as e:
+        project.sync(proj)
+    assert e.value.diags[0].hint.endswith(
+        "For an offline install use --from FOLDER. Correct the line in bogo.lock, "
+        "then run the command again.")
+
+
+def test_hint_names_bogo_toml_with_no_lock(proj: Project, monkeypatch: pytest.MonkeyPatch) -> None:
+    proj.packages = {"netmiko": ">=4"}
+    project.save(proj)
+    _fake_pip(monkeypatch, proj, fail=1)
+    with pytest.raises(BogoError) as e:
+        project.sync(proj)
+    assert e.value.diags[0].hint.endswith(
+        "For an offline install use --from FOLDER. Correct the line in bogo.toml, "
+        "then run the command again.")
+
+
+def test_bogo_env_fails_at_every_call_on_a_failed_install(proj: Project, monkeypatch: pytest.MonkeyPatch,
+                                                         capsys: pytest.CaptureFixture[str]) -> None:
+    from bogolang import cli
+
+    (proj.root / "bogo.lock").write_text("netmiko==4.1.0\n", encoding="utf-8")
+    _fake_pip(monkeypatch, proj, fail=1)
+    monkeypatch.chdir(proj.root)
+    assert cli.main(["env"]) == 1
+    assert cli.main(["env"]) == 1  # before 90.47: code 0 and a list the second time
+    assert "could not install the packages in bogo.lock" in capsys.readouterr().err

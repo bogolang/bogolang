@@ -68,4 +68,12 @@ def main(argv: list[str]) -> None:
 
 
 if __name__ == "__main__":
-    main(sys.argv[1:])
+    from .diag import STOPPED, one_stop_per_key, stop_under_way
+
+    one_stop_per_key()  # DESIGN.md 90.18, 1
+    try:
+        main(sys.argv[1:])
+    except KeyboardInterrupt:  # the test that was running is not counted, and no totals are written (90.18, 2)
+        stop_under_way()
+        print(STOPPED, file=sys.stderr)
+        sys.exit(130)

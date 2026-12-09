@@ -1,6 +1,6 @@
 # The Bogolang language reference
 
-Edition 2027. Bogolang version 0.2.0.
+Edition 2027. Bogolang version 0.3.0.
 
 This page defines the Bogolang language. The other pages teach; this one states the rules.
 Where another page and this one disagree, this page is right and the other is at fault.
@@ -524,7 +524,7 @@ it is an error.
 ### 8.8 `change on`
 
 ```
-change on DEVICE [revert_after DURATION]:
+change on DEVICE [revert_after DURATION] [as NAME]:
     apply:
         device lines
     rollback:
@@ -551,9 +551,135 @@ there for it: `show(COMMAND)` gives the output of a show command on the device.
 
 8.8.5 Meaning: the `apply` lines are sent; then each test of `verify` is made; if a line is
 refused by the device or a test is false, the `rollback` lines are sent and an error is
-raised. A device session opened outside a change block is read-only.
+raised. Leaving configuration mode after the `apply` lines counts as one of them: when the
+device refuses it, the session fails there, or the prompt after it still shows configuration
+mode, the `rollback` lines are sent and an error is raised. A refusal the device prints before
+the echo of a line, which cannot be tied to one line, stops the `apply` lines or the `rollback`
+lines there as a refused line does; before the line that opens configuration mode it only warns. When the device does not open configuration mode, or the session fails or the program
+is stopped while it is opened, no `apply` line was sent, so no `rollback` line is sent, and
+nothing else is sent either: an error is raised, or the stop goes on. Configuration mode is open only when the prompt after the
+line that opens it is the top of configuration mode (`NAME(config)#`); a place inside, such as
+`(config-if)`, is a refusal. When a refused `end` left the device at that top, and that prompt
+is the last thing read on the session, the `rollback` lines are sent without opening
+configuration mode again. A stop while the change is confirmed
+sends no `rollback` line: the device's timer takes the change back. When the stop came after the
+confirmation was written, or the confirmation gets no answer in time, or the session failed after
+it was written, the error says the device may have taken it. So does a confirmation that the
+device answers with words: it counts as taken only when its answer, log messages apart, is empty
+or one of the answers known to mean so. When the session fails at an `apply` line after it was
+written, the error says the device may or may not have taken that line; when it was never
+written, the error says it could not be sent. When the device refuses the backup read, the change
+stops before any line is sent and no backup is written: a refusal is no backup (an exception of
+12.2). When the device
+answers the line that sets its timer with a prompt that is not the top of configuration mode, and
+no refusal mark, the error says the timer may be set. A `verify` read or the backup read cut by a
+stop keeps its line in the run record. An
+`apply` or `rollback` line after which the prompt is no longer one of configuration mode stops
+that part there, as a refused line does, and no `end` follows it. A prompt with a part in
+brackets (`R1(config-if)#`, `R1(dhcp-config)#`) is one of configuration mode; only a prompt with
+none (`R1#`, `R1>`, `fw1/ctx#`) is outside it. A stop during the `rollback` lines says how many of them were sent, and
+nothing more is written on the session after it; a second stop before the `rollback` lines start
+means none is sent. Both are said on the error output, and the stop goes on. When the `rollback`
+lines do not all go in, the error says how many were sent, or that none could be; when they all
+went in and leaving configuration mode after them failed or was refused, the error says that, and
+`rolled_back` is true. A stop while the session of a failed change is closed writes the error's
+sentence on the error output first, then goes on. With `revert_after` on IOS and IOS-XE, the time
+since the line that sets the device's timer is read before every line the change would write
+after it, and again after the session had to find its prompt; when less than 30 seconds of the
+timer are left, nothing more is written but the one line that leaves configuration mode, no
+further `rollback` line is sent, and an error is raised with `rolled_back` false. When all the
+`rollback` lines were already sent and only their `configure confirm` is left, it is not sent,
+and `rolled_back` is true. The time counted is the larger of the steady clock and the wall clock,
+so a computer that sleeps during a change does not hide time. On IOS, IOS-XE, ASA
+and NX-OS the answer to a line of a change ends at a prompt followed by a quiet of one second;
+the quiet counts from the later of the last text and the first prompt after the line's echo;
+what comes in that quiet belongs to the line, the channel is read once more before the wait
+ends, and the last prompt is the one that counts. After that prompt, empty rows and log messages
+may follow in any order. A log message, a prompt drawn again and the line drawn again do not
+start the quiet again. A log message is `%NAME-DIGIT-NAME:` with only a time stamp in front: a
+zone name may stand only right after a clock time. A device
+session opened outside a change block is read-only.
 
 8.8.6 In a dry run (`--dry`) the lines that would be sent are shown and nothing is sent.
+
+8.8.7 On IOS, IOS-XE, ASA and NX-OS a refused `rollback` line does not always stop the rollback.
+The indentation of the `rollback` lines says where each line belongs: to the nearest line above
+it that is less indented. The device says where it is by the bracketed part of its prompt; the
+name in front of it is never compared. The rules:
+
+- A refused line with lines indented under it: those lines are not sent, and the rollback goes on.
+- A refused line that is the last of its block goes on too. A refused line followed by a line at
+  its own level stops the rollback, unless the refused line starts with `no` or `default`.
+- A line that opens nothing, though lines are indented under it, has those lines not sent.
+- After a refused or skipped line, a line at the first level is sent at the top of configuration
+  mode: Bogolang sends `exit` until the prompt shows the top, each one checked and recorded, at
+  most one less than the number of levels of the rollback. An `exit` written at the first level
+  takes the place of the last of them; when the device already stands at the top it is not sent.
+- After a refused line that goes on, the next line of its block is sent only when the prompt
+  shows the place of the line it belongs to; otherwise the rollback stops.
+- An `exit`, or a line that starts with `exit-`, written as the last line of its block and after
+  which the device stands one place further out, is a plain line.
+- The rollback stops when a prompt does not fit what the indentation says: a refused line after
+  which the prompt is neither the one before it nor the top; a taken line that ran in a place
+  further out; a line after a refused or skipped line that belongs to an outer place; an `exit`
+  that does not bring the device to the top; a line with no command (empty, or starting with `!`)
+  that is refused or moves the device; a prompt that is not known. Once a line in a place is
+  followed by lines at its own level, the first refused line after it stops the rollback.
+- A tab in the indentation, a line with no line above it to belong to, or uneven indentation make
+  the whole rollback run as before: it stops at its first refused line.
+
+The error says how many `rollback` lines went in, how many the device refused (naming the first)
+and how many were not sent. `rolled_back` is true only when every `rollback` line was taken and no
+stop came. After a refused or skipped line no `configure confirm` is sent: the device's own timer
+brings back its configuration of before the change. A replay reads no prompt, and its rollback
+goes as before. On Junos a refused `rollback` line stops the rollback: the draft is emptied and
+nothing is committed. On Junos a session lost or a stop while a `commit` is sent may have made it:
+the error, or the sentence written for a stop, says so. A stop while Bogolang leaves configuration
+mode on Junos writes the sentence of the ending the change had reached, once, then goes on.
+
+8.8.8 `bogo check` gives warnings, never errors, for the `rollback` lines of a change: a line that
+opens a place with nothing indented under it and a line at its own level after it, unless that
+line also opens a place or starts with `no` or `default` (a first-level line opens a place when it
+starts as `interface`, `router`, `vlan` and the like; a line below another line only when it
+starts with `address-family` or `class`); a tab in the indentation, or uneven indentation, at the
+first line of each. A line that starts to the left of the first line of its section is an
+error of the check. A line that a placeholder fills with several lines is not seen by the check.
+
+8.8.9 `as NAME` stands last in the header and names the result of the change, a `Change`. NAME is
+one plain name. Each of these is an error, the first that holds: no plain name after `as`, or a
+name followed by a sign, a number or a text (`as needs one plain name`); a name followed by more
+words (`as comes last in change on`); the name `show` (`show is the name a verify line reads the
+device with`); a name that starts with `__bogo_` (`a name that starts with __bogo_ belongs to
+Bogolang`); NAME written in the device expression or in the time after `revert_after`, at any
+depth of brackets and in the braces of an f-string, but after a dot or as the name of a keyword
+argument, written after `(` or `,` inside round brackets and followed by `=` (`the name after as is
+also used in this header`). A lambda parameter or a comprehension variable of that name there is
+refused too, but a lambda parameter with a default, which has the form of a keyword argument. A change with `as` inside `retry`, `alert when` or
+`on` is refused as any change is.
+
+8.8.10 NAME is bound before the device expression is read, and stays bound after the block, as a
+name a `with` binds. While the `apply` and `rollback` sections are read its `state` is `new`; in a
+`verify` line it is `applied`, with the lines made so far. When the device expression or the
+checks of the header fail, NAME is `not made` with the error's words in `why`, and its `device` is
+`None` only when the device expression itself failed; the error goes on as without `as`. A failed
+change still raises `ChangeError`, and in `except ChangeError as e:` around it `e.change is NAME`.
+A stop raises no `ChangeError`: read NAME in a `finally`. `state` is one of `new`, `dry`,
+`applied`, `done`, `rolled back`, `not rolled back`, `not made`, `not confirmed`, `in doubt`;
+`timer` one of `none`, `runs`, `confirmed`, `unsure`.
+
+8.8.11 `NAME.lines` gives the rows of the change, each a `ChangeLine` with `section`, `text`,
+`state`, `kind`, `answer`, `said`, `why`, `own`, `prompt`, `start` and `lasted`. A `Change` and a
+`ChangeLine` are read-only, and each read of `lines`, `applied` or `warnings` gives a new list.
+`refused` is one text, the `apply` line the device refused, or "". `warnings` holds the program's
+own lines the device took with a warning, so `not NAME.warnings` can be a `verify` line.
+`ChangeError.change` gives the same result, whether or not the header has `as`; on a `ChangeError`
+no change block raised, reading it is an error. A copy of a `ChangeError` holds the same result; a
+`ChangeError` sent to another process (with `pickle`) keeps its words, `device` and `rolled_back`,
+and reading its `change` there is an error that says the result stayed behind.
+
+8.8.12 In a dry run NAME is `dry`, and its `lines` are the lines the dry run shows, each `not
+sent`. In a replay the lines are taken with no answer and no prompt, and the reads give their saved
+answers.
 
 ### 8.9 `rule`
 
@@ -676,6 +802,22 @@ warning at that line: `Python warns about this line: invalid decimal literal`, w
 `The line works today. A later Python may refuse it.` The warning stands on the line without
 its indentation, since Python names no column. The run does not say it again.
 
+10.8 In a project whose `bogo.toml` holds `strict_host_keys = true` under `[project]`, a call
+of the built-in `ssh` whose `strict` is the literal `False`, written `strict=False` or as the
+third argument, is an error at that argument: `this project checks host keys (strict_host_keys
+= true in bogo.toml), so strict=False is refused`, with the hint `Remove strict=False: every
+session of this project checks host keys.` `strict=True`, a call with no `strict`, and a value
+that is not the literal, such as `strict=flag`, pass the check. A call where the name `ssh`
+has a meaning of its own (9.2) is not touched by this rule: the name is bound at the top of the
+file (a class, an import), or in the function that holds the call or a function around it (an
+argument, an assignment, an import, `with ... as`, `for`, `except ... as`, a `match` capture, an
+inner `def` or `class`). A method named `ssh`, or a name bound in another function, does not
+count. An import of the built-in itself, such as `from bogolang.device import ssh`, is the
+built-in: the rule applies. When such a project runs, every
+session that `ssh` opens checks host keys, whatever `strict` says, and so does every built-in
+command that opens its own session and every `change` block on a `Device`
+([devices.md](devices.md#host-keys)). Outside such a project nothing changes.
+
 ## 11. What is Python as it is
 
 11.1 Inside a method: every expression and statement of Python 3.15.
@@ -698,7 +840,25 @@ them. `.to_python()` on an `IP` or a `Net` gives the object of Python's `ipaddre
 version of Bogolang.
 
 12.2 A change that would alter what such a program does, or remove something it uses, comes
-only in a new edition. The edition before it warns first.
+only in a new edition. The edition before it warns first. Six exceptions are written for
+safety. A `change` block that went on without a backup it could fall back on now stops before
+any line is sent, as when the device refuses the backup read (8.8.5). The device stays as it
+was. On the platforms `ios`, `iosxe`, `nxos` and `junos`, a routing table that the device did not
+prove to be the table of the vrf asked is an error, `VrfError`, not an empty table. On `nxos`,
+`routes(d, vrf="all")` is refused with `VrfError` before anything is sent: its answer mixes the
+routes of every vrf in one table, and a lookup in it could answer with a route of another vrf.
+On `asa`, each `banner` line is one line, as the ASA writes it, and is searched like any other line.
+Before, the lines after a banner line could be taken as banner text. They were then hidden from
+`find`, `has`, `section`, `interfaces`, `hostname`, the device name that `load_config` gives, and the
+audit rules. A rule that checks that a line is absent could pass on a configuration that holds that
+line. A routing table read by `routes` or `snapshot` that Bogolang cannot read whole is an error,
+`ValueError`, not a table that lacks routes. A log message inside the answer is left out of the
+table, with a warning.
+On `ios` and `iosxe`, an extended list line whose protocol is the number `0`, or a number written
+another way than plain digits from 1 to 255, stops the access-list test with `AclError` when its
+addresses match the question or cannot be read. Before, it was passed over for a `tcp`, `udp` or
+`icmp` question, and a deny line could be skipped. A list built by hand with `Acl(...)` and no
+platform is read the same way.
 
 12.3 A new version may add built-in names, units and statements to an edition, as long as
 no program that passed the check before changes its meaning. A file's own names win over new
@@ -707,7 +867,7 @@ built-in names (9.2).
 12.4 The Python engine inside Bogolang may move to a newer Python. What 1.3 leaves to
 Python then follows that version of Python, within what Python itself keeps compatible.
 
-## 13. Limits of version 0.2.0
+## 13. Limits of version 0.3.0
 
 These are limits of the present version, not rules of the language. They are stated so that
 nobody has to find them. Four limits of 0.1.0 were lifted in 0.1.1, and their numbers are not

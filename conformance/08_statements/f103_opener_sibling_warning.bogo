@@ -1,0 +1,19 @@
+# rule: 8.8.8
+# says: a line that opens a place, with its sibling after it, gets a warning
+# expect: ok
+# expect: warning 16 "the lines after `interface GigabitEthernet1/0/2` stand at its level"
+edition 2027
+
+
+class F103OpenerSiblingWarning:
+    @staticmethod
+    def main(args: list[str]) -> None:
+        sw = Device(name="lab-sw1", ip=192.0.2.21, platform="iosxe")
+        change on sw:
+            apply:
+                vlan 30
+            rollback:
+                interface GigabitEthernet1/0/2
+                description old
+            verify:
+                "30" in show("vlan brief").text

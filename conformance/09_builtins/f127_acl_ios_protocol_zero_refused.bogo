@@ -1,0 +1,18 @@
+# rule: 12.2
+# says: on ios, a plain list line with the protocol number 0 whose addresses match the question stops the test
+# expect: prints "refused: True"
+edition 2027
+
+
+class F127AclIosProtocolZeroRefused:
+    @staticmethod
+    def main(args: list[str]) -> None:
+        text: str = ("hostname r1\n"
+                     "ip access-list extended T\n"
+                     " deny 0 host 192.0.2.10 host 198.51.100.20\n"
+                     " permit ip any any\n")
+        cfg: Config = Config(Device(name="r1", ip=127.0.0.1, platform="ios"), text, "")
+        try:
+            v: Verdict = acl(cfg, "T").permits(192.0.2.10, 198.51.100.20, port=80, protocol="tcp")
+        except AclError:
+            print("refused: True")

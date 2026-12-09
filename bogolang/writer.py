@@ -47,11 +47,15 @@ _FORMS: dict[str, str] = {
     "alert as": "if ({as} := __bogo_alert__(__name__, {LINE}, ({when}), {for}, {per})) is not None:",
     "change": "with __bogo_change__({on}) as __bogo_c__:",
     "change revert_after": "with __bogo_change__({on}, {revert_after}) as __bogo_c__:",
+    # NAME is bound first, before the device is read (DESIGN.md 90.44 B2.4)
+    "change as": "with __bogo_result__() as {as}, __bogo_change__({on}, result={as}) as __bogo_c__:",
+    "change revert_after as":
+        "with __bogo_result__() as {as}, __bogo_change__({on}, {revert_after}, result={as}) as __bogo_c__:",
     "rule": "for {for}, config, show in __bogo_rule__({name}):",
     "rule where": "for {for}, config, show in __bogo_rule__({name}, lambda {for}: ({where})):",
 }
 _SHAPES = {"for": ("where", "parallel"), "wait": ("every",), "retry": ("every",), "alert": ("as",),
-           "change": ("revert_after",), "rule": ("where",)}
+           "change": ("revert_after", "as"), "rule": ("where",)}
 _ABSENT = {"as": "__bogo_e__", "port": "None", "address": "None", "matching": "None", "for": "None", "per": "None"}
 _EVENTS = {"syslog": "SyslogEvent", "trap": "Trap", "netflow": "Flow"}  # what the block of on is given
 _SLOT = re.compile(r"(\{\w+\})")

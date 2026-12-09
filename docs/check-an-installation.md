@@ -18,9 +18,9 @@ Tick each line. Where what you see differs, note the line and the exact text.
 
 | # | Do | See |
 |---|---|---|
-| 3 | Windows: run `bogolang-0.2.0-windows-x64.exe` | An "unknown publisher" warning, since the file carries no signature that Windows reads. Then the pages of the installer, with one choice: a desktop icon, off by default. No administrator question |
-| 3 | Linux: `sh bogolang-0.2.0-linux-x64.run`, as your own user | Lines that say where Bogolang was put. Perhaps one question about the ping setting ([install.md](install.md) explains it) |
-| 4 | Open a NEW terminal and type `bogo version` | `Bogolang 0.2.0, engine Python 3.15` |
+| 3 | Windows: run `bogolang-0.3.0-windows-x64.exe` | An "unknown publisher" warning, since the file carries no signature that Windows reads. Then the pages of the installer, with one choice: a desktop icon, off by default. No administrator question |
+| 3 | Linux: `sh bogolang-0.3.0-linux-x64.run`, as your own user | Lines that say where Bogolang was put. Perhaps one question about the ping setting ([install.md](install.md) explains it) |
+| 4 | Open a NEW terminal and type `bogo version` | `Bogolang 0.3.0, engine Python 3.15` |
 | 5 | Windows: open the Start menu | A group "Bogolang" with "Bogolang Shell" and "Bogolang Terminal" |
 
 ## The first program

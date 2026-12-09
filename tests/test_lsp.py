@@ -201,6 +201,41 @@ def test_only_file_addresses_of_bogo_files_are_kept(tmp_path: Path) -> None:
         assert lsp._key(lsp._path("file:///" + f.as_posix()[0].lower() + "%3A" + f.as_posix()[2:]) or "") == lsp._key(f)
 
 
+def test_an_unfinished_install_is_one_mistake_and_no_install(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    from bogolang import cli, diag, project
+
+    # DESIGN.md 90.47, ruling R1: the editor never makes an unfinished environment again
+    p = project.new(tmp_path / "proj", "demo")
+    f = p.root / "main.bogo"
+    ask = {"file": str(f), "texts": {str(f): GOOD}}
+    for name in ("sync", "ensure_env"):
+        monkeypatch.setattr(project, name, lambda *a, **k: pytest.fail("the editor started an install"))
+    monkeypatch.setattr(cli, "_build", lambda *a, **k: pytest.fail("the editor started a check"))
+    monkeypatch.setattr(subprocess, "run", lambda *a, **k: pytest.fail("the editor started a process"))
+    project.unfinished(p).parent.mkdir(exist_ok=True)
+    project.unfinished(p).write_text("", encoding="utf-8")
+    d = lsp._one(ask)["diags"]
+    assert len(d) == 1 and d[0]["file"] == str((p.root / "bogo.toml").resolve())
+    assert (d[0]["line"], d[0]["level"]) == (1, "error")
+    assert d[0]["message"] == "the environment of this project did not finish its install"
+    assert d[0]["hint"] == "Run bogo sync in a terminal: it shows why. Then save the file to check it again."
+    # without the marker, and for a file outside any project, the check runs as before
+    calls: list[Path] = []
+
+    def build(file: Path, **k: object) -> object:
+        calls.append(file)
+        raise diag.BogoError([])
+
+    monkeypatch.setattr(cli, "_build", build)
+    project.unfinished(p).unlink()
+    lone = tmp_path / "lone" / "Page.bogo"
+    lone.parent.mkdir()
+    lone.write_text(GOOD, encoding="utf-8")
+    assert lsp._one(ask) == {"diags": []}
+    assert lsp._one({"file": str(lone), "texts": {str(lone): GOOD}}) == {"diags": []}
+    assert calls == [f, lone]
+
+
 def test_wrong_options_are_passed_over() -> None:
     assert lsp._options({"checkDelay": "1", "workerChecks": 0, "workerMemoryMB": True}) == lsp.DEFAULTS
     assert lsp._options({"checkDelay": 0, "workerChecks": 5, "workerMemoryMB": 99.5}) == \

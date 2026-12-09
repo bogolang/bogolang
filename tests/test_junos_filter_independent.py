@@ -792,11 +792,11 @@ def test_missing_filter_lists_the_ones_found(tmp_path: Path) -> None:
     assert "EDGE-IN" in str(e.value) and "OLD-ONE" in str(e.value)
 
 
-def test_inet6_filter_refused(tmp_path: Path) -> None:
+def test_inet6_filter_read(tmp_path: Path) -> None:
     c = load(tmp_path, "firewall {\n    family inet6 {\n        filter V6 {\n" + term("a")
              + "\n        }\n    }\n}\n")
-    with pytest.raises(AclError, match="IPv4"):
-        acl(c, "V6")
+    f = acl(c, "V6")
+    assert (repr(f), f.kind, list(f.lines)) == ("Acl(V6, filter6, 1 terms)", "filter6", ["a"])
 
 
 @pytest.mark.parametrize("kw", [{"port": 80}, {"src_port": 80}, {"port": 80, "protocol": "icmp"},

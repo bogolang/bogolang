@@ -80,8 +80,9 @@ def _imports(files: list[Path]) -> set[str]:
 
 
 def pack(py: Path, root: Path, gen: Path, entry: Path, lone: bool, out: Path, name: str,
-         icon: Path | None) -> tuple[Path | None, str]:
-    """Make the file. Returns (the file, "") or (None, what PyInstaller said)."""
+         icon: Path | None, strict_host_keys: bool = False) -> tuple[Path | None, str]:
+    """Make the file. Returns (the file, "") or (None, what PyInstaller said).
+    strict_host_keys: the rule of the project travels in the start script (DESIGN.md 90.45 6.7)."""
     with tempfile.TemporaryDirectory(prefix="bogopack", ignore_cleanup_errors=True) as tmp:
         t = Path(tmp)
         own = _own_files(root, entry, lone)
@@ -91,12 +92,14 @@ def pack(py: Path, root: Path, gen: Path, entry: Path, lone: bool, out: Path, na
             shutil.copy(f, to)
         shutil.copytree(gen, t / "gen", ignore=shutil.ignore_patterns("__pycache__"))
         rel = entry.relative_to(root).as_posix()
-        (t / "start.py").write_text(f"from bogolang import packed\n\npacked.main({rel!r})\n", encoding="utf-8")
+        rule = ", True" if strict_host_keys else ""
+        (t / "start.py").write_text(f"from bogolang import packed\n\npacked.main({rel!r}{rule})\n", encoding="utf-8")
         local = {f.relative_to(root).with_suffix("").as_posix().replace("/", ".") for f in own}
         wanted = sorted(n for n in _imports([f for f in (t / "gen").rglob("*.py")] + [f for f in own if f.suffix == ".py"])
                         if n not in local and n.split(".")[0] not in ("bogolang", "__future__") + LEFT_OUT)
+        # made in the temporary folder, then moved in place: a stop leaves no half-made file (DESIGN.md 90.18)
         cmd = [str(py), *FLAGS, "-m", "PyInstaller", "--onefile", "--noconfirm", "--log-level", "WARN", "--name", name,
-               "--distpath", str(out), "--workpath", str(t / "work"), "--specpath", str(t / "work"),
+               "--distpath", str(t / "dist"), "--workpath", str(t / "work"), "--specpath", str(t / "work"),
                "--collect-submodules", "bogolang", "--collect-data", "bogolang",
                # where Bogolang itself is: a Bogolang run from its source folder is not found without it
                "--paths", str(Path(__file__).resolve().parent.parent)]
@@ -111,7 +114,15 @@ def pack(py: Path, root: Path, gen: Path, entry: Path, lone: bool, out: Path, na
         cmd.append(str(t / "start.py"))
         r = subprocess.run(cmd, cwd=t, capture_output=True, text=True, errors="replace",
                            env=dict(os.environ, PATH=tools_path()))
-        made = out / (name + (".exe" if os.name == "nt" else ""))
-        if r.returncode != 0 or not made.is_file():
+        file = name + (".exe" if os.name == "nt" else "")
+        if r.returncode != 0 or not (t / "dist" / file).is_file():
             return None, (r.stdout + r.stderr)[-3000:]
+        out.mkdir(parents=True, exist_ok=True)
+        made, part = out / file, out / (file + ".part")
+        try:  # the temporary folder may be on another disk: copy beside, then replace in one step
+            shutil.copy2(t / "dist" / file, part)
+            os.replace(part, made)
+        except BaseException:
+            part.unlink(missing_ok=True)
+            raise
         return made, ""

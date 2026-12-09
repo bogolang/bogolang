@@ -1,0 +1,7 @@
+<rpc-reply xmlns:junos="http://xml.juniper.net/junos/26.2R1.7/junos">
+    <instance-information xmlns="http://xml.juniper.net/junos/26.2R0/junos-routing" junos:style="terse">
+    </instance-information>
+    <cli>
+        <banner></banner>
+    </cli>
+</rpc-reply>

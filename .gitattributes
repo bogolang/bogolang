@@ -1,2 +1,14 @@
 # a shell script with Windows line ends does not start on Linux
 *.sh text eol=lf
+# the goldens and saved answers of DESIGN.md 90.48 are compared as written: keep their LF line ends
+tests/vrf_golden/** text eol=lf
+# the lab answers of a Junos switch for step 4c of DESIGN.md 90.48, kept as read
+tests/junos_real/vrf/** text eol=lf
+conformance/_with/instance_other_case/** text eol=lf
+# the golden of the access-list test with object groups (DESIGN.md 90.50, 9.5) and its neutral sample, kept as made
+tests/acl_golden/** text eol=lf
+tests/acl_real/** text eol=lf
+# the fixtures of the Junos IPv6 filter test (DESIGN.md 90.52, 15.1), kept as the device printed them
+tests/junos_real/inet6/** text eol=lf
+# the golden of the configuration object before ASA banner lines (DESIGN.md 90.55, 6.3), kept as made
+tests/confobj_golden/*.json text eol=lf

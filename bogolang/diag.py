@@ -21,6 +21,44 @@ class Diag:
             object.__setattr__(self, "end_line", self.line)
 
 
+# The one line of a stop by Ctrl+C (DESIGN.md 89.38), for the run and for every command (90.18).
+STOPPED = "bogo: stopped by Ctrl+C."
+
+
+def one_stop_per_key() -> None:
+    """DESIGN.md 90.18, 1: SIGINT raises KeyboardInterrupt as Python's handling does, but a signal
+    less than 0.5 s after the one before is the same key press and is dropped. Set only in the main
+    thread, and only over Python's own handling: an ignored signal, or a program's own, is kept."""
+    import signal
+    import threading
+    import time
+
+    if threading.current_thread() is not threading.main_thread():
+        return
+    if signal.getsignal(signal.SIGINT) is not signal.default_int_handler:
+        return
+    last = [-1.0]
+
+    def stop(signum: int, frame: object) -> None:
+        now = time.monotonic()
+        if last[0] >= 0 and now - last[0] < 0.5:
+            return  # counted from the last stop that was raised: a key held down still stops, each half second
+        last[0] = now
+        raise KeyboardInterrupt
+
+    signal.signal(signal.SIGINT, stop)
+
+
+def stop_under_way() -> None:
+    """A command that is ending on a stop takes no other signal: a late one, of the same key press or
+    of a new one, would kill it while it writes its record, its line or its exit code (DESIGN.md 90.19)."""
+    import signal
+    import threading
+
+    if threading.current_thread() is threading.main_thread():
+        signal.signal(signal.SIGINT, signal.SIG_IGN)
+
+
 # Text checked in place of a file on the disk: the editor gives the text being typed
 # (bogo check --stdin NAME, DESIGN.md 60.4). Keys are resolved paths.
 GIVEN: dict[Path, str] = {}
@@ -38,12 +76,34 @@ def as_json(d: Diag) -> dict[str, object]:
             "level": d.level, "message": d.message, "hint": d.hint, "end_line": d.end_line}
 
 
+def remade(cls: type[BaseException], args: tuple[object, ...]) -> BaseException:
+    """An error made again by pickle or copy without its __init__; pickle and copy then give it its
+    state through __setstate__ (DESIGN.md 90.49)."""
+    e = cls.__new__(cls, *args)
+    if isinstance(e, OSError):
+        OSError.__init__(e, *args)  # errno, strerror and args, as OSError's own __init__ sets them
+    return e
+
+
+def state(e: BaseException) -> dict[str, object]:
+    """The attributes of an error, those kept in __slots__ included (DESIGN.md 90.49)."""
+    s = dict(vars(e))
+    for c in type(e).__mro__:
+        for n in c.__dict__.get("__slots__", ()):
+            if n not in ("__dict__", "__weakref__") and hasattr(e, n):
+                s[n] = getattr(e, n)
+    return s
+
+
 class BogoError(Exception):
     """Raised when a program cannot be read or checked. Carries the messages."""
 
     def __init__(self, diags: list[Diag]) -> None:
         super().__init__("; ".join(d.message for d in diags))
         self.diags = diags
+
+    def __reduce__(self) -> tuple[object, ...]:
+        return (remade, (type(self), self.args), state(self))
 
 
 def render(d: Diag) -> str:

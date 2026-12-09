@@ -17,7 +17,7 @@ import types
 from pathlib import Path
 from typing import TYPE_CHECKING, cast
 
-from . import flow, listen
+from . import diag, flow, listen
 
 if TYPE_CHECKING:
     from _typeshed.importlib import LoaderProtocol
@@ -221,6 +221,7 @@ def error_text(e: BaseException) -> str:
 
 
 def main(argv: list[str]) -> None:
+    diag.one_stop_per_key()  # DESIGN.md 90.18, 1; a packed program comes here too
     root, gen, entry = (Path(a).resolve() for a in argv[:3])
     sys.meta_path.insert(0, _Finder(root, gen))
     sys.path.insert(0, str(root))  # plain .py files beside the program stay importable
@@ -248,11 +249,12 @@ def main(argv: list[str]) -> None:
         print(error_text(e), end="", file=sys.stderr)
         code = 1
     except KeyboardInterrupt:  # Ctrl+C is a stop, not an error (DESIGN.md 89.38)
+        diag.stop_under_way()
         code, stopped = 130, True
     finally:
         _wrap_up()
     if stopped:  # after the run record, as 89.38 orders it
-        print("bogo: stopped by Ctrl+C.", file=sys.stderr)
+        print(diag.STOPPED, file=sys.stderr)
     sys.exit(code or flow.finish())
 
 

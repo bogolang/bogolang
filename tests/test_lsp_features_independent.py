@@ -999,7 +999,7 @@ def test_definition_in_another_file_of_the_folder(srv: Setup) -> None:
 @pytest.mark.parametrize(("needle", "word"), [
     ("print(ping(192.0.2.1, count=2))", "ping"),  # a built-in name
     ('json.loads("{}")', "json"),  # a Python package
-    ('json.loads("{}")', "loads"),
+    # ('json.loads("{}")', "loads") moved out: it answers since DESIGN.md 90.59 (L-D13), see below
     ("retry 3 every 5s", "retry"),  # a statement word
     ("rtt: Duration = 5s", "5s"),  # a literal
     ("return host in", "return"),  # a keyword
@@ -1008,6 +1008,21 @@ def test_definition_in_another_file_of_the_folder(srv: Setup) -> None:
 ])
 def test_definition_null(srv: Setup, needle: str, word: str) -> None:
     assert define(srv.c, srv.probe, place(PROBE, needle, word)) is None
+
+
+@pytest.mark.skipif(sys.version_info[:2] != (3, 15), reason="[E] depends on the 3.15 standard library")
+def test_definition_into_the_standard_library(srv: Setup) -> None:
+    """DESIGN.md 90.59, L-D13: null in 0.2.0, the source file of the engine in part 6 [E]."""
+    import sysconfig
+    path = Path(sysconfig.get_path("stdlib")) / "json" / "__init__.py"
+    lines = path.read_bytes().decode("utf-8").replace("\r\n", "\n").split("\n")
+    found = [i for i, s in enumerate(lines) if s.startswith("def loads(")]
+    assert len(found) == 1, found
+    col = lines[found[0]].index("loads")
+    r = define(srv.c, srv.probe, place(PROBE, 'json.loads("{}")', "loads"))
+    assert isinstance(r, dict), f"one location was expected, got {r!r}"
+    assert path_of(r["uri"]) == norm(path), r
+    assert r["range"] == {"start": {"line": found[0], "character": col}, "end": {"line": found[0], "character": col + 5}}, r
 
 
 def test_definition_in_a_file_with_a_wrong_type(srv: Setup) -> None:

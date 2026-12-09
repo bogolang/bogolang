@@ -1,0 +1,565 @@
+{
+ "device": "FW1",
+ "platform": "asa",
+ "calls": {
+  "routes(d)": {
+   "result": [
+    [
+     "0.0.0.0/0",
+     "S",
+     "198.51.100.1",
+     "outside",
+     1,
+     0
+    ],
+    [
+     "10.20.40.0/24",
+     "C",
+     "None",
+     "inside",
+     0,
+     0
+    ],
+    [
+     "10.20.40.1/32",
+     "L",
+     "None",
+     "inside",
+     0,
+     0
+    ],
+    [
+     "10.60.0.0/16",
+     "S",
+     "10.20.40.2",
+     "inside",
+     1,
+     0
+    ],
+    [
+     "198.51.100.0/24",
+     "C",
+     "None",
+     "outside",
+     0,
+     0
+    ],
+    [
+     "198.51.100.10/32",
+     "L",
+     "None",
+     "outside",
+     0,
+     0
+    ]
+   ],
+   "record": [
+    [
+     "FW1",
+     "show route",
+     true,
+     ""
+    ]
+   ]
+  },
+  "routes(d, vrf='BLUE')": {
+   "raises": [
+    "ValueError",
+    "FW1 is an ASA, which has no vrf in 'show route'. Call routes() without vrf."
+   ],
+   "record": []
+  },
+  "routes(d, vrf=None)": {
+   "result": [
+    [
+     "0.0.0.0/0",
+     "S",
+     "198.51.100.1",
+     "outside",
+     1,
+     0
+    ],
+    [
+     "10.20.40.0/24",
+     "C",
+     "None",
+     "inside",
+     0,
+     0
+    ],
+    [
+     "10.20.40.1/32",
+     "L",
+     "None",
+     "inside",
+     0,
+     0
+    ],
+    [
+     "10.60.0.0/16",
+     "S",
+     "10.20.40.2",
+     "inside",
+     1,
+     0
+    ],
+    [
+     "198.51.100.0/24",
+     "C",
+     "None",
+     "outside",
+     0,
+     0
+    ],
+    [
+     "198.51.100.10/32",
+     "L",
+     "None",
+     "outside",
+     0,
+     0
+    ]
+   ],
+   "record": [
+    [
+     "FW1",
+     "show route",
+     true,
+     ""
+    ]
+   ]
+  },
+  "routes(d, vrf='')": {
+   "result": [
+    [
+     "0.0.0.0/0",
+     "S",
+     "198.51.100.1",
+     "outside",
+     1,
+     0
+    ],
+    [
+     "10.20.40.0/24",
+     "C",
+     "None",
+     "inside",
+     0,
+     0
+    ],
+    [
+     "10.20.40.1/32",
+     "L",
+     "None",
+     "inside",
+     0,
+     0
+    ],
+    [
+     "10.60.0.0/16",
+     "S",
+     "10.20.40.2",
+     "inside",
+     1,
+     0
+    ],
+    [
+     "198.51.100.0/24",
+     "C",
+     "None",
+     "outside",
+     0,
+     0
+    ],
+    [
+     "198.51.100.10/32",
+     "L",
+     "None",
+     "outside",
+     0,
+     0
+    ]
+   ],
+   "record": [
+    [
+     "FW1",
+     "show route",
+     true,
+     ""
+    ]
+   ]
+  },
+  "routes(d, vrf=False)": {
+   "result": [
+    [
+     "0.0.0.0/0",
+     "S",
+     "198.51.100.1",
+     "outside",
+     1,
+     0
+    ],
+    [
+     "10.20.40.0/24",
+     "C",
+     "None",
+     "inside",
+     0,
+     0
+    ],
+    [
+     "10.20.40.1/32",
+     "L",
+     "None",
+     "inside",
+     0,
+     0
+    ],
+    [
+     "10.60.0.0/16",
+     "S",
+     "10.20.40.2",
+     "inside",
+     1,
+     0
+    ],
+    [
+     "198.51.100.0/24",
+     "C",
+     "None",
+     "outside",
+     0,
+     0
+    ],
+    [
+     "198.51.100.10/32",
+     "L",
+     "None",
+     "outside",
+     0,
+     0
+    ]
+   ],
+   "record": [
+    [
+     "FW1",
+     "show route",
+     true,
+     ""
+    ]
+   ]
+  },
+  "routes(d, vrf=0)": {
+   "result": [
+    [
+     "0.0.0.0/0",
+     "S",
+     "198.51.100.1",
+     "outside",
+     1,
+     0
+    ],
+    [
+     "10.20.40.0/24",
+     "C",
+     "None",
+     "inside",
+     0,
+     0
+    ],
+    [
+     "10.20.40.1/32",
+     "L",
+     "None",
+     "inside",
+     0,
+     0
+    ],
+    [
+     "10.60.0.0/16",
+     "S",
+     "10.20.40.2",
+     "inside",
+     1,
+     0
+    ],
+    [
+     "198.51.100.0/24",
+     "C",
+     "None",
+     "outside",
+     0,
+     0
+    ],
+    [
+     "198.51.100.10/32",
+     "L",
+     "None",
+     "outside",
+     0,
+     0
+    ]
+   ],
+   "record": [
+    [
+     "FW1",
+     "show route",
+     true,
+     ""
+    ]
+   ]
+  },
+  "routes(d, vrf=1)": {
+   "raises": [
+    "ValueError",
+    "FW1 is an ASA, which has no vrf in 'show route'. Call routes() without vrf."
+   ],
+   "record": []
+  },
+  "routes(d, vrf=True)": {
+   "raises": [
+    "ValueError",
+    "FW1 is an ASA, which has no vrf in 'show route'. Call routes() without vrf."
+   ],
+   "record": []
+  }
+ },
+ "snapshot": {
+  "routes": [
+   [
+    "protocol",
+    "type",
+    "network",
+    "netmask",
+    "distance",
+    "metric",
+    "nexthopip",
+    "nexthopif",
+    "uptime"
+   ],
+   [
+    "protocol",
+    "type",
+    "network",
+    "netmask",
+    "distance",
+    "metric",
+    "nexthopip",
+    "nexthopif",
+    "uptime"
+   ],
+   [
+    "protocol",
+    "type",
+    "network",
+    "netmask",
+    "distance",
+    "metric",
+    "nexthopip",
+    "nexthopif",
+    "uptime"
+   ],
+   [
+    "protocol",
+    "type",
+    "network",
+    "netmask",
+    "distance",
+    "metric",
+    "nexthopip",
+    "nexthopif",
+    "uptime"
+   ],
+   [
+    "protocol",
+    "type",
+    "network",
+    "netmask",
+    "distance",
+    "metric",
+    "nexthopip",
+    "nexthopif",
+    "uptime"
+   ],
+   [
+    "protocol",
+    "type",
+    "network",
+    "netmask",
+    "distance",
+    "metric",
+    "nexthopip",
+    "nexthopif",
+    "uptime"
+   ]
+  ],
+  "neighbors": [],
+  "interfaces": [
+   [
+    "interface",
+    "ip_address",
+    "status",
+    "proto"
+   ],
+   [
+    "interface",
+    "ip_address",
+    "status",
+    "proto"
+   ],
+   [
+    "interface",
+    "ip_address",
+    "status",
+    "proto"
+   ],
+   [
+    "interface",
+    "ip_address",
+    "status",
+    "proto"
+   ]
+  ],
+  "config": ": Saved\n:\nASA Version 9.16(4)\n!\nhostname LAB-FW1\n!\ninterface GigabitEthernet0/0\n nameif outside\n security-level 0\n ip address 198.51.100.10 255.255.255.0\n!\nroute inside 10.60.0.0 255.255.0.0 10.20.40.2 1\n: end\n",
+  "record": [
+   [
+    "FW1",
+    "show route",
+    true,
+    ""
+   ],
+   [
+    "FW1",
+    "show interface ip brief",
+    true,
+    ""
+   ],
+   [
+    "FW1",
+    "show running-config",
+    true,
+    ""
+   ]
+  ]
+ },
+ "compare": {
+  "str": "Routes\n  + S 10.61.0.0/16 via 10.20.40.2, inside\n  - S 10.60.0.0/16 via 10.20.40.2, inside",
+  "bool": true,
+  "repr": "SnapshotDiff(changes)"
+ },
+ "snapshot_calls": {
+  "routes(s)": {
+   "result": [
+    [
+     "0.0.0.0/0",
+     "S",
+     "198.51.100.1",
+     "outside",
+     1,
+     0
+    ],
+    [
+     "10.20.40.0/24",
+     "C",
+     "None",
+     "inside",
+     0,
+     0
+    ],
+    [
+     "10.20.40.1/32",
+     "L",
+     "None",
+     "inside",
+     0,
+     0
+    ],
+    [
+     "10.60.0.0/16",
+     "S",
+     "10.20.40.2",
+     "inside",
+     1,
+     0
+    ],
+    [
+     "198.51.100.0/24",
+     "C",
+     "None",
+     "outside",
+     0,
+     0
+    ],
+    [
+     "198.51.100.10/32",
+     "L",
+     "None",
+     "outside",
+     0,
+     0
+    ]
+   ],
+   "record": []
+  },
+  "routes(s, vrf=None)": {
+   "result": [
+    [
+     "0.0.0.0/0",
+     "S",
+     "198.51.100.1",
+     "outside",
+     1,
+     0
+    ],
+    [
+     "10.20.40.0/24",
+     "C",
+     "None",
+     "inside",
+     0,
+     0
+    ],
+    [
+     "10.20.40.1/32",
+     "L",
+     "None",
+     "inside",
+     0,
+     0
+    ],
+    [
+     "10.60.0.0/16",
+     "S",
+     "10.20.40.2",
+     "inside",
+     1,
+     0
+    ],
+    [
+     "198.51.100.0/24",
+     "C",
+     "None",
+     "outside",
+     0,
+     0
+    ],
+    [
+     "198.51.100.10/32",
+     "L",
+     "None",
+     "outside",
+     0,
+     0
+    ]
+   ],
+   "record": []
+  },
+  "routes(s, vrf='BLUE')": {
+   "raises": [
+    "ValueError",
+    "The snapshot of FW1 holds no route of the vrf 'BLUE'. It holds the main table only: a snapshot reads no vrf."
+   ],
+   "record": []
+  }
+ }
+}

@@ -12,19 +12,46 @@ Access-list test (DESIGN.md 21.5): would this list let this traffic pass, and wh
 ```
 class Acl(name: str, kind: str, lines: list[str])
 
-An IPv4 access list, read from a configuration by acl(). On Junos it is a firewall filter
-of family inet.
+An IPv4 or IPv6 access list, read from a configuration by acl(). On Junos it is a firewall
+filter of family inet or inet6.
 
 name: its name or number
-kind: "standard" or "extended"; "filter" on Junos
-lines: the permit and deny lines in order, without sequence numbers; on Junos the names of
-the terms, in order
+kind: "standard", "extended" or "ipv6"; "asa-extended" or "asa-standard" on an ASA (read with
+network masks, never wildcards); "nxos" or "nxos-ipv6" on NX-OS; "filter" or "filter6" on Junos
+lines: the permit and deny lines in order, without sequence numbers (an IPv6 list keeps a
+`sequence N` written at the head of an entry; an ASA list keeps its inactive lines; an NX-OS
+list keeps its sequence numbers, in text order, never sorted, and a list-level `fragments`
+line, and, when an entry has no number, the remarks); on Junos the names of the terms, in
+order
+applied, other_uses: where the configuration applies the list, and the other lines that name
+it (a list read by acl() only)
 
+  .applied
+      Where the configuration applies the list to traffic, in the order of the text: an
+      interface, a line of the device, every interface (global) or traffic to the device
+      (control-plane). Only the forms the test knows exactly; every other line that names the
+      list is in other_uses. Raises AclError for a list that acl() did not read from a
+      configuration.
+  .other_uses
+      Every other line of the configuration that names the list, in the order of the text, with
+      the lines of its block in front: "route-map RM permit 10 / match ip address WEB". On Junos
+      the statement up to the list's name. Banner text, descriptions, remarks and comments are
+      not read, and a name is found only as a whole word between spaces. On Junos a name is
+      compared as written, quotes kept: input "F"; does not name the filter F. A list whose name
+      is a number is named only where the number follows a word that takes a list number (see
+      the page). The test does not say what such a line does with the list. Raises AclError for
+      a list that acl() did not read from a configuration.
   .permits(src: IP, dst: IP, port: int = 0, protocol: str = 'ip', src_port: int = 0) -> Verdict
       Would this list let the traffic pass? port and src_port of 0 mean "not said".
       
       Raises AclError when the list cannot be read with certainty, or when the answer
-      depends on a protocol or a port that was not given.
+      depends on a protocol or a port that was not given. A line that names an object group is
+      judged through the group; a group that cannot be read stops the test when its line is read.
+      An IPv6 list is asked with IPv6 addresses; a flow that reaches its end is refused when it may
+      be ICMP neighbour discovery. An ASA extended list is asked with IPv4 addresses, as the list
+      writes them (real, untranslated); an ASA standard list is not judged. An NX-OS list (kind
+      "nxos" or "nxos-ipv6") is asked with addresses of its family; on an NX-OS IPv6 list only
+      tcp and udp questions are answered.
 ```
 
 ### acl
@@ -32,8 +59,14 @@ the terms, in order
 ```
 acl(cfg: Config, name: str) -> Acl
 
-The access list of that name or number in a configuration. On a Junos configuration, the
-firewall filter of that name (family inet).
+The access list of that name or number in a configuration: IOS and IOS-XE lists, standard and
+extended, with a name or a number, and the object groups they name, and IPv6 lists
+(`ipv6 access-list NAME`). On an ASA configuration (platform "asa"), the list written
+`access-list NAME extended ...` or `access-list NAME standard ...`, with the objects and object
+groups it names. On an NX-OS configuration (platform "nxos"), the block `ip access-list NAME`
+or `ipv6 access-list NAME`, with the object groups it names. On a Junos configuration,
+the firewall filter of that name (family inet, or family inet6). Its applied and other_uses
+say where the same configuration applies the list and which other lines name it.
 ```
 
 ### AclError
@@ -42,6 +75,27 @@ firewall filter of that name (family inet).
 class AclError(...)
 
 The test cannot answer without guessing.
+```
+
+### AclUse
+
+```
+class AclUse(place: str, name: str, direction: str, line: str)
+
+One place where a configuration applies an access list to traffic. Read-only.
+
+place: "interface", "line", "global" (ASA access-group ... global) or "control-plane" (ASA
+access-group ... interface NAME control-plane: traffic to the device itself)
+name: the interface as the configuration writes it (on an ASA the name the access-group line gives;
+on Junos interface.unit, such as ge-0/0/0.0); the line (vty 0 4 on IOS, vty on NX-OS); "" for global
+direction: "in" or "out"
+line: the line of the configuration that applies the list: its text with the spaces at both ends
+removed and the inner spaces as written (on Junos the statement, its words joined by single spaces)
+
+  .place
+  .name
+  .direction
+  .line
 ```
 
 ### Verdict
@@ -148,12 +202,74 @@ The packets of a .pcap or .pcapng file: all of them, or the first `limit`.
 
 The run-time side of the `change` block (DESIGN.md 6.2).
 
+### Change
+
+```
+class Change()
+
+The result of a change block (DESIGN.md 90.44 B5). Bogolang fills it as the change goes; a
+program reads it. state: new, dry, applied, done, rolled back, not rolled back, not made, not
+confirmed, in doubt. timer: none, runs, confirmed, unsure. Read-only.
+
+  .device
+  .name
+  .state
+  .done
+  .dry
+  .rolled_back
+  .revert_after
+  .timer
+  .stopped
+  .apply_total
+  .rollback_total
+  .rollback_went
+  .rollback_refused
+  .rollback_not_sent
+  .backup
+  .started
+  .lasted
+  .why
+  .refused
+  .applied
+      The text of each apply line the device took. A new list at each read.
+  .lines
+      Every row of the change, in the order it went. A new list at each read.
+  .warnings
+      The program's own lines the device took with a warning. A new list at each read.
+```
+
 ### ChangeError
 
 ```
-class ChangeError(message: str, device: str, rolled_back: bool)
+class ChangeError(message: str, device: str, rolled_back: bool, *, change: Change | None = None)
 
 A change did not go through. rolled_back says whether the rollback lines were sent.
+
+  .change
+      The result of the change block that raised this error (DESIGN.md 90.44 B4).
+```
+
+### ChangeLine
+
+```
+class ChangeLine(section: str, text: str, state: str, kind: str, answer: str, said: str, why: str, own: bool, prompt: str, start: Moment, lasted: Duration)
+
+One row of a change: a line sent, a read, a verify test, or the opening of the session.
+Read-only. section: open, read, timer, apply, verify, confirm, rollback (on Junos also enter,
+compare, check, commit, leave). state: taken, refused, not sent, failed; a verify test is true,
+false or not read. own: Bogolang wrote the row, not the program.
+
+  .section
+  .text
+  .state
+  .kind
+  .answer
+  .said
+  .why
+  .own
+  .prompt
+  .start
+  .lasted
 ```
 
 ## checks
@@ -416,6 +532,19 @@ diff(a: Config, b: Config) -> ConfigDiff
 Section by section. A section that only moved is not reported.
 ```
 
+### HostKeyError
+
+```
+class HostKeyError(sentence: str, device: str, address: IP, case: str)
+
+A session that checks host keys (ssh(..., strict=True)) was refused, before any login was sent.
+Bogolang raises it; a program catches it and reads its fields.
+
+device: the name of the host refused, the device or the jump host
+address: its address
+case: unknown, changed, other type, revoked, two keys or no key
+```
+
 ### inventory
 
 ```
@@ -487,9 +616,12 @@ is closed at the end. .device is the device it talks to.
 ### ssh
 
 ```
-ssh(d: Device, via: Device | None = None) -> Session
+ssh(d: Device, via: Device | None = None, strict: bool = False) -> Session
 
 A read-only session, through the jump host `via` when one is given.
+strict=True: the host key of the device, and of the jump host, must be known in the user's
+OpenSSH file .ssh/known_hosts of the home. Else HostKeyError, before any login is sent.
+In a project with strict_host_keys = true in bogo.toml, every session is strict.
 With BOGO_REPLAY set, saved outputs are read and nothing connects.
 ```
 
@@ -1237,7 +1369,10 @@ metric: the metric, 0 when not shown
 routes(source: Device | Snapshot, vrf: str = '') -> RouteTable
 
 The routing table of a device, read over a read-only session, or of a saved snapshot (no device
-is contacted). vrf names a VRF; on Junos the table NAME.inet.0. An ASA takes no vrf.
+is contacted). vrf names a VRF; on Junos the table NAME.inet.0. The answer must prove the table
+of that vrf, else VrfError. An ASA takes no vrf. A table read from a device is given whole or not at all:
+a table that cannot be read whole is a ValueError that says why, most often naming the first line it cannot
+read.
 With BOGO_REPLAY set, the saved output is read.
 ```
 
@@ -1253,6 +1388,21 @@ The lookup says what the table says: it does not follow a recursive next hop.
       The longest match for ip (the first one when there are several), or None when no route matches.
   .lookup_all(ip: IP) -> list[Route]
       Every route of the longest match for ip, such as the equal-cost paths. Empty when none matches.
+```
+
+### vrfs
+
+```
+vrfs(d: Device) -> list[str]
+
+The names of the VRFs of a device that have an IPv4 table.
+
+In the order of the device's answer, as the device wrote them; never the global table, never a
+name that starts with __ (the device's own). On ios and iosxe, the VRFs whose protocols hold
+ipv4; on nxos, every VRF but default. On junos, the routing instances that have a table
+NAME.inet.0, never master. ValueError when the device refused the read or its answer
+is not a list of VRFs; never an empty list for an answer that cannot be read.
+With BOGO_REPLAY set, the saved output is read.
 ```
 
 ## runtime
@@ -1309,39 +1459,65 @@ snapshot, is damaged, or was written by another snapshot version.
 ### Snapshot
 
 ```
-class Snapshot(device: str, platform: str, taken: Moment, routes: list[Row], neighbors: list[Row], interfaces: list[Row], config: Config)
+class Snapshot(device: str, platform: str, taken: Moment, routes: list[Row], neighbors: list[Row], interfaces: list[Row], config: Config, vrf_routes: dict[str, list[Row]] | None = None)
 
 The state of one device at one time, from snapshot() or load_snapshot(). Give two to compare().
 
 device, platform: the device name and its platform
 taken: when the snapshot was taken, as a Moment
-routes, neighbors, interfaces: the parsed tables, as rows (neighbours from CDP, LLDP on Junos)
+routes, neighbors, interfaces: the parsed tables, as rows (neighbours from CDP, LLDP on Junos);
+routes is the global table
+vrf_routes: the table of each vrf read with snapshot(d, vrfs=[...]), by name, in the order read
+vrfs: the names of the vrfs read (read-only)
 config: the running configuration, as a Config
 
   .save(path: str) -> None
-      Write it to a JSON file that load_snapshot() reads back.
+      Write it to a JSON file that load_snapshot() reads back. ValueError, and nothing written, when a
+      vrf name is not one the loader reads.
+  .vrfs
+      The names of the vrfs read, in the order read. [] when none was read.
 ```
 
 ### snapshot
 
 ```
-snapshot(d: Device) -> Snapshot
+snapshot(d: Device, vrfs: list[str] = []) -> Snapshot
 
 The commands come from the platform table. A thing the platform has not (routes on AireOS,
-neighbours on an ASA) is an empty list.
+neighbours on an ASA) is an empty list. The routes are those of the global table.
+vrfs names vrfs whose tables are read too, on ios, iosxe, nxos and junos; snapshot(d, vrfs=vrfs(d)) reads
+them all. All or nothing: a vrf whose table the device does not prove is a VrfError, a routing table
+that cannot be read whole is a ValueError, and no snapshot is returned.
 ```
 
 ### SnapshotDiff
 
 ```
-class SnapshotDiff(routes_added: list[Row], routes_removed: list[Row], neighbors_added: list[Row], neighbors_removed: list[Row], interfaces_added: list[Row], interfaces_removed: list[Row], interfaces_changed: list[tuple[Row, Row]], config: ConfigDiff)
+class SnapshotDiff(routes_added: list[Row], routes_removed: list[Row], neighbors_added: list[Row], neighbors_removed: list[Row], interfaces_added: list[Row], interfaces_removed: list[Row], interfaces_changed: list[tuple[Row, Row]], config: ConfigDiff, vrfs_only_before: list[str] | None = None, vrfs_only_after: list[str] | None = None)
 
-What compare(before, after) found. bool(d) is True when anything differs; print() shows + - ~ lines.
+What compare(before, after) found. bool(d) is True when anything differs, or when a vrf was read
+by one snapshot only; print() shows + - ~ lines.
 
 routes_added, routes_removed, neighbors_added, neighbors_removed, interfaces_added,
 interfaces_removed: the rows only in after, or only in before
 interfaces_changed: (before, after) pairs of an interface whose address, status or protocol changed
 config: the ConfigDiff of the two configurations
+vrfs_only_before, vrfs_only_after: the vrfs read by one snapshot only, whose routes are not compared
+```
+
+### VrfError
+
+```
+class VrfError(sentence: str, device: str, vrf: str)
+
+The table of a vrf that cannot be given safely: the device's answer does not prove it is the
+table of the vrf asked, or, on nxos, vrf="all" would mix every vrf in one table (DESIGN.md
+90.48). A ValueError, so a program that caught a ValueError still does. A RuntimeError too, so a
+program that caught the RuntimeError of 0.2.0 for a Junos routing instance that does not exist
+still does.
+
+device: the device name
+vrf: the vrf name asked
 ```
 
 ## snmp

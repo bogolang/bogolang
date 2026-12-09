@@ -1,0 +1,14 @@
+# rule: 10.8
+# says: in a project with strict_host_keys = true, strict given by a name, not the literal False, passes the check
+# with: strict
+# expect: ok
+edition 2027
+
+
+class C15StrictNamePasses:
+    @staticmethod
+    def main(args: list[str]) -> None:
+        sw: Device = Device(name="sw1", ip=192.0.2.11, platform="iosxe")
+        flag: bool = len(args) > 5
+        with ssh(sw, strict=flag) as s:
+            print(s.show("clock").text)

@@ -1,0 +1,22 @@
+----------------------------------------
+Device ID:SW1(FOC12345678)
+System Name: SW1
+
+Interface address(es):
+    IPv4 Address: 10.20.30.11
+Platform: N9K-C93180YC-EX, Capabilities: Router Switch IGMP Filtering Supports-STP-Dispute
+Interface: Ethernet1/1, Port ID (outgoing port): Ethernet1/1
+Holdtime: 170 sec
+
+Version:
+Cisco Nexus Operating System (NX-OS) Software, Version 9.3(8)
+
+Advertisement Version: 2
+
+Native VLAN: 1
+Duplex: full
+
+MTU: 1500
+Physical Location: lab
+Mgmt address(es):
+    IPv4 Address: 10.0.0.11

@@ -1,0 +1,49 @@
+<rpc-reply xmlns:junos="http://xml.juniper.net/junos/24.4R1/junos">
+    <route-information xmlns="http://xml.juniper.net/junos/24.4R1/junos-routing">
+        <route-table>
+            <table-name>BLUE.inet.0</table-name>
+            <rt junos:style="brief">
+                <rt-destination>203.0.113.0/25</rt-destination>
+                <rt-entry>
+                    <active-tag>*</active-tag>
+                    <current-active/>
+                    <protocol-name>OSPF</protocol-name>
+                    <preference>10</preference>
+                    <metric>20</metric>
+                    <nh>
+                        <to>198.51.100.2</to>
+                        <via>ge-0/0/1.0</via>
+                    </nh>
+                    <nh>
+                        <selected-next-hop/>
+                        <to>198.51.100.6</to>
+                        <via>ge-0/0/2.0</via>
+                    </nh>
+                </rt-entry>
+                <rt-entry>
+                    <protocol-name>Static</protocol-name>
+                    <preference>5</preference>
+                    <nh><to>198.51.100.9</to><via>ge-0/0/3.0</via></nh>
+                </rt-entry>
+            </rt>
+            <rt junos:style="brief">
+                <rt-destination>192.0.2.64/26</rt-destination>
+                <rt-entry>
+                    <active-tag>*</active-tag>
+                    <protocol-name>BGP</protocol-name>
+                    <preference>170</preference>
+                    <metric>0</metric>
+                    <nh><to>192.0.2.65</to><via>ae0.10</via></nh>
+                </rt-entry>
+            </rt>
+        </route-table>
+        <route-table>
+            <table-name>BLUE.inet6.0</table-name>
+            <rt><rt-destination>2001:db8::/32</rt-destination>
+                <rt-entry><current-active/><protocol-name>Static</protocol-name><preference>5</preference></rt-entry></rt>
+        </route-table>
+    </route-information>
+    <cli>
+        <banner></banner>
+    </cli>
+</rpc-reply>

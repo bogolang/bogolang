@@ -1,0 +1,20 @@
+# rule: 8.8.9, 8.8.10
+# says: as NAME names the result of the change: applied in a verify line, done after the block
+# with: change
+# run: no-dry
+# expect: prints "lab-sw1 done True"
+edition 2027
+
+
+class F106ChangeAs:
+    @staticmethod
+    def main(args: list[str]) -> None:
+        sw = Device(name="lab-sw1", ip=127.0.0.1, platform="iosxe")
+        change on sw as c:
+            apply:
+                vlan 30
+            rollback:
+                no vlan 30
+            verify:
+                c.state == "applied"
+        print(f"{c.name} {c.state} {c.done}")

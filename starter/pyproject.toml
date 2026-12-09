@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "bogolang"
-version = "0.2.0"
+version = "0.3.0"
 description = "The starter of Bogolang, a programming language for network and telecommunications engineers, built on Python: it fetches and runs the installer."
 readme = "README.md"
 requires-python = ">=3.9"

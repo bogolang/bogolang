@@ -77,6 +77,7 @@ checks the subnets other teams asked for with `overlaps`, and prints the free sp
 
 ```
 routes(source: Device | Snapshot, vrf: str = '') -> RouteTable
+vrfs(d: Device) -> list[str]
 ```
 
 `routes` reads the routing table of a device, or takes the one inside a snapshot (see
@@ -120,9 +121,96 @@ answers.
   writes: `Static`, `Direct`, `Local`, `OSPF`, `BGP`.
 - When the device shows no distance, it is 1 for a static route and 0 for the others.
 - `routes(d, vrf="NAME")` reads the table of that VRF. An ASA has no VRF in `show route`, and
-  `vrf` is refused there. On Junos the VRF `NAME` is the table `NAME.inet.0`; with no `vrf`,
-  `inet.0`. Junos gives only the active route to each network.
-- A snapshot holds the global table only. Asking it for a `vrf` it does not hold is an error.
+  `vrf` is refused there. On Junos the VRF `NAME` is the table `NAME.inet.0` of the routing
+  instance `NAME`; with no `vrf`, `inet.0`. Junos gives only the active route to each network.
+- **On Junos the answer must hold the table `NAME.inet.0`, its name exactly, letters in their
+  case.** Junos itself matches a table name in any letter case, so `vrf="blue"` on an instance
+  `BLUE` would read the table of `BLUE`; Bogolang refuses it with `VrfError`, and the sentence
+  names the instance to write. Three answers are errors, each a `VrfError`: tables of other names
+  only; no table and no error (an instance with no IPv4 table, or one that holds no route now);
+  an error of the device (`No routing tables matching specification`: no such instance). After
+  the last two, when the name is `master`, `default` or `global`, the sentence adds that the
+  global table is read with `routes(d)`, with no `vrf`. Up to 0.2.0 the first two gave an empty
+  table and the third a `RuntimeError`. An answer that is not the XML asked stays the
+  `RuntimeError` of 0.2.0.
+- **A VRF table must be proved.** On `ios`, `iosxe`, `nxos` and `junos` the answer must prove it.
+  On `ios`, `iosxe` and `nxos` the answer must hold the line
+  `Routing Table: NAME` (IOS, IOS-XE) or `IP Route Table for VRF "NAME"` (NX-OS), and every such
+  line must name exactly that VRF. Otherwise `routes` raises `VrfError`, never an empty table: a
+  typo in a VRF name stops the program instead of reading as "no route". The sentence quotes the
+  first line the device said or, when the device refused the command, its words. A proved table
+  with no route is an empty table. `VrfError` is a `ValueError`, and also a `RuntimeError` (so a
+  Junos program of 0.2.0 that caught `RuntimeError` still catches it), with `.device` and `.vrf`,
+  so a loop over many devices can skip the ones without that VRF with one `except VrfError`. A
+  program that catches both writes `except VrfError` first. Up to 0.2.0 an unknown VRF on IOS and IOS-XE gave an empty
+  table: this is a safety exception of rule 12.2 of the
+  [language reference](language-reference.md). A program that took an empty table for a missing
+  VRF now catches `VrfError`, or checks `name in vrfs(d)` first. A saved answer of 0.2.0 that now
+  fails is saved again with `--save-replay`.
+- A VRF name is compared in its case: `blue` is not `BLUE`. When the name is `default` or
+  `global` on IOS or IOS-XE and the device has no such VRF, the error adds that the global table
+  is read with `routes(d)`, with no `vrf`; for `all`, that `vrfs(d)` lists the VRFs.
+- **On NX-OS `vrf="all"` is refused** with `VrfError` before anything is sent: its answer mixes
+  the routes of every VRF in one table, and a `Route` does not say its VRF, so a lookup could
+  answer with a route of another VRF. Read one VRF at a time:
+  `for name in vrfs(d): t = routes(d, vrf=name)`, and the global table with `routes(d)`. Up to
+  0.2.0 the call gave the mixed table; a saved answer for `all` is no longer read.
+- `vrfs(d)` lists the VRFs of a device **that have an IPv4 table**, in the order of the device's
+  answer, as the device wrote them: on `ios` and `iosxe` the rows of `show vrf` whose protocols
+  hold `ipv4`, on `nxos` every row of `show vrf` but `default`. The global table is never listed,
+  nor a name that starts with `__` (the device's own). So `"X" in vrfs(d)` is false for a VRF
+  with IPv6 only. A device that refuses `show vrf`, an answer with no header line, or on NX-OS an
+  answer with no row `default` (NX-OS always lists it, so the answer was cut short), is a
+  `ValueError`, never an empty list; on IOS and IOS-XE an empty answer, or the header alone, is
+  `[]`, also with the exec timestamp lines (`Load for ...`, `Time source is ...`) before it. A name the device allows but Bogolang's name rule refuses (letters, digits, `_`, `-`, `.`,
+  `:`) is still listed. On `junos` `vrfs` lists the routing instances that have a table
+  `NAME.inet.0` (`show route instance`), in the order of the answer; never `master`, never a name
+  that starts with `__`. An answer that is refused, is not the XML asked, or holds no instance
+  `master` (Junos always lists it, so the answer was cut short) is a `ValueError`.
+- In the run record, `ok` means the device did not refuse the command, not that the answer is
+  the table asked: a read that ends in `VrfError` keeps its row, as the device answered it.
+- **Saved answers.** A VRF table is saved under the name of its command, in small letters with
+  each run of other signs written `_`. So two VRF names that differ only by case or by such
+  signs (`A` and `a`, `red-1` and `red_1`) share one file. Under `--save-replay` the second read
+  replaces the first and Bogolang prints a warning; under `--replay` the name that the saved text
+  does not name gets `VrfError`, and its sentence names the saved file. On Junos the saved text
+  may prove both names (a name in other letters saves the real table), one, or neither, so the
+  warning there says the other name "may" be refused. A very long VRF name
+  makes a long file path, which Windows may refuse beyond 260 characters.
+- A snapshot holds the global table, and the table of each VRF it was given:
+  `snapshot(d, vrfs=vrfs(d))` reads them all ([devices.md](devices.md#snapshot-and-compare)).
+  `routes(s)` gives the global table only; `routes(s, vrf="NAME")` gives the table of a VRF the
+  snapshot read, with no device contacted (an empty table is an answer). On a VRF it did not read,
+  `routes(s, vrf=...)` still gives the rows of `s.routes` that carry that name, as before (so
+  `routes(s, vrf="default")` on an NX-OS snapshot gives its global table); with none, it is a
+  `VrfError` that says which VRFs the snapshot read and how to read one more.
+- **A routing table is given whole or not at all.** `routes(d)` and `snapshot(d)` read every line
+  of the answer. On `ios` and `iosxe` a line must be a blank line, the legend, the exec timestamps
+  before `Gateway of last resort`, a `Routing Table:` line, the `Gateway of last resort` line, or a
+  line the known layout reads to its end; a network alone on its line must be followed by its
+  `[x/y] via` line, a via line must stand under a network, and a route with no mask must stand
+  under its `is subnetted` line (an `is variably subnetted` line gives it no mask). A route shown
+  as `S  198.51.100.158 [0/0], TLS-VIF0` (no mask, no `via`, no time), under an `is subnetted`
+  line, is read as a route on that interface. An answer with no `Gateway of last resort` line is refused too,
+  unless it is the answer of a switch with no IP routing (`Default gateway is ...`), which gives an
+  empty table. On every platform a route whose network cannot be read as a subnet is refused
+  (the NX-OS line `Route not found` stays an empty table), and on Junos a route the answer does
+  not give whole. A refused table is a `ValueError` that says why, most often naming the first
+  line it cannot read and counting the others; `snapshot(d)` then raises that error and gives no snapshot. Up to 0.2.0 such
+  a line was passed over in silence and the table lacked that route. Refused until seen on a device:
+  a route with a flag after spaces (`%`, `+`, `&`), the line `is directly connected, IF` under a
+  route, an IPv6 next hop, a route with no mask and a next-hop VRF in brackets, `--More--`. A
+  program that must read such a table reads the `.text` of `s.show("show ip route")` on a session
+  from `ssh(d)` itself.
+- **A reader of tables that does not work as Bogolang expects.** When it does not see every line
+  of the answer, which a textfsm or ntc-templates installed by the project can cause, or when the
+  layouts folder names more than one layout for the command, `routes(d)` and `snapshot(d)` raise
+  `RuntimeError` and give no table. The message says what to do.
+- **A log message inside the answer** (`%LINK-3-UPDOWN: ...`) is left out of the table, with one
+  warning line on standard error that gives its line number. On NX-OS and ASA such a line was an
+  error up to 0.2.0.
+- A snapshot file saved earlier is read as before: `load_snapshot` and `routes(s)` do not check
+  that its table was read whole, and `routes(s)` still leaves out a row that makes no route.
 - A route that drops the traffic says so when printed: `S 10.70.0.0/16 discards the traffic,
   Null0` on IOS, `Static 203.0.113.0/24 discards the traffic` on Junos, and for a Junos route to
   reject, `rejects the traffic: the sender is told it cannot be reached`.
@@ -164,7 +252,7 @@ permitted by line 1: permit tcp any host 198.51.100.10 eq 443
 
 | Input of `permits` | Meaning |
 |---|---|
-| `src`, `dst` | IPv4 addresses |
+| `src`, `dst` | IPv4 addresses for an IPv4 list, IPv6 addresses for an IPv6 list |
 | `protocol` | `"ip"`, `"tcp"`, `"udp"` or `"icmp"` |
 | `port` | The destination port. 0 means "not said" |
 | `src_port` | The source port. 0 means "not said" |
@@ -175,9 +263,95 @@ What the IOS test reads: standard and extended lists, with a name or a number, w
 `ip access-list` block or as `access-list N` lines; `host`, `any` and wildcard masks; `eq`,
 `neq`, `gt`, `lt` and `range` with numbers or the port names IOS writes (`www`, `domain` ...);
 the protocols `ip`, `tcp`, `udp` and `icmp`, also written as their numbers (6, 17, 1); `log`
-and `log-input`, which change nothing. Remarks are skipped. When every entry has a sequence
-number, the entries are taken in the order of their numbers, as the device does. A line for a
-protocol other than the one asked, such as `gre` or `ospf`, is passed over.
+and `log-input`, which change nothing. Another protocol may be written as its number from 2
+to 255, in plain digits with no leading zero. Remarks are skipped. When every entry has a
+sequence number, the entries are taken in the order of their numbers, as the device does. A line
+for a protocol other than the one asked, such as `gre` or `ospf`, is passed over.
+
+It also reads the object groups an extended line names, wherever they stand in the
+configuration. A network group may stand as the source or the destination; its members are
+`host A`, a network with its net mask (`192.0.2.0 255.255.255.0`, a mask and not a wildcard)
+or its length (`192.0.2.0 /24`, `192.0.2.0/24`), `range A1 A2`, `any`, and `group-object` for
+a group inside a group. A service group may stand in the place of the protocol; its members
+are `tcp`, `udp` and `tcp-udp` with an optional `source` port test and an optional port test
+(`eq`, `neq`, `lt`, `gt`, `range`), `ip`, `icmp` with or without a kind, another protocol by
+name or number, and `group-object`. A line with a network group matches when the address is in
+one member. A line with a service group decides when one member certainly matches the flow.
+`.line` shows the line as written, with the group names.
+
+```bogo
+text: str = ("hostname r1\n"
+             "object-group network SIP-GW\n"
+             " host 203.0.113.21\n"
+             "object-group service SIP\n"
+             " tcp-udp eq 5060\n"
+             " tcp eq 5061\n"
+             "ip access-list extended VOICE-IN\n"
+             " permit object-group SIP object-group SIP-GW host 192.0.2.61\n")
+cfg: Config = Config(Device(name="r1", ip=192.0.2.1, platform="iosxe"), text, "")
+rules: Acl = acl(cfg, "VOICE-IN")
+print(rules.permits(203.0.113.21, 192.0.2.61, port=5061, protocol="tcp"))
+print(rules.permits(203.0.113.21, 192.0.2.61, port=5061, protocol="udp"))
+try:
+    print(rules.permits(203.0.113.21, 192.0.2.61))
+except AclError as e:
+    print(f"cannot say: {e}")
+```
+
+```
+permitted by line 1: permit object-group SIP object-group SIP-GW host 192.0.2.61
+denied: implicit deny
+cannot say: Line 'permit object-group SIP object-group SIP-GW host 192.0.2.61' of VOICE-IN decides by protocol, through the object group 'SIP' (its member 'tcp-udp eq 5060'). Say which protocol you mean, for example protocol="tcp", port=443.
+```
+
+**IPv6 lists.** On IOS and IOS-XE, `acl` also reads an `ipv6 access-list NAME` block. Its
+`kind` is `"ipv6"`, and it is asked with IPv6 addresses. A line is read in the same order as an
+IPv4 line: the action, the protocol (`ipv6`, `tcp`, `udp`, `icmp`, `sctp`, `esp`, `pcp`, or a
+number; 6, 17 and 58 are `tcp`, `udp` and `icmp`), the source, the destination, each with its
+port test for TCP and UDP. An address is `any`, `host X` or `X/len`; upper and lower case, the
+short and the full form are the same. `icmp` in an IPv6 list, and `protocol="icmp"` in the
+question, mean ICMP for IPv6. `log` and `log-input` change nothing. Remarks are skipped.
+
+The entries are judged in the order they are written, and only when that is the order of their
+sequence numbers. An entry with no number gets the number above it plus 10 (the first: 10), as
+the device numbers it. A list whose numbers do not go up in text order is refused when it is
+asked: a file of planned lines must be written in the order of its sequence numbers. The test
+never puts entries in order by itself. `.lines` keeps a `sequence N` written at the head of an
+entry; `.line` of a verdict does not.
+
+At the end of an IPv6 list the device may permit ICMP neighbour discovery (`nd-na`, `nd-ns`)
+before the implicit deny. So a TCP or UDP flow that reaches the end is denied, and an ICMP flow,
+or a flow with no protocol, that reaches it is refused.
+
+```bogo
+six: str = ("hostname r1\n"
+            "ipv6 access-list LINK-V6\n"
+            " permit ipv6 any FF02::/124\n")
+cfg: Config = Config(Device(name="r1", ip=192.0.2.1, platform="iosxe"), six, "")
+rules: Acl = acl(cfg, "LINK-V6")
+print(rules.permits(ip"2001:db8:f::1", ip"ff02::5"))
+print(rules.permits(ip"2001:db8:f::1", ip"ff02::10", port=80, protocol="tcp"))
+try:
+    print(rules.permits(ip"2001:db8:f::1", ip"ff02::10", protocol="icmp"))
+except AclError as e:
+    print(f"cannot say: {e}")
+```
+
+```
+permitted by line 1: permit ipv6 any FF02::/124
+denied: implicit deny
+cannot say: The flow reaches the end of LINK-V6, where the device may permit ICMP neighbour discovery (nd-na, nd-ns) before the implicit deny. The test cannot say which kind of ICMP you mean.
+```
+
+An IPv6 list asked with an IPv4 address raises `AclError`
+(`'LINK-V6' is an IPv6 access list. Ask it with IPv6 addresses.`). An IPv4 list asked with an
+IPv6 address is a `ValueError`, as before. An address with a zone index (`%eth0`) in the
+question is a `ValueError`. Until 0.3.0, `acl` refused an IPv6 list with an `AclError`; it now
+returns it, so a program that caught that error around `acl` alone now meets its refusals at
+`.permits`. An `Acl` built by hand with the kind `"ipv6"` is an IPv6 list: one that holds IPv4
+lines and is asked with IPv4 addresses, which 0.2.0 read as an extended list, now raises that
+`AclError`. An IPv6 list that shares its name with an IPv4 list cannot be asked: the IPv4 list
+is returned. The sentence "Lists found" names IPv4 lists only.
 
 ### It never guesses
 
@@ -187,19 +361,38 @@ A wrong "permitted" is worse than no answer. So when the test cannot be sure, it
 - at a line with a word it does not understand, when that line is reached and its addresses
   match the question: `established`, a time range, `fragments`, `dscp`, a port name it does
   not know. A line whose addresses cannot match is passed over, whatever else it says. A line
-  that starts with `evaluate` or `dynamic` stops the test whenever it is reached.
-  `object-group` stops the test when its line can apply to the protocol asked: the addresses
-  themselves cannot be read;
+  that starts with `evaluate` or `dynamic` stops the test whenever it is reached;
+- at a line that names an object group that is missing, empty, written twice, of the wrong kind,
+  in a loop, nested more than 100 levels deep, or that holds a form the test does not know, when
+  that line is read, even when another member would decide. Forms it does not know include `host`
+  with a name, a wildcard in place of a net mask, an address with bits outside its mask, a lone
+  address with no mask and no word `host`, an IPv6 member, a port with no operator (`tcp 80`), the
+  protocol number `0` and a number with a leading zero (`06`). Group names are compared letter for
+  letter. A group that no line being read names never stops the test;
+- at a line with a service group when no member certainly matches and one cannot say: the
+  protocol, a port or the kind of ICMP was not given;
 - when the answer depends on what the question left out: a line for one protocol whose
   addresses match a question with `protocol="ip"`; a line that decides by port when the port
   was not given;
+- at a line whose protocol is a number other than plain digits from 1 to 255 (`0`, `00`, `06`,
+  `256`), when that line is reached and its addresses match the question or cannot be read. A
+  list built by hand with `Acl(...)` and no platform is read the same way. The maker's IOS page
+  accepts `0` but does not say whether it means every protocol or the protocol numbered 0. A
+  line whose addresses do not match is passed over;
 - at an ICMP line that names a kind, such as `echo-reply`: the question cannot say which kind
   of ICMP is meant;
 - on a list written both as a block and as `access-list N` lines: the order of its entries is
-  not certain.
+  not certain;
+- in an IPv6 list: at `object-group` in the place of the protocol or of an address, and at `auth`
+  in the place of an address, whatever the addresses; at an extension header as the protocol
+  (`hbh`, `ahp`, and the numbers of the extension headers), and at `auth`, `fragments`, `routing`,
+  `routing-type`, `mobility`, `mobility-type`, `dest-option-type`, `flow-label`, `dscp`, `reflect`,
+  `time-range`, `undetermined-transport`, `established`, the TCP flags, `sequence` at the end of a
+  line, or a word after `log`, when the line's addresses match; at a prefix with bits set after its length,
+  an address that is not `any`, `host X` or `X/len`, or a port range written backwards (`range 23 21`); at the end of the list for an ICMP flow
+  or a flow with no protocol; on a list with no entry, or whose sequence numbers do not go up.
 
-An IPv6 list is refused with a sentence that says so. A name that is not in the configuration
-is a `ValueError` that lists the lists found:
+A name that is not in the configuration is a `ValueError` that lists the lists found:
 
 ```
 ValueError: There is no access list 'NOPE' in the configuration of edge-rt1. Lists found: OUTSIDE-IN.
@@ -249,15 +442,17 @@ ping the web server       203.0.113.60  198.51.100.10  icmp       CANNOT SAY  Li
 
 ### What the test does not know
 
-It reads the list, not the device. It does not know where a list is applied, in which
-direction, or what else filters the traffic. ASA and NX-OS lists, IPv6 lists and object
-groups are not read: `acl` works on `ios`, `iosxe` and `junos`.
+It reads the list, not the device. `.permits` does not know where a list is applied or what
+else filters the traffic; `.applied` and `.other_uses` read where the configuration applies it
+([Where a list is applied](#where-a-list-is-applied)). IPv6 lists are read on IOS, IOS-XE and NX-OS, from the
+maker's published syntax. Object groups are read on IOS, IOS-XE, ASA and NX-OS ([ASA lists](#asa-lists),
+[NX-OS lists](#nx-os-lists)). `acl` works on `ios`, `iosxe`, `asa`, `nxos` and `junos`.
 
 ## The firewall filter test on Junos
 
 On a Junos configuration, `acl(cfg, "NAME")` reads the firewall filter
-`firewall family inet filter NAME`, or the older form `firewall filter NAME`. The same
-`.permits` answers.
+`firewall family inet filter NAME`, the older form `firewall filter NAME`, or
+`firewall family inet6 filter NAME`. The same `.permits` answers.
 
 ```bogo
 j: Config = load_config("edge-sw2.conf", platform="junos")
@@ -297,8 +492,424 @@ With a term `ssh` that accepts TCP port `ssh` from `192.0.2.0/24`, this prints
   which means either side, when one port was given and it is not X, the test asks for the
   other one.
 - A term whose conditions are all switched off matches everything, as on the device.
-- IPv4 only. What a filter inherits from groups in a saved file is not counted, and
-  `cfg.warnings` says so (see [config-audit-templates.md](config-audit-templates.md#junos-configurations)).
+- Family inet and family inet6. What a filter inherits from groups in a saved file is not
+  counted, and `cfg.warnings` says so (see [config-audit-templates.md](config-audit-templates.md#junos-configurations)).
+
+### IPv6 filters
+
+A filter of `firewall family inet6` is read with the same rules and asked with IPv6 addresses.
+Its `kind` is `"filter6"`; a filter of family inet keeps `"filter"`.
+
+- Addresses: `source-address`, `destination-address`, `address` and the three prefix lists, with
+  `except`, by the longest prefix, on 128 bits. Upper case and the full form are the same
+  address. A prefix with no length is `/128`, as the device stores it.
+- Protocols: `next-header` and `payload-protocol`. A question means a packet with no extension
+  header, so its first next header (`next-header`) and its last (`payload-protocol`) are both the
+  protocol asked. `tcp` or 6 is TCP, `udp` or 17 is UDP. In an inet6 filter, `icmp6` or 58 is
+  ICMP for IPv6. The device also accepts the name `icmp`; which protocol it then matches was not
+  seen. The test passes such a term over for a TCP or UDP question and refuses an ICMP question
+  there. The number 1 is another protocol. `protocol` is not a word of family inet6: refused.
+- Ports: as for family inet, but a port number is written in ASCII digits only.
+- **Refused when reached:** an extension header as `next-header` or `payload-protocol`
+  (`hop-by-hop`, `routing`, `fragment`, `dstopts`, `ah`, 0, 43, 44, 51, 60, 135); a prefix with
+  bits set after its length (the device keeps it as typed, but how it then matches is not known);
+  a prefix list that holds an IPv4 prefix; and every other condition: `hop-limit`,
+  `traffic-class`, `icmp-type`, `icmp-code`, `tcp-established`, `tcp-flags`, the `-except` forms
+  and the rest.
+- The end: a TCP or UDP flow that reaches the end of the filter is denied (`implicit discard`).
+  An ICMP flow, or a flow with no protocol, is refused: the test is not certain that the device
+  discards ICMP neighbour discovery there too.
+
+```bogo
+v6: str = ("set firewall family inet6 filter EDGE6 term ssh from source-address 2001:db8:a::/48\n"
+           "set firewall family inet6 filter EDGE6 term ssh from next-header tcp\n"
+           "set firewall family inet6 filter EDGE6 term ssh from destination-port ssh\n"
+           "set firewall family inet6 filter EDGE6 term ssh then accept\n")
+j6: Config = Config(Device(name="edge-sw2", ip=192.0.2.2, platform="junos"), v6, "")
+edge: Acl = acl(j6, "EDGE6")
+print(edge)
+print(edge.permits(ip"2001:db8:a::5", ip"2001:db8:b::10", port=22, protocol="tcp"))
+print(edge.permits(ip"2001:db8:c::5", ip"2001:db8:b::10", port=22, protocol="tcp"))
+try:
+    print(edge.permits(ip"2001:db8:a::5", ip"2001:db8:b::10", protocol="icmp"))
+except AclError as e:
+    print(f"cannot say: {e}")
+```
+
+```
+Acl(EDGE6, filter6, 1 terms)
+permitted by line 1: ssh
+denied: implicit discard
+cannot say: The flow reaches the end of filter EDGE6, where the device discards the traffic. The test is not certain that the device discards ICMP neighbour discovery there too. The test cannot say which kind of ICMP you mean.
+```
+
+Until 0.3.0, `acl` refused an inet6 filter with an `AclError`; it now returns it. Asked with an
+IPv4 address it raises `AclError` (`'EDGE6' is an IPv6 filter. Ask it with IPv6 addresses.`). An
+inet filter asked with an IPv6 address is a `ValueError`, as before. Three rarer files change
+too: an inet filter switched off as a whole beside an inet6 filter of the same name now gives
+the inet6 filter; an inet6 filter whose terms are all switched off one by one is found, with no
+term; and an inet6 filter with a statement the test does not understand at the level of the
+filter gives an `AclError` with new words.
+
+- A name used by an inet filter and an inet6 filter gives the inet filter; a virtual Junos
+  switch, Junos 26.2R1.7, refused such a configuration at commit check.
+- The sentence 'Filters found' names inet filters only.
+- A file saved from `show configuration firewall` in braces starts below `firewall`: the test
+  finds no filter in it and says there is no firewall filter. Save it with `| display set`,
+  whose lines are whole, or save the whole configuration.
+
+## ASA lists
+
+On a configuration read as platform `asa`, `acl(cfg, "NAME")` reads the lines
+`access-list NAME extended ...` or `access-list NAME standard ...`, with the `object network`,
+`object service` and `object-group` blocks they name. Load a saved file with
+`load_config(path, platform="asa")`. The test knows an ASA configuration by the platform word
+alone, never by its text. A named list in the ASA form read as `ios` or `iosxe`, or a list in the
+IOS form read as `asa`, is refused with a `ValueError` that says how to read it. A numbered list in
+the ASA form read as `ios` or `iosxe` is read as an IOS numbered list, as before: each entry keeps
+its kind word (`extended`, `standard`) and is refused when the test reaches it.
+
+It reads the forms that the maker prints for ASA 9.20 and 9.23 and that were seen in copies of
+9.12. Where another release writes a form differently, the test refuses it.
+
+**A mask is a network mask.** On an ASA, `192.0.2.0 255.255.255.0` is the network
+192.0.2.0/24. It is never a wildcard as on IOS. A mask that is not a network mask (such as
+`0.0.0.255`), or an address with bits outside its mask, stops the test.
+
+- The kind is `"asa-extended"` or `"asa-standard"`. `.lines` holds the entries in text order,
+  remarks left out, inactive entries kept.
+- **A standard list is returned but not judged.** On an ASA a standard list names destination
+  networks for route maps and VPN, and only an extended or EtherType list is applied to traffic
+  through an interface. Asking it raises an `AclError` that says so.
+- Addresses: `any` and `any4` match every IPv4 address; `host A`; `A MASK`; `object NAME`;
+  `object-group NAME`. `any6` and the IPv6 forms never match an IPv4 question. Objects hold
+  `host`, `subnet`, `range` or `fqdn`; groups hold `network-object`, `service-object`,
+  `port-object`, `protocol-object` and `group-object`. Names are compared letter for letter.
+- Protocols: `ip`, `tcp`, `udp`, `icmp`, the other names of the maker's protocol table, `sctp`,
+  and numbers (1, 6, 17 and 58 are `icmp`, `tcp`, `udp` and `icmp6`). A service object or group,
+  or a protocol group, may stand in the place of the protocol.
+- Ports: one port after `eq`, `neq`, `lt` and `gt`, two after `range`, or a group of ports after
+  the destination. Port names are those of the maker's table of port names, each for the
+  protocols the table lists it for: `syslog` is UDP 514 only, `https` is TCP 443 only.
+- **An `fqdn` object** holds addresses that the device learns from a name server while it runs.
+  For an IPv4 address it is "not sure". A line answers when the rest of it decides for certain:
+  it matches when another member matches, and it is passed over when another part rules it out.
+  Otherwise the test stops at that line. **A line that is not sure stops the test: it is never
+  passed over**, even when a later line would give the same answer.
+- `inactive` entries are passed over. A list with no active entry is refused.
+- `log` changes nothing of the match (read that way from the maker's printed syntax): `log`, a
+  level (a digit 0 to 7 or one of the eight level names, such as `notifications`, in lower case),
+  `interval` 1 to 600, `disable`, `default`.
+- `Verdict.number` counts the entries of `.lines`, inactive ones included, remarks not. The
+  device's own line numbers in `show access-list` may differ.
+- **Refused when reached:** `time-range` (when the line would otherwise match), `interface NAME`
+  as an address, the user and security-group words, `object-group-network-service`, protocol
+  number 0, a port name the table does not list for that protocol, a group of ports in the place
+  of the source port, a group of ports that holds one of another protocol, an object with no body,
+  an object and a group of one name, and every form the maker's pages do not print. Refused by
+  `acl`: `webtype` and `ethertype` lists, a list of remarks only, a list with both `extended` and
+  `standard` lines, a line with `line N`, a line with no kind word, and `ipv6 access-list`.
+
+```bogo
+asa: str = ("hostname fw1\n"
+            "object network WEB-SRV\n"
+            " host 192.0.2.80\n"
+            "object network PARTNER\n"
+            " fqdn partner.example.net\n"
+            "object-group network CLIENTS\n"
+            " network-object 198.51.100.0 255.255.255.0\n"
+            " network-object object PARTNER\n"
+            "access-list OUTSIDE-IN extended permit tcp object-group CLIENTS object WEB-SRV eq https\n"
+            "access-list OUTSIDE-IN extended deny ip any any log\n"
+            "access-list VPN-NETS standard permit 192.0.2.0 255.255.255.0\n")
+fw: Config = Config(Device(name="fw1", ip=192.0.2.1, platform="asa"), asa, "")
+rules: Acl = acl(fw, "OUTSIDE-IN")
+print(rules)
+print(rules.permits(198.51.100.7, 192.0.2.80, port=443, protocol="tcp"))
+print(rules.permits(203.0.113.9, 192.0.2.80, port=22, protocol="tcp"))
+try:
+    print(rules.permits(203.0.113.9, 192.0.2.80, port=443, protocol="tcp"))
+except AclError as e:
+    print(f"cannot say: {e}")
+try:
+    print(acl(fw, "VPN-NETS").permits(203.0.113.9, 192.0.2.80))
+except AclError as e:
+    print(f"cannot say: {e}")
+```
+
+```
+Acl(OUTSIDE-IN, asa-extended, 2 lines)
+permitted by line 1: permit tcp object-group CLIENTS object WEB-SRV eq https
+denied by line 2: deny ip any any log
+cannot say: Line 'permit tcp object-group CLIENTS object WEB-SRV eq https' of OUTSIDE-IN may match 203.0.113.9 through the object 'PARTNER' ('fqdn partner.example.net'): the device learns the addresses of that name from a name server while it runs, so the test cannot say whether 203.0.113.9 is one of them.
+cannot say: 'VPN-NETS' is a standard access list of an ASA. On an ASA a standard list names destination networks for features such as route maps and VPN, and is not applied to traffic through an interface, so the access-list test does not judge it.
+```
+
+The second flow asks port 22, which line 1 rules out whatever `PARTNER` holds, so the test goes
+on to line 2. The third asks port 443 from an address outside the plain member of `CLIENTS`:
+only `PARTNER` could decide, so the test stops.
+
+### What the ASA test does not know
+
+It reads the list alone. `.permits` does not know where the list is applied (`.applied` reads
+the `access-group` lines, see [Where a list is applied](#where-a-list-is-applied)), NAT and
+its translations, the security levels, inspection, the state table and the return traffic, what
+an `fqdn` name resolves to, user identity, or time ranges. The question gives the real,
+untranslated addresses, as the ASA's list uses them. A flow whose real address is IPv6 (NAT64
+and the like) cannot be asked in this version: IPv6 questions on an ASA list are refused.
+
+A list built by hand with `Acl(name, "asa-extended", lines)` is read the ASA way; one built with
+the kind `"extended"` is read the IOS way, with wildcards, so build ASA lists with
+`"asa-extended"`. An `asa-extended` list pickled by this version and read by Bogolang 0.2.0 would
+be read with wildcard masks: 0.2.0 reads an unknown kind as an IOS extended list.
+
+## NX-OS lists
+
+On a configuration read as platform `nxos`, `acl(cfg, "NAME")` reads the block
+`ip access-list NAME` (kind `"nxos"`) or `ipv6 access-list NAME` (kind `"nxos-ipv6"`), with the
+object groups `object-group ip address`, `object-group ipv6 address` and `object-group ip port`
+that its entries name. Load a saved file with `load_config(path, platform="nxos")`. The test
+knows an NX-OS configuration by the platform word alone, never by its text. It reads the forms
+printed on the maker's pages for the Nexus 9000 and Nexus 7000 families; no device and no
+configuration copy were seen (see [not-proven.md](not-proven.md)).
+
+- **Sequence numbers.** `.lines` keeps every entry with its number, in text order. The test
+  checks that the numbers rise and never sorts. An entry with no number gets the number above
+  plus 10, but an entry with no number that stands below a remark is refused when a written
+  number follows it: the pages do not say whether a remark uses up a number.
+  `statistics per-entry` is left out; the remarks too when every entry has a number.
+- **Every word of an entry is read before it is judged**, and every group it names is read whole.
+  A word the test does not know stops it at that entry, even when the flow could not match it.
+- Addresses: `any`, `host A`, `A/L`, `A W` (a wildcard, which may have holes) and
+  `addrgroup G`. A prefix with bits set after its length, or an address with bits set under the
+  ones of its wildcard, is refused: the pages do not say how the device reads them.
+- Protocols: the names the pages print for each family, or a number 1 to 255. Only 1, 6 and 17
+  (IPv4) and 6, 17 and 58 (IPv6) stand for `icmp`, `tcp` and `udp`; a line written with a number
+  takes no port test, ICMP message or TCP flag.
+- Ports: one port after `eq`, `neq`, `lt` and `gt`, two after `range`, or `portgroup G`. Port
+  names are those of the maker's tables, for TCP or UDP; a port name on an `sctp` line is
+  refused. Nine names whose numbers the pages disagree on, or print on one page only (`gopher`,
+  `hostname`, `pop2`, `pop3`, `uucp`, `drip`, `isakmp`, `non500-isakmp`, `rip`), are refused,
+  and so are `http`, `https` and `ssh`, which the tables do not list.
+- **Options** such as `dscp`, `precedence`, `fragments`, `time-range`, `packet-length`,
+  `flow-label`, the TCP flags and `established` narrow a match. The test does not judge them:
+  a line that holds one is "not sure" when the rest of it matches, and stops the test. Each is
+  read only where the pages print it (`established` on a `tcp` line, `flow-label` on IPv6 ...).
+  `log` changes nothing and takes no tag: a word after it is read as the next option, or
+  refused.
+- **On an NX-OS IPv6 list the test answers `tcp` and `udp` questions only.** The pages disagree
+  on whether ICMPv6 neighbour solicitations and advertisements match an entry that does not
+  name them, and on what the end of the list permits. So an `icmp` or `ip` question is refused at
+  the entry that would decide it, or at the end. `extension-header permit-all|deny-all` refuses
+  every question.
+- **Refused by `acl`:** the one-line form of the MDS family (`ip access-list NAME permit ...`), a
+  head of more than three words with lines, `match-local-traffic` with lines, an IPv4 and an IPv6
+  list of one name, a list in the IOS form, an ASA list and an IOS numbered list (each with a
+  sentence that says how to read it). A list with no entry, a group named twice, a group of the
+  wrong kind and a group with no member are refused when the test reaches them.
+
+```bogo
+nx: str = ("hostname sw1\n"
+           "object-group ip port WEB\n"
+           "  10 eq 80\n"
+           "  20 eq 443\n"
+           "ip access-list EDGE-IN\n"
+           "  statistics per-entry\n"
+           "  10 permit tcp 198.51.100.0/24 host 192.0.2.80 portgroup WEB\n"
+           "  20 permit udp any any eq domain\n"
+           "  30 deny ip any any log\n"
+           "ipv6 access-list EDGE6\n"
+           "  10 permit tcp 2001:db8:a::/48 any eq 22\n")
+sw: Config = Config(Device(name="sw1", ip=192.0.2.1, platform="nxos"), nx, "")
+rules: Acl = acl(sw, "EDGE-IN")
+print(rules)
+print(rules.permits(198.51.100.7, 192.0.2.80, port=443, protocol="tcp"))
+print(rules.permits(203.0.113.9, 192.0.2.80, port=22, protocol="tcp"))
+six: Acl = acl(sw, "EDGE6")
+print(six.permits(ip"2001:db8:a::5", ip"2001:db8::1", port=22, protocol="tcp"))
+try:
+    print(six.permits(ip"2001:db8:a::5", ip"2001:db8::1", protocol="icmp"))
+except AclError as e:
+    print(f"cannot say: {e}")
+```
+
+```
+Acl(EDGE-IN, nxos, 3 lines)
+permitted by line 1: 10 permit tcp 198.51.100.0/24 host 192.0.2.80 portgroup WEB
+denied by line 3: 30 deny ip any any log
+permitted by line 1: 10 permit tcp 2001:db8:a::/48 any eq 22
+cannot say: The flow reaches the end of EDGE6, where the device may permit ICMP neighbour discovery (nd-na, nd-ns, router-advertisement, router-solicitation) before the implicit deny, by family, release and model. The test cannot say which kind of ICMP you mean.
+```
+
+`Verdict.number` is the place of the line in `.lines`, from 1. It is not the sequence number of
+the entry.
+
+### What the NX-OS test does not know
+
+It reads the list alone. `.permits` does not know where the list is applied or in which
+direction (`.applied` reads that, see [Where a list is applied](#where-a-list-is-applied)), the
+order in which the device applies several lists, time ranges, or the meaning of the options
+above. A list built by hand with `Acl(name, "nxos", lines)` or `Acl(name, "nxos-ipv6", lines)`
+is read the NX-OS way; its groups are empty, so a line that names a group is refused.
+
+## Where a list is applied
+
+```
+Acl.applied -> list[AclUse]
+Acl.other_uses -> list[str]
+AclUse(place: str, name: str, direction: str, line: str)
+```
+
+`acl` also reads, from the same configuration, every line that names the list. `.applied` lists
+the places where the configuration applies the list to traffic, in the order of the text.
+`.other_uses` lists every other line that names it, as text for a person to read. It works on
+`ios`, `iosxe`, `asa`, `nxos` and `junos`. Like `.permits`, it reads the configuration only.
+
+```bogo
+text: str = ("hostname r1\n"
+             "ip access-list extended WEB-IN\n"
+             " permit tcp any host 192.0.2.10 eq www\n"
+             "interface GigabitEthernet0/1\n"
+             " ip access-group WEB-IN in\n"
+             "line vty 0 4\n"
+             " access-class WEB-IN in\n"
+             "class-map match-any WEB\n"
+             " match access-group name WEB-IN\n")
+cfg: Config = Config(Device(name="r1", ip=192.0.2.1, platform="iosxe"), text, "")
+web: Acl = acl(cfg, "WEB-IN")
+for u in web.applied:
+    print(u.place, u.name, u.direction, "|", u.line)
+for t in web.other_uses:
+    print("other:", t)
+try:
+    print(Acl("H", "extended", ["permit ip any any"]).applied)
+except AclError as e:
+    print(f"cannot say: {e}")
+```
+
+```
+interface GigabitEthernet0/1 in | ip access-group WEB-IN in
+line vty 0 4 in | access-class WEB-IN in
+other: class-map match-any WEB / match access-group name WEB-IN
+cannot say: Access list 'H' was not read from a configuration by acl(), so the test does not know where it is applied or which other lines name it.
+```
+
+| On an `AclUse` | Meaning |
+|---|---|
+| `.place` | `"interface"`, `"line"`, `"global"` or `"control-plane"` |
+| `.name` | The interface as written (`GigabitEthernet0/0.20`, `Port-channel1`; on an ASA the name the `access-group` line gives; on Junos `ge-0/0/0.0`, the interface and its unit); the line (`vty 0 4` on IOS, `vty` on NX-OS); `""` for `global` |
+| `.direction` | `"in"` or `"out"` |
+| `.line` | The line that applies the list, its spaces at both ends removed (on Junos the statement, its words joined by single spaces) |
+
+An `AclUse` is a plain value: it can be printed, compared and pickled, and it cannot be changed.
+Each read of `.applied` or `.other_uses` gives a new list. On a list that `acl` did not read from
+a configuration, reading `.applied` or `.other_uses` raises `AclError`; so does `hasattr`.
+
+**The forms read as applied.** Each has a page of the maker behind it. Every other line that names
+the list is an other use, never a guess.
+
+- IOS and IOS-XE, IPv4 lists: `ip access-group N in|out` right under `interface NAME` (a head of
+  two words), and `access-class N in|out` or `access-class N in vrf-also` right under a
+  `line vty` head (IOS security configuration guides). IPv6 lists: `ipv6 traffic-filter N in|out`
+  under an interface, `ipv6 access-class N in|out` under `line vty` (IOS IPv6 security guides).
+  A name after `access-class` is taken from real configuration copies: the page read prints a
+  number only. `access-class` under `line con 0`, `line aux 0` or `line 1 5` is an other use,
+  because the page speaks of a vty only.
+- ASA: `access-group N in|out interface NAME` (place `interface`), `access-group N in interface
+  NAME per-user-override` (place `interface`: a downloaded user list may override it),
+  `access-group N in interface NAME control-plane` (place `control-plane`: traffic to the ASA
+  itself), `access-group N global` (place `global`, name `""`, direction `in`: "All global rules
+  apply only to traffic in the ingress (inbound) direction"). Top-level lines only. `out` with
+  `per-user-override` or `control-plane` is an other use: the page says these are for `in` only.
+  The name is the word of the `access-group` line; the test does not look for a `nameif`.
+- NX-OS (from the pages of the Nexus 9000 and 7000 families, no device): `ip access-group N
+  in|out` and `ip port access-group N in` under an interface for an IPv4 list; `ipv6
+  traffic-filter N in|out` and `ipv6 port traffic-filter N in` for an IPv6 list; `ip
+  access-class N in|out` and `ipv6 access-class N in|out` under the head `line vty`, name
+  `vty`. A port list `out` is an other use ("Only inbound filtering is supported with port
+  ACLs."), and so is `system acl`.
+- Junos: `interfaces IF unit U family inet|inet6 filter input|output|input-list|output-list N`,
+  name `IF.U`. Each member of an `input-list` is applied on its own; the device uses the filters
+  "in the order in which they appear in the list" until one ends the evaluation, so the answer
+  of one member alone is not the answer of the interface. A filter on `lo0` is listed as applied
+  to that unit like any other. The loopback "is the interface to the Routing Engine and carries
+  no data packets", so a filter there "evaluates the local packets received or transmitted by the
+  Routing Engine": it protects the device itself, not the traffic that passes through it.
+
+The family of a use is the list's: on IOS an IPv4 list named by `ipv6 traffic-filter`, or an
+IPv6 list named by `ip access-group`, is an other use. A form written for another platform is
+an other use too.
+
+**An empty `applied`** means that no line applies the list in one of these forms. With an empty
+`other_uses` too, no other line names it, but for free text and the misses below.
+
+**What an other use is.** The line with the lines of its block in front, joined by ` / `:
+`route-map RM permit 10 / match ip address WEB`. On Junos, the statement up to the list's name,
+with `inactive: ` in front when it is switched off. The test does not say what such a line does
+with the list. It follows no chain: for a class map that names the list, the class map's line is
+the other use, and the policy map, the `service-policy` and the `zone-pair` are not read. A line
+written twice is shown once. The texts are lines of the configuration as written: a community
+string or another secret on such a line is in the text, so print them with care.
+
+**What is not read, and what is noise.**
+
+- A name is found only as a whole word between spaces, letter for letter, case kept: `rack,WEB`
+  and `"show ip access-lists WEB"` do not name `WEB`. On Junos a name is compared as written,
+  quotes kept, so `input "F";` does not name the filter `F`.
+- Free text is not read, and it is known by its first words only: a line that starts with
+  `description`, `remark` or `banner`, `10 remark ...`, `access-list X remark ...` and
+  `sequence 10 remark ...`; on Junos a `description` statement; banner text; comments (`!`
+  lines; on Junos `/* ... */`, and `#` at the start of a set line or of a word in the braces
+  form). So a
+  list named `remark` is still found in `access-class remark in`. A line further in under a
+  single line, free text or not, is read by the same rules. The list's own lines are skipped.
+- A list named like an ordinary word (`in`, `any`, `inside`) gives many other uses. A prefix
+  list, a class map or an object group with the list's name gives other uses that name that
+  object, not the list.
+- A macro body and an interface range typed by hand (`interface Ethernet1/1-4` on NX-OS) are read
+  as written: the test does not know where the macro is called or which ports the range covers.
+  `interface range Gi1/0/1 - 4` and a head of three words or more give other uses.
+- Junos: statements under `groups`, `interfaces interface-range`, `logical-systems` and
+  `forwarding-options` are other uses, with their patterns as written. What a device takes from
+  them shows in a file saved with inheritance (`display inheritance`). A set line with brackets,
+  `filter input-list [ F G ]`, is an other use cut after the name: it is not known whether a
+  device writes brackets in the set form.
+
+**A list whose name is a number.** A number is often something else: `vlan 10`, a sequence
+number, `route-map RM permit 10`. So a number names the list only where it stands right after a
+word that takes a list number on the maker's pages (`access-group`, `access-class`,
+`traffic-filter`, `address`, `distribute-list`, `list`, `RO`, `peer` and a few more on IOS;
+`access-group`, `access-list`, `address`, `value` on an ASA; `access-group`, `access-class`,
+`traffic-filter`, `address`, `name` on NX-OS; `input`, `output`, `input-list`, `output-list`,
+`filter` on Junos). On IOS, `match ip address`, `match ip next-hop` and `match ip route-source`
+take several numbers, and each is found. Every applied form is found for a number. Some other
+uses are missed, and some lines that name another object are shown:
+
+- IOS and IOS-XE. Missed: `match ip address WEB 10`, `ip pim rp-address 192.0.2.1 10`,
+  `snmp-server community WORD 10` and the same with `view V` or `ipv6 V6` before the number,
+  `snmp-server group ... access ipv6 L 10`, `ip wccp web-cache redirect-list 10`,
+  `ip multicast boundary 10`, `debug ip packet 10`, `ip verify unicast ... 10`. Shown though the
+  number may name another list: `ipv6 traffic-filter 10 in` beside an IPv4 list `10`.
+- ASA. Missed: `aaa authentication match 101 inside RADIUS`, `wccp web-cache redirect-list 101`,
+  the second number of `match ip address 5 101`. Shown though it is not the list:
+  `address-pools value 101`.
+- NX-OS. Missed: `ntp access-group peer 7`, `snmp-server community WORD use-acl 7`,
+  `ip arp inspection filter 7 vlan 7`, the second number of `match ip address 5 7`. Shown though
+  it is not the list: `vlan 7 / name 7`.
+- Junos. Missed: `rpf-check fail-filter 10`, and `filter input-list [ 5 10 ]` in a set line.
+  Shown though they are not the filter: `policer input 10`, `simple-filter input 10`, a filter
+  `10` of another family or under `forwarding-options`.
+
+A list whose name is not all digits has no such miss.
+
+**Judged by nobody.** A shut interface, a `nameif` that no interface has, two lists in one
+direction on one place, a list the device would refuse: each is reported as written.
+
+**A list that `acl` did not read.** A list built by hand, a filter from `junos_filter()` alone, or
+an `Acl` pickled by Bogolang 0.2.0: both properties raise
+`AclError` (the last line of the example above). An `Acl` read by `acl` keeps its uses in a
+pickle and in a copy. Python code that put its own attribute `applied` or `other_uses` on an
+`Acl` now gets an `AttributeError`; a checked `.bogo` program cannot have done it.
 
 ## Not proven
 

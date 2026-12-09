@@ -1,0 +1,19 @@
+# rule: 10.8, 9.2
+# says: in a project with strict_host_keys = true, a method named ssh in another class does not switch the rule off
+# with: strict
+# expect: error 13 "strict=False is refused"
+# expect: only
+edition 2027
+
+
+class C18StrictMethodNamedSsh:
+    @staticmethod
+    def main(args: list[str]) -> None:
+        sw: Device = Device(name="sw1", ip=192.0.2.11, platform="iosxe")
+        with ssh(sw, strict=False) as s:
+            print(s.show("clock").text, Other().ssh())
+
+
+class Other:
+    def ssh(self) -> int:
+        return 1

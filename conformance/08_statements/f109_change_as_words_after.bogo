@@ -1,0 +1,17 @@
+# rule: 8.8.9
+# says: as comes last in the header of a change
+# expect: error 11 "as comes last in change on"
+edition 2027
+
+
+class F109ChangeAsWordsAfter:
+    @staticmethod
+    def main(args: list[str]) -> None:
+        sw = Device(name="lab-sw1", ip=192.0.2.21, platform="iosxe")
+        change on sw as c revert_after 5min:
+            apply:
+                vlan 30
+            rollback:
+                no vlan 30
+            verify:
+                1 < 2

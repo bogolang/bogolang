@@ -1,0 +1,23 @@
+# rule: 8.8.10, 8.8.11
+# says: a failed change still raises ChangeError, and e.change is the result named by as
+# with: change
+# run: no-dry
+# expect: prints "True rolled back True 0 verify false"
+edition 2027
+
+
+class F108ChangeAsExcept:
+    @staticmethod
+    def main(args: list[str]) -> None:
+        sw = Device(name="lab-sw1", ip=127.0.0.1, platform="iosxe")
+        try:
+            change on sw as c:
+                apply:
+                    vlan 30
+                rollback:
+                    no vlan 30
+                verify:
+                    1 > 2
+        except ChangeError as e:
+            tests = [x for x in c.lines if x.section == "verify"]
+            print(f"{e.change is c} {c.state} {c.rolled_back} {len(c.warnings)} {tests[0].section} {tests[0].state}")

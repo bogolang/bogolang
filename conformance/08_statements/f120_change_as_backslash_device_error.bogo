@@ -1,0 +1,19 @@
+# rule: 8.0.4, 8.8.9
+# says: a change header with as continued with a backslash keeps the place of an error in its device expression
+# expect: error 12 "sww"
+# expect: only
+edition 2027
+
+
+class F120ChangeAsBackslashDeviceError:
+    @staticmethod
+    def main(args: list[str]) -> None:
+        sw = Device(name="lab-sw1", ip=192.0.2.21, platform="iosxe")
+        change on sww \
+                revert_after 5min as c:
+            apply:
+                vlan 30
+            rollback:
+                no vlan 30
+            verify:
+                c.state == "applied"

@@ -1,0 +1,25 @@
+# rule: 8.8.7
+# says: a replay reads no prompt, so a rollback written in blocks goes as before and rolled_back is true
+# with: change
+# run: no-dry
+# expect: prints "rolled back: True"
+edition 2027
+
+
+class F104RollbackReplayAsBefore:
+    @staticmethod
+    def main(args: list[str]) -> None:
+        sw = Device(name="lab-sw1", ip=127.0.0.1, platform="iosxe")
+        try:
+            change on sw:
+                apply:
+                    vlan 30
+                rollback:
+                    interface GigabitEthernet1/0/2
+                     no switchport access vlan 30
+                     exit
+                    no vlan 30
+                verify:
+                    1 > 2
+        except ChangeError as e:
+            print(f"rolled back: {e.rolled_back}")

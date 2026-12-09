@@ -116,9 +116,9 @@ test clients written from the protocol ([not-proven.md](not-proven.md)).
 | It gives | How |
 |---|---|
 | The mistakes | The check of `bogo check`, with the same text and help. A check runs when a file is opened, when it is saved, and `checkDelay` after the last change. The check sees the open texts of all `.bogo` files, also those not saved yet |
-| The type under the mouse | For a name, a method or a field: its type, such as `gw: IP`. For a literal: what it is, such as `50ms is a Duration`. For a built-in name: its signature and the first lines of its text. For a statement word, such as `retry` or `watch`: its form and the section of the [language reference](language-reference.md) |
+| The type under the mouse | For a name, a method or a field: its type, such as `gw: IP`. For a class written after a colon, such as the `Link` of `link: Link` or of `list[Link]`: `class Link`. For a literal: what it is, such as `50ms is a Duration`. For a built-in name: its signature and the first lines of its text. For a statement word, such as `retry` or `watch`: its form and the section of the [language reference](language-reference.md) |
 | Completion | After a dot, the members of the type before it. Elsewhere, the names of the file, the built-in names, the keywords of Python and the statement words that may stand there |
-| Go to the definition | For a name of the file, or of another `.bogo` file of the project or of the folder |
+| Go to the definition | For a name of the file, or of another `.bogo` file of the project or of the folder. Also for such a class written after a colon, and for one named through an alias, such as `H` after `from hops import Hop as H`. For a name of a Python package, of Python itself or of a `.py` file of your folder, such as `json.loads`: its source file, when the server finds one and only one definition of the same kind there ([below](#into-a-python-package)) |
 
 The limits:
 
@@ -127,13 +127,13 @@ The limits:
   the mode built on `python-mode`, shows Python's colours: a literal such as `192.0.2.0/24`
   or `50ms` is not coloured as one value, and a statement word such as `retry` is not
   coloured as a keyword.
-- A type you wrote after a colon is not answered. In `link: Link`, the mouse on `Link`
-  gives nothing, and go to the definition goes nowhere. A built-in type there, such as `IP`,
-  shows its text.
+- A class name after a colon is not answered on a line that holds any character outside ASCII
+  (an accent, a symbol, an emoji), even in a comment or a text: move that text to its own line.
+  Nor is a type in quotes, such as `x: "Link"`. A built-in type, such as `IP`, shows its text.
 - Completion offers more than it should. Away from a dot, it offers the names of every
   method of the file, not only those of the method you are in.
-- Go to the definition goes nowhere for a built-in name, such as `ping`, and for a name
-  of a Python package or of Python itself.
+- Go to the definition goes nowhere for a built-in name, such as `ping`, and for a name of a
+  Python package when the place is not certain ([Into a Python package](#into-a-python-package)).
 - Types come from the last check that reached the type checker. A line you have
   changed since then shows no type, no completion after a dot and no definition until the
   next check ends. A file stopped by a rule of Bogolang, such as a loose line outside any class, shows
@@ -181,3 +181,84 @@ itself within 10 seconds, when the editor gave it its process number at the star
   `:checkhealth vim.lsp` lists the clients that run. In Emacs, the mode line must say
   `Bogolang`, and `M-x eglot-events-buffer` shows what Eglot and the server said to each
   other.
+
+## Into a Python package
+
+Go to the definition on a name of a Python package, of Python's standard library or of a
+`.py` file of your folder opens its source file at that name: `json.loads`, `logging.INFO`,
+`logging.getLogger`, `subprocess.run`, `pathlib.Path`, `yaml.safe_load`, netmiko's
+`ConnectHandler`, or `send_command` called on a session. The server looks for the file in the
+folders the type checker used, and goes nowhere when it cannot be sure that Python would take
+the same file. It reads the file as text when you ask, and imports or runs nothing of it. It answers only
+when it finds one and only one definition of that name in the source as written, checked
+against what the type checker saw. When the type checker read a stub (`.pyi`), the definition
+must also be of the kind the stub gives: a class, a function or a value. When it is not sure,
+it goes nowhere.
+
+The place comes from the source as written. A package that changes itself while it runs is not
+seen: one that changes its own `__path__`, replaces itself in `sys.modules`, has names set from
+outside, or binds a class again after the type checker read it. For such a package the place
+shown can differ from the code that runs.
+
+What you see is the file as saved on disk. The files of Python and of the packages that come
+with Bogolang belong to the installation: read them, do not edit them.
+
+It goes nowhere when:
+
+- the module has no `.py` source file: a module written in C, such as `math` or `time`, or one
+  that comes only as a stub (`.pyi`). A stub is never opened;
+- a compiled module of the same name stands beside the `.py` file (`.pyd` or `.so`), since Python
+  runs that one; or a package folder of the same name, with an `__init__` file, stands beside it,
+  since Python imports the folder;
+- the name is defined twice, or bound another way as well: imported, given in a `for` or a
+  `with`, made by `global` in a function, changed by `del` or `+=`;
+- a module passes the name on from another module in any other way than one plain
+  `from ... import NAME`: with `*`, by an assignment, inside an `if` or a `try`, or binds the
+  name again after it;
+- a `def` is followed by an `@overload` of the same name;
+- the name after `def` or `class` is written with letters Python changes, such as a full-width
+  letter;
+- the stub of the type checker and the source do not agree: a class in one and an assignment
+  in the other, or a method the stub lists on a parent class that the source overrides;
+- two folders hold a module or a package of that name, such as a module of your project and a
+  package of the same name, a package and a module of Python, or a package that both your
+  project and Bogolang carry. A plain folder with no `__init__` file does not count when a real
+  module of that name stands in another folder. A folder that holds the name only as a stub
+  (`.pyi`) counts as one of the two, and is never the one opened;
+- a zip, an egg or another file stands in the list of folders: Python can find a module inside
+  it, and the server does not look there, so every name of a package or of Python goes nowhere;
+- a folder with no `__init__` file stands inside a regular package;
+- the definition stands inside an `if`, a `try` or a loop of a class, or of a module that also
+  holds a `from ... import *` or a `__getattr__`;
+- the object's class or one of its bases defines `__getattribute__`, or one of its bases is a
+  class the type checker cannot read, such as a class of a package with no types;
+- the name is reached on the class itself (`C.make`) and the class has a metaclass that defines
+  `__getattribute__` or a member of that name, or has a base the type checker cannot read;
+- the program holds a `from ... import *`, or imports the name twice;
+- the name is passed on through more than 8 modules;
+- a module binds the name by an import and then defines it again;
+- the name is reached under another name inside its own module, such as `Alias = Real` and
+  then `pkg.Alias`;
+- the name is a class nested in another class of a package read through a stub;
+- the file is larger than 256 KB, or is kept in the cloud and not on the disk;
+- the name is the module itself, such as the `json` of `json.loads`, or a built-in name of
+  Python, such as `print`.
+
+Typical names that go nowhere, and why:
+
+| Name | Why |
+|---|---|
+| `socket.AF_INET` | made by `from _socket import *` and at run time |
+| `datetime.datetime` | `datetime.py` only imports it from another module with `*` |
+| `os.getcwd` | made by `from nt import *` (or `posix`), written in C |
+| `os.spawnv`, `os.spawnve` | a `def` inside an `if` after a `from ... import *` |
+| `tempfile.tempdir` | changed through `global` in a function |
+| `time.sleep`, `math.sqrt` | the module is written in C |
+| `print`, `len`, `dict` | Python's own built-in names |
+| `enum.Enum` | bound twice in `enum.py` |
+| `collections.OrderedDict` | a `class`, and an import of the C version in a `try` |
+| `logging.FileHandler(...).close()` | the stub lists `close` on `Handler`, the source overrides it |
+| `collections.abc.Mapping`, `typing.NamedTuple`, `re.Match` | a class in the stub, an assignment or a function in the source |
+| `paramiko.SSHClient` | paramiko has no types: only a name of its own module answers, never a member |
+| a method in an `if` or a `try` of a class, such as `os._Environ.clear` | a base class may give it when the branch does not run |
+| a module of your project that a package also holds | two folders hold it |

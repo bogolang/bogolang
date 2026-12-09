@@ -1,0 +1,15 @@
+# rule: 10.8
+# says: in a project with strict_host_keys = true, strict=True and a call with no strict pass the check
+# with: strict
+# expect: ok
+edition 2027
+
+
+class C14StrictTruePasses:
+    @staticmethod
+    def main(args: list[str]) -> None:
+        sw: Device = Device(name="sw1", ip=192.0.2.11, platform="iosxe")
+        with ssh(sw, strict=True) as s:
+            print(s.show("clock").text)
+        with ssh(sw) as t:
+            print(t.show("clock").text)

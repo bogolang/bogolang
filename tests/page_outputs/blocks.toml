@@ -115,6 +115,50 @@ dry = false
 
 [[block]]
 page = "changes.md"
+first = "The change on core-sw1 failed: the device refused the apply line `switchport trunk allowed vlan add 30` (% Invalid input detected at '^' marker.). 3 of 4 apply lines went in before it. The rollback lines were sent."
+how = "excused"
+reason = "no saved answer refuses a line (DESIGN.md 90.21 point 7); the sentence is tested in tests/test_change_record_independent.py"
+
+[[block]]
+page = "changes.md"
+first = "The change on core-sw1 failed: the device's own timer of 5 minute(s) ran out before the change was confirmed, after 2 of 3 apply lines had been sent. The device goes back to its configuration of before the change by itself. No rollback line was sent. Check the device now."
+how = "excused"
+reason = "a replay reads no clock against the device's timer (DESIGN.md 90.36); the sentence is tested in tests/test_change_record_independent.py"
+
+[[block]]
+page = "changes.md"
+first = "warning: core-sw1 answered to 'switchport access vlan 30': % Access VLAN does not exist. Creating vlan 30"
+how = "excused"
+reason = "no saved answer warns (DESIGN.md 90.21 point 7); the form of the line is tested in tests/test_change_record_independent.py"
+
+[[block]]
+page = "changes.md"
+first = "rollback:"
+how = "not output"
+reason = "the lines of a rollback, shown with what the device does with them (DESIGN.md 90.42)"
+
+[[block]]
+page = "changes.md"
+first = "rollback:"
+nth = 2
+how = "not output"
+reason = "the lines of a rollback, shown with what the device does with them (DESIGN.md 90.42)"
+
+[[block]]
+page = "changes.md"
+first = "rollback:"
+nth = 3
+how = "not output"
+reason = "the lines of a rollback, shown with what the device does with them (DESIGN.md 90.42)"
+
+[[block]]
+page = "changes.md"
+first = "The change on R1 failed: the verify line `the test` is false. THE ROLLBACK WAS NOT COMPLETED: 2 of 3"
+how = "excused"
+reason = "no saved answer refuses a line (DESIGN.md 90.21 point 7); the sentence is tested in tests/test_change_record_independent.py (test_2b_the_example_of_the_page_goes_on_with_one_exit)"
+
+[[block]]
+page = "changes.md"
 first = "bogo run --replay saved --record chg.bogo"
 how = "not output"
 reason = "a command"
@@ -261,9 +305,27 @@ reason = "commands"
 
 [[block]]
 page = "devices.md"
-first = "ssh(d: Device, via: Device | None = None) -> Session"
+first = "ssh(d: Device, via: Device | None = None, strict: bool = False) -> Session"
 how = "not output"
 reason = "signatures"
+
+[[block]]
+page = "devices.md"
+first = "ssh 192.0.2.11"
+how = "not output"
+reason = "commands of OpenSSH"
+
+[[block]]
+page = "devices.md"
+first = "[project]"
+how = "not output"
+reason = "the lines of a bogo.toml written by hand; tests/test_strict_rule.py reads such a file"
+
+[[block]]
+page = "devices.md"
+first = "HostKeyError: The host key of core-sw1 (192.0.2.11, port 22) is not known, and this session checks host keys. Nothing was sent to it. Known keys are read from /home/eng/.ssh/known_hosts only. To make its key known, connect once with OpenSSH from this computer, check the fingerprint it shows with the owner of the device, and answer yes: ssh 192.0.2.11"
+how = "excused"
+reason = "the page programs run with --replay, which reads no file of known keys and refuses nothing, and the sentence holds the path of the file, which differs on each system; the exact sentence is checked by tests/test_host_keys_independent.py::test_unknown_sentence_at_port_22 and tests/test_host_keys.py::test_unknown_sends_nothing"
 
 [[block]]
 page = "devices.md"
@@ -319,7 +381,7 @@ example = "backup_diff"
 
 [[block]]
 page = "devices.md"
-first = "snapshot(d: Device) -> Snapshot"
+first = "snapshot(d: Device, vrfs: list[str] = []) -> Snapshot"
 how = "not output"
 reason = "signatures"
 
@@ -489,13 +551,13 @@ reason = "a command"
 
 [[block]]
 page = "install.md"
-first = "Bogolang 0.2.0, engine Python 3.15"
+first = "Bogolang 0.3.0, engine Python 3.15"
 how = "made"
 command = "version"
 
 [[block]]
 page = "install.md"
-first = "sh bogolang-0.2.0-linux-x64.run"
+first = "sh bogolang-0.3.0-linux-x64.run"
 how = "not output"
 reason = "a command"
 
@@ -609,7 +671,7 @@ reason = "a form of the syntax"
 
 [[block]]
 page = "language-reference.md"
-first = "change on DEVICE [revert_after DURATION]:"
+first = "change on DEVICE [revert_after DURATION] [as NAME]:"
 how = "not output"
 reason = "a form of the syntax"
 
@@ -807,9 +869,22 @@ part = true
 
 [[block]]
 page = "planning-routes-acl.md"
+first = "permitted by line 1: permit object-group SIP object-group SIP-GW host 192.0.2.61"
+how = "made"
+code = 'text: str = ("hostname r1\n"'
+
+[[block]]
+page = "planning-routes-acl.md"
 first = "denied: implicit deny"
 how = "made"
 code = 'text: str = ("hostname r1\n"'
+code_nth = 2
+
+[[block]]
+page = "planning-routes-acl.md"
+first = "permitted by line 1: permit ipv6 any FF02::/124"
+how = "made"
+code = 'six: str = ("hostname r1\n"'
 
 [[block]]
 page = "planning-routes-acl.md"
@@ -825,6 +900,37 @@ case = "acl"
 program = "junos_acl.bogo"
 command = "run --replay saved --dry junos_acl.bogo"
 part = true
+
+[[block]]
+page = "planning-routes-acl.md"
+first = "Acl(EDGE6, filter6, 1 terms)"
+how = "made"
+code = 'v6: str = ("set firewall family inet6 filter EDGE6 term ssh from source-address 2001:db8:a::/48\n"'
+
+[[block]]
+page = "planning-routes-acl.md"
+first = "Acl(OUTSIDE-IN, asa-extended, 2 lines)"
+how = "made"
+code = 'asa: str = ("hostname fw1\n"'
+
+[[block]]
+page = "planning-routes-acl.md"
+first = "Acl(EDGE-IN, nxos, 3 lines)"
+how = "made"
+code = 'nx: str = ("hostname sw1\n"'
+
+[[block]]
+page = "planning-routes-acl.md"
+first = "Acl.applied -> list[AclUse]"
+how = "not output"
+reason = "signatures (DESIGN.md 90.56)"
+
+[[block]]
+page = "planning-routes-acl.md"
+first = "interface GigabitEthernet0/1 in | ip access-group WEB-IN in"
+how = "made"
+code = 'text: str = ("hostname r1\n"'
+code_nth = 3
 
 # ---------------------------------------------------------------- reach.md
 
@@ -1218,3 +1324,9 @@ example = "syslog_listener"
 program = "syslog_listener.bogo"
 command = "run --replay saved --dry syslog_listener.bogo"
 cover = ["moment"]
+
+[[block]]
+page = "changes.md"
+first = "router bgp 64500"
+how = "not output"
+reason = "the lines of a rollback, the nested form of limit 3 (DESIGN.md 90.42, correction C)"

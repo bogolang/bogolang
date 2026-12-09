@@ -1,0 +1,15 @@
+# rule: 10.8
+# says: outside a project with strict_host_keys = true, strict=False passes the check
+# with: project
+# expect: ok
+edition 2027
+
+
+class C17StrictFalseOutside:
+    @staticmethod
+    def main(args: list[str]) -> None:
+        sw: Device = Device(name="sw1", ip=192.0.2.11, platform="iosxe")
+        with ssh(sw, strict=False) as s:
+            print(s.show("clock").text)
+        with ssh(sw, None, False) as t:
+            print(t.show("clock").text)

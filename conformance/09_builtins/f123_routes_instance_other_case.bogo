@@ -1,0 +1,21 @@
+# rule: 12.2
+# says: on junos, a routing table the device did not prove to be the table of the routing instance asked is an error, not an empty table
+# with: instance_other_case
+# expect: prints "caught VrfError"
+# expect: prints "a ValueError: True"
+# expect: prints "vrf: bogo-a"
+# expect: not prints "no error"
+edition 2027
+
+
+class F123RoutesInstanceOtherCase:
+    @staticmethod
+    def main(args: list[str]) -> None:
+        sw = Device(name="lab-sw1", ip=127.0.0.1, platform="junos")
+        try:
+            t = routes(sw, vrf="bogo-a")
+            print(f"no error: {t}")
+        except VrfError as e:
+            print(f"caught {type(e).__name__}")
+            print(f"a ValueError: {isinstance(e, ValueError)}")
+            print(f"vrf: {e.vrf}")

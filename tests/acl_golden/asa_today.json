@@ -1,0 +1,1128 @@
+{
+ "acl_sha256": "d4c6746b84f5d610130bb8608cfc466bc4a9b78ef8db109c7e6f8211e1c27013",
+ "made_from": "e8defb7",
+ "rows": [
+  {
+   "case": "P1",
+   "source": "config",
+   "text": "ASA Version 9.12(4)30\nhostname fw1\naccess-list alert-interval 300\naccess-list 10 standard permit 192.168.0.0 255.255.0.0\naccess-list 101 extended permit ip 192.0.2.0 255.255.255.0 any\naccess-list 101 extended deny ip any any\naccess-list R remark only a remark\naccess-list T extended permit tcp any4 any4 eq 631\naccess-list T extended deny ip any any\n",
+   "platform": "asa",
+   "device": "fw1",
+   "call": "acl",
+   "name": "T",
+   "outcome": [
+    "ValueError",
+    "acl() does not work on platform 'asa' (fw1). Supported platforms: ios, iosxe, junos."
+   ]
+  },
+  {
+   "case": "P1b",
+   "source": "load",
+   "text": "ASA Version 9.12(4)30\nhostname fw1\naccess-list alert-interval 300\naccess-list 10 standard permit 192.168.0.0 255.255.0.0\naccess-list 101 extended permit ip 192.0.2.0 255.255.255.0 any\naccess-list 101 extended deny ip any any\naccess-list R remark only a remark\naccess-list T extended permit tcp any4 any4 eq 631\naccess-list T extended deny ip any any\n",
+   "platform": "cisco_asa",
+   "call": "acl",
+   "name": "T",
+   "outcome": [
+    "ValueError",
+    "acl() does not work on platform 'asa' (fw1). Supported platforms: ios, iosxe, junos."
+   ]
+  },
+  {
+   "case": "P2",
+   "source": "load",
+   "text": ": Neutral sample of the ASA forms seen in two real configuration copies (ASA 9.12, 2026-12-05).\n: Every form of asa-forms.md once. Names and addresses are neutral; ports, protocols and keywords are real.\n: 10/8 and 192.168/16 stand where a real mask needed more room than the documentation ranges give.\n:\nASA Version 9.12(4)30\n!\nhostname sample-fw1\n!\ninterface GigabitEthernet0/0\n nameif outside\n security-level 0\n ip address 203.0.113.2 255.255.255.0\n!\ninterface GigabitEthernet0/1\n nameif inside\n security-level 100\n ip address 192.0.2.1 255.255.255.0\n!\ninterface GigabitEthernet0/2\n nameif dmz\n security-level 50\n ip address 198.51.100.1 255.255.255.0\n!\nobject network host-192.0.2.3\n host 192.0.2.3\n description Web server\nobject network srv-192.0.2.47\n host 192.0.2.47\nobject network SRV01\n host 192.0.2.48\nobject network Inside-Net\n subnet 192.168.4.0 255.255.252.0\n description Inside users\nobject network NETWORK_OBJ_192.0.2.0_24\n subnet 192.0.2.0 255.255.255.0\nobject network Example_2001:db8:5::\n host 2001:db8:5::1\nobject network 2001:db8a\n host 2001:db8:6::1\nobject network api.example.net\n fqdn api.example.net\nobject network mail1.exa.example.net\n fqdn v4 mail1.exa.example.net\nobject network cdn4-2.ede.example.net\n fqdn rot1.hot.example.net\nobject network *.mail.example.com\nobject network autodiscover.<tenant>.example.com\n fqdn autodiscover.example.com\nobject network 192.0.2.50\n host 192.0.2.50\nobject network dmz-server1\nobject service tcp-3268\n service tcp destination eq 3268\nobject service UDP_3478\n service udp destination eq 3478\nobject service UDP_3480-3481\n service tcp destination range 3480 3481\nobject service HTTPS\n service tcp destination eq https\nobject service SMTP_25\n service tcp destination eq smtp\nobject service TCP-389\n service tcp destination eq ldap\nobject service UDP-137\n service udp destination eq netbios-ns\nobject service TCP-2000\n description Phone signalling\n service tcp destination eq 2000\n!\nobject-group network INSIDE_NETWORK_1\n description Inside ranges\n network-object 192.168.8.0 255.255.255.0\n network-object host 192.0.2.11\n network-object object api.example.net\n network-object object 192.0.2.50\n network-object 192.0.2.52 255.255.255.255\n network-object 192.0.2.54 255.254.255.255\nobject-group network Outer-Group\n group-object INSIDE_NETWORK_1\nobject-group network SIP-GW\n network-object host 203.0.113.21\n network-object host 203.0.113.22\nobject-group network DMZ-SERVERS\n network-object 198.51.100.0 255.255.255.0\nobject-group network internal-ntp\n network-object host 192.0.2.20\nobject-group network external-ntp\n network-object host 203.0.113.30\nobject-group service SERVICE_1\n service-object object UDP_3478\n service-object tcp-udp destination eq 8037\n service-object tcp-udp destination eq domain\n service-object tcp-udp destination eq www\n service-object tcp destination eq www\n service-object tcp destination eq domain\n service-object udp destination eq domain\n service-object tcp destination eq https\n service-object tcp destination eq imap4\n service-object tcp destination eq ldap\n service-object tcp destination eq pptp\n service-object tcp destination eq smtp\n description Service group\nobject-group service SIP\n service-object tcp destination eq sip\n service-object udp destination eq sip\n service-object tcp destination eq 5061\nobject-group service RTP\n service-object udp destination range 16384 32767\n service-object icmp\nobject-group service WEB_TCP_2 tcp\n port-object eq www\n port-object eq https\nobject-group service NTP_UDP_1 udp\n port-object eq domain\n port-object eq ntp\nobject-group protocol TCPUDP\n protocol-object tcp\n protocol-object udp\n!\naccess-list in-list remark SMTP ACCESS\naccess-list in-list extended permit object-group SERVICE_1 object-group INSIDE_NETWORK_1 object-group Outer-Group\naccess-list in-list extended permit tcp object SRV01 object-group Outer-Group eq https log\naccess-list in-list extended permit ip object-group INSIDE_NETWORK_1 any\naccess-list in-list extended permit ip object srv-192.0.2.47 object-group Outer-Group\naccess-list in-list extended permit ip object-group Outer-Group object-group DMZ-SERVERS\naccess-list in-list extended permit object tcp-3268 host 192.0.2.62 object-group Outer-Group\naccess-list in-list extended permit object TCP-389 host 192.0.2.61 object api.example.net\naccess-list in-list extended permit object-group SERVICE_1 host 192.0.2.61 object-group Outer-Group\naccess-list in-list extended deny object HTTPS host 192.0.2.59 any log\naccess-list in-list extended deny object HTTPS host 192.0.2.58 object-group Outer-Group log\naccess-list in-list extended deny ip host 192.0.2.58 any log\naccess-list in-list extended permit tcp object SRV01 any eq smtp\naccess-list in-list extended permit tcp object SRV01 object api.example.net eq ssh\naccess-list in-list extended permit tcp object-group INSIDE_NETWORK_1 any object-group WEB_TCP_2 log\naccess-list in-list extended permit udp object-group internal-ntp object-group external-ntp eq ntp log notifications\naccess-list in-list extended permit udp host 192.0.2.64 host 192.0.2.65 eq isakmp\naccess-list in-list extended permit udp host 192.0.2.64 host 192.0.2.65 eq 4500\naccess-list in-list extended permit icmp any4 host 192.0.2.12 echo\naccess-list in-list extended permit icmp any4 host 192.0.2.12 echo-reply\naccess-list in-list extended permit icmp any4 host 192.0.2.12 traceroute\naccess-list in-list extended permit icmp host 192.0.2.60 host 192.0.2.12 echo\naccess-list in-list extended permit tcp host 192.0.2.63 host 192.0.2.3 eq www\naccess-list in-list extended permit ip any 192.168.10.8 255.255.255.248\naccess-list in-list extended deny ip any any\naccess-list out-list extended permit ip object-group Outer-Group object srv-192.0.2.47 inactive\naccess-list dmz-list remark Voice to the gateways\naccess-list dmz-list extended permit object-group SIP object host-192.0.2.3 object-group SIP-GW log\naccess-list dmz-list extended permit object-group SIP object-group SIP-GW object host-192.0.2.3 log\naccess-list dmz-list extended permit object-group RTP object host-192.0.2.3 object-group SIP-GW\naccess-list dmz-list extended permit object-group RTP object-group SIP-GW object host-192.0.2.3\naccess-list dmz-list extended permit ip object-group SIP-GW object host-192.0.2.3 log\naccess-list dmz-list extended permit tcp object-group DMZ-SERVERS object host-192.0.2.3 eq www\naccess-list dmz-list extended permit udp object host-192.0.2.3 object-group external-ntp eq ntp\naccess-list dmz-list extended permit udp object-group DMZ-SERVERS host 192.0.2.66 eq 902\naccess-list dmz-list extended permit udp object-group DMZ-SERVERS object-group external-ntp object-group NTP_UDP_1\naccess-list dmz-list extended permit icmp 192.168.10.8 255.255.255.248 any echo-reply\naccess-list dmz-list extended permit ip any4 host 192.0.2.4\naccess-list dmz-list extended deny ip any any\naccess-list Client_Local_Print extended deny ip any4 any4\naccess-list Client_Local_Print extended permit tcp any4 any4 eq lpd\naccess-list Client_Local_Print extended permit tcp any4 any4 eq 631\naccess-list Client_Local_Print extended permit udp any4 any4 eq netbios-ns\naccess-list Client_Local_Print extended permit udp any4 host 192.0.2.56 eq 5353\naccess-list Client_Local_Print remark IPP: Internet printing protocol\naccess-list Split-Tunnel-List standard permit 192.168.0.0 255.255.0.0\naccess-list Split-Tunnel-List standard permit 10.0.0.0 255.0.0.0\naccess-list Partner_Access extended permit ip any4 object-group INSIDE_NETWORK_1\naccess-list redirect-list extended permit ip any any\n!\nnat (inside,outside) source static any any destination static NETWORK_OBJ_192.0.2.0_24 NETWORK_OBJ_192.0.2.0_24 no-proxy-arp route-lookup\nnat (inside,outside) source dynamic Outer-Group SRV01 service SMTP_25 SMTP_25 inactive description SMTP to the relay\nnat (inside,outside) source dynamic SRV01 SRV01 service SMTP_25 SMTP_25 description \"Mail relay\"\nnat (inside,outside) source dynamic INSIDE_NETWORK_1 interface destination static Outer-Group Outer-Group inactive\nnat (inside,outside) source static INSIDE_NETWORK_1 INSIDE_NETWORK_1 destination static DMZ-SERVERS DMZ-SERVERS no-proxy-arp route-lookup description NAT to the partner\nnat (inside,outside) source dynamic srv-192.0.2.47 interface\n!\naccess-group out-list in interface outside\naccess-group in-list in interface inside\naccess-group dmz-list in interface dmz\n!\nclass-map redirect-class\n match access-list redirect-list\n!\ngroup-policy GroupPolicy_VPN attributes\n split-tunnel-policy tunnelspecified\n split-tunnel-network-list value Split-Tunnel-List\n split-dns value example.com example.net example.org\n!\n: end\n",
+   "platform": "asa",
+   "call": "acl",
+   "name": "in-list",
+   "outcome": [
+    "ValueError",
+    "acl() does not work on platform 'asa' (sample-fw1). Supported platforms: ios, iosxe, junos."
+   ]
+  },
+  {
+   "case": "P3",
+   "source": "load",
+   "text": ": Neutral sample of the ASA forms seen in two real configuration copies (ASA 9.12, 2026-12-05).\n: Every form of asa-forms.md once. Names and addresses are neutral; ports, protocols and keywords are real.\n: 10/8 and 192.168/16 stand where a real mask needed more room than the documentation ranges give.\n:\nASA Version 9.12(4)30\n!\nhostname sample-fw1\n!\ninterface GigabitEthernet0/0\n nameif outside\n security-level 0\n ip address 203.0.113.2 255.255.255.0\n!\ninterface GigabitEthernet0/1\n nameif inside\n security-level 100\n ip address 192.0.2.1 255.255.255.0\n!\ninterface GigabitEthernet0/2\n nameif dmz\n security-level 50\n ip address 198.51.100.1 255.255.255.0\n!\nobject network host-192.0.2.3\n host 192.0.2.3\n description Web server\nobject network srv-192.0.2.47\n host 192.0.2.47\nobject network SRV01\n host 192.0.2.48\nobject network Inside-Net\n subnet 192.168.4.0 255.255.252.0\n description Inside users\nobject network NETWORK_OBJ_192.0.2.0_24\n subnet 192.0.2.0 255.255.255.0\nobject network Example_2001:db8:5::\n host 2001:db8:5::1\nobject network 2001:db8a\n host 2001:db8:6::1\nobject network api.example.net\n fqdn api.example.net\nobject network mail1.exa.example.net\n fqdn v4 mail1.exa.example.net\nobject network cdn4-2.ede.example.net\n fqdn rot1.hot.example.net\nobject network *.mail.example.com\nobject network autodiscover.<tenant>.example.com\n fqdn autodiscover.example.com\nobject network 192.0.2.50\n host 192.0.2.50\nobject network dmz-server1\nobject service tcp-3268\n service tcp destination eq 3268\nobject service UDP_3478\n service udp destination eq 3478\nobject service UDP_3480-3481\n service tcp destination range 3480 3481\nobject service HTTPS\n service tcp destination eq https\nobject service SMTP_25\n service tcp destination eq smtp\nobject service TCP-389\n service tcp destination eq ldap\nobject service UDP-137\n service udp destination eq netbios-ns\nobject service TCP-2000\n description Phone signalling\n service tcp destination eq 2000\n!\nobject-group network INSIDE_NETWORK_1\n description Inside ranges\n network-object 192.168.8.0 255.255.255.0\n network-object host 192.0.2.11\n network-object object api.example.net\n network-object object 192.0.2.50\n network-object 192.0.2.52 255.255.255.255\n network-object 192.0.2.54 255.254.255.255\nobject-group network Outer-Group\n group-object INSIDE_NETWORK_1\nobject-group network SIP-GW\n network-object host 203.0.113.21\n network-object host 203.0.113.22\nobject-group network DMZ-SERVERS\n network-object 198.51.100.0 255.255.255.0\nobject-group network internal-ntp\n network-object host 192.0.2.20\nobject-group network external-ntp\n network-object host 203.0.113.30\nobject-group service SERVICE_1\n service-object object UDP_3478\n service-object tcp-udp destination eq 8037\n service-object tcp-udp destination eq domain\n service-object tcp-udp destination eq www\n service-object tcp destination eq www\n service-object tcp destination eq domain\n service-object udp destination eq domain\n service-object tcp destination eq https\n service-object tcp destination eq imap4\n service-object tcp destination eq ldap\n service-object tcp destination eq pptp\n service-object tcp destination eq smtp\n description Service group\nobject-group service SIP\n service-object tcp destination eq sip\n service-object udp destination eq sip\n service-object tcp destination eq 5061\nobject-group service RTP\n service-object udp destination range 16384 32767\n service-object icmp\nobject-group service WEB_TCP_2 tcp\n port-object eq www\n port-object eq https\nobject-group service NTP_UDP_1 udp\n port-object eq domain\n port-object eq ntp\nobject-group protocol TCPUDP\n protocol-object tcp\n protocol-object udp\n!\naccess-list in-list remark SMTP ACCESS\naccess-list in-list extended permit object-group SERVICE_1 object-group INSIDE_NETWORK_1 object-group Outer-Group\naccess-list in-list extended permit tcp object SRV01 object-group Outer-Group eq https log\naccess-list in-list extended permit ip object-group INSIDE_NETWORK_1 any\naccess-list in-list extended permit ip object srv-192.0.2.47 object-group Outer-Group\naccess-list in-list extended permit ip object-group Outer-Group object-group DMZ-SERVERS\naccess-list in-list extended permit object tcp-3268 host 192.0.2.62 object-group Outer-Group\naccess-list in-list extended permit object TCP-389 host 192.0.2.61 object api.example.net\naccess-list in-list extended permit object-group SERVICE_1 host 192.0.2.61 object-group Outer-Group\naccess-list in-list extended deny object HTTPS host 192.0.2.59 any log\naccess-list in-list extended deny object HTTPS host 192.0.2.58 object-group Outer-Group log\naccess-list in-list extended deny ip host 192.0.2.58 any log\naccess-list in-list extended permit tcp object SRV01 any eq smtp\naccess-list in-list extended permit tcp object SRV01 object api.example.net eq ssh\naccess-list in-list extended permit tcp object-group INSIDE_NETWORK_1 any object-group WEB_TCP_2 log\naccess-list in-list extended permit udp object-group internal-ntp object-group external-ntp eq ntp log notifications\naccess-list in-list extended permit udp host 192.0.2.64 host 192.0.2.65 eq isakmp\naccess-list in-list extended permit udp host 192.0.2.64 host 192.0.2.65 eq 4500\naccess-list in-list extended permit icmp any4 host 192.0.2.12 echo\naccess-list in-list extended permit icmp any4 host 192.0.2.12 echo-reply\naccess-list in-list extended permit icmp any4 host 192.0.2.12 traceroute\naccess-list in-list extended permit icmp host 192.0.2.60 host 192.0.2.12 echo\naccess-list in-list extended permit tcp host 192.0.2.63 host 192.0.2.3 eq www\naccess-list in-list extended permit ip any 192.168.10.8 255.255.255.248\naccess-list in-list extended deny ip any any\naccess-list out-list extended permit ip object-group Outer-Group object srv-192.0.2.47 inactive\naccess-list dmz-list remark Voice to the gateways\naccess-list dmz-list extended permit object-group SIP object host-192.0.2.3 object-group SIP-GW log\naccess-list dmz-list extended permit object-group SIP object-group SIP-GW object host-192.0.2.3 log\naccess-list dmz-list extended permit object-group RTP object host-192.0.2.3 object-group SIP-GW\naccess-list dmz-list extended permit object-group RTP object-group SIP-GW object host-192.0.2.3\naccess-list dmz-list extended permit ip object-group SIP-GW object host-192.0.2.3 log\naccess-list dmz-list extended permit tcp object-group DMZ-SERVERS object host-192.0.2.3 eq www\naccess-list dmz-list extended permit udp object host-192.0.2.3 object-group external-ntp eq ntp\naccess-list dmz-list extended permit udp object-group DMZ-SERVERS host 192.0.2.66 eq 902\naccess-list dmz-list extended permit udp object-group DMZ-SERVERS object-group external-ntp object-group NTP_UDP_1\naccess-list dmz-list extended permit icmp 192.168.10.8 255.255.255.248 any echo-reply\naccess-list dmz-list extended permit ip any4 host 192.0.2.4\naccess-list dmz-list extended deny ip any any\naccess-list Client_Local_Print extended deny ip any4 any4\naccess-list Client_Local_Print extended permit tcp any4 any4 eq lpd\naccess-list Client_Local_Print extended permit tcp any4 any4 eq 631\naccess-list Client_Local_Print extended permit udp any4 any4 eq netbios-ns\naccess-list Client_Local_Print extended permit udp any4 host 192.0.2.56 eq 5353\naccess-list Client_Local_Print remark IPP: Internet printing protocol\naccess-list Split-Tunnel-List standard permit 192.168.0.0 255.255.0.0\naccess-list Split-Tunnel-List standard permit 10.0.0.0 255.0.0.0\naccess-list Partner_Access extended permit ip any4 object-group INSIDE_NETWORK_1\naccess-list redirect-list extended permit ip any any\n!\nnat (inside,outside) source static any any destination static NETWORK_OBJ_192.0.2.0_24 NETWORK_OBJ_192.0.2.0_24 no-proxy-arp route-lookup\nnat (inside,outside) source dynamic Outer-Group SRV01 service SMTP_25 SMTP_25 inactive description SMTP to the relay\nnat (inside,outside) source dynamic SRV01 SRV01 service SMTP_25 SMTP_25 description \"Mail relay\"\nnat (inside,outside) source dynamic INSIDE_NETWORK_1 interface destination static Outer-Group Outer-Group inactive\nnat (inside,outside) source static INSIDE_NETWORK_1 INSIDE_NETWORK_1 destination static DMZ-SERVERS DMZ-SERVERS no-proxy-arp route-lookup description NAT to the partner\nnat (inside,outside) source dynamic srv-192.0.2.47 interface\n!\naccess-group out-list in interface outside\naccess-group in-list in interface inside\naccess-group dmz-list in interface dmz\n!\nclass-map redirect-class\n match access-list redirect-list\n!\ngroup-policy GroupPolicy_VPN attributes\n split-tunnel-policy tunnelspecified\n split-tunnel-network-list value Split-Tunnel-List\n split-dns value example.com example.net example.org\n!\n: end\n",
+   "platform": "cisco_asa",
+   "call": "acl",
+   "name": "in-list",
+   "outcome": [
+    "ValueError",
+    "acl() does not work on platform 'asa' (sample-fw1). Supported platforms: ios, iosxe, junos."
+   ]
+  },
+  {
+   "case": "P4-nxos",
+   "source": "config",
+   "text": "ASA Version 9.12(4)30\nhostname fw1\naccess-list alert-interval 300\naccess-list 10 standard permit 192.168.0.0 255.255.0.0\naccess-list 101 extended permit ip 192.0.2.0 255.255.255.0 any\naccess-list 101 extended deny ip any any\naccess-list R remark only a remark\naccess-list T extended permit tcp any4 any4 eq 631\naccess-list T extended deny ip any any\n",
+   "platform": "nxos",
+   "device": "fw1",
+   "call": "acl",
+   "name": "T",
+   "outcome": [
+    "ValueError",
+    "acl() does not work on platform 'nxos' (fw1). Supported platforms: ios, iosxe, junos."
+   ]
+  },
+  {
+   "case": "P4-aireos",
+   "source": "config",
+   "text": "ASA Version 9.12(4)30\nhostname fw1\naccess-list alert-interval 300\naccess-list 10 standard permit 192.168.0.0 255.255.0.0\naccess-list 101 extended permit ip 192.0.2.0 255.255.255.0 any\naccess-list 101 extended deny ip any any\naccess-list R remark only a remark\naccess-list T extended permit tcp any4 any4 eq 631\naccess-list T extended deny ip any any\n",
+   "platform": "aireos",
+   "device": "fw1",
+   "call": "acl",
+   "name": "T",
+   "outcome": [
+    "ValueError",
+    "acl() does not work on platform 'aireos' (fw1). Supported platforms: ios, iosxe, junos."
+   ]
+  },
+  {
+   "case": "P4-netmiko",
+   "source": "config",
+   "text": "ASA Version 9.12(4)30\nhostname fw1\naccess-list alert-interval 300\naccess-list 10 standard permit 192.168.0.0 255.255.0.0\naccess-list 101 extended permit ip 192.0.2.0 255.255.255.0 any\naccess-list 101 extended deny ip any any\naccess-list R remark only a remark\naccess-list T extended permit tcp any4 any4 eq 631\naccess-list T extended deny ip any any\n",
+   "platform": "netmiko:hp_procurve",
+   "device": "fw1",
+   "call": "acl",
+   "name": "T",
+   "outcome": [
+    "ValueError",
+    "acl() does not work on platform 'netmiko:hp_procurve' (fw1). Supported platforms: ios, iosxe, junos. A netmiko: platform gets sessions, show, run and saved outputs only."
+   ]
+  },
+  {
+   "case": "I1",
+   "source": "load",
+   "text": ": Neutral sample of the ASA forms seen in two real configuration copies (ASA 9.12, 2026-12-05).\n: Every form of asa-forms.md once. Names and addresses are neutral; ports, protocols and keywords are real.\n: 10/8 and 192.168/16 stand where a real mask needed more room than the documentation ranges give.\n:\nASA Version 9.12(4)30\n!\nhostname sample-fw1\n!\ninterface GigabitEthernet0/0\n nameif outside\n security-level 0\n ip address 203.0.113.2 255.255.255.0\n!\ninterface GigabitEthernet0/1\n nameif inside\n security-level 100\n ip address 192.0.2.1 255.255.255.0\n!\ninterface GigabitEthernet0/2\n nameif dmz\n security-level 50\n ip address 198.51.100.1 255.255.255.0\n!\nobject network host-192.0.2.3\n host 192.0.2.3\n description Web server\nobject network srv-192.0.2.47\n host 192.0.2.47\nobject network SRV01\n host 192.0.2.48\nobject network Inside-Net\n subnet 192.168.4.0 255.255.252.0\n description Inside users\nobject network NETWORK_OBJ_192.0.2.0_24\n subnet 192.0.2.0 255.255.255.0\nobject network Example_2001:db8:5::\n host 2001:db8:5::1\nobject network 2001:db8a\n host 2001:db8:6::1\nobject network api.example.net\n fqdn api.example.net\nobject network mail1.exa.example.net\n fqdn v4 mail1.exa.example.net\nobject network cdn4-2.ede.example.net\n fqdn rot1.hot.example.net\nobject network *.mail.example.com\nobject network autodiscover.<tenant>.example.com\n fqdn autodiscover.example.com\nobject network 192.0.2.50\n host 192.0.2.50\nobject network dmz-server1\nobject service tcp-3268\n service tcp destination eq 3268\nobject service UDP_3478\n service udp destination eq 3478\nobject service UDP_3480-3481\n service tcp destination range 3480 3481\nobject service HTTPS\n service tcp destination eq https\nobject service SMTP_25\n service tcp destination eq smtp\nobject service TCP-389\n service tcp destination eq ldap\nobject service UDP-137\n service udp destination eq netbios-ns\nobject service TCP-2000\n description Phone signalling\n service tcp destination eq 2000\n!\nobject-group network INSIDE_NETWORK_1\n description Inside ranges\n network-object 192.168.8.0 255.255.255.0\n network-object host 192.0.2.11\n network-object object api.example.net\n network-object object 192.0.2.50\n network-object 192.0.2.52 255.255.255.255\n network-object 192.0.2.54 255.254.255.255\nobject-group network Outer-Group\n group-object INSIDE_NETWORK_1\nobject-group network SIP-GW\n network-object host 203.0.113.21\n network-object host 203.0.113.22\nobject-group network DMZ-SERVERS\n network-object 198.51.100.0 255.255.255.0\nobject-group network internal-ntp\n network-object host 192.0.2.20\nobject-group network external-ntp\n network-object host 203.0.113.30\nobject-group service SERVICE_1\n service-object object UDP_3478\n service-object tcp-udp destination eq 8037\n service-object tcp-udp destination eq domain\n service-object tcp-udp destination eq www\n service-object tcp destination eq www\n service-object tcp destination eq domain\n service-object udp destination eq domain\n service-object tcp destination eq https\n service-object tcp destination eq imap4\n service-object tcp destination eq ldap\n service-object tcp destination eq pptp\n service-object tcp destination eq smtp\n description Service group\nobject-group service SIP\n service-object tcp destination eq sip\n service-object udp destination eq sip\n service-object tcp destination eq 5061\nobject-group service RTP\n service-object udp destination range 16384 32767\n service-object icmp\nobject-group service WEB_TCP_2 tcp\n port-object eq www\n port-object eq https\nobject-group service NTP_UDP_1 udp\n port-object eq domain\n port-object eq ntp\nobject-group protocol TCPUDP\n protocol-object tcp\n protocol-object udp\n!\naccess-list in-list remark SMTP ACCESS\naccess-list in-list extended permit object-group SERVICE_1 object-group INSIDE_NETWORK_1 object-group Outer-Group\naccess-list in-list extended permit tcp object SRV01 object-group Outer-Group eq https log\naccess-list in-list extended permit ip object-group INSIDE_NETWORK_1 any\naccess-list in-list extended permit ip object srv-192.0.2.47 object-group Outer-Group\naccess-list in-list extended permit ip object-group Outer-Group object-group DMZ-SERVERS\naccess-list in-list extended permit object tcp-3268 host 192.0.2.62 object-group Outer-Group\naccess-list in-list extended permit object TCP-389 host 192.0.2.61 object api.example.net\naccess-list in-list extended permit object-group SERVICE_1 host 192.0.2.61 object-group Outer-Group\naccess-list in-list extended deny object HTTPS host 192.0.2.59 any log\naccess-list in-list extended deny object HTTPS host 192.0.2.58 object-group Outer-Group log\naccess-list in-list extended deny ip host 192.0.2.58 any log\naccess-list in-list extended permit tcp object SRV01 any eq smtp\naccess-list in-list extended permit tcp object SRV01 object api.example.net eq ssh\naccess-list in-list extended permit tcp object-group INSIDE_NETWORK_1 any object-group WEB_TCP_2 log\naccess-list in-list extended permit udp object-group internal-ntp object-group external-ntp eq ntp log notifications\naccess-list in-list extended permit udp host 192.0.2.64 host 192.0.2.65 eq isakmp\naccess-list in-list extended permit udp host 192.0.2.64 host 192.0.2.65 eq 4500\naccess-list in-list extended permit icmp any4 host 192.0.2.12 echo\naccess-list in-list extended permit icmp any4 host 192.0.2.12 echo-reply\naccess-list in-list extended permit icmp any4 host 192.0.2.12 traceroute\naccess-list in-list extended permit icmp host 192.0.2.60 host 192.0.2.12 echo\naccess-list in-list extended permit tcp host 192.0.2.63 host 192.0.2.3 eq www\naccess-list in-list extended permit ip any 192.168.10.8 255.255.255.248\naccess-list in-list extended deny ip any any\naccess-list out-list extended permit ip object-group Outer-Group object srv-192.0.2.47 inactive\naccess-list dmz-list remark Voice to the gateways\naccess-list dmz-list extended permit object-group SIP object host-192.0.2.3 object-group SIP-GW log\naccess-list dmz-list extended permit object-group SIP object-group SIP-GW object host-192.0.2.3 log\naccess-list dmz-list extended permit object-group RTP object host-192.0.2.3 object-group SIP-GW\naccess-list dmz-list extended permit object-group RTP object-group SIP-GW object host-192.0.2.3\naccess-list dmz-list extended permit ip object-group SIP-GW object host-192.0.2.3 log\naccess-list dmz-list extended permit tcp object-group DMZ-SERVERS object host-192.0.2.3 eq www\naccess-list dmz-list extended permit udp object host-192.0.2.3 object-group external-ntp eq ntp\naccess-list dmz-list extended permit udp object-group DMZ-SERVERS host 192.0.2.66 eq 902\naccess-list dmz-list extended permit udp object-group DMZ-SERVERS object-group external-ntp object-group NTP_UDP_1\naccess-list dmz-list extended permit icmp 192.168.10.8 255.255.255.248 any echo-reply\naccess-list dmz-list extended permit ip any4 host 192.0.2.4\naccess-list dmz-list extended deny ip any any\naccess-list Client_Local_Print extended deny ip any4 any4\naccess-list Client_Local_Print extended permit tcp any4 any4 eq lpd\naccess-list Client_Local_Print extended permit tcp any4 any4 eq 631\naccess-list Client_Local_Print extended permit udp any4 any4 eq netbios-ns\naccess-list Client_Local_Print extended permit udp any4 host 192.0.2.56 eq 5353\naccess-list Client_Local_Print remark IPP: Internet printing protocol\naccess-list Split-Tunnel-List standard permit 192.168.0.0 255.255.0.0\naccess-list Split-Tunnel-List standard permit 10.0.0.0 255.0.0.0\naccess-list Partner_Access extended permit ip any4 object-group INSIDE_NETWORK_1\naccess-list redirect-list extended permit ip any any\n!\nnat (inside,outside) source static any any destination static NETWORK_OBJ_192.0.2.0_24 NETWORK_OBJ_192.0.2.0_24 no-proxy-arp route-lookup\nnat (inside,outside) source dynamic Outer-Group SRV01 service SMTP_25 SMTP_25 inactive description SMTP to the relay\nnat (inside,outside) source dynamic SRV01 SRV01 service SMTP_25 SMTP_25 description \"Mail relay\"\nnat (inside,outside) source dynamic INSIDE_NETWORK_1 interface destination static Outer-Group Outer-Group inactive\nnat (inside,outside) source static INSIDE_NETWORK_1 INSIDE_NETWORK_1 destination static DMZ-SERVERS DMZ-SERVERS no-proxy-arp route-lookup description NAT to the partner\nnat (inside,outside) source dynamic srv-192.0.2.47 interface\n!\naccess-group out-list in interface outside\naccess-group in-list in interface inside\naccess-group dmz-list in interface dmz\n!\nclass-map redirect-class\n match access-list redirect-list\n!\ngroup-policy GroupPolicy_VPN attributes\n split-tunnel-policy tunnelspecified\n split-tunnel-network-list value Split-Tunnel-List\n split-dns value example.com example.net example.org\n!\n: end\n",
+   "platform": null,
+   "call": "acl",
+   "name": "in-list",
+   "outcome": [
+    "ValueError",
+    "There is no access list 'in-list' in the configuration of sample-fw1. Lists found: Client_Local_Print, Partner_Access, Split-Tunnel-List, dmz-list, in-list, out-list, redirect-list."
+   ]
+  },
+  {
+   "case": "I2",
+   "source": "load",
+   "text": ": Neutral sample of the ASA forms seen in two real configuration copies (ASA 9.12, 2026-12-05).\n: Every form of asa-forms.md once. Names and addresses are neutral; ports, protocols and keywords are real.\n: 10/8 and 192.168/16 stand where a real mask needed more room than the documentation ranges give.\n:\nASA Version 9.12(4)30\n!\nhostname sample-fw1\n!\ninterface GigabitEthernet0/0\n nameif outside\n security-level 0\n ip address 203.0.113.2 255.255.255.0\n!\ninterface GigabitEthernet0/1\n nameif inside\n security-level 100\n ip address 192.0.2.1 255.255.255.0\n!\ninterface GigabitEthernet0/2\n nameif dmz\n security-level 50\n ip address 198.51.100.1 255.255.255.0\n!\nobject network host-192.0.2.3\n host 192.0.2.3\n description Web server\nobject network srv-192.0.2.47\n host 192.0.2.47\nobject network SRV01\n host 192.0.2.48\nobject network Inside-Net\n subnet 192.168.4.0 255.255.252.0\n description Inside users\nobject network NETWORK_OBJ_192.0.2.0_24\n subnet 192.0.2.0 255.255.255.0\nobject network Example_2001:db8:5::\n host 2001:db8:5::1\nobject network 2001:db8a\n host 2001:db8:6::1\nobject network api.example.net\n fqdn api.example.net\nobject network mail1.exa.example.net\n fqdn v4 mail1.exa.example.net\nobject network cdn4-2.ede.example.net\n fqdn rot1.hot.example.net\nobject network *.mail.example.com\nobject network autodiscover.<tenant>.example.com\n fqdn autodiscover.example.com\nobject network 192.0.2.50\n host 192.0.2.50\nobject network dmz-server1\nobject service tcp-3268\n service tcp destination eq 3268\nobject service UDP_3478\n service udp destination eq 3478\nobject service UDP_3480-3481\n service tcp destination range 3480 3481\nobject service HTTPS\n service tcp destination eq https\nobject service SMTP_25\n service tcp destination eq smtp\nobject service TCP-389\n service tcp destination eq ldap\nobject service UDP-137\n service udp destination eq netbios-ns\nobject service TCP-2000\n description Phone signalling\n service tcp destination eq 2000\n!\nobject-group network INSIDE_NETWORK_1\n description Inside ranges\n network-object 192.168.8.0 255.255.255.0\n network-object host 192.0.2.11\n network-object object api.example.net\n network-object object 192.0.2.50\n network-object 192.0.2.52 255.255.255.255\n network-object 192.0.2.54 255.254.255.255\nobject-group network Outer-Group\n group-object INSIDE_NETWORK_1\nobject-group network SIP-GW\n network-object host 203.0.113.21\n network-object host 203.0.113.22\nobject-group network DMZ-SERVERS\n network-object 198.51.100.0 255.255.255.0\nobject-group network internal-ntp\n network-object host 192.0.2.20\nobject-group network external-ntp\n network-object host 203.0.113.30\nobject-group service SERVICE_1\n service-object object UDP_3478\n service-object tcp-udp destination eq 8037\n service-object tcp-udp destination eq domain\n service-object tcp-udp destination eq www\n service-object tcp destination eq www\n service-object tcp destination eq domain\n service-object udp destination eq domain\n service-object tcp destination eq https\n service-object tcp destination eq imap4\n service-object tcp destination eq ldap\n service-object tcp destination eq pptp\n service-object tcp destination eq smtp\n description Service group\nobject-group service SIP\n service-object tcp destination eq sip\n service-object udp destination eq sip\n service-object tcp destination eq 5061\nobject-group service RTP\n service-object udp destination range 16384 32767\n service-object icmp\nobject-group service WEB_TCP_2 tcp\n port-object eq www\n port-object eq https\nobject-group service NTP_UDP_1 udp\n port-object eq domain\n port-object eq ntp\nobject-group protocol TCPUDP\n protocol-object tcp\n protocol-object udp\n!\naccess-list in-list remark SMTP ACCESS\naccess-list in-list extended permit object-group SERVICE_1 object-group INSIDE_NETWORK_1 object-group Outer-Group\naccess-list in-list extended permit tcp object SRV01 object-group Outer-Group eq https log\naccess-list in-list extended permit ip object-group INSIDE_NETWORK_1 any\naccess-list in-list extended permit ip object srv-192.0.2.47 object-group Outer-Group\naccess-list in-list extended permit ip object-group Outer-Group object-group DMZ-SERVERS\naccess-list in-list extended permit object tcp-3268 host 192.0.2.62 object-group Outer-Group\naccess-list in-list extended permit object TCP-389 host 192.0.2.61 object api.example.net\naccess-list in-list extended permit object-group SERVICE_1 host 192.0.2.61 object-group Outer-Group\naccess-list in-list extended deny object HTTPS host 192.0.2.59 any log\naccess-list in-list extended deny object HTTPS host 192.0.2.58 object-group Outer-Group log\naccess-list in-list extended deny ip host 192.0.2.58 any log\naccess-list in-list extended permit tcp object SRV01 any eq smtp\naccess-list in-list extended permit tcp object SRV01 object api.example.net eq ssh\naccess-list in-list extended permit tcp object-group INSIDE_NETWORK_1 any object-group WEB_TCP_2 log\naccess-list in-list extended permit udp object-group internal-ntp object-group external-ntp eq ntp log notifications\naccess-list in-list extended permit udp host 192.0.2.64 host 192.0.2.65 eq isakmp\naccess-list in-list extended permit udp host 192.0.2.64 host 192.0.2.65 eq 4500\naccess-list in-list extended permit icmp any4 host 192.0.2.12 echo\naccess-list in-list extended permit icmp any4 host 192.0.2.12 echo-reply\naccess-list in-list extended permit icmp any4 host 192.0.2.12 traceroute\naccess-list in-list extended permit icmp host 192.0.2.60 host 192.0.2.12 echo\naccess-list in-list extended permit tcp host 192.0.2.63 host 192.0.2.3 eq www\naccess-list in-list extended permit ip any 192.168.10.8 255.255.255.248\naccess-list in-list extended deny ip any any\naccess-list out-list extended permit ip object-group Outer-Group object srv-192.0.2.47 inactive\naccess-list dmz-list remark Voice to the gateways\naccess-list dmz-list extended permit object-group SIP object host-192.0.2.3 object-group SIP-GW log\naccess-list dmz-list extended permit object-group SIP object-group SIP-GW object host-192.0.2.3 log\naccess-list dmz-list extended permit object-group RTP object host-192.0.2.3 object-group SIP-GW\naccess-list dmz-list extended permit object-group RTP object-group SIP-GW object host-192.0.2.3\naccess-list dmz-list extended permit ip object-group SIP-GW object host-192.0.2.3 log\naccess-list dmz-list extended permit tcp object-group DMZ-SERVERS object host-192.0.2.3 eq www\naccess-list dmz-list extended permit udp object host-192.0.2.3 object-group external-ntp eq ntp\naccess-list dmz-list extended permit udp object-group DMZ-SERVERS host 192.0.2.66 eq 902\naccess-list dmz-list extended permit udp object-group DMZ-SERVERS object-group external-ntp object-group NTP_UDP_1\naccess-list dmz-list extended permit icmp 192.168.10.8 255.255.255.248 any echo-reply\naccess-list dmz-list extended permit ip any4 host 192.0.2.4\naccess-list dmz-list extended deny ip any any\naccess-list Client_Local_Print extended deny ip any4 any4\naccess-list Client_Local_Print extended permit tcp any4 any4 eq lpd\naccess-list Client_Local_Print extended permit tcp any4 any4 eq 631\naccess-list Client_Local_Print extended permit udp any4 any4 eq netbios-ns\naccess-list Client_Local_Print extended permit udp any4 host 192.0.2.56 eq 5353\naccess-list Client_Local_Print remark IPP: Internet printing protocol\naccess-list Split-Tunnel-List standard permit 192.168.0.0 255.255.0.0\naccess-list Split-Tunnel-List standard permit 10.0.0.0 255.0.0.0\naccess-list Partner_Access extended permit ip any4 object-group INSIDE_NETWORK_1\naccess-list redirect-list extended permit ip any any\n!\nnat (inside,outside) source static any any destination static NETWORK_OBJ_192.0.2.0_24 NETWORK_OBJ_192.0.2.0_24 no-proxy-arp route-lookup\nnat (inside,outside) source dynamic Outer-Group SRV01 service SMTP_25 SMTP_25 inactive description SMTP to the relay\nnat (inside,outside) source dynamic SRV01 SRV01 service SMTP_25 SMTP_25 description \"Mail relay\"\nnat (inside,outside) source dynamic INSIDE_NETWORK_1 interface destination static Outer-Group Outer-Group inactive\nnat (inside,outside) source static INSIDE_NETWORK_1 INSIDE_NETWORK_1 destination static DMZ-SERVERS DMZ-SERVERS no-proxy-arp route-lookup description NAT to the partner\nnat (inside,outside) source dynamic srv-192.0.2.47 interface\n!\naccess-group out-list in interface outside\naccess-group in-list in interface inside\naccess-group dmz-list in interface dmz\n!\nclass-map redirect-class\n match access-list redirect-list\n!\ngroup-policy GroupPolicy_VPN attributes\n split-tunnel-policy tunnelspecified\n split-tunnel-network-list value Split-Tunnel-List\n split-dns value example.com example.net example.org\n!\n: end\n",
+   "platform": "iosxe",
+   "call": "acl",
+   "name": "Split-Tunnel-List",
+   "outcome": [
+    "ValueError",
+    "There is no access list 'Split-Tunnel-List' in the configuration of sample-fw1. Lists found: Client_Local_Print, Partner_Access, Split-Tunnel-List, dmz-list, in-list, out-list, redirect-list."
+   ]
+  },
+  {
+   "case": "I3",
+   "source": "config",
+   "text": "ASA Version 9.12(4)30\nhostname fw1\naccess-list alert-interval 300\naccess-list 10 standard permit 192.168.0.0 255.255.0.0\naccess-list 101 extended permit ip 192.0.2.0 255.255.255.0 any\naccess-list 101 extended deny ip any any\naccess-list R remark only a remark\naccess-list T extended permit tcp any4 any4 eq 631\naccess-list T extended deny ip any any\n",
+   "platform": "ios",
+   "device": "fw1",
+   "call": "acl",
+   "name": "T",
+   "outcome": [
+    "ValueError",
+    "There is no access list 'T' in the configuration of fw1. Lists found: 10, 101, R, T, alert-interval."
+   ]
+  },
+  {
+   "case": "I4",
+   "source": "config",
+   "text": "ASA Version 9.12(4)30\nhostname fw1\naccess-list alert-interval 300\naccess-list 10 standard permit 192.168.0.0 255.255.0.0\naccess-list 101 extended permit ip 192.0.2.0 255.255.255.0 any\naccess-list 101 extended deny ip any any\naccess-list R remark only a remark\naccess-list T extended permit tcp any4 any4 eq 631\naccess-list T extended deny ip any any\n",
+   "platform": "ios",
+   "device": "fw1",
+   "call": "acl",
+   "name": "101",
+   "outcome": [
+    "acl",
+    "Acl(101, extended, 2 lines)",
+    [
+     "extended permit ip 192.0.2.0 255.255.255.0 any",
+     "extended deny ip any any"
+    ]
+   ]
+  },
+  {
+   "case": "I5",
+   "source": "config",
+   "text": "ASA Version 9.12(4)30\nhostname fw1\naccess-list alert-interval 300\naccess-list 10 standard permit 192.168.0.0 255.255.0.0\naccess-list 101 extended permit ip 192.0.2.0 255.255.255.0 any\naccess-list 101 extended deny ip any any\naccess-list R remark only a remark\naccess-list T extended permit tcp any4 any4 eq 631\naccess-list T extended deny ip any any\n",
+   "platform": "ios",
+   "device": "fw1",
+   "call": "permits",
+   "name": "101",
+   "question": [
+    "192.0.2.5",
+    "198.51.100.1",
+    0,
+    "ip",
+    0
+   ],
+   "outcome": [
+    "AclError",
+    "The access-list test does not understand this line: extended permit ip 192.0.2.0 255.255.255.0 any"
+   ]
+  },
+  {
+   "case": "I6",
+   "source": "config",
+   "text": "ASA Version 9.12(4)30\nhostname fw1\naccess-list alert-interval 300\naccess-list 10 standard permit 192.168.0.0 255.255.0.0\naccess-list 101 extended permit ip 192.0.2.0 255.255.255.0 any\naccess-list 101 extended deny ip any any\naccess-list R remark only a remark\naccess-list T extended permit tcp any4 any4 eq 631\naccess-list T extended deny ip any any\n",
+   "platform": "ios",
+   "device": "fw1",
+   "call": "acl",
+   "name": "10",
+   "outcome": [
+    "acl",
+    "Acl(10, standard, 1 lines)",
+    [
+     "standard permit 192.168.0.0 255.255.0.0"
+    ]
+   ]
+  },
+  {
+   "case": "I7",
+   "source": "config",
+   "text": "ASA Version 9.12(4)30\nhostname fw1\naccess-list alert-interval 300\naccess-list 10 standard permit 192.168.0.0 255.255.0.0\naccess-list 101 extended permit ip 192.0.2.0 255.255.255.0 any\naccess-list 101 extended deny ip any any\naccess-list R remark only a remark\naccess-list T extended permit tcp any4 any4 eq 631\naccess-list T extended deny ip any any\n",
+   "platform": "ios",
+   "device": "fw1",
+   "call": "permits",
+   "name": "10",
+   "question": [
+    "192.0.2.5",
+    "198.51.100.1",
+    0,
+    "ip",
+    0
+   ],
+   "outcome": [
+    "AclError",
+    "The access-list test does not understand this line: standard permit 192.168.0.0 255.255.0.0"
+   ]
+  },
+  {
+   "case": "I8",
+   "source": "config",
+   "text": "ASA Version 9.12(4)30\nhostname fw1\naccess-list alert-interval 300\naccess-list 10 standard permit 192.168.0.0 255.255.0.0\naccess-list 101 extended permit ip 192.0.2.0 255.255.255.0 any\naccess-list 101 extended deny ip any any\naccess-list R remark only a remark\naccess-list T extended permit tcp any4 any4 eq 631\naccess-list T extended deny ip any any\n",
+   "platform": "ios",
+   "device": "fw1",
+   "call": "acl",
+   "name": "R",
+   "outcome": [
+    "ValueError",
+    "There is no access list 'R' in the configuration of fw1. Lists found: 10, 101, R, T, alert-interval."
+   ]
+  },
+  {
+   "case": "I9",
+   "source": "config",
+   "text": "ASA Version 9.12(4)30\nhostname fw1\naccess-list alert-interval 300\naccess-list 10 standard permit 192.168.0.0 255.255.0.0\naccess-list 101 extended permit ip 192.0.2.0 255.255.255.0 any\naccess-list 101 extended deny ip any any\naccess-list R remark only a remark\naccess-list T extended permit tcp any4 any4 eq 631\naccess-list T extended deny ip any any\n",
+   "platform": "ios",
+   "device": "fw1",
+   "call": "acl",
+   "name": "NOPE",
+   "outcome": [
+    "ValueError",
+    "There is no access list 'NOPE' in the configuration of fw1. Lists found: 10, 101, R, T, alert-interval."
+   ]
+  },
+  {
+   "case": "I10",
+   "source": "config",
+   "text": "hostname fw1\naccess-list 120 permit ip 192.0.2.0 255.255.255.0 any\n",
+   "platform": "ios",
+   "device": "fw1",
+   "call": "permits",
+   "name": "120",
+   "question": [
+    "192.0.2.7",
+    "198.51.100.1",
+    0,
+    "ip",
+    0
+   ],
+   "outcome": [
+    "answer",
+    false,
+    0,
+    "implicit deny"
+   ]
+  },
+  {
+   "case": "I11",
+   "source": "config",
+   "text": "hostname fw1\naccess-list 120 permit ip 192.0.2.0 255.255.255.0 any\n",
+   "platform": "ios",
+   "device": "fw1",
+   "call": "permits",
+   "name": "120",
+   "question": [
+    "192.0.2.0",
+    "198.51.100.1",
+    0,
+    "ip",
+    0
+   ],
+   "outcome": [
+    "answer",
+    true,
+    1,
+    "permit ip 192.0.2.0 255.255.255.0 any"
+   ]
+  },
+  {
+   "case": "I12",
+   "source": "config",
+   "text": "hostname fw1\naccess-list 120 permit ip 192.0.2.0 255.255.255.0 any\n",
+   "platform": "ios",
+   "device": "fw1",
+   "call": "permits",
+   "name": "120",
+   "question": [
+    "203.0.113.0",
+    "198.51.100.1",
+    0,
+    "ip",
+    0
+   ],
+   "outcome": [
+    "answer",
+    true,
+    1,
+    "permit ip 192.0.2.0 255.255.255.0 any"
+   ]
+  },
+  {
+   "case": "H1",
+   "source": "hand",
+   "kind": "extended",
+   "lines": [
+    "permit ip any 192.168.10.8 255.255.255.248"
+   ],
+   "call": "permits",
+   "name": "H",
+   "question": [
+    "192.0.2.5",
+    "192.168.10.9",
+    0,
+    "ip",
+    0
+   ],
+   "outcome": [
+    "answer",
+    false,
+    0,
+    "implicit deny"
+   ]
+  },
+  {
+   "case": "H2",
+   "source": "hand",
+   "kind": "extended",
+   "lines": [
+    "permit ip any 192.168.10.8 255.255.255.248"
+   ],
+   "call": "permits",
+   "name": "H",
+   "question": [
+    "192.0.2.5",
+    "192.168.10.8",
+    0,
+    "ip",
+    0
+   ],
+   "outcome": [
+    "answer",
+    true,
+    1,
+    "permit ip any 192.168.10.8 255.255.255.248"
+   ]
+  },
+  {
+   "case": "H3",
+   "source": "hand",
+   "kind": "extended",
+   "lines": [
+    "permit ip any 192.168.10.8 255.255.255.248"
+   ],
+   "call": "permits",
+   "name": "H",
+   "question": [
+    "192.0.2.5",
+    "192.168.10.0",
+    0,
+    "ip",
+    0
+   ],
+   "outcome": [
+    "answer",
+    true,
+    1,
+    "permit ip any 192.168.10.8 255.255.255.248"
+   ]
+  },
+  {
+   "case": "H4",
+   "source": "hand",
+   "kind": "extended",
+   "lines": [
+    "permit tcp any4 any4 eq 631"
+   ],
+   "call": "permits",
+   "name": "H",
+   "question": [
+    "192.0.2.5",
+    "198.51.100.1",
+    631,
+    "tcp",
+    0
+   ],
+   "outcome": [
+    "AclError",
+    "The access-list test does not understand 'any4' in this line: permit tcp any4 any4 eq 631"
+   ]
+  },
+  {
+   "case": "H5",
+   "source": "hand",
+   "kind": "extended",
+   "lines": [
+    "permit ip any6 any"
+   ],
+   "call": "permits",
+   "name": "H",
+   "question": [
+    "192.0.2.5",
+    "198.51.100.1",
+    0,
+    "ip",
+    0
+   ],
+   "outcome": [
+    "AclError",
+    "The access-list test does not understand 'any6' in this line: permit ip any6 any"
+   ]
+  },
+  {
+   "case": "H6",
+   "source": "hand",
+   "kind": "extended",
+   "lines": [
+    "permit tcp object SRV01 any eq smtp"
+   ],
+   "call": "permits",
+   "name": "H",
+   "question": [
+    "192.0.2.5",
+    "198.51.100.1",
+    25,
+    "tcp",
+    0
+   ],
+   "outcome": [
+    "AclError",
+    "The access-list test does not understand 'object' in this line: permit tcp object SRV01 any eq smtp"
+   ]
+  },
+  {
+   "case": "H7",
+   "source": "hand",
+   "kind": "extended",
+   "lines": [
+    "permit object HTTPS host 192.0.2.59 any"
+   ],
+   "call": "permits",
+   "name": "H",
+   "question": [
+    "192.0.2.59",
+    "198.51.100.1",
+    443,
+    "tcp",
+    0
+   ],
+   "outcome": [
+    "AclError",
+    "The access-list test does not know the protocol 'object' in this line: permit object HTTPS host 192.0.2.59 any"
+   ]
+  },
+  {
+   "case": "H8",
+   "source": "hand",
+   "kind": "extended",
+   "lines": [
+    "permit tcp host 192.0.2.63 host 192.0.2.3 eq www log notifications"
+   ],
+   "call": "permits",
+   "name": "H",
+   "question": [
+    "192.0.2.63",
+    "192.0.2.3",
+    80,
+    "tcp",
+    0
+   ],
+   "outcome": [
+    "answer",
+    true,
+    1,
+    "permit tcp host 192.0.2.63 host 192.0.2.3 eq www log notifications"
+   ]
+  },
+  {
+   "case": "H9",
+   "source": "hand",
+   "kind": "extended",
+   "lines": [
+    "permit ip any any inactive"
+   ],
+   "call": "permits",
+   "name": "H",
+   "question": [
+    "192.0.2.5",
+    "198.51.100.1",
+    0,
+    "ip",
+    0
+   ],
+   "outcome": [
+    "AclError",
+    "The access-list test does not understand 'inactive' in this line: permit ip any any inactive"
+   ]
+  },
+  {
+   "case": "H10",
+   "source": "hand",
+   "kind": "extended",
+   "lines": [
+    "permit tcp any any eq https"
+   ],
+   "call": "permits",
+   "name": "H",
+   "question": [
+    "192.0.2.5",
+    "198.51.100.1",
+    443,
+    "tcp",
+    0
+   ],
+   "outcome": [
+    "AclError",
+    "The access-list test does not know the port 'https' in this line: permit tcp any any eq https"
+   ]
+  },
+  {
+   "case": "H11",
+   "source": "hand",
+   "kind": "extended",
+   "lines": [
+    "permit tcp any any eq ssh"
+   ],
+   "call": "permits",
+   "name": "H",
+   "question": [
+    "192.0.2.5",
+    "198.51.100.1",
+    22,
+    "tcp",
+    0
+   ],
+   "outcome": [
+    "AclError",
+    "The access-list test does not know the port 'ssh' in this line: permit tcp any any eq ssh"
+   ]
+  },
+  {
+   "case": "H12",
+   "source": "hand",
+   "kind": "extended",
+   "lines": [
+    "permit udp any any eq 514 log 5 interval 300"
+   ],
+   "call": "permits",
+   "name": "H",
+   "question": [
+    "192.0.2.5",
+    "198.51.100.1",
+    514,
+    "udp",
+    0
+   ],
+   "outcome": [
+    "AclError",
+    "The access-list test does not understand 'interval' in this line: permit udp any any eq 514 log 5 interval 300"
+   ]
+  },
+  {
+   "case": "H13",
+   "source": "hand",
+   "kind": "extended",
+   "lines": [
+    "permit icmp6 any any"
+   ],
+   "call": "permits",
+   "name": "H",
+   "question": [
+    "192.0.2.5",
+    "198.51.100.1",
+    80,
+    "tcp",
+    0
+   ],
+   "outcome": [
+    "AclError",
+    "The access-list test does not know the protocol 'icmp6' in this line: permit icmp6 any any"
+   ]
+  },
+  {
+   "case": "H14",
+   "source": "hand",
+   "kind": "extended",
+   "lines": [
+    "permit tcp interface inside any"
+   ],
+   "call": "permits",
+   "name": "H",
+   "question": [
+    "192.0.2.5",
+    "198.51.100.1",
+    22,
+    "tcp",
+    0
+   ],
+   "outcome": [
+    "AclError",
+    "The access-list test does not understand 'interface' in this line: permit tcp interface inside any"
+   ]
+  },
+  {
+   "case": "H15",
+   "source": "hand",
+   "kind": "standard",
+   "lines": [
+    "permit 192.168.0.0 255.255.0.0"
+   ],
+   "call": "permits",
+   "name": "S",
+   "question": [
+    "192.168.1.1",
+    "198.51.100.1",
+    0,
+    "ip",
+    0
+   ],
+   "outcome": [
+    "answer",
+    false,
+    0,
+    "implicit deny"
+   ]
+  },
+  {
+   "case": "H16",
+   "source": "hand",
+   "kind": "standard",
+   "lines": [
+    "permit 192.168.0.0 255.255.0.0"
+   ],
+   "call": "permits",
+   "name": "S",
+   "question": [
+    "192.168.0.0",
+    "198.51.100.1",
+    0,
+    "ip",
+    0
+   ],
+   "outcome": [
+    "answer",
+    true,
+    1,
+    "permit 192.168.0.0 255.255.0.0"
+   ]
+  },
+  {
+   "case": "G1",
+   "source": "config",
+   "text": "hostname r1\n!\nobject-group network N\n network-object host 192.0.2.10\n!\nip access-list extended G1\n permit ip object-group N any\n!\nend\n",
+   "platform": "iosxe",
+   "device": "r1",
+   "call": "permits",
+   "name": "G1",
+   "question": [
+    "192.0.2.10",
+    "198.51.100.1",
+    0,
+    "ip",
+    0
+   ],
+   "outcome": [
+    "AclError",
+    "The access-list test does not understand 'network-object host 192.0.2.10' in the object group 'N' of this line: permit ip object-group N any"
+   ]
+  },
+  {
+   "case": "G2",
+   "source": "config",
+   "text": "hostname r1\n!\nobject-group service SV\n service-object tcp destination eq www\n!\nip access-list extended G2\n permit object-group SV any any\n!\nend\n",
+   "platform": "iosxe",
+   "device": "r1",
+   "call": "permits",
+   "name": "G2",
+   "question": [
+    "192.0.2.10",
+    "198.51.100.1",
+    80,
+    "tcp",
+    0
+   ],
+   "outcome": [
+    "AclError",
+    "The access-list test does not understand 'service-object tcp destination eq www' in the object group 'SV' of this line: permit object-group SV any any"
+   ]
+  },
+  {
+   "case": "G3",
+   "source": "config",
+   "text": "hostname r1\n!\nobject-group service P tcp\n port-object eq www\n!\nip access-list extended G3\n permit tcp any any object-group P\n!\nend\n",
+   "platform": "iosxe",
+   "device": "r1",
+   "call": "permits",
+   "name": "G3",
+   "question": [
+    "192.0.2.10",
+    "198.51.100.1",
+    80,
+    "tcp",
+    0
+   ],
+   "outcome": [
+    "AclError",
+    "The access-list test does not understand 'object-group' in this line: permit tcp any any object-group P"
+   ]
+  },
+  {
+   "case": "K-asa-extended",
+   "source": "hand",
+   "kind": "asa-extended",
+   "lines": [
+    "permit ip any 192.168.10.8 255.255.255.248"
+   ],
+   "call": "permits",
+   "name": "X",
+   "question": [
+    "192.0.2.5",
+    "192.168.10.0",
+    0,
+    "ip",
+    0
+   ],
+   "outcome": [
+    "answer",
+    true,
+    1,
+    "permit ip any 192.168.10.8 255.255.255.248"
+   ]
+  },
+  {
+   "case": "K-asa-standard",
+   "source": "hand",
+   "kind": "asa-standard",
+   "lines": [
+    "permit ip any 192.168.10.8 255.255.255.248"
+   ],
+   "call": "permits",
+   "name": "X",
+   "question": [
+    "192.0.2.5",
+    "192.168.10.0",
+    0,
+    "ip",
+    0
+   ],
+   "outcome": [
+    "answer",
+    true,
+    1,
+    "permit ip any 192.168.10.8 255.255.255.248"
+   ]
+  },
+  {
+   "case": "K-asa",
+   "source": "hand",
+   "kind": "asa",
+   "lines": [
+    "permit ip any 192.168.10.8 255.255.255.248"
+   ],
+   "call": "permits",
+   "name": "X",
+   "question": [
+    "192.0.2.5",
+    "192.168.10.0",
+    0,
+    "ip",
+    0
+   ],
+   "outcome": [
+    "answer",
+    true,
+    1,
+    "permit ip any 192.168.10.8 255.255.255.248"
+   ]
+  },
+  {
+   "case": "K-anything",
+   "source": "hand",
+   "kind": "anything",
+   "lines": [
+    "permit ip any 192.168.10.8 255.255.255.248"
+   ],
+   "call": "permits",
+   "name": "X",
+   "question": [
+    "192.0.2.5",
+    "192.168.10.0",
+    0,
+    "ip",
+    0
+   ],
+   "outcome": [
+    "answer",
+    true,
+    1,
+    "permit ip any 192.168.10.8 255.255.255.248"
+   ]
+  },
+  {
+   "case": "K5-asa-extended",
+   "source": "hand",
+   "kind": "asa-extended",
+   "lines": [
+    "permit 192.168.0.0 255.255.0.0"
+   ],
+   "call": "permits",
+   "name": "X",
+   "question": [
+    "192.0.2.5",
+    "192.168.10.0",
+    0,
+    "ip",
+    0
+   ],
+   "outcome": [
+    "AclError",
+    "The access-list test does not know the protocol '192.168.0.0' in this line: permit 192.168.0.0 255.255.0.0"
+   ]
+  },
+  {
+   "case": "K5-asa-standard",
+   "source": "hand",
+   "kind": "asa-standard",
+   "lines": [
+    "permit 192.168.0.0 255.255.0.0"
+   ],
+   "call": "permits",
+   "name": "X",
+   "question": [
+    "192.0.2.5",
+    "192.168.10.0",
+    0,
+    "ip",
+    0
+   ],
+   "outcome": [
+    "AclError",
+    "The access-list test does not know the protocol '192.168.0.0' in this line: permit 192.168.0.0 255.255.0.0"
+   ]
+  },
+  {
+   "case": "K5-asa",
+   "source": "hand",
+   "kind": "asa",
+   "lines": [
+    "permit 192.168.0.0 255.255.0.0"
+   ],
+   "call": "permits",
+   "name": "X",
+   "question": [
+    "192.0.2.5",
+    "192.168.10.0",
+    0,
+    "ip",
+    0
+   ],
+   "outcome": [
+    "AclError",
+    "The access-list test does not know the protocol '192.168.0.0' in this line: permit 192.168.0.0 255.255.0.0"
+   ]
+  },
+  {
+   "case": "K5-anything",
+   "source": "hand",
+   "kind": "anything",
+   "lines": [
+    "permit 192.168.0.0 255.255.0.0"
+   ],
+   "call": "permits",
+   "name": "X",
+   "question": [
+    "192.0.2.5",
+    "192.168.10.0",
+    0,
+    "ip",
+    0
+   ],
+   "outcome": [
+    "AclError",
+    "The access-list test does not know the protocol '192.168.0.0' in this line: permit 192.168.0.0 255.255.0.0"
+   ]
+  },
+  {
+   "case": "IOS-1-tcp",
+   "source": "config",
+   "text": "hostname r1\n!\nobject-group protocol PG\n tcp\n!\nobject-group service P tcp\n eq 80\n!\nobject-group service S\n group-object P\n!\nobject-group icmp-type IC\n echo\n!\nobject-group network N\n host 192.0.2.10\n!\nip access-list extended A1\n permit object-group PG any any\nip access-list extended A2\n permit object-group P any any\nip access-list extended A3\n permit object-group S any any\nip access-list extended A4\n permit object-group IC any any\nip access-list extended A5\n permit ip object-group N any log notifications\nip access-list extended A6\n permit ip any any log inactive\n!\nend\n",
+   "platform": "ios",
+   "device": "r1",
+   "call": "permits",
+   "name": "A1",
+   "question": [
+    "192.0.2.10",
+    "198.51.100.1",
+    80,
+    "tcp",
+    0
+   ],
+   "outcome": [
+    "AclError",
+    "The access-list test does not know object groups of kind 'protocol' ('PG') in this line: permit object-group PG any any"
+   ]
+  },
+  {
+   "case": "IOS-1-ip",
+   "source": "config",
+   "text": "hostname r1\n!\nobject-group protocol PG\n tcp\n!\nobject-group service P tcp\n eq 80\n!\nobject-group service S\n group-object P\n!\nobject-group icmp-type IC\n echo\n!\nobject-group network N\n host 192.0.2.10\n!\nip access-list extended A1\n permit object-group PG any any\nip access-list extended A2\n permit object-group P any any\nip access-list extended A3\n permit object-group S any any\nip access-list extended A4\n permit object-group IC any any\nip access-list extended A5\n permit ip object-group N any log notifications\nip access-list extended A6\n permit ip any any log inactive\n!\nend\n",
+   "platform": "ios",
+   "device": "r1",
+   "call": "permits",
+   "name": "A1",
+   "question": [
+    "192.0.2.10",
+    "198.51.100.1",
+    0,
+    "ip",
+    0
+   ],
+   "outcome": [
+    "AclError",
+    "The access-list test does not know object groups of kind 'protocol' ('PG') in this line: permit object-group PG any any"
+   ]
+  },
+  {
+   "case": "IOS-2-tcp",
+   "source": "config",
+   "text": "hostname r1\n!\nobject-group protocol PG\n tcp\n!\nobject-group service P tcp\n eq 80\n!\nobject-group service S\n group-object P\n!\nobject-group icmp-type IC\n echo\n!\nobject-group network N\n host 192.0.2.10\n!\nip access-list extended A1\n permit object-group PG any any\nip access-list extended A2\n permit object-group P any any\nip access-list extended A3\n permit object-group S any any\nip access-list extended A4\n permit object-group IC any any\nip access-list extended A5\n permit ip object-group N any log notifications\nip access-list extended A6\n permit ip any any log inactive\n!\nend\n",
+   "platform": "ios",
+   "device": "r1",
+   "call": "permits",
+   "name": "A2",
+   "question": [
+    "192.0.2.10",
+    "198.51.100.1",
+    80,
+    "tcp",
+    0
+   ],
+   "outcome": [
+    "AclError",
+    "The access-list test does not understand 'object-group service P tcp' in the object group 'P' of this line: permit object-group P any any"
+   ]
+  },
+  {
+   "case": "IOS-2-ip",
+   "source": "config",
+   "text": "hostname r1\n!\nobject-group protocol PG\n tcp\n!\nobject-group service P tcp\n eq 80\n!\nobject-group service S\n group-object P\n!\nobject-group icmp-type IC\n echo\n!\nobject-group network N\n host 192.0.2.10\n!\nip access-list extended A1\n permit object-group PG any any\nip access-list extended A2\n permit object-group P any any\nip access-list extended A3\n permit object-group S any any\nip access-list extended A4\n permit object-group IC any any\nip access-list extended A5\n permit ip object-group N any log notifications\nip access-list extended A6\n permit ip any any log inactive\n!\nend\n",
+   "platform": "ios",
+   "device": "r1",
+   "call": "permits",
+   "name": "A2",
+   "question": [
+    "192.0.2.10",
+    "198.51.100.1",
+    0,
+    "ip",
+    0
+   ],
+   "outcome": [
+    "AclError",
+    "The access-list test does not understand 'object-group service P tcp' in the object group 'P' of this line: permit object-group P any any"
+   ]
+  },
+  {
+   "case": "IOS-3-tcp",
+   "source": "config",
+   "text": "hostname r1\n!\nobject-group protocol PG\n tcp\n!\nobject-group service P tcp\n eq 80\n!\nobject-group service S\n group-object P\n!\nobject-group icmp-type IC\n echo\n!\nobject-group network N\n host 192.0.2.10\n!\nip access-list extended A1\n permit object-group PG any any\nip access-list extended A2\n permit object-group P any any\nip access-list extended A3\n permit object-group S any any\nip access-list extended A4\n permit object-group IC any any\nip access-list extended A5\n permit ip object-group N any log notifications\nip access-list extended A6\n permit ip any any log inactive\n!\nend\n",
+   "platform": "ios",
+   "device": "r1",
+   "call": "permits",
+   "name": "A3",
+   "question": [
+    "192.0.2.10",
+    "198.51.100.1",
+    80,
+    "tcp",
+    0
+   ],
+   "outcome": [
+    "AclError",
+    "The access-list test does not understand 'object-group service P tcp' in the object group 'P' of this line: permit object-group S any any"
+   ]
+  },
+  {
+   "case": "IOS-3-ip",
+   "source": "config",
+   "text": "hostname r1\n!\nobject-group protocol PG\n tcp\n!\nobject-group service P tcp\n eq 80\n!\nobject-group service S\n group-object P\n!\nobject-group icmp-type IC\n echo\n!\nobject-group network N\n host 192.0.2.10\n!\nip access-list extended A1\n permit object-group PG any any\nip access-list extended A2\n permit object-group P any any\nip access-list extended A3\n permit object-group S any any\nip access-list extended A4\n permit object-group IC any any\nip access-list extended A5\n permit ip object-group N any log notifications\nip access-list extended A6\n permit ip any any log inactive\n!\nend\n",
+   "platform": "ios",
+   "device": "r1",
+   "call": "permits",
+   "name": "A3",
+   "question": [
+    "192.0.2.10",
+    "198.51.100.1",
+    0,
+    "ip",
+    0
+   ],
+   "outcome": [
+    "AclError",
+    "The access-list test does not understand 'object-group service P tcp' in the object group 'P' of this line: permit object-group S any any"
+   ]
+  },
+  {
+   "case": "IOS-4-tcp",
+   "source": "config",
+   "text": "hostname r1\n!\nobject-group protocol PG\n tcp\n!\nobject-group service P tcp\n eq 80\n!\nobject-group service S\n group-object P\n!\nobject-group icmp-type IC\n echo\n!\nobject-group network N\n host 192.0.2.10\n!\nip access-list extended A1\n permit object-group PG any any\nip access-list extended A2\n permit object-group P any any\nip access-list extended A3\n permit object-group S any any\nip access-list extended A4\n permit object-group IC any any\nip access-list extended A5\n permit ip object-group N any log notifications\nip access-list extended A6\n permit ip any any log inactive\n!\nend\n",
+   "platform": "ios",
+   "device": "r1",
+   "call": "permits",
+   "name": "A4",
+   "question": [
+    "192.0.2.10",
+    "198.51.100.1",
+    80,
+    "tcp",
+    0
+   ],
+   "outcome": [
+    "AclError",
+    "The access-list test does not know object groups of kind 'icmp-type' ('IC') in this line: permit object-group IC any any"
+   ]
+  },
+  {
+   "case": "IOS-4-ip",
+   "source": "config",
+   "text": "hostname r1\n!\nobject-group protocol PG\n tcp\n!\nobject-group service P tcp\n eq 80\n!\nobject-group service S\n group-object P\n!\nobject-group icmp-type IC\n echo\n!\nobject-group network N\n host 192.0.2.10\n!\nip access-list extended A1\n permit object-group PG any any\nip access-list extended A2\n permit object-group P any any\nip access-list extended A3\n permit object-group S any any\nip access-list extended A4\n permit object-group IC any any\nip access-list extended A5\n permit ip object-group N any log notifications\nip access-list extended A6\n permit ip any any log inactive\n!\nend\n",
+   "platform": "ios",
+   "device": "r1",
+   "call": "permits",
+   "name": "A4",
+   "question": [
+    "192.0.2.10",
+    "198.51.100.1",
+    0,
+    "ip",
+    0
+   ],
+   "outcome": [
+    "AclError",
+    "The access-list test does not know object groups of kind 'icmp-type' ('IC') in this line: permit object-group IC any any"
+   ]
+  },
+  {
+   "case": "IOS-5-tcp",
+   "source": "config",
+   "text": "hostname r1\n!\nobject-group protocol PG\n tcp\n!\nobject-group service P tcp\n eq 80\n!\nobject-group service S\n group-object P\n!\nobject-group icmp-type IC\n echo\n!\nobject-group network N\n host 192.0.2.10\n!\nip access-list extended A1\n permit object-group PG any any\nip access-list extended A2\n permit object-group P any any\nip access-list extended A3\n permit object-group S any any\nip access-list extended A4\n permit object-group IC any any\nip access-list extended A5\n permit ip object-group N any log notifications\nip access-list extended A6\n permit ip any any log inactive\n!\nend\n",
+   "platform": "ios",
+   "device": "r1",
+   "call": "permits",
+   "name": "A5",
+   "question": [
+    "192.0.2.10",
+    "198.51.100.1",
+    80,
+    "tcp",
+    0
+   ],
+   "outcome": [
+    "answer",
+    true,
+    1,
+    "permit ip object-group N any log notifications"
+   ]
+  },
+  {
+   "case": "IOS-5-ip",
+   "source": "config",
+   "text": "hostname r1\n!\nobject-group protocol PG\n tcp\n!\nobject-group service P tcp\n eq 80\n!\nobject-group service S\n group-object P\n!\nobject-group icmp-type IC\n echo\n!\nobject-group network N\n host 192.0.2.10\n!\nip access-list extended A1\n permit object-group PG any any\nip access-list extended A2\n permit object-group P any any\nip access-list extended A3\n permit object-group S any any\nip access-list extended A4\n permit object-group IC any any\nip access-list extended A5\n permit ip object-group N any log notifications\nip access-list extended A6\n permit ip any any log inactive\n!\nend\n",
+   "platform": "ios",
+   "device": "r1",
+   "call": "permits",
+   "name": "A5",
+   "question": [
+    "192.0.2.10",
+    "198.51.100.1",
+    0,
+    "ip",
+    0
+   ],
+   "outcome": [
+    "answer",
+    true,
+    1,
+    "permit ip object-group N any log notifications"
+   ]
+  },
+  {
+   "case": "IOS-6-tcp",
+   "source": "config",
+   "text": "hostname r1\n!\nobject-group protocol PG\n tcp\n!\nobject-group service P tcp\n eq 80\n!\nobject-group service S\n group-object P\n!\nobject-group icmp-type IC\n echo\n!\nobject-group network N\n host 192.0.2.10\n!\nip access-list extended A1\n permit object-group PG any any\nip access-list extended A2\n permit object-group P any any\nip access-list extended A3\n permit object-group S any any\nip access-list extended A4\n permit object-group IC any any\nip access-list extended A5\n permit ip object-group N any log notifications\nip access-list extended A6\n permit ip any any log inactive\n!\nend\n",
+   "platform": "ios",
+   "device": "r1",
+   "call": "permits",
+   "name": "A6",
+   "question": [
+    "192.0.2.10",
+    "198.51.100.1",
+    80,
+    "tcp",
+    0
+   ],
+   "outcome": [
+    "answer",
+    true,
+    1,
+    "permit ip any any log inactive"
+   ]
+  },
+  {
+   "case": "IOS-6-ip",
+   "source": "config",
+   "text": "hostname r1\n!\nobject-group protocol PG\n tcp\n!\nobject-group service P tcp\n eq 80\n!\nobject-group service S\n group-object P\n!\nobject-group icmp-type IC\n echo\n!\nobject-group network N\n host 192.0.2.10\n!\nip access-list extended A1\n permit object-group PG any any\nip access-list extended A2\n permit object-group P any any\nip access-list extended A3\n permit object-group S any any\nip access-list extended A4\n permit object-group IC any any\nip access-list extended A5\n permit ip object-group N any log notifications\nip access-list extended A6\n permit ip any any log inactive\n!\nend\n",
+   "platform": "ios",
+   "device": "r1",
+   "call": "permits",
+   "name": "A6",
+   "question": [
+    "192.0.2.10",
+    "198.51.100.1",
+    0,
+    "ip",
+    0
+   ],
+   "outcome": [
+    "answer",
+    true,
+    1,
+    "permit ip any any log inactive"
+   ]
+  }
+ ]
+}

@@ -1,0 +1,89 @@
+## Last commit: 2026-11-18 07:43:48 UTC by root
+version 26.2R1.7;
+system {
+    root-authentication {
+        encrypted-password /* SECRET-DATA */; ## SECRET-DATA
+        ssh-rsa /* SECRET-DATA */;
+    }
+    login {
+        class bogo-read {
+            permissions [ view view-configuration ];
+        }
+        user bogo {
+            uid 2000;
+            class bogo-read;
+            authentication {
+                encrypted-password /* SECRET-DATA */; ## SECRET-DATA
+            }
+        }
+    }
+    services {
+        ssh {
+            root-login allow;
+        }
+    }
+    arp {
+        aging-timer 5;
+    }
+    syslog {
+        file interactive-commands {
+            interactive-commands any;
+        }
+        file messages {
+            any notice;
+            authorization info;
+        }
+    }
+    processes {
+        dhcp-service {
+            traceoptions {
+                file dhcp_logfile size 10m;
+                level all;
+                flag packet;
+            }
+        }
+    }
+}
+chassis {
+    auto-image-upgrade;
+}
+interfaces {
+    fxp0 {
+        unit 0 {
+            family inet {
+                address 192.0.2.14/24;
+            }
+            family inet6 {
+                dhcpv6-client {
+                    client-type stateful;
+                    client-ia-type ia-na;
+                    client-identifier duid-type duid-ll;
+                    vendor-id Juniper:ex9214:VM000000000000;
+                }
+            }
+        }
+    }
+}
+multi-chassis {
+    mc-lag {
+        consistency-check;
+    }
+}
+routing-options {
+    static {
+        route 0.0.0.0/0 next-hop 192.0.2.1;
+    }
+}
+protocols {
+    router-advertisement {
+        interface fxp0.0 {
+            managed-configuration;
+        }
+    }
+    lldp {
+        interface all;
+    }
+    lldp-med {
+        interface all;
+    }
+}

@@ -1,0 +1,14 @@
+Building configuration...
+
+Current configuration : 1200 bytes
+!
+! Last configuration change at 02:10:11 UTC Mon Nov 16 2026
+!
+hostname LAB-RTR1
+!
+interface GigabitEthernet0/0/1
+ description Link to LAB-SW1
+ ip address 10.20.30.1 255.255.255.0
+!
+ip route 0.0.0.0 0.0.0.0 192.0.2.1
+end

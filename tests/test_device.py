@@ -463,6 +463,52 @@ def test_login_without_keyboard(monkeypatch: pytest.MonkeyPatch) -> None:
         device._login(R1)
 
 
+NO_KEYBOARD = ("No login is stored for profile 'default' and there is no keyboard to ask for one. "
+               "Store a login first with: bogo login default")
+
+
+def test_login_input_that_claims_a_keyboard_and_ends_at_once(monkeypatch: pytest.MonkeyPatch) -> None:
+    # seen under Git Bash on Windows: the input passed for a keyboard, `User:` came, then EOFError
+    _fake_keyring(monkeypatch)
+    monkeypatch.setattr(sys, "stdin", _Tty())
+    with pytest.raises(RuntimeError) as e:
+        device._login(R1)
+    assert str(e.value) == NO_KEYBOARD
+    assert e.value.__cause__ is None and e.value.__suppress_context__
+    assert "default" not in device._ASKED
+
+
+def test_login_input_that_ends_at_the_password(monkeypatch: pytest.MonkeyPatch) -> None:
+    _fake_keyring(monkeypatch)
+    monkeypatch.setattr(sys, "stdin", _Tty())
+    monkeypatch.setattr("builtins.input", lambda *a: "netops")
+
+    def ends(*a: object) -> str:
+        raise EOFError
+
+    monkeypatch.setattr("getpass.getpass", ends)
+    with pytest.raises(RuntimeError) as e:
+        device._login(R1)
+    assert str(e.value) == NO_KEYBOARD
+    assert "default" not in device._ASKED
+
+
+@pytest.mark.parametrize("at", ["user", "password"])
+def test_ctrl_c_while_a_login_is_asked_stays_a_stop(monkeypatch: pytest.MonkeyPatch, at: str) -> None:
+    # DESIGN.md 90.40 point 3: a stop is not the case of no keyboard, and nothing typed is kept
+    store = _fake_keyring(monkeypatch)
+    monkeypatch.setattr(sys, "stdin", _Tty())
+
+    def stop(*a: object) -> str:
+        raise KeyboardInterrupt
+
+    monkeypatch.setattr("builtins.input", stop if at == "user" else lambda *a: "netops")
+    monkeypatch.setattr("getpass.getpass", stop)
+    with pytest.raises(KeyboardInterrupt):
+        device._login(R1)
+    assert "default" not in device._ASKED and store == {}
+
+
 # --- replay makes no connection --------------------------------------------------------------
 
 def test_replay_never_imports_netmiko(replay: Path) -> None:

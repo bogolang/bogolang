@@ -18,11 +18,11 @@ run it.
 | The command `bogo` | Its folder is added to the PATH of the user | A link in `~/.local/bin` |
 | Removed with | "Apps" in the settings of Windows | `bogo uninstall` |
 
-Bogolang installs for the current user only. Version 0.2.0 is an early version for trial.
+Bogolang installs for the current user only. Version 0.3.0 is an early version for trial.
 
 ## Windows
 
-1. Download `bogolang-0.2.0-windows-x64.exe`.
+1. Download `bogolang-0.3.0-windows-x64.exe`.
 2. Run it. The file carries no signature that Windows reads, so Windows shows an "unknown
    publisher" warning. Check the
    SHA-256 sum first if you have not.
@@ -35,7 +35,7 @@ bogo version
 ```
 
 ```
-Bogolang 0.2.0, engine Python 3.15
+Bogolang 0.3.0, engine Python 3.15
 ```
 
 The installer adds two entries to the Start menu, under "Bogolang":
@@ -49,7 +49,8 @@ The installer file is about 55 MB. The files it installs take about 245 MB: the 
 files added up, with 1 MB = 1 000 000 bytes, as measured for 0.1.2. Over time Python adds its
 `.pyc` files as programs run, about 20 MB, and the folder also holds the uninstaller, 17 MB.
 For an installation with no window at all, the installer takes the usual Inno Setup option
-`/VERYSILENT`.
+`/VERYSILENT`. `bogo upgrade --yes` uses `/SILENT`: the installer shows only its progress, and
+it closes the programs that hold its files ([The tools](tools.md#bogo-upgrade)).
 
 `bogo upgrade` fetches the newest version, checks its signature (since 0.2.0) and its sum,
 and starts its installer:
@@ -63,11 +64,11 @@ folder of Bogolang is touched.
 
 ## Linux
 
-1. Download `bogolang-0.2.0-linux-x64.run`.
+1. Download `bogolang-0.3.0-linux-x64.run`.
 2. Run it as your own user, not as root:
 
 ```
-sh bogolang-0.2.0-linux-x64.run
+sh bogolang-0.3.0-linux-x64.run
 ```
 
 The installer needs two tools of the system to unpack itself: `tar` and `xz`. A usual Linux
@@ -200,7 +201,7 @@ a warning says so.
 
 ## Removal
 
-**Windows.** Open the settings of Windows, "Apps", and remove "Bogolang 0.2.0". This removes
+**Windows.** Open the settings of Windows, "Apps", and remove "Bogolang 0.3.0". This removes
 the folder, the PATH entry, the Start menu entries and the desktop icon. `bogo uninstall` on
 Windows says the same.
 

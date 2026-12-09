@@ -1,0 +1,17 @@
+# rule: 8.8.9
+# says: a name that starts with __bogo_ belongs to Bogolang
+# expect: error 11 "a name that starts with __bogo_ belongs to Bogolang"
+edition 2027
+
+
+class F112ChangeAsBogoName:
+    @staticmethod
+    def main(args: list[str]) -> None:
+        sw = Device(name="lab-sw1", ip=192.0.2.21, platform="iosxe")
+        change on sw as __bogo_x:
+            apply:
+                vlan 30
+            rollback:
+                no vlan 30
+            verify:
+                1 < 2

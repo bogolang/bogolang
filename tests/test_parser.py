@@ -6,6 +6,8 @@ tests/test_parser_proof.py on every program we have; here each case is shown on 
 
 from __future__ import annotations
 
+import pytest
+
 from bogolang.parser import parse
 from bogolang.tree import DeviceLine, File, Node, PyBlock, PyLine, Section, Span, Statement, walk
 
@@ -561,3 +563,42 @@ def test_the_order_of_the_sections_also_when_a_device_line_ends_the_file() -> No
         "the sections of a change come in this order: apply, rollback, verify"]
     f = parse(in_main(body.replace("    verify:\n        True\n", "")).rstrip("\n"))
     assert [e.message for e in f.errors if e.level == "error"] == []
+
+
+# ------------------------------------------------------------------ DESIGN.md 90.42 point 11
+
+STOPS = "this rollback will stop at its first refused line"
+INDENT = ("the lines after `{0}` stand at its level; if they belong to it, write them under it; if `{0}` is refused, "
+          "this rollback stops there")
+
+
+def change_warnings(apply: list[str], rollback: list[str]) -> list[tuple[str, int]]:
+    body = "change on d:\n    apply:\n" + "".join(f"        {x}\n" for x in apply) + "    rollback:\n" + \
+        "".join(f"        {x}\n" for x in rollback) + "    verify:\n        True"
+    return [(e.message, e.line) for e in parse(in_main(body)).errors if e.level == "warning"]
+
+
+def test_90_42_an_opener_with_its_sibling_after_it_is_warned() -> None:
+    # the rollback only (90.42 correction A): line 9 is its first line, after one apply line
+    assert change_warnings(["interface Gi1", "description a"], ["no vlan 30"]) == []
+    assert change_warnings(["vlan 30"], ["interface Gi1", "description a"]) == [(INDENT.format("interface Gi1"), 9)]
+    for fine in (["interface Gi1", " description a"], ["interface Gi1", "interface Gi2"],
+                 ["interface Gi1", "no vlan 30"], ["interface Gi1", "default interface Gi2"], ["no vlan 30"]):
+        assert change_warnings(["vlan 30"], fine) == [], fine
+
+
+@pytest.mark.parametrize("line", ["vrf forwarding A", "vrf member A", "ip vrf forwarding A", "crypto map VPN",
+                                  "vlan 30", "interface Gi2"])
+def test_90_42_a_nested_line_warns_only_for_the_short_list(line: str) -> None:
+    """Correction A: below another line, only `address-family` and `class` open a place."""
+    assert change_warnings(["vlan 30"], ["interface Gi1", f" {line}", " ip address 192.0.2.1 255.255.255.0"]) == []
+    assert change_warnings(["vlan 30"], ["router bgp 64500", " address-family ipv4", " neighbor 192.0.2.9 shutdown"]) \
+        == [(INDENT.format("address-family ipv4"), 10)]
+
+
+def test_90_42_an_indentation_that_cannot_be_read_is_warned_in_a_rollback() -> None:
+    assert change_warnings(["vlan 30"], ["interface Gi1", "  description a", " shutdown"]) == \
+        [(f"uneven indentation: {STOPS}", 11)]
+    assert change_warnings(["vlan 30"], ["interface Gi1", "\tdescription a"]) == [(f"a tab in the indentation: {STOPS}", 10)]
+    assert change_warnings(["interface Gi1", "  description a", " shutdown"], ["no vlan 30"]) == []  # apply: no
+    assert change_warnings(["vlan 30"], ["a", "  b", "    c", "  d", "e"]) == []  # even dedents

@@ -1,0 +1,161 @@
+{
+ "format": "bogolang snapshot",
+ "version": 1,
+ "device": "R1",
+ "ip": "10.20.30.101",
+ "platform": "iosxe",
+ "taken": "2026-11-16T03:00:00+01:00",
+ "routes": [
+  {
+   "vrf": "",
+   "protocol": "S",
+   "type": "",
+   "network": "0.0.0.0",
+   "prefix_length": "0",
+   "distance": "1",
+   "metric": "0",
+   "nexthop_ip": "192.0.2.1",
+   "nexthop_vrf": "",
+   "nexthop_if": "",
+   "uptime": "",
+   "flag": "*"
+  },
+  {
+   "vrf": "",
+   "protocol": "C",
+   "type": "",
+   "network": "10.20.30.0",
+   "prefix_length": "24",
+   "distance": "",
+   "metric": "",
+   "nexthop_ip": "",
+   "nexthop_vrf": "",
+   "nexthop_if": "GigabitEthernet0/0/1",
+   "uptime": "",
+   "flag": ""
+  },
+  {
+   "vrf": "",
+   "protocol": "L",
+   "type": "",
+   "network": "10.20.30.1",
+   "prefix_length": "32",
+   "distance": "",
+   "metric": "",
+   "nexthop_ip": "",
+   "nexthop_vrf": "",
+   "nexthop_if": "GigabitEthernet0/0/1",
+   "uptime": "",
+   "flag": ""
+  },
+  {
+   "vrf": "",
+   "protocol": "C",
+   "type": "",
+   "network": "10.20.30.254",
+   "prefix_length": "32",
+   "distance": "",
+   "metric": "",
+   "nexthop_ip": "",
+   "nexthop_vrf": "",
+   "nexthop_if": "Loopback0",
+   "uptime": "",
+   "flag": ""
+  },
+  {
+   "vrf": "",
+   "protocol": "O",
+   "type": "",
+   "network": "10.40.0.0",
+   "prefix_length": "16",
+   "distance": "110",
+   "metric": "2",
+   "nexthop_ip": "10.20.30.2",
+   "nexthop_vrf": "",
+   "nexthop_if": "GigabitEthernet0/0/1",
+   "uptime": "3d05h",
+   "flag": ""
+  },
+  {
+   "vrf": "",
+   "protocol": "S",
+   "type": "",
+   "network": "10.99.0.0",
+   "prefix_length": "16",
+   "distance": "1",
+   "metric": "0",
+   "nexthop_ip": "10.20.30.3",
+   "nexthop_vrf": "",
+   "nexthop_if": "",
+   "uptime": "",
+   "flag": ""
+  },
+  {
+   "vrf": "",
+   "protocol": "C",
+   "type": "",
+   "network": "192.0.2.0",
+   "prefix_length": "24",
+   "distance": "",
+   "metric": "",
+   "nexthop_ip": "",
+   "nexthop_vrf": "",
+   "nexthop_if": "GigabitEthernet0/0/0",
+   "uptime": "",
+   "flag": ""
+  },
+  {
+   "vrf": "",
+   "protocol": "L",
+   "type": "",
+   "network": "192.0.2.10",
+   "prefix_length": "32",
+   "distance": "",
+   "metric": "",
+   "nexthop_ip": "",
+   "nexthop_vrf": "",
+   "nexthop_if": "GigabitEthernet0/0/0",
+   "uptime": "",
+   "flag": ""
+  }
+ ],
+ "neighbors": [
+  {
+   "neighbor_name": "LAB-RTR2",
+   "mgmt_address": "192.0.2.1",
+   "platform": "cisco ISR4331/K9",
+   "neighbor_interface": "GigabitEthernet0/0/2",
+   "local_interface": "GigabitEthernet0/0/0",
+   "neighbor_description": "Cisco IOS Software [Amsterdam], ISR Software (X86_64_LINUX_IOSD-UNIVERSALK9-M), Version 17.3.4a, RELEASE SOFTWARE (fc3)",
+   "capabilities": "Router Switch IGMP"
+  }
+ ],
+ "interfaces": [
+  {
+   "interface": "GigabitEthernet0/0/0",
+   "ip_address": "192.0.2.10",
+   "status": "up",
+   "proto": "up"
+  },
+  {
+   "interface": "GigabitEthernet0/0/1",
+   "ip_address": "10.20.30.1",
+   "status": "down",
+   "proto": "down"
+  },
+  {
+   "interface": "GigabitEthernet0/0/2",
+   "ip_address": "unassigned",
+   "status": "administratively down",
+   "proto": "down"
+  },
+  {
+   "interface": "Loopback0",
+   "ip_address": "10.20.30.254",
+   "status": "up",
+   "proto": "up"
+  }
+ ],
+ "config": "Building configuration...\n\nCurrent configuration : 1200 bytes\n!\n! Last configuration change at 02:10:11 UTC Mon Nov 16 2026\n!\nhostname LAB-RTR1\n!\ninterface GigabitEthernet0/0/1\n description Link to LAB-SW9\n ip address 10.20.30.1 255.255.255.0\n!\nip route 0.0.0.0 0.0.0.0 192.0.2.1\nend\n",
+ "config_taken": "2026-11-16T02:00:00+00:00"
+}

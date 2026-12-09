@@ -7,7 +7,10 @@ from __future__ import annotations
 
 import xml.etree.ElementTree as ET
 
-from bogolang.device import Output, Row
+import os
+from pathlib import Path
+
+from bogolang.device import Output, Row, _slug
 
 __all__ = ["reply", "kids", "text", "route_rows", "interface_rows", "lldp_rows"]
 
@@ -78,9 +81,23 @@ def _active(rt: ET.Element) -> ET.Element | None:
     return entries[0] if entries else None
 
 
-def route_rows(out: Output, table: str, vrf: str = "") -> list[Row]:
+def route_rows(out: Output, table: str, vrf: str = "", snap: bool = False) -> list[Row]:
     """One row per network of the table, in the columns of the IOS template (routes.py and snapshot.py
-    read them). A route to discard or reject has no next hop and no interface."""
+    read them). A route to discard or reject has no next hop and no interface. A route that cannot be
+    read is a ValueError: the table is given whole or not at all (DESIGN.md 90.61 C8). snap: the read
+    is part of snapshot()."""
+    from bogolang.routes import _route  # routes.py imports this module
+
+    def fail(dest: str) -> ValueError:
+        sentence = (f"{out.device.name} answered '{out.command}' with a route of the table {table} that Bogolang "
+                    f"cannot read, destination '{dest}'. A table read without it could lack routes, so no table is "
+                    "given.")
+        replay = os.environ.get("BOGO_REPLAY")
+        if replay:
+            sentence += (" Under --replay this answer is the saved file "
+                         f"{Path(replay) / out.device.name / (_slug(out.command) + '.txt')}.")
+        return ValueError(sentence + (" snapshot() returned nothing." if snap else ""))
+
     rows: list[Row] = []
     for t in kids(reply(out, "route-information"), "route-table"):
         if text(t, "table-name") != table:
@@ -89,7 +106,7 @@ def route_rows(out: Output, table: str, vrf: str = "") -> list[Row]:
             e = _active(rt)
             dest = text(rt, "rt-destination")
             if e is None or "/" not in dest:
-                continue
+                raise fail(dest)
             hops = kids(e, "nh")
             nh = next((h for h in hops if kids(h, "selected-next-hop")), hops[0] if hops else None)
             net, plen = dest.split("/", 1)
@@ -98,6 +115,8 @@ def route_rows(out: Output, table: str, vrf: str = "") -> list[Row]:
                              "nexthop_if": text(nh, "via", "nh-local-interface") if nh is not None else "",
                              "distance": text(e, "preference"), "metric": text(e, "metric"),
                              "nexthop_type": text(e, "nh-type")}))
+            if _route(rows[-1]) is None:
+                raise fail(dest)
     return rows
 
 

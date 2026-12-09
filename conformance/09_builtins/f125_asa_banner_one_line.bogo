@@ -1,0 +1,20 @@
+# rule: 12.2
+# says: on asa, each banner line is one line and the lines after it are searched like any other line
+# expect: prints "banner lines: 2"
+# expect: prints "has the list: True"
+# expect: prints "lists: 1"
+# expect: not prints "has the list: False"
+edition 2027
+
+
+class F125AsaBannerOneLine:
+    @staticmethod
+    def main(args: list[str]) -> None:
+        text: str = ("hostname fw1\n"
+                     "banner motd Authorised use only\n"
+                     "banner motd Second line\n"
+                     "access-list OUT extended permit ip any any\n")
+        fw: Config = Config(Device(name="fw1", ip=127.0.0.1, platform="asa"), text, "")
+        print(f"banner lines: {len(fw.find('banner'))}")
+        print(f"has the list: {fw.has('access-list OUT')}")
+        print(f"lists: {len(fw.find('access-list'))}")

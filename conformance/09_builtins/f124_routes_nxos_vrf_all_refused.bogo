@@ -1,0 +1,20 @@
+# rule: 12.2
+# says: on nxos, routes(d, vrf="all") is refused with VrfError before anything is sent
+# expect: prints "caught VrfError"
+# expect: prints "a ValueError: True"
+# expect: prints "vrf: all"
+# expect: not prints "no error"
+edition 2027
+
+
+class F124RoutesNxosVrfAllRefused:
+    @staticmethod
+    def main(args: list[str]) -> None:
+        sw = Device(name="lab-nx1", ip=127.0.0.1, platform="nxos")
+        try:
+            t = routes(sw, vrf="all")
+            print(f"no error: {t}")
+        except VrfError as e:
+            print(f"caught {type(e).__name__}")
+            print(f"a ValueError: {isinstance(e, ValueError)}")
+            print(f"vrf: {e.vrf}")

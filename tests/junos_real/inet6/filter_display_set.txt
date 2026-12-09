@@ -1,0 +1,51 @@
+set policy-options prefix-list BOGO-V6-PL 2001:db8:bad::/48
+set policy-options prefix-list BOGO-V6-PL 2001:db8:bad:1::1/128
+set firewall family inet6 filter BOGO-V6 term t-ssh from source-address 2001:db8:a::/48
+set firewall family inet6 filter BOGO-V6 term t-ssh from next-header tcp
+set firewall family inet6 filter BOGO-V6 term t-ssh from destination-port ssh
+set firewall family inet6 filter BOGO-V6 term t-ssh then accept
+set firewall family inet6 filter BOGO-V6 term t-num from destination-address 2001:0db8:0000:0000:0000:0000:0000:000b/128
+set firewall family inet6 filter BOGO-V6 term t-num from next-header 6
+set firewall family inet6 filter BOGO-V6 term t-num from source-port 1024-65535
+set firewall family inet6 filter BOGO-V6 term t-num from destination-port 80
+set firewall family inet6 filter BOGO-V6 term t-num from destination-port 443
+set firewall family inet6 filter BOGO-V6 term t-num from destination-port 8080-8081
+set firewall family inet6 filter BOGO-V6 term t-num then count BOGO-V6-NUM
+set firewall family inet6 filter BOGO-V6 term t-num then accept
+set firewall family inet6 filter BOGO-V6 term t-nd from next-header icmp6
+set firewall family inet6 filter BOGO-V6 term t-nd from icmp-type neighbor-solicit
+set firewall family inet6 filter BOGO-V6 term t-nd from icmp-type neighbor-advertisement
+set firewall family inet6 filter BOGO-V6 term t-nd then accept
+set firewall family inet6 filter BOGO-V6 term t-icmpnum from next-header 58
+set firewall family inet6 filter BOGO-V6 term t-icmpnum from icmp-type 128
+set firewall family inet6 filter BOGO-V6 term t-icmpnum from icmp-code 0
+set firewall family inet6 filter BOGO-V6 term t-icmpnum then accept
+set firewall family inet6 filter BOGO-V6 term t-nolen from source-address 2001:db8:f::1/128
+set firewall family inet6 filter BOGO-V6 term t-nolen then count BOGO-V6-NOLEN
+set firewall family inet6 filter BOGO-V6 term t-nolen then next term
+set firewall family inet6 filter BOGO-V6 term t-exc from address 2001:db8:e::/48
+set firewall family inet6 filter BOGO-V6 term t-exc from address 2001:db8:e:1::/64 except
+set firewall family inet6 filter BOGO-V6 term t-exc then discard
+set firewall family inet6 filter BOGO-V6 term t-pl from source-prefix-list BOGO-V6-PL
+set firewall family inet6 filter BOGO-V6 term t-pl from destination-prefix-list BOGO-V6-PL except
+set firewall family inet6 filter BOGO-V6 term t-pl then reject
+set firewall family inet6 filter BOGO-V6 term t-udp from next-header udp
+set firewall family inet6 filter BOGO-V6 term t-udp from port domain
+set firewall family inet6 filter BOGO-V6 term t-udp then syslog
+set firewall family inet6 filter BOGO-V6 term t-udp then discard
+set firewall family inet6 filter BOGO-V6 term t-bits from source-address 2001:db8:c::1/48
+set firewall family inet6 filter BOGO-V6 term t-bits then count BOGO-V6-BITS
+set firewall family inet6 filter BOGO-V6 term t-hop from hop-limit 255
+set firewall family inet6 filter BOGO-V6 term t-hop then accept
+set firewall family inet6 filter BOGO-V6 term t-tc from traffic-class ef
+set firewall family inet6 filter BOGO-V6 term t-tc then accept
+set firewall family inet6 filter BOGO-V6 term t-est from next-header tcp
+set firewall family inet6 filter BOGO-V6 term t-est from tcp-established
+set firewall family inet6 filter BOGO-V6 term t-est then accept
+set firewall family inet6 filter BOGO-V6 term t-flags from next-header tcp
+set firewall family inet6 filter BOGO-V6 term t-flags from tcp-flags "syn & !ack"
+set firewall family inet6 filter BOGO-V6 term t-flags then accept
+set firewall family inet6 filter BOGO-V6 term t-pp from payload-protocol tcp
+set firewall family inet6 filter BOGO-V6 term t-pp then accept
+set firewall family inet6 filter BOGO-V6 term t-nhx from next-header-except tcp
+set firewall family inet6 filter BOGO-V6 term t-nhx then accept

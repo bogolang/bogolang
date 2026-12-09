@@ -1,0 +1,593 @@
+{
+ "acl_sha256": "bac5bd036b4ee7d61897380106cbfda8c453131b9745f61195de1bbc74d27d6e",
+ "made_from": "2f3953f",
+ "rows": [
+  {
+   "case": "A1",
+   "source": "config",
+   "text": "hostname r1\n!\nipv6 access-list V6\n permit ipv6 any FF02::/124\n!\nend\n",
+   "platform": "iosxe",
+   "call": "acl",
+   "name": "V6",
+   "outcome": [
+    "AclError",
+    "'V6' is an IPv6 access list. The access-list test reads IPv4 lists only."
+   ]
+  },
+  {
+   "case": "A2",
+   "source": "config",
+   "text": "hostname r1\n!\nipv6 access-list V6\n permit ipv6 any FF02::/124\n!\nend\n",
+   "platform": "iosxe",
+   "call": "acl",
+   "name": "v6",
+   "outcome": [
+    "ValueError",
+    "There is no access list 'v6' in the configuration of r1. Lists found: none."
+   ]
+  },
+  {
+   "case": "A3",
+   "source": "config",
+   "text": "hostname r1\n!\nipv6 access-list V6\n permit ipv6 any FF02::/124\n!\nend\n",
+   "platform": "iosxe",
+   "call": "acl",
+   "name": "NOPE",
+   "outcome": [
+    "ValueError",
+    "There is no access list 'NOPE' in the configuration of r1. Lists found: none."
+   ]
+  },
+  {
+   "case": "A4",
+   "source": "config",
+   "text": "hostname r1\n!\nip access-list extended T\n permit ip any any\n!\nip access-list standard S\n permit any\n!\nipv6 access-list V6\n sequence 10 permit tcp any any eq www\n!\nend\n",
+   "platform": "iosxe",
+   "call": "acl",
+   "name": "NOPE",
+   "outcome": [
+    "ValueError",
+    "There is no access list 'NOPE' in the configuration of r1. Lists found: S, T."
+   ]
+  },
+  {
+   "case": "A5",
+   "source": "config",
+   "text": "ip access-list extended X\n permit ip any any\n!\nipv6 access-list X\n deny ipv6 any any\n!\n",
+   "platform": "iosxe",
+   "call": "acl",
+   "name": "X",
+   "outcome": [
+    "acl",
+    "Acl(X, extended, 1 lines)",
+    [
+     "permit ip any any"
+    ]
+   ]
+  },
+  {
+   "case": "A6",
+   "source": "config",
+   "text": "hostname r1\n!\nipv6 access-list V6\n permit ipv6 any FF02::/124\n!\nend\n",
+   "platform": "ios",
+   "call": "acl",
+   "name": "V6",
+   "outcome": [
+    "AclError",
+    "'V6' is an IPv6 access list. The access-list test reads IPv4 lists only."
+   ]
+  },
+  {
+   "case": "A7",
+   "source": "config",
+   "text": "ipv6 access-list 101\n permit ipv6 any any\n",
+   "platform": "iosxe",
+   "call": "acl",
+   "name": "101",
+   "outcome": [
+    "AclError",
+    "'101' is an IPv6 access list. The access-list test reads IPv4 lists only."
+   ]
+  },
+  {
+   "case": "A8",
+   "source": "config",
+   "text": "hostname r1\n!\nip access-list extended T\n permit ip any any\n!\nip access-list standard S\n permit any\n!\nipv6 access-list V6\n sequence 10 permit tcp any any eq www\n!\nend\n",
+   "platform": "iosxe",
+   "call": "acl",
+   "name": "V6",
+   "outcome": [
+    "AclError",
+    "'V6' is an IPv6 access list. The access-list test reads IPv4 lists only."
+   ]
+  },
+  {
+   "case": "A9",
+   "source": "config",
+   "text": "hostname r1\n!\nipv6 access-list V6\n permit ipv6 any FF02::/124\n!\nend\n",
+   "platform": "iosxe",
+   "call": "acl",
+   "name": " V6 ",
+   "outcome": [
+    "AclError",
+    "'V6' is an IPv6 access list. The access-list test reads IPv4 lists only."
+   ]
+  },
+  {
+   "case": "B1",
+   "source": "config",
+   "text": "hostname r1\n!\nip access-list extended T\n permit ip any any\n!\nip access-list standard S\n permit any\n!\nend\n",
+   "platform": "iosxe",
+   "call": "permits",
+   "name": "T",
+   "question": [
+    "2001:db8::1",
+    "192.0.2.10",
+    0,
+    "ip",
+    0
+   ],
+   "outcome": [
+    "ValueError",
+    "The access-list test reads IPv4 lists only."
+   ]
+  },
+  {
+   "case": "B2",
+   "source": "config",
+   "text": "hostname r1\n!\nip access-list extended T\n permit ip any any\n!\nip access-list standard S\n permit any\n!\nend\n",
+   "platform": "iosxe",
+   "call": "permits",
+   "name": "T",
+   "question": [
+    "192.0.2.10",
+    "2001:db8::1",
+    0,
+    "ip",
+    0
+   ],
+   "outcome": [
+    "ValueError",
+    "The access-list test reads IPv4 lists only."
+   ]
+  },
+  {
+   "case": "B3",
+   "source": "config",
+   "text": "hostname r1\n!\nip access-list extended T\n permit ip any any\n!\nip access-list standard S\n permit any\n!\nend\n",
+   "platform": "iosxe",
+   "call": "permits",
+   "name": "T",
+   "question": [
+    "2001:db8::1",
+    "2001:db8::2",
+    0,
+    "ip",
+    0
+   ],
+   "outcome": [
+    "ValueError",
+    "The access-list test reads IPv4 lists only."
+   ]
+  },
+  {
+   "case": "B4",
+   "source": "config",
+   "text": "hostname r1\n!\nip access-list extended T\n permit ip any any\n!\nip access-list standard S\n permit any\n!\nend\n",
+   "platform": "iosxe",
+   "call": "permits",
+   "name": "S",
+   "question": [
+    "2001:db8::1",
+    "192.0.2.10",
+    0,
+    "ip",
+    0
+   ],
+   "outcome": [
+    "ValueError",
+    "The access-list test reads IPv4 lists only."
+   ]
+  },
+  {
+   "case": "B5",
+   "source": "config",
+   "text": "hostname r1\n!\nip access-list extended T\n permit ip any any\n!\nip access-list standard S\n permit any\n!\nend\n",
+   "platform": "iosxe",
+   "call": "permits",
+   "name": "T",
+   "question": [
+    "2001:db8::1",
+    "2001:db8::2",
+    80,
+    "tcp",
+    0
+   ],
+   "outcome": [
+    "ValueError",
+    "The access-list test reads IPv4 lists only."
+   ]
+  },
+  {
+   "case": "B6",
+   "source": "config",
+   "text": "hostname r1\n!\nip access-list extended T\n permit ip any any\n!\nip access-list standard S\n permit any\n!\nend\n",
+   "platform": "iosxe",
+   "call": "permits",
+   "name": "T",
+   "question": [
+    "192.0.2.1",
+    "192.0.2.2",
+    0,
+    "ipv6",
+    0
+   ],
+   "outcome": [
+    "ValueError",
+    "protocol must be one of ip, tcp, udp, icmp, not 'ipv6'"
+   ]
+  },
+  {
+   "case": "B7",
+   "source": "config",
+   "text": "hostname r1\n!\nip access-list extended T\n permit ip any any\n!\nip access-list standard S\n permit any\n!\nend\n",
+   "platform": "iosxe",
+   "call": "permits",
+   "name": "T",
+   "question": [
+    "192.0.2.1",
+    "192.0.2.2",
+    0,
+    "icmpv6",
+    0
+   ],
+   "outcome": [
+    "ValueError",
+    "protocol must be one of ip, tcp, udp, icmp, not 'icmpv6'"
+   ]
+  },
+  {
+   "case": "B8",
+   "source": "config",
+   "text": "hostname r1\n!\nip access-list extended T\n permit ip any any\n!\nip access-list standard S\n permit any\n!\nend\n",
+   "platform": "iosxe",
+   "call": "permits",
+   "name": "T",
+   "question": [
+    "2001:db8::1",
+    "192.0.2.2",
+    0,
+    "ipv6",
+    0
+   ],
+   "outcome": [
+    "ValueError",
+    "protocol must be one of ip, tcp, udp, icmp, not 'ipv6'"
+   ]
+  },
+  {
+   "case": "B9",
+   "source": "config",
+   "text": "hostname r1\n!\nip access-list extended T\n permit ip any any\n!\nip access-list standard S\n permit any\n!\nend\n",
+   "platform": "iosxe",
+   "call": "permits",
+   "name": "T",
+   "question": [
+    "2001:db8::1",
+    "192.0.2.2",
+    70000,
+    "ip",
+    0
+   ],
+   "outcome": [
+    "ValueError",
+    "The access-list test reads IPv4 lists only."
+   ]
+  },
+  {
+   "case": "C1",
+   "source": "hand",
+   "kind": "extended",
+   "lines": [
+    "permit ipv6 any any"
+   ],
+   "call": "permits",
+   "name": "H",
+   "question": [
+    "192.0.2.1",
+    "192.0.2.2",
+    0,
+    "ip",
+    0
+   ],
+   "outcome": [
+    "AclError",
+    "The access-list test does not know the protocol 'ipv6' in this line: permit ipv6 any any"
+   ]
+  },
+  {
+   "case": "C2",
+   "source": "hand",
+   "kind": "extended",
+   "lines": [
+    "permit ipv6 any any"
+   ],
+   "call": "permits",
+   "name": "H",
+   "question": [
+    "2001:db8::1",
+    "2001:db8::2",
+    0,
+    "ip",
+    0
+   ],
+   "outcome": [
+    "ValueError",
+    "The access-list test reads IPv4 lists only."
+   ]
+  },
+  {
+   "case": "C3",
+   "source": "hand",
+   "kind": "extended",
+   "lines": [
+    "permit ip host 2001:db8::1 any"
+   ],
+   "call": "permits",
+   "name": "H",
+   "question": [
+    "192.0.2.1",
+    "192.0.2.2",
+    0,
+    "ip",
+    0
+   ],
+   "outcome": [
+    "AclError",
+    "The access-list test reads IPv4 lists only. Line: permit ip host 2001:db8::1 any"
+   ]
+  },
+  {
+   "case": "C4",
+   "source": "hand",
+   "kind": "extended",
+   "lines": [
+    "permit ip 2001:db8::/32 any"
+   ],
+   "call": "permits",
+   "name": "H",
+   "question": [
+    "192.0.2.1",
+    "192.0.2.2",
+    0,
+    "ip",
+    0
+   ],
+   "outcome": [
+    "AclError",
+    "The access-list test cannot read the address '2001:db8::/32' in this line: permit ip 2001:db8::/32 any"
+   ]
+  },
+  {
+   "case": "C5",
+   "source": "hand",
+   "kind": "extended",
+   "lines": [
+    "permit tcp any any eq www",
+    "sequence 20 permit ip any any"
+   ],
+   "call": "permits",
+   "name": "H",
+   "question": [
+    "192.0.2.1",
+    "192.0.2.2",
+    80,
+    "tcp",
+    0
+   ],
+   "outcome": [
+    "answer",
+    true,
+    1,
+    "permit tcp any any eq www"
+   ]
+  },
+  {
+   "case": "C6",
+   "source": "hand",
+   "kind": "extended",
+   "lines": [
+    "permit tcp any any eq www",
+    "sequence 20 permit ip any any"
+   ],
+   "call": "permits",
+   "name": "H",
+   "question": [
+    "192.0.2.1",
+    "192.0.2.2",
+    81,
+    "tcp",
+    0
+   ],
+   "outcome": [
+    "AclError",
+    "The access-list test does not understand this line: sequence 20 permit ip any any"
+   ]
+  },
+  {
+   "case": "C7",
+   "source": "hand",
+   "kind": "ipv6",
+   "lines": [
+    "permit ipv6 any any"
+   ],
+   "call": "permits",
+   "name": "H",
+   "question": [
+    "192.0.2.1",
+    "192.0.2.2",
+    0,
+    "ip",
+    0
+   ],
+   "outcome": [
+    "AclError",
+    "The access-list test does not know the protocol 'ipv6' in this line: permit ipv6 any any"
+   ]
+  },
+  {
+   "case": "C8",
+   "source": "hand",
+   "kind": "extended",
+   "lines": [
+    "permit ipv6 any any"
+   ],
+   "call": "repr",
+   "name": "H",
+   "outcome": [
+    "repr",
+    "Acl(H, extended, 1 lines)"
+   ]
+  },
+  {
+   "case": "D1",
+   "source": "config",
+   "text": "ip access-list extended T\n permit ip host 2001:db8::1 any\n permit ip any any\n",
+   "platform": "iosxe",
+   "call": "permits",
+   "name": "T",
+   "question": [
+    "192.0.2.1",
+    "192.0.2.2",
+    0,
+    "ip",
+    0
+   ],
+   "outcome": [
+    "AclError",
+    "The access-list test reads IPv4 lists only. Line: permit ip host 2001:db8::1 any"
+   ]
+  },
+  {
+   "case": "D2",
+   "source": "config",
+   "text": "ip access-list extended T\n permit ipv6 any any\n",
+   "platform": "iosxe",
+   "call": "permits",
+   "name": "T",
+   "question": [
+    "192.0.2.1",
+    "192.0.2.2",
+    0,
+    "ip",
+    0
+   ],
+   "outcome": [
+    "AclError",
+    "The access-list test does not know the protocol 'ipv6' in this line: permit ipv6 any any"
+   ]
+  },
+  {
+   "case": "D3",
+   "source": "config",
+   "text": "ip access-list extended T\n permit ipv6 any any\n",
+   "platform": "iosxe",
+   "call": "permits",
+   "name": "T",
+   "question": [
+    "192.0.2.1",
+    "192.0.2.2",
+    80,
+    "tcp",
+    0
+   ],
+   "outcome": [
+    "AclError",
+    "The access-list test does not know the protocol 'ipv6' in this line: permit ipv6 any any"
+   ]
+  },
+  {
+   "case": "J1",
+   "source": "config",
+   "text": "set firewall family inet6 filter F6 term t1 from next-header tcp\nset firewall family inet6 filter F6 term t1 then accept\n",
+   "platform": "junos",
+   "call": "acl",
+   "name": "F6",
+   "outcome": [
+    "AclError",
+    "'F6' is an IPv6 filter. The access-list test reads IPv4 filters only."
+   ]
+  },
+  {
+   "case": "J2",
+   "source": "config",
+   "text": "set firewall family inet6 filter F6 term t1 from next-header tcp\nset firewall family inet6 filter F6 term t1 then accept\n",
+   "platform": "junos",
+   "call": "acl",
+   "name": "NOPE",
+   "outcome": [
+    "ValueError",
+    "There is no firewall filter 'NOPE' in the configuration of r1. Filters found: none."
+   ]
+  },
+  {
+   "case": "J3",
+   "source": "config",
+   "text": "set firewall family inet filter F4 term t1 from source-address 192.0.2.0/24\nset firewall family inet filter F4 term t1 then accept\nset firewall family inet filter F4X term t1 from source-address 2001:db8::/32\nset firewall family inet filter F4X term t1 then accept\n",
+   "platform": "junos",
+   "call": "permits",
+   "name": "F4",
+   "question": [
+    "2001:db8::1",
+    "192.0.2.1",
+    0,
+    "ip",
+    0
+   ],
+   "outcome": [
+    "ValueError",
+    "The access-list test reads IPv4 lists only."
+   ]
+  },
+  {
+   "case": "J4",
+   "source": "config",
+   "text": "set firewall family inet filter F4 term t1 from source-address 192.0.2.0/24\nset firewall family inet filter F4 term t1 then accept\nset firewall family inet filter F4X term t1 from source-address 2001:db8::/32\nset firewall family inet filter F4X term t1 then accept\n",
+   "platform": "junos",
+   "call": "permits",
+   "name": "F4X",
+   "question": [
+    "192.0.2.1",
+    "192.0.2.2",
+    0,
+    "ip",
+    0
+   ],
+   "outcome": [
+    "AclError",
+    "The filter test cannot read the IPv4 prefix '2001:db8::/32' in term t1 of filter F4X."
+   ]
+  },
+  {
+   "case": "J5",
+   "source": "config",
+   "text": "set firewall family inet6 filter F4 term t1 from next-header tcp\nset firewall family inet6 filter F4 term t1 then accept\nset firewall family inet filter F4 term t1 from source-address 192.0.2.0/24\nset firewall family inet filter F4 term t1 then accept\nset firewall family inet filter F4X term t1 from source-address 2001:db8::/32\nset firewall family inet filter F4X term t1 then accept\n",
+   "platform": "junos",
+   "call": "permits",
+   "name": "F4",
+   "question": [
+    "192.0.2.1",
+    "192.0.2.2",
+    0,
+    "ip",
+    0
+   ],
+   "outcome": [
+    "answer",
+    true,
+    1,
+    "t1"
+   ]
+  }
+ ]
+}

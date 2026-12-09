@@ -33,6 +33,7 @@ class Project:
     edition: str
     engine: str
     packages: dict[str, str] = field(default_factory=dict)
+    strict_host_keys: bool = False  # DESIGN.md 90.45 section 6
 
 
 def _fail(path: Path, message: str, hint: str = "", line: int = 1) -> BogoError:
@@ -106,11 +107,15 @@ def load(root: Path) -> Project:
     if proj["edition"] not in EDITIONS:
         raise _fail(path, f'unknown edition "{proj["edition"]}"',
                     "Known editions: " + ", ".join(EDITIONS) + ".", _line_of(text, "edition"))
+    strict = proj.get("strict_host_keys", False)
+    if not isinstance(strict, bool):
+        raise _fail(path, "strict_host_keys must be true or false", "Write strict_host_keys = true, or remove the line.",
+                    _line_of(text, "strict_host_keys"))
     packages = data.get("packages", {})
     if not isinstance(packages, dict) or not all(isinstance(v, str) for v in packages.values()):
         raise _fail(path, "[packages] must list name = \"version\" lines",
                     'For example: netmiko = ">=4". Use "*" for any version.', _line_of(text, "[packages]"))
-    return Project(root, proj["name"], proj["edition"], proj["engine"], dict(packages))
+    return Project(root, proj["name"], proj["edition"], proj["engine"], dict(packages), strict)
 
 
 def _key(name: str) -> str:
@@ -121,6 +126,7 @@ def save(p: Project) -> None:
     out = ["[project]"]
     out += [f"{k} = {json.dumps(v, ensure_ascii=False)}" for k, v in
             (("name", p.name), ("edition", p.edition), ("engine", p.engine))]
+    out += ["strict_host_keys = true"] if p.strict_host_keys else []
     out += ["", "[packages]"]
     out += [f"{_key(k)} = {json.dumps(v, ensure_ascii=False)}" for k, v in sorted(p.packages.items())]
     (p.root / PROJECT_FILE).write_text("\n".join(out) + "\n", encoding="utf-8")
@@ -325,7 +331,7 @@ def _share(p: Project) -> None:
 def ensure_env(p: Project) -> Path:
     """The environment's python. Made (with the packages) when missing or made by another engine."""
     py = env_python(p)
-    if py.is_file() and _env_engine(p) == p.engine:
+    if py.is_file() and _env_engine(p) == p.engine and not unfinished(p).exists():
         _share(p)  # Bogolang may have moved or been upgraded since
         return py
     return sync(p)
@@ -340,10 +346,10 @@ def _run(p: Project, cmd: list[str], what: str, hint: str) -> subprocess.Complet
     return r
 
 
-def _pip(p: Project, py: Path, args: list[str], source: Path | None, what: str) -> None:
+def _pip(p: Project, py: Path, args: list[str], source: Path | None, what: str, more: str = "") -> None:
     offline = ["--no-index", "--find-links", str(source)] if source else []
     _run(p, [str(py), *FLAGS, "-m", "pip", *args, *offline], what,
-         "Check the package name and version, and the network. For an offline install use --from FOLDER.")
+         "Check the package name and version, and the network. For an offline install use --from FOLDER." + more)
 
 
 def _write_lock(p: Project, py: Path) -> None:
@@ -354,8 +360,20 @@ def _write_lock(p: Project, py: Path) -> None:
     (p.root / LOCK_FILE).write_text(head + r.stdout, encoding="utf-8")
 
 
+def unfinished(p: Project) -> Path:
+    """Present while a sync has not ended: the environment is then not used (DESIGN.md 90.47)."""
+    return p.root / ".bogo" / "env-unfinished"
+
+
 def sync(p: Project, source: Path | None = None) -> Path:
     """Delete and remake the environment, then install what bogo.lock (or bogo.toml) lists."""
+    try:
+        unfinished(p).parent.mkdir(parents=True, exist_ok=True)
+        unfinished(p).write_text("bogo sync has not ended: the next command makes the environment again\n",
+                                 encoding="utf-8")
+    except OSError as e:
+        raise _fail(p.root / PROJECT_FILE, "could not make the project environment",
+                    f"{e}\nCheck that the folder .bogo of the project can be written.") from e
     shutil.rmtree(env_dir(p), ignore_errors=True)
     _run(p, [str(engine_python(p.engine, p.root / PROJECT_FILE)), *FLAGS, "-m", "venv", str(env_dir(p))],
          "could not make the project environment", "Check that the engine works: bogo engine list")
@@ -374,11 +392,14 @@ def sync(p: Project, source: Path | None = None) -> Path:
     lock = p.root / LOCK_FILE
     if lock.is_file():
         if lock.read_text(encoding="utf-8").strip():
-            _pip(p, py, ["install", "-r", str(lock)], source, "could not install the packages in bogo.lock")
+            _pip(p, py, ["install", "-r", str(lock)], source, "could not install the packages in bogo.lock",
+                 " Correct the line in bogo.lock, then run the command again.")
     elif p.packages:
         specs = [k + ("" if v in ("", "*") else v) for k, v in sorted(p.packages.items())]
-        _pip(p, py, ["install", *specs], source, "could not install the packages in bogo.toml")
+        _pip(p, py, ["install", *specs], source, "could not install the packages in bogo.toml",
+             " Correct the line in bogo.toml, then run the command again.")
         _write_lock(p, py)
+    unfinished(p).unlink(missing_ok=True)  # last; never in a finally: a stop must leave it
     return py
 
 

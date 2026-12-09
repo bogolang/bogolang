@@ -142,10 +142,10 @@ def test_missing_name_lists_found() -> None:
     assert "WEB-IN" in str(e.value) and "10" in str(e.value)
 
 
-def test_ipv6_list_refused() -> None:
+def test_ipv6_list_read() -> None:
     c = cfg("ipv6 access-list V6\n permit ipv6 any any\n")
-    with pytest.raises(AclError):
-        acl(c, "V6")
+    a = acl(c, "V6")
+    assert (repr(a), a.kind, a.lines) == ("Acl(V6, ipv6, 1 lines)", "ipv6", ["permit ipv6 any any"])
 
 
 def test_acl_error_is_value_error() -> None:

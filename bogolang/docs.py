@@ -38,9 +38,9 @@ _WORDS: dict[str, tuple[str, str, str]] = {
     "alert": ("alert when CONDITION for DURATION [per KEY] [as NAME]:",
               "The block runs once when CONDITION has been true for DURATION, and once when it is false again. "
               "NAME is an Alert, which says which of the two it is.", "8.7"),
-    "change": ("change on DEVICE [revert_after DURATION]:",
+    "change": ("change on DEVICE [revert_after DURATION] [as NAME]:",
                "The apply lines are sent, then each test of verify is made. If a line is refused or a test is "
-               "false, the rollback lines are sent and an error is raised.", "8.8"),
+               "false, the rollback lines are sent and an error is raised; NAME is the result, a Change.", "8.8"),
     "rule": ('rule "NAME" for DEVICE_NAME [where CONDITION]:',
              "Each line of the block is one test that is true or false. audit(...) runs the rules and gives "
              "what failed.", "8.9"),

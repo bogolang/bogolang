@@ -93,8 +93,15 @@ class Lab:
 class FakeTransport:
     def __init__(self, lab: Lab) -> None:
         self.lab = lab
+        self.batch: list[str] = []
+        self.enter = ""
 
-    def send(self, command: str) -> str:
+    last_prompt = ""  # never a prompt (DESIGN.md 90.31)
+    before: tuple[str, ...] = ()  # no text before an echo (DESIGN.md 90.32)
+    wrote = ""  # the last line written (DESIGN.md 90.33 point c)
+    handed = False  # the last line was handed over (DESIGN.md 90.40)
+
+    def send(self, command: str, change: bool = False) -> str:
         self.lab.log.append(("send", command))
         if command == "show configuration":
             return CFG
@@ -104,9 +111,18 @@ class FakeTransport:
         self.lab.log.append(("step", command))
         return self.lab.answer(command)
 
-    def config(self, lines: list[str], enter: str) -> str:
-        self.lab.log.append(("config", "\n".join(lines), enter))
-        return ""
+    def config_line(self, line: str) -> str:
+        """A Cisco change sends one line at a time (DESIGN.md 90.21). The log keeps one entry for
+        each stay in configuration mode, as before: ("config", lines, enter)."""
+        self.wrote, self.handed = line, True  # DESIGN.md 90.40
+        if line.startswith("configure terminal"):
+            self.batch, self.enter = [], "" if line == "configure terminal" else line
+        elif line == "end":
+            self.lab.log.append(("config", "\n".join(self.batch), self.enter))
+        else:
+            self.batch.append(line)
+        # the prompt of configuration mode after an entry: without it the entry is refused (DESIGN.md 90.26)
+        return "R1(config)#" if line.startswith("configure terminal") else ""
 
     def close(self) -> None:
         self.lab.log.append(("close",))
@@ -544,7 +560,16 @@ def test_rollback_fails(lab: Lab, where: str, bad: Answer) -> None:
         _change(EDGE, [FALSE])
     msg = str(e.value)
     assert e.value.rolled_back is False
-    assert "THE ROLLBACK COULD NOT BE SENT" in msg
+    if where == "rollback 1" and isinstance(bad, str):  # a refused line: DESIGN.md 90.42 point 10
+        assert ("THE ROLLBACK WAS NOT COMMITTED (the device refused the rollback line `rollback 1`): Bogolang emptied "
+                "the draft and committed nothing.") in msg
+    elif where == "commit" and isinstance(bad, BaseException):  # DESIGN.md 90.44 A1.4: it may have been made
+        assert msg == ("The change on edge1 failed: the verify line `false line` is false. THE ROLLBACK MAY NOT HAVE "
+                       "GONE IN (the session failed while its `commit` was sent (session closed by the device)): the "
+                       "device may have made that commit, or its own timer takes the change back within 10 minute(s). "
+                       "Check the device now.")
+    else:  # the two other endings keep their words (90.42 point 10, R5)
+        assert "THE ROLLBACK COULD NOT BE SENT" in msg
     assert "10 minute" in msg
     assert _steps(lab)[-1] == "exit configuration-mode"
     assert lab.log[-1] == ("close",)
@@ -554,7 +579,9 @@ def test_rollback_fails_names_the_minutes_of_revert_after(lab: Lab) -> None:
     lab.queue["rollback 1"] = ["\nsyntax error."]
     with pytest.raises(ChangeError) as e:
         _change(EDGE, [FALSE], revert=Duration(3, "min"))
-    assert "THE ROLLBACK COULD NOT BE SENT" in str(e.value) and "3 minute" in str(e.value)
+    assert str(e.value).endswith("THE ROLLBACK WAS NOT COMMITTED (the device refused the rollback line `rollback 1`): "
+                                 "Bogolang emptied the draft and committed nothing. The device's own timer is set: it "
+                                 "goes back to its configuration of before the change within 3 minute(s).")  # 90.42
 
 
 def test_refused_rollback_line_stops_the_rest(lab: Lab) -> None:
@@ -562,6 +589,11 @@ def test_refused_rollback_line_stops_the_rest(lab: Lab) -> None:
     with pytest.raises(ChangeError) as e:
         _change(EDGE, [FALSE], rollback=["delete system ntp server 192.0.2.123", "rollback 1"])
     assert e.value.rolled_back is False
+    # DESIGN.md 90.42 point 10: the same steps, and the new sentence with the D of 10 minutes
+    assert str(e.value).endswith("THE ROLLBACK WAS NOT COMMITTED (the device refused the rollback line `delete system "
+                                 "ntp server 192.0.2.123`): Bogolang emptied the draft and committed nothing. The "
+                                 "device's own timer is set: it goes back to its configuration of before the change "
+                                 "within 10 minute(s).")
     s = _steps(lab)
     assert "rollback 1" not in s and "commit" not in s
 
@@ -719,6 +751,190 @@ def test_dry_run(lab: Lab, monkeypatch: pytest.MonkeyPatch, capsys: pytest.Captu
     assert "rollback 1" in out
     assert not [c for c in lab.log if c[0] in ("send", "step", "config")]
     assert device._RECORD == []
+
+
+# =============================================================================================
+# Piece 2c-1 (DESIGN.md 90.44 part A)
+# =============================================================================================
+
+FALSE_WHY = "The change on edge1 failed: the verify line `false line` is false."
+TIMER10 = " The device's own timer is set: it goes back to its configuration of before the change within 10 minute(s)."
+
+
+def test_2c1_a1_3_the_session_failed_at_the_confirming_commit(lab: Lab) -> None:
+    lab.queue["commit"] = [ConnectionError("session closed by the device")]
+    with pytest.raises(ChangeError) as e:
+        _change(EDGE, [NTP_OK])
+    assert str(e.value) == ("The change on edge1 may be confirmed: the session failed while the confirming `commit` was "
+                            "sent (session closed by the device). The device may have made the commit, or it takes the "
+                            "change back by itself within 10 minute(s). Check the device.")
+    assert e.value.rolled_back is False
+    assert _steps(lab)[-1] == "exit configuration-mode" and "rollback 1" not in _steps(lab)
+
+
+def test_2c1_a2_6_a_stop_at_the_confirming_commit(lab: Lab, capsys: pytest.CaptureFixture[str]) -> None:
+    lab.queue["commit"] = [KeyboardInterrupt()]
+    with pytest.raises(KeyboardInterrupt):
+        _change(EDGE, [NTP_OK])
+    assert ("The change on edge1 was sent, but the program was stopped at the confirming `commit` (KeyboardInterrupt). "
+            "The device may have made the commit, or it takes the change back by itself within 10 minute(s). Check the "
+            "device.") in capsys.readouterr().err
+    assert _steps(lab)[-3:] == ["commit", *LEAVE_EMPTY]  # the `finally` of today
+    assert ("[confirm] commit", False, "KeyboardInterrupt") in [(r.command, r.ok, r.error) for r in device._RECORD]
+
+
+def test_2c1_a2_7_a_stop_at_a_rollback_line(lab: Lab, capsys: pytest.CaptureFixture[str]) -> None:
+    lab.queue["rollback 1"] = [KeyboardInterrupt()]
+    with pytest.raises(KeyboardInterrupt):
+        _change(EDGE, [FALSE])
+    assert (f"{FALSE_WHY} THE ROLLBACK WAS STOPPED (KeyboardInterrupt) before its commit: Bogolang empties the draft "
+            f"and commits nothing.{TIMER10}") in capsys.readouterr().err
+    assert _steps(lab)[-3:] == ["rollback 1", *LEAVE_EMPTY]
+    assert ("[rollback] rollback 1", False, "KeyboardInterrupt") in [(r.command, r.ok, r.error) for r in device._RECORD]
+
+
+def test_2c1_a2_8_a_stop_at_the_rollbacks_commit(lab: Lab, capsys: pytest.CaptureFixture[str]) -> None:
+    lab.queue["commit"] = [KeyboardInterrupt()]
+    with pytest.raises(KeyboardInterrupt):
+        _change(EDGE, [FALSE])
+    assert (f"{FALSE_WHY} THE ROLLBACK MAY NOT HAVE GONE IN (the program was stopped while its `commit` was sent, "
+            "KeyboardInterrupt): the device may have made that commit, or its own timer takes the change back within "
+            "10 minute(s). Check the device now.") in capsys.readouterr().err
+    assert _steps(lab)[-3:] == ["commit", *LEAVE_EMPTY]
+
+
+def _j2(lab: Lab) -> str:
+    lab.queue[APPLY[0]] = ["\nsyntax error."]
+    return f"The change on edge1 was not made: the device refused the line `{APPLY[0]}`. Nothing was applied: the draft was emptied."
+
+
+def _j3(lab: Lab) -> str:
+    lab.prefix["commit confirmed"] = ConnectionError("lost")
+    return ("The change on edge1 is not confirmed: the session failed while the commit was sent (lost). The device may "
+            "have made the commit. It was not confirmed, so the device takes it back by itself within 10 minute(s). "
+            "Check the device.")
+
+
+def _j5(lab: Lab) -> str:
+    return f"{FALSE_WHY} The rollback lines were sent."
+
+
+def _j6(lab: Lab) -> str:
+    lab.queue["rollback 1"] = ["\nsyntax error."]
+    return (f"{FALSE_WHY} THE ROLLBACK WAS NOT COMMITTED (the device refused the rollback line `rollback 1`): Bogolang "
+            f"emptied the draft and committed nothing.{TIMER10}")
+
+
+def _j7a(lab: Lab) -> str:
+    lab.queue["rollback 1"] = [ConnectionError("lost")]
+    return f"{FALSE_WHY} THE ROLLBACK COULD NOT BE SENT (lost).{TIMER10}"
+
+
+def _j7b(lab: Lab) -> str:
+    lab.queue["commit"] = [ConnectionError("lost")]
+    return (f"{FALSE_WHY} THE ROLLBACK MAY NOT HAVE GONE IN (the session failed while its `commit` was sent (lost)): the "
+            "device may have made that commit, or its own timer takes the change back within 10 minute(s). Check the "
+            "device now.")
+
+
+LEFT = " The program was stopped (KeyboardInterrupt) while Bogolang left configuration mode."
+
+
+@pytest.mark.parametrize("at", ["rollback 0", "exit configuration-mode"])
+@pytest.mark.parametrize("ending, checks", [(_j2, [NTP_OK]), (_j3, [NTP_OK]), (_j5, [FALSE]), (_j6, [FALSE]),
+                                            (_j7a, [FALSE]), (_j7b, [FALSE])], ids=["J2", "J3", "J5", "J6", "J7a", "J7b"])
+def test_2c1_a2_9_a_stop_in_a_leave_step_says_the_ending(lab: Lab, capsys: pytest.CaptureFixture[str], at: str,
+                                                        ending: Callable[[Lab], str], checks: list[Check]) -> None:
+    if ending is _j5 and at == "rollback 0":
+        pytest.skip("J5 leaves without emptying the draft")
+    sentence = ending(lab)
+    stop = KeyboardInterrupt()
+    lab.queue[at] = ["Exiting configuration mode", stop] if at == "exit configuration-mode" else [stop]
+    with pytest.raises(KeyboardInterrupt) as e:
+        _change(EDGE, checks)
+    assert e.value is stop
+    err = capsys.readouterr().err
+    assert f"{sentence}{LEFT}" in err
+    assert err.count("The change on edge1") == 1 and err.count(LEFT.strip()) == 1
+
+
+@pytest.mark.parametrize("at", ["rollback 0", "exit configuration-mode"])
+def test_2c1_a2_9_a_stop_while_leaving_after_the_verify_took_too_long(lab: Lab, monkeypatch: pytest.MonkeyPatch,
+                                                                      capsys: pytest.CaptureFixture[str], at: str) -> None:
+    now = _fake_clock(monkeypatch)
+    stop = KeyboardInterrupt()
+    lab.queue[at] = ["Exiting configuration mode", stop] if at == "exit configuration-mode" else [stop]
+    with pytest.raises(KeyboardInterrupt) as e:
+        _change(EDGE, [_slow(now, 31)], revert=Duration(1, "min"))
+    assert e.value is stop
+    err = capsys.readouterr().err
+    assert ("The change on edge1 failed: the verify lines took too long, and the device's own timer of 1 minute(s) "
+            f"takes the change back by itself. It was not confirmed.{LEFT}") in err
+    assert err.count(LEFT.strip()) == 1
+
+
+def test_2c1_a2_9_after_j1_a_stop_while_leaving_prints_nothing(lab: Lab, capsys: pytest.CaptureFixture[str]) -> None:
+    stop = KeyboardInterrupt()
+    lab.queue["exit configuration-mode"] = ["Exiting configuration mode", stop]
+    with pytest.raises(KeyboardInterrupt) as e:
+        _change(EDGE, [NTP_OK])
+    assert e.value is stop
+    assert "The change on" not in capsys.readouterr().err
+
+
+def test_2c1_a3_a_junos_step_cut_by_a_stop_has_its_row(lab: Lab) -> None:
+    lab.queue[APPLY[0]] = [KeyboardInterrupt()]
+    with pytest.raises(KeyboardInterrupt):
+        _change(EDGE, [NTP_OK])
+    assert (f"[apply] {APPLY[0]}", False, "KeyboardInterrupt") in [(r.command, r.ok, r.error) for r in device._RECORD]
+
+
+def test_2c1_a4_a_junos_stop_leaves_the_row_before_good(lab: Lab) -> None:
+    apply = ["set system ntp server 192.0.2.123", "set system ntp server 192.0.2.124"]
+    lab.queue[apply[1]] = [KeyboardInterrupt()]
+    with pytest.raises(KeyboardInterrupt):
+        _change(EDGE, [NTP_OK], apply=apply)
+    got = {r.command: (r.ok, r.error) for r in device._RECORD}
+    assert got[f"[apply] {apply[0]}"] == (True, "")
+    assert got[f"[apply] {apply[1]}"] == (False, "KeyboardInterrupt")
+
+
+def test_2c1_a4_a_junos_stop_between_two_steps_leaves_the_good_row(lab: Lab, monkeypatch: pytest.MonkeyPatch) -> None:
+    """DESIGN.md 90.44 A9 point 2: a stop that comes after a step has answered, before the next one
+    starts, has no row of its own; the good row before it stays good."""
+    calls: list[int] = []
+    real = change_mod._JunosChange._refused
+
+    def refused(self: Any) -> bool:
+        calls.append(1)
+        if len(calls) == 1:  # the check right after the first apply line: between two steps
+            raise KeyboardInterrupt
+        return real(self)
+
+    monkeypatch.setattr(change_mod._JunosChange, "_refused", refused)
+    with pytest.raises(KeyboardInterrupt):
+        _change(EDGE, [NTP_OK])
+    got = {r.command: (r.ok, r.error) for r in device._RECORD}
+    assert got[f"[apply] {APPLY[0]}"] == (True, "")
+    assert _steps(lab)[-2:] == LEAVE_EMPTY
+
+
+def test_2c1_a4_a_junos_mend_goes_on_its_own_row(lab: Lab, monkeypatch: pytest.MonkeyPatch) -> None:
+    line = f"[apply] {APPLY[0]}"
+
+    class Racing(list):  # type: ignore[type-arg]
+        def append(self, entry: Any) -> None:
+            super().append(entry)
+            if entry.command == line:  # another device's row, as in a `parallel` loop
+                super().append(device.RecordEntry("edge2", "show version", entry.start, 0.0, True, ""))
+
+    monkeypatch.setattr(device, "_RECORD", Racing())
+    lab.queue[APPLY[0]] = ["\nsyntax error."]
+    with pytest.raises(ChangeError):
+        _change(EDGE, [NTP_OK])
+    got = {(r.device, r.command): (r.ok, r.error) for r in device._RECORD}
+    assert got[("edge2", "show version")] == (True, "")
+    assert got[("edge1", line)] == (False, f"the device refused the line `{APPLY[0]}` (syntax error.)")
 
 
 def test_ios_change_never_calls_step(lab: Lab) -> None:

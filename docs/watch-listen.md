@@ -81,8 +81,11 @@ line on the error output, with no traceback:
 bogo: stopped by Ctrl+C.
 ```
 
-The exit code is 130, on Windows and on Linux. A program that catches `KeyboardInterrupt`
-itself keeps its own end. A program that keeps listening at the end of `main` ends as before
+The exit code is 130, on Windows and on Linux. One key press is one stop: a second signal that
+comes less than half a second after a stop is dropped, and a later one stops the program
+again. Once the program is ending on a stop, it takes no other: its record, its line and its
+exit code are not cut short. A program that catches `KeyboardInterrupt` itself keeps its own
+end. A program that keeps listening at the end of `main` ends as before
 ([How the blocks run](#how-the-blocks-run)).
 
 `watch` drew on Windows Terminal, and Ctrl+C was pressed there at a real keyboard, on 27

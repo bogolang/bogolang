@@ -554,6 +554,8 @@ class Server:
         if not isinstance(data, dict) or not isinstance(data.get("files"), dict):
             return
         members = data.get("members")
+        got = data.get("folders")
+        folders = [f for f in got if isinstance(f, str)] if isinstance(got, list) else None
         with self._state:
             if isinstance(members, dict):
                 self._members.update(members)
@@ -564,7 +566,7 @@ class Server:
                 checked = texts[key][1]
                 for u, d in self._docs.items():
                     if d.key == key:
-                        self._good[u] = Good(checked, key, rows)
+                        self._good[u] = Good(checked, key, rows, folders)
 
     def _show(self, uri: str, doc: _Doc, texts: dict[str, tuple[Path, str]], found: list[dict[str, Any]]) -> None:
         """Publish the mistakes of one check: for the checked file always, and for each other file
@@ -649,10 +651,11 @@ def _line_map(old: list[str], new: list[str]) -> tuple[dict[int, int], dict[int,
 class Good:
     """The last good check of a file: the text that was checked, and its expressions."""
 
-    def __init__(self, text: str, key: str, rows: list[Row]) -> None:
+    def __init__(self, text: str, key: str, rows: list[Row], folders: list[str] | None = None) -> None:
         self.lines = _lines(text)
         self.key = key
-        self.rows = [r for r in rows if isinstance(r, list) and len(r) == 9]
+        self.rows = [r for r in rows if isinstance(r, list) and len(r) == 10]  # DESIGN.md 90.59 W5
+        self.folders = folders  # the folders to search a package in (90.59 P3); None: none were given
         self.by_end: dict[tuple[int, int], list[Row]] = {}
         for r in self.rows:
             self.by_end.setdefault((r[2], r[3]), []).append(r)
@@ -982,8 +985,16 @@ def define(now: Now, good: Good | None, key: str, uri: str, others: dict[str, st
     if t is None or t.kind != "name" or keyword.iskeyword(t.text) or (t.line, t.col) in now.words:
         return None
     r = _expr(good, now, t)
-    if r is None or good is None or not isinstance(r[7], list) or len(r[7]) != 4:
+    if r is None or good is None:
         return None
+    if not isinstance(r[7], list) or len(r[7]) != 4:
+        # DESIGN.md 90.59 P17: a name of a Python package, searched in its source when asked
+        got = _package_place(r[9], good.folders) if isinstance(r[9], list) and good.folders is not None else None
+        if got is None:
+            return None
+        f, wl, c16, e16 = got
+        return {"uri": Path(os.path.abspath(f)).as_uri(),
+                "range": {"start": {"line": wl, "character": c16}, "end": {"line": wl, "character": e16}}}
     path, wl, c16, e16 = r[7]
     if _key(path) == key:  # this file: carried to the text of now by the unchanged lines
         _, back = good.lines_to(now.lines)
@@ -995,15 +1006,424 @@ def define(now: Now, good: Good | None, key: str, uri: str, others: dict[str, st
     return {"uri": target, "range": {"start": {"line": wl - 1, "character": c16}, "end": {"line": wl - 1, "character": e16}}}
 
 
-def extended(b: Any, wanted: set[str]) -> dict[str, Any] | None:
+# ---------------------------------------------------------------- into a Python package
+
+# DESIGN.md 90.59 L2 (rules P3a to P17): the source file of a module is found and read as text, never
+# imported or run, and a name answers only when the place is certain. Each walk keeps its own list.
+
+PACKAGE_FILE_LIMIT: int = 262_144  # P14 point 5, L-D10: a larger file goes nowhere
+# P14 point 4: a file kept in the cloud and not on the disk. The Windows constants (winnt.h)
+# FILE_ATTRIBUTE_RECALL_ON_OPEN 0x40000 and FILE_ATTRIBUTE_RECALL_ON_DATA_ACCESS 0x400000 are not in
+# Python's stat module; FILE_ATTRIBUTE_OFFLINE (0x1000) is.
+_NOT_ON_DISK = 0x1000 | 0x40000 | 0x400000
+
+
+def _compiled(name: str, stem: str) -> bool:
+    """A name of a compiled module of that stem, both as the system compares names (P14 point 2):
+    STEM.pyd, STEM.so, or STEM. then anything then .pyd or .so."""
+    return name.startswith(stem + ".") and name.endswith((".pyd", ".so"))
+
+
+def module_file(module: str, folders: list[str]) -> str | None:
+    """The source file of a module as Python's own finder finds it in these folders, without
+    importing anything (P5); None when it is not a .py file read by a source loader."""
+    from importlib.machinery import PathFinder, SourceFileLoader
+
+    try:
+        if not module or not folders:
+            return None
+        parts = module.split(".")
+        path: list[str] = list(folders)
+        regular = False
+        for k in range(1, len(parts) + 1):
+            spec = PathFinder.find_spec(".".join(parts[:k]), path)
+            if spec is None or (regular and not spec.has_location):  # a namespace inside a regular package
+                return None
+            regular = spec.has_location
+            if k < len(parts):
+                path = list(spec.submodule_search_locations or [])
+        if spec is not None and isinstance(spec.loader, SourceFileLoader) and isinstance(spec.origin, str) \
+                and spec.origin.endswith(".py"):
+            return spec.origin
+    except Exception:  # P16: never raises
+        pass
+    return None
+
+
+def _stores(roots: list[Any], name: str) -> int:
+    """The bindings of name in expressions that run in the scope (P9): a target, a walrus, a capture
+    of a match case. Not the body of a lambda, nor the targets of a comprehension."""
+    n, todo = 0, list(roots)
+    while todo:
+        x = todo.pop()
+        if isinstance(x, list):
+            todo.extend(x)
+            continue
+        if not isinstance(x, ast.AST):
+            continue
+        if isinstance(x, ast.Name):
+            n += x.id == name and isinstance(x.ctx, (ast.Store, ast.Del))
+        elif isinstance(x, (ast.MatchAs, ast.MatchStar)):
+            n += x.name == name
+        elif isinstance(x, ast.MatchMapping):
+            n += x.rest == name
+        if isinstance(x, ast.Lambda):
+            todo += [*x.args.defaults, *[d for d in x.args.kw_defaults if d is not None]]
+        elif isinstance(x, ast.comprehension):
+            todo += [x.iter, *x.ifs]
+        else:
+            todo.extend(ast.iter_child_nodes(x))
+    return n
+
+
+def _overload(s: ast.FunctionDef | ast.AsyncFunctionDef) -> bool:
+    """A def decorated with @overload or @X.overload (P10)."""
+    return any(isinstance(d, ast.Name) and d.id == "overload" or isinstance(d, ast.Attribute) and d.attr == "overload"
+               for d in s.decorator_list)
+
+
+def _part(s: ast.FunctionDef | ast.AsyncFunctionDef, name: str) -> bool:
+    """A def that is a part of another (P10): @overload, @X.overload, @NAME.setter, .getter, .deleter."""
+    return _overload(s) or any(isinstance(d, ast.Attribute) and d.attr in ("setter", "getter", "deleter")
+                               and isinstance(d.value, ast.Name) and d.value.id == name for d in s.decorator_list)
+
+
+Places = list[tuple[int, int]]
+
+
+def _bindings(body: list[ast.stmt], name: str, in_class: bool) -> tuple[list[tuple[ast.stmt, str, bool]], int, Places, Places]:
+    """P8 to P10 in one scope: the definitions of name (the statement, its kind, whether it is
+    conditional), the count of its other bindings, the places (line, column) of the star imports
+    (L-D31) and of the overloads of name (L-D34)."""
+    defs: list[tuple[ast.stmt, str, bool]] = []
+    other, stars, overloads = 0, [], []
+    todo: list[tuple[ast.stmt, bool]] = [(s, False) for s in body]
+    while todo:
+        s, cond = todo.pop()
+        exprs: list[Any] = []
+        if isinstance(s, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef)):
+            if s.name == name and (isinstance(s, ast.ClassDef) or not _part(s, name)):
+                defs.append((s, "class" if isinstance(s, ast.ClassDef) else "def", cond))
+            elif s.name == name and _overload(s):  # type: ignore[arg-type]
+                overloads.append((s.lineno, s.col_offset))
+            exprs = [v for f, v in ast.iter_fields(s) if f != "body"]  # decorators, defaults, bases: run here
+        elif isinstance(s, (ast.Import, ast.ImportFrom)):
+            for a in s.names:
+                if a.name == "*":
+                    stars.append((s.lineno, s.col_offset))
+                elif (a.asname or (a.name.split(".")[0] if isinstance(s, ast.Import) else a.name)) == name:
+                    other += 1
+        elif isinstance(s, ast.Assign) and len(s.targets) == 1 and isinstance(s.targets[0], ast.Name) \
+                and s.targets[0].id == name:
+            defs.append((s, "value", cond))
+            exprs = [s.value]
+        elif isinstance(s, ast.AnnAssign) and isinstance(s.target, ast.Name) and s.target.id == name:
+            if s.value is not None or in_class:  # a bare NAME: T at the top of a module binds nothing
+                defs.append((s, "value", cond))
+            exprs = [s.annotation, s.value]
+        elif isinstance(s, ast.TypeAlias) and isinstance(s.name, ast.Name) and s.name.id == name:
+            defs.append((s, "value", cond))
+            exprs = [s.type_params, s.value]
+        else:
+            for f, v in ast.iter_fields(s):
+                if f not in ("body", "orelse", "finalbody", "handlers", "cases"):
+                    exprs.append(v)
+                    continue
+                for x in v:  # the bodies of if, for, while, with, try and match: conditional (P8)
+                    if isinstance(x, ast.ExceptHandler):
+                        other += x.name == name
+                        exprs.append(x.type)
+                        todo += [(y, True) for y in x.body]
+                    elif isinstance(x, ast.match_case):
+                        exprs += [x.pattern, x.guard]
+                        todo += [(y, True) for y in x.body]
+                    elif isinstance(x, ast.stmt):
+                        todo.append((x, True))
+        other += _stores(exprs, name)
+    return defs, other, stars, overloads
+
+
+def _global(tree: ast.Module, name: str) -> bool:
+    """P9: global NAME anywhere in the module, also inside a def."""
+    return any(isinstance(x, ast.Global) and name in x.names for x in ast.walk(tree))
+
+
+def _definition(tree: ast.Module, body: list[ast.stmt], name: str, kind: str | None,
+                in_class: bool) -> tuple[ast.stmt, str] | None:
+    """P11 and P12: the one definition of name in a scope, or None."""
+    defs, other, stars, overloads = _bindings(body, name, in_class)
+    if len(defs) != 1:
+        return None
+    node, k, cond = defs[0]
+    at = (node.lineno, node.col_offset)  # L-D31 and L-D34: compared by line and column
+    if other or any(p > at for p in stars + overloads) or (not in_class and _global(tree, name)):
+        return None
+    if cond:  # P11 point 3
+        if in_class or stars:
+            return None
+        d, o, _, _ = _bindings(tree.body, "__getattr__", False)
+        if d or o or _global(tree, "__getattr__"):
+            return None
+    return (node, k) if kind is None or k == kind else None
+
+
+def _reexport(tree: ast.Module, name: str) -> tuple[int, str, str] | None:
+    """90.59 L-D28: the one binding of name in a module, when it is a `from X import ...` at its top
+    level with no star import after it and no `global` of the name: (the level, X, the name in X)."""
+    defs, other, stars, _ = _bindings(tree.body, name, False)
+    hits = [(s, a) for s in tree.body if isinstance(s, ast.ImportFrom) for a in s.names
+            if a.name != "*" and (a.asname or a.name) == name]
+    if defs or other != 1 or len(hits) != 1:
+        return None
+    s, a = hits[0]
+    if any(p > (s.lineno, s.col_offset) for p in stars) or _global(tree, name):
+        return None
+    return s.level, s.module or "", a.name
+
+
+def _chain(named: str, name: str, module: str, folders: list[str]) -> str | None:
+    """90.59 L-D28: when a chain of at most 8 certain re-exports leads from the module the program
+    named to the module of the definition, the name the last step imports (L-D37); else None."""
+    for _ in range(8):
+        holder = _holder(named.split(".")[0], folders)
+        f = module_file(named, [holder]) if holder else None
+        text = _read(f) if f else None
+        got = _reexport(ast.parse(text), name) if text is not None else None
+        if f is None or got is None:
+            return None
+        level, source, name = got
+        if level:  # relative: from the module's own package
+            pkg = named if os.path.normcase(os.path.basename(f)).startswith("__init__.") else named.rpartition(".")[0]
+            parts = pkg.split(".") if pkg else []
+            if level - 1 >= len(parts):
+                return None
+            base = ".".join(parts[:len(parts) - level + 1])
+            source = f"{base}.{source}" if source else base
+        named = source
+        if named == module:
+            return name
+    return None
+
+
+def _read(file: str) -> str | None:
+    """P14 and P15: the text of a .py file with Python's line ends made \\n, or None when the file
+    is refused. May raise."""
+    import io
+    import stat
+    import tokenize
+
+    folder, base = os.path.split(file)
+    if not base.endswith(".py"):  # P14 point 1
+        return None
+    stem = os.path.normcase(base[:-3])
+    if any(_compiled(os.path.normcase(n), stem) for n in os.listdir(folder or ".")):  # point 2
+        return None
+    st = os.stat(file)  # points 3 and 4
+    if not stat.S_ISREG(st.st_mode) or int(getattr(st, "st_file_attributes", 0)) & _NOT_ON_DISK:
+        return None
+    with open(file, "rb") as f:  # P15: read once, at most the limit and one byte
+        data = f.read(PACKAGE_FILE_LIMIT + 1)
+    if len(data) > PACKAGE_FILE_LIMIT:
+        return None
+    coding, _ = tokenize.detect_encoding(io.BytesIO(data).readline)
+    return data.decode(coding).replace("\r\n", "\n").replace("\r", "\n")
+
+
+def _search(file: str, names: list[str], kind: str | None) -> tuple[str, int, int, int] | None:
+    import unicodedata
+
+    if not names or any(unicodedata.normalize("NFKC", n) != n for n in names):  # L-D32
+        return None
+    text = _read(file)
+    if text is None:
+        return None
+    tree = ast.parse(text)  # in the calling thread; anything it raises goes nowhere
+    body, in_class = tree.body, False
+    found = None
+    for n, name in enumerate(names):  # P7: each name but the last is a class, searched in the one before
+        last = n == len(names) - 1
+        found = _definition(tree, body, name, kind if last else "class", in_class)
+        if found is None:
+            return None
+        if not last:
+            assert isinstance(found[0], ast.ClassDef)
+            body, in_class = found[0].body, True
+            d, o, _, _ = _bindings(body, "__getattribute__", True)  # P11 point 7
+            if d or o:
+                return None
+    assert found is not None
+    node, name = found[0], names[-1]
+    lines = text.split("\n")  # P13: at the line ends of Python only
+    if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef)):
+        # L-D32: the keyword, then the name exactly as written, where Python reads it
+        s = lines[node.lineno - 1]
+        m = re.compile(r"(?:async[ \t\f]+)?def[ \t\f]+|class[ \t\f]+").match(s, _chars(s, node.col_offset))
+        after = s[m.end() + len(name):m.end() + len(name) + 1] if m is not None else ""
+        if m is None or not s.startswith(name, m.end()) or (after and ("a" + after).isidentifier()):
+            return None
+        line, start, end = node.lineno, m.end(), m.end() + len(name)
+    else:
+        t = node.targets[0] if isinstance(node, ast.Assign) else node.target if isinstance(node, ast.AnnAssign) \
+            else node.name if isinstance(node, ast.TypeAlias) else None
+        if t is None or t.end_col_offset is None:
+            return None
+        s = lines[t.lineno - 1]
+        line, start, end = t.lineno, _chars(s, t.col_offset), _chars(s, t.end_col_offset)
+    return file, line - 1, _utf16(s, start), _utf16(s, end)
+
+
+def _chars(line: str, col: int) -> int:
+    """A column of ast (bytes of UTF-8) as a count of characters."""
+    return len(line.encode("utf-8")[:col].decode("utf-8", "ignore"))
+
+
+def package_definition(file: str, names: list[str], kind: str | None) -> tuple[str, int, int, int] | None:
+    """The place of the one definition of names (a name, then names inside its classes) in a .py
+    file, read as text (P7 to P15): (the file as given, the line from 0, the start and the end in
+    UTF-16 units), or None. kind: class, def, value, or None for any. Never raises."""
+    try:
+        return _search(file, list(names), kind)
+    except Exception:  # P15 point 6: nowhere, with no message
+        return None
+
+
+def _holder(top: str, folders: list[str]) -> str | None:
+    """P3a and P6 point 0, with L-D36, L-D39 and L-D40: the one folder of the list that holds the
+    top name, the standard library counted once. A regular holder (a module, or a folder with an
+    __init__ file) comes before bare folders, as in Python; a holder by a stub only is counted but
+    never chosen; a file in the list blocks. None when not certain."""
+    t = os.path.normcase(top)
+    ends = (".py", ".pyw", ".pyc")
+
+    def holds(folder: str) -> int:  # 0 nothing, 1 a bare folder TOP, 2 a stub only, 3 regular
+        try:
+            names = os.listdir(folder)
+        except OSError:
+            return 0
+        got = 0
+        for n in names:
+            k = os.path.normcase(n)
+            if k in [t + e for e in ends] or _compiled(k, t):
+                return 3
+            if k == t + ".pyi":
+                got = max(got, 2)
+            elif k == t and os.path.isdir(os.path.join(folder, n)):
+                try:
+                    inner = [os.path.normcase(x) for x in os.listdir(os.path.join(folder, n))]
+                except OSError:
+                    return 3  # not certain: counted as regular, so that it blocks
+                if any(x in ["__init__" + e for e in ends] or _compiled(x, "__init__") for x in inner):
+                    return 3
+                got = max(got, 2 if "__init__.pyi" in inner else 1)
+        return got
+
+    if any(os.path.exists(f) and not os.path.isdir(f) for f in folders):  # L-D40: a zip, an egg, a file
+        return None
+
+    # a folder is one holder, however often the list names it: the type checker names the site-packages
+    # of an environment twice, once from its path and once as its site folder (90.59 P3a)
+    keys = [os.path.normcase(os.path.abspath(f)) for f in folders]
+    folders = [f for i, f in enumerate(folders) if keys[i] not in keys[:i]]
+    lib = next((f for f in reversed(folders) if os.path.isfile(os.path.join(f, "os.py"))), None)  # L-D26
+    found = [(f, holds(f)) for f in folders if f != lib]
+    in_lib = top in sys.stdlib_module_names or lib is not None and any(
+        holds(f) for f in (lib, os.path.join(lib, "lib-dynload"), os.path.join(lib, "..", "DLLs")))
+    regular = [f for f, k in found if k >= 2]  # L-D39: a stub only counts here, but is never chosen
+    if regular or in_lib:
+        if len(regular) + in_lib != 1:
+            return None
+        return lib if in_lib else regular[0] if dict(found)[regular[0]] == 3 else None
+    bare = [f for f, k in found if k == 1]
+    return bare[0] if len(bare) == 1 else None
+
+
+def _package_place(value: list[str | None], folders: list[str]) -> tuple[str, int, int, int] | None:
+    """DESIGN.md 90.59 P6: the place of a name of a package, from the tenth value of its row
+    (module, rest, file, kind, receiver) and the folders of P3. None when not certain."""
+    try:
+        if len(value) not in (5, 7):  # L-D28: five values are read as no named module
+            return None
+        module, rest, file, kind, receiver, *more = value
+        named, first = more or (None, None)
+        if not isinstance(module, str) or not module or not isinstance(rest, str) or not rest or not folders \
+                or (named is not None and not (isinstance(named, str) and isinstance(first, str))):
+            return None
+        holder = _holder(module.split(".")[0], folders)
+        if holder is None:
+            return None
+        names = rest.split(".")
+        if named is not None:  # L-D28 and L-D37: the name looked up at the module must be the node's own
+            last = first if named == module else _chain(named, first, module, folders)  # type: ignore[arg-type]
+            if last != names[0]:
+                return None
+        f = module_file(module, [holder])
+        if f is None:
+            return None
+        if file is not None and file.endswith(".py"):  # point 1, L-D30: the .py read is the one Python finds
+            same = os.path.normcase(os.path.abspath(f)) == os.path.normcase(os.path.abspath(file))
+            return package_definition(file, names, None) if same else None
+        if kind == "any":  # point 2: Bogolang's own stub, a top-level name only
+            return package_definition(f, names, None) if len(names) == 1 else None
+        if kind in ("class", "def", "value") and (len(names) == 1 or receiver == ".".join([module, *names[:-1]])):
+            return package_definition(f, names, kind)  # point 3: another .pyi
+    except Exception:  # never raises
+        pass
+    return None
+
+
+def stdlib_folder(python: str) -> str | None:
+    """The standard library folder of the engine of that Python (P16), found from files only and
+    running nothing: the running Python's own, or through the pyvenv.cfg of an environment. None
+    when it is not certain."""
+    import sysconfig
+
+    try:
+        p = os.path.abspath(python)  # links are never resolved: ENV/bin/python is one on Linux
+        if os.path.normcase(p) == os.path.normcase(os.path.abspath(sys.executable)):
+            found: str | None = sysconfig.get_path("stdlib")
+        else:
+            cfg = os.path.join(os.path.dirname(os.path.dirname(p)), "pyvenv.cfg")
+            if not os.path.isfile(cfg):
+                return None
+            with open(cfg, encoding="utf-8") as f:
+                said = {k.strip().lower(): v.strip() for k, _, v in (s.partition("=") for s in f) if _}
+            home = said.get("home")
+            m = re.match(r"(\d+)\.(\d+)", said.get("version") or said.get("version_info") or "")
+            if not home or m is None:
+                return None
+            # `home/..` shortened on paper first: Linux walks it on the disk and fails when home is missing
+            up = os.path.normpath(os.path.join(home, "..", "lib", f"python{m[1]}.{m[2]}"))
+            found = next((c for c in (os.path.join(home, "Lib"), up)
+                          if os.path.isfile(os.path.join(c, "os.py"))), None)
+        return os.path.normpath(found) if found and os.path.isfile(os.path.join(found, "os.py")) else None
+    except Exception:
+        return None
+
+
+def extended(b: Any, wanted: set[str], python: Path | None = None) -> dict[str, Any] | None:
     """In the worker: the extended map of a check (DESIGN.md 89.5) in the places of the .bogo
-    files, for the files the server holds open, and the members of the classes met. None when the
-    check did not reach the type checker or gave no map."""
-    from bogolang import typemap
+    files, for the files the server holds open, the members of the classes met, and the folders to
+    search a package in (90.59 P3). python: the Python of the check. None when the check did not
+    reach the type checker or gave no map."""
+    from bogolang import checker, typemap
 
     if b.types is None:
         return None
     outs = {os.path.normcase(os.path.abspath(out)): v for out, v in b.sources.items()}
+    check = b.gen.with_name("gen-check")
+    inside = os.path.normcase(os.path.abspath(check)) + os.sep
+
+    def tenth(f: typemap.Full | None) -> list[str | None] | None:
+        """DESIGN.md 90.59 P1 and P2, L-D28: the full name of a definition the worker has no line for."""
+        if f is None:
+            return None
+        module, rest, read, kind, receiver, named, first = f
+        if any((m or "").split(".")[0] == "bogolang" for m in (module, receiver, named)):
+            return None
+        read = os.path.abspath(read) if read else None
+        if read is not None and os.path.normcase(read).startswith(inside):  # a module of the program, or
+            return [module, rest, None, "any", receiver, named, first] if read.endswith(".pyi") else None  # Bogolang's stub
+        return [module, rest, read if read is not None and read.endswith(".py") else None, kind, receiver, named, first]
     written: dict[str, list[str]] = {}
 
     def where(w: tuple[str, int, int] | None, name: str) -> list[Any] | None:
@@ -1039,10 +1459,23 @@ def extended(b: Any, wanted: set[str]) -> dict[str, Any] | None:
                 continue
             line, end_line = line - (line > hdr), end_line - (end_line > hdr)
             q = src.place(line, col, end_line, end_col)
-            rows.append([q.line, q.col, q.end_line, q.end_col, i.name, i.role, i.text, where(i.where, i.name),
-                         list(i.classes)])
+            if i.written:  # DESIGN.md 90.59 A3 point 7: the .bogo text holds the same word at that place
+                text = src.lines[q.line - 1] if q.line == q.end_line and 1 <= q.line <= len(src.lines) else ""
+                w = re.compile(rf"(?<!\w){re.escape(i.name)}(?!\w)").match(text, q.col)
+                if w is None or w.end() != q.end_col:
+                    continue
+            # A6: a class is found on its line by its own name (cut at @ for a class made in a function)
+            own = i.classes[0].split("@")[0].split(".")[-1] if i.role == "class" and i.classes else i.name
+            here = where(i.where, own)
+            rows.append([q.line, q.col, q.end_line, q.end_col, i.name, i.role, i.text, here, list(i.classes),
+                         tenth(i.full) if here is None else None])
         files[str(bogo)] = rows
-    return {"files": files, "members": members}
+    # DESIGN.md 90.59 P3: the root (and Bogolang's source when run from it), the standard library of
+    # the Python of the check, then the package folders of the type checker
+    folders = [f for f in checker.mypy_path(check, b.root).split(os.pathsep) if f != str(check)]
+    lib = stdlib_folder(str(python)) if python is not None else None
+    folders += ([lib] if lib else []) + next((m.folders for m in b.types.values()), [])
+    return {"files": files, "members": members, "folders": folders}
 
 
 def serve() -> int:
@@ -1064,9 +1497,15 @@ def _one(ask: dict[str, Any]) -> dict[str, Any]:
     diag.GIVEN.clear()
     diag.GIVEN.update({Path(p).resolve(): t for p, t in ask["texts"].items()})
     try:
-        b, _ = cli._build(file, show=False)
+        p = project.find_project(file.parent)
+        if p and project.unfinished(p).exists():  # DESIGN.md 90.47 R1: the editor never installs by itself
+            raise diag.BogoError([diag.Diag(
+                p.root / project.PROJECT_FILE, 1, 1, 1, "error",
+                "the environment of this project did not finish its install",
+                "Run bogo sync in a terminal: it shows why. Then save the file to check it again.")])
+        b, python = cli._build(file, show=False)
         try:
-            data = extended(b, {_key(p) for p in ask["texts"]})
+            data = extended(b, {_key(p) for p in ask["texts"]}, python)
         except Exception as e:  # the map is extra: its failure never hides the mistakes of the check
             print(f"bogo lsp worker: no map for the editor: {type(e).__name__}: {e}", file=sys.stderr)
             data = None

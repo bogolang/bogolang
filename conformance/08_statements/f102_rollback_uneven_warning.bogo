@@ -1,0 +1,20 @@
+# rule: 8.8.8
+# says: uneven indentation in a rollback gets a warning at the uneven line
+# expect: ok
+# expect: warning 18 "uneven indentation: this rollback will stop at its first refused line"
+edition 2027
+
+
+class F102RollbackUnevenWarning:
+    @staticmethod
+    def main(args: list[str]) -> None:
+        sw = Device(name="lab-sw1", ip=192.0.2.21, platform="iosxe")
+        change on sw:
+            apply:
+                vlan 30
+            rollback:
+                interface GigabitEthernet1/0/2
+                  description old
+                 shutdown
+            verify:
+                "30" in show("vlan brief").text
