@@ -17,7 +17,7 @@ from pathlib import Path
 
 REPO = Path(__file__).resolve().parent.parent
 MAIL = re.compile(r"[\w.+-]+@[\w-]+\.[\w.-]+")
-ALLOWED_MAIL = ("@example.", "git@", "ubuntu@", "@cisco.com")  # the last one stands in the text every IOS prints
+ALLOWED_MAIL = ("@example.", "git@", "ubuntu@", "@cisco.com", "contact@bogolang.org")  # @cisco.com stands in the text every IOS prints; the last one is the public contact address
 ADDRESS = re.compile(r"(?<![\d.])(?:10|172\.(?:1[6-9]|2\d|3[01])|192\.168)\.\d{1,3}\.\d{1,3}(?:\.\d{1,3})?(?![\d.])")
 
 

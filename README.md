@@ -106,6 +106,14 @@ See [docs/install.md](docs/install.md).
 - [docs/decisions.md](docs/decisions.md) and [DESIGN.md](DESIGN.md): how Bogolang was
   decided and built, step by step.
 
+## Report a problem or contribute
+
+Problems and proposals go to the [issue tracker](https://github.com/bogolang/bogolang/issues).
+[CONTRIBUTING.md](CONTRIBUTING.md) says what to put in a report, how to propose a change and
+which checks to run. Report a security problem by mail, not in an issue: see
+[SECURITY.md](SECURITY.md). Everyone who takes part follows the
+[code of conduct](CODE_OF_CONDUCT.md).
+
 ## Licence
 
 MIT. The installers also carry other free software, each under its own licence; the
