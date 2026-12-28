@@ -1,0 +1,18 @@
+<rpc-reply xmlns="urn:ietf:params:xml:ns:netconf:base:1.0">
+<data>
+<configuration>
+ <interfaces>
+  <interface>
+   <name>ge-0/0/0</name>
+   <description>To core-sw7</description>
+   <unit><name>0</name><family><inet6><address><name>2001:db8:0:1::16/64</name></address></inet6></family></unit>
+  </interface>
+  <interface>
+   <name>ge-0/0/1</name>
+   <description>To edge-rt1</description>
+   <unit><name>0</name><family><inet6><address><name>2001:db8:0:2::16/64</name></address></inet6></family></unit>
+  </interface>
+ </interfaces>
+</configuration>
+</data>
+</rpc-reply>

@@ -92,7 +92,7 @@ def test_the_global_table_is_untouched(saved: Path) -> None:
 def test_vrfs_lists_the_ipv4_vrfs(saved: Path) -> None:
     _write(saved, R1, "show vrf", IOS_SHOW_VRF)
     _write(saved, N1, "show vrf", NXOS_SHOW_VRF)
-    assert vrfs(R1) == ["BLUE"]
+    assert vrfs(R1) == ["BLUE", "V6"]  # 2026-12-15, DESIGN.md 91.16 1f-1: a VRF with ipv6 alone is listed now
     assert vrfs(N1) == ["BLUE", "management"]
 
 
@@ -173,7 +173,7 @@ def test_vrfs_gives_each_name_once(saved: Path) -> None:
     # 5.3 "each once" (review of 4a, M21)
     row = "  BLUE                             64500:1               ipv4        Gi0/0/2.11\n"
     _write(saved, R1, "show vrf", IOS_SHOW_VRF + row)
-    assert vrfs(R1) == ["BLUE"]
+    assert vrfs(R1) == ["BLUE", "V6"]  # 2026-12-15, DESIGN.md 91.16 1f-1: a VRF with ipv6 alone is listed now
 
 
 def test_vrfs_refused_never_holds_two_full_stops(saved: Path) -> None:
@@ -214,7 +214,7 @@ def test_exec_timestamps_are_not_an_answer(saved: Path) -> None:
     _write(saved, R1, "show vrf", STAMPS + IOS_SHOW_VRF.splitlines(keepends=True)[0])
     assert vrfs(R1) == []
     _write(saved, R1, "show vrf", STAMPS + IOS_SHOW_VRF)
-    assert vrfs(R1) == ["BLUE"]
+    assert vrfs(R1) == ["BLUE", "V6"]  # 2026-12-15, DESIGN.md 91.16 1f-1: a VRF with ipv6 alone is listed now
     # the proof is matched line by line, so the timestamps before it change nothing
     _write(saved, R1, "show ip route vrf BLUE", STAMPS + IOS_BLUE)
     assert len(routes(R1, vrf="BLUE")) == 2

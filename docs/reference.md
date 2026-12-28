@@ -409,11 +409,16 @@ address: the primary IPv4 address as an IfAddr, or None
 mode: "access", "trunk", "routed" or empty
 access_vlan: the access VLAN number, or None
 trunk_vlans: the allowed VLANs of a trunk as a VlanSet, or None when not written
+ipv6_addresses: each "ipv6 address A/L" line with nothing after it, as an IfAddr, in block order
+ipv6_link_local: the address of the last "ipv6 address A link-local" line, or None
+ipv6_other: every other "ipv6 address" line, as written, without those two words
 
   .find(start: str) -> list[str]
       Every line under the first one, at any depth, that starts with this text, without its indentation.
   .has(start: str) -> bool
       True when find() finds at least one line.
+  .ipv6_link_local
+      The address of the last "ipv6 address A link-local" line, or None.
   .line
       The first line of the block, without its indentation.
   .lines
@@ -698,7 +703,7 @@ The items of the latest parallel loop that ended with an error.
 
 ## listen
 
-Listening for syslog, SNMP traps and NetFlow (DESIGN.md 29.5 to 29.8 and 29.11).
+Listening for syslog, SNMP traps, NetFlow, IPFIX and sFlow (DESIGN.md 29.5 to 29.8, 29.11 and 91.20).
 
 ### listen
 
@@ -753,7 +758,8 @@ device: the device name; from a file, the name a syslog server wrote, or empty
 facility: LINK in %LINK-3-UPDOWN; on Junos the program that wrote the line, such as rpd
 severity: 0 (emergency) to 7 (debug); None when the line does not say, never a guess
 mnemonic: UPDOWN in %LINK-3-UPDOWN; empty when there is none
-code: the code as written, such as LINK-3-UPDOWN, or UI_COMMIT on Junos
+code: the code as written, such as LINK-3-UPDOWN, or UI_COMMIT on Junos. A syslog message of the
+    RFC 5424 form with no such code has its message id in code and in mnemonic
 message: the text after the code
 raw: the whole line as read
 
@@ -808,7 +814,7 @@ from `show logging` has neither value, so a table of such events keeps its eight
 
 ## mail
 
-mail(): send an email through the server stored with `bogo login --mail` (DESIGN.md 24.6).
+mail(): send an email through the server stored with `bogo login --mail` (DESIGN.md 24.6). mail_draft(): write a mail to a .eml file for the engineer to open, read and send himself (91.24).
 
 ### mail
 
@@ -816,6 +822,15 @@ mail(): send an email through the server stored with `bogo login --mail` (DESIGN
 mail(to: str, subject: str, body: str, attach: list[str] | None = None) -> None
 
 Send a mail. It leaves the computer and cannot be taken back: ask with confirm() first.
+```
+
+### mail_draft
+
+```
+mail_draft(to: str, subject: str, body: str, path: str, attach: list[str] | None = None) -> None
+
+Write a mail to a .eml file and send nothing. Open the file in a mail program, read it, then
+send it. A file already at path is replaced.
 ```
 
 ## marking
@@ -1015,17 +1030,77 @@ class VlanSet(text: str)
 A set of VLAN numbers written as a list, such as 10-20,30.
 ```
 
+## netconf
+
+Reading a device over NETCONF (DESIGN.md 91.21). A client of Bogolang's own on paramiko.
+
+### netconf
+
+```
+netconf(d: Device, via: Device | None = None, port: int = 830, timeout: Duration = 1min) -> NetconfSession
+
+A NETCONF session over SSH to a Junos or IOS-XE device, with its stored login, through the jump
+host `via` when one is given. A script can only read through it. A `change` block on Junos can use it
+to make a change. timeout is the time for each request, at most 24h.
+In a project with strict_host_keys = true in bogo.toml, the host key must be known for the address
+and the port. With BOGO_REPLAY set, saved answers are read and nothing connects.
+```
+
+### NetconfSession
+
+```
+class NetconfSession(device: Device, port: int, timeout: Duration, link: _Link | None, capabilities: list[str], folder: Path | None)
+
+A NETCONF session to one device, made by netconf(). Use it in a `with` block so it is closed at the
+end. A script can only read through it. A `change` block on Junos can use it to make a change.
+.device is the device it talks to. One session is for one thread.
+
+  .capabilities
+      What the device says it can do, in its order. It can be read after close().
+  .close() -> None
+      Close the session. A `with` block does it for you.
+  .get(path: str = '') -> XmlReply
+      The configuration and the state at a path of the data model, for example
+      "ietf-interfaces:interfaces-state". With no path, all of it: on a large device this can be very long.
+  .get_config(path: str = '') -> XmlReply
+      The running configuration at a path of the data model, for example
+      "ietf-interfaces:interfaces/interface[name=ge-0/0/0]", or on Junos "configuration/system".
+      With no path, all of it.
+```
+
+### XmlReply
+
+```
+class XmlReply(text: str, what: str, device: Device, data: ET.Element, steps: Sequence[_Step], modules: _Modules, secrets: list[Secret])
+
+What a device answered over NETCONF. .text is the whole answer, as XML. .rows, .value and .values
+read a part of it, by a path that starts at what was asked for, for example "interface/name". Every
+value is a text. On Junos, a statement that is switched off is in .text only.
+
+  .rows(path: str = '') -> list[Row]
+      One row for each element at the path, [] when there is none. The columns are the values directly
+      under it.
+  .text
+      The whole answer as the device sent it, without its message-id. A configuration can hold
+      password hashes and keys.
+  .value(path: str = '') -> str
+      The one value at the path, as text. LookupError when nothing is there.
+  .values(path: str = '') -> list[str]
+      Every value at the path, as text, [] when there is none.
+```
+
 ## netflow
 
-NetFlow 5, NetFlow 9 (RFC 3954) and IPFIX (RFC 7011): the flow records of one UDP packet (DESIGN.md 29.8).
+NetFlow 5, NetFlow 9 (RFC 3954), IPFIX (RFC 7011) and sFlow 5: the flow records of one UDP packet (DESIGN.md 29.8; sFlow 91.20, P3-D1 to P3-D9).
 
 ### Flow
 
 ```
-class Flow(exporter: IP, src: IP | None, dst: IP | None, src_port: int, dst_port: int, protocol: str, size: Size, packets: int, start: Moment | None, end: Moment | None, in_if: int, out_if: int, tos: int, next_hop: IP | None, received: Moment)
+class Flow(exporter: IP, src: IP | None, dst: IP | None, src_port: int, dst_port: int, protocol: str, size: Size, packets: int, start: Moment | None, end: Moment | None, in_if: int, out_if: int, tos: int, next_hop: IP | None, received: Moment, sampling_rate: int = 0)
 
-One flow record. A value the exporter did not send is None, 0 or an empty text.
-The size of the flow (the argument size) is read as .bytes, a Size.
+One flow record, or one sampled packet of sFlow. A value the exporter did not send is None, 0 or an
+empty text. The size of the flow (the argument size) is read as .bytes, a Size. .sampling_rate is N when
+the exporter took one packet in N, 0 when it did not say: Bogolang does not multiply.
 
   .exporter
   .src
@@ -1042,6 +1117,7 @@ The size of the flow (the argument size) is read as .bytes, a Size.
   .tos
   .next_hop
   .received
+  .sampling_rate
 ```
 
 ## optics
@@ -1257,6 +1333,8 @@ The addresses of a subnet that answer, in order. With port, a TCP check instead 
 tcping(host: Host, port: int, timeout: Duration = 2s) -> bool
 
 True when a TCP connection to the port opens. Works where ICMP is blocked.
+A host name is tried at each of its addresses in turn, each with the full timeout, up to the first that
+opens; the run record says which addresses were tried and which one opened.
 ```
 
 ### trace
@@ -1265,6 +1343,26 @@ True when a TCP connection to the port opens. Works where ICMP is blocked.
 trace(host: Host, max_hops: int = 30, probes: int = 3, timeout: Duration = 2s, dscp: int = 0) -> list[Hop]
 
 The path to a host, hop by hop, with Bogolang's own probes. It stops where the host answers.
+The result is a list of Hop. It is a Trace: Trace.of(result).host says which address was traced
+(the first address of a name).
+```
+
+### Trace
+
+```
+class Trace(hops: list[Hop], host: IP)
+
+What trace() gives when it runs: the hops in order, as a list of Hop, and the address traced.
+
+host: the address traced; for a host name, the first address the system gave for it
+trace() is declared to give list[Hop], as in 0.3.0, so the check sees a list[Hop]. To read host,
+write Trace.of(t).host, or test isinstance(t, Trace) first.
+list(t) and a slice of t are plain lists of Hop, without host.
+
+  .host
+      The address traced.
+  .of(hops: list[Hop]) -> Trace
+      The same list as a Trace, to read its host. ValueError for a list that trace() did not give.
 ```
 
 ### vendor
@@ -1372,22 +1470,42 @@ The routing table of a device, read over a read-only session, or of a saved snap
 is contacted). vrf names a VRF; on Junos the table NAME.inet.0. The answer must prove the table
 of that vrf, else VrfError. An ASA takes no vrf. A table read from a device is given whole or not at all:
 a table that cannot be read whole is a ValueError that says why, most often naming the first line it cannot
-read.
+read. On ios, iosxe and junos the table holds both families, the IPv6 routes after the IPv4 ones; when the
+IPv6 part cannot be read whole, the IPv4 table is given with families (4,), its reason in ipv6_unread and one
+warning line. On junos the IPv6 routes of routes(d) are the table inet6.0 of the same answer, and those of
+a vrf the table NAME.inet6.0, asked once NAME.inet.0 proved the vrf; an answer with no table and no error
+there is a vrf with no IPv6 table: no IPv6 row, families (4, 6). On nxos and asa the IPv4 routes only, with
+families (4,) and the reason in ipv6_unread, so an IPv6 lookup is an error. From a snapshot, the families and
+the reason of the snapshot; a snapshot with no families (one saved by an earlier version, one of nxos, asa or
+aireos, or one built by a program) gives families (4,).
 With BOGO_REPLAY set, the saved output is read.
 ```
 
 ### RouteTable
 
 ```
-class RouteTable(routes: list[Route])
+class RouteTable(routes: list[Route], *, families: tuple[int, ...] | None = None, ipv6_unread: str = '')
 
 The routes of one table, from routes(). .routes is the list; len() and a for loop work on it.
 The lookup says what the table says: it does not follow a recursive next hop.
 
+families: the families read, (4, 6), (4,) or (6,); None for a table built without it, which
+answers every lookup, as version 0.3.0 did
+ipv6_unread: why the IPv6 routes are not in a table with families (4,), else ""
+ipv4, ipv6: a table of the routes of one family, in order
+
+A lookup of a family the table was not read for raises ValueError, never None.
+
+  .ipv4
+      The IPv4 routes, in order, as a table. ValueError on a table not read for IPv4.
+  .ipv6
+      The IPv6 routes, in order, as a table. ValueError on a table not read for IPv6.
   .lookup(ip: IP) -> Route | None
       The longest match for ip (the first one when there are several), or None when no route matches.
+      ValueError when the table was not read for the family of ip.
   .lookup_all(ip: IP) -> list[Route]
       Every route of the longest match for ip, such as the equal-cost paths. Empty when none matches.
+      ValueError when the table was not read for the family of ip.
 ```
 
 ### vrfs
@@ -1395,12 +1513,12 @@ The lookup says what the table says: it does not follow a recursive next hop.
 ```
 vrfs(d: Device) -> list[str]
 
-The names of the VRFs of a device that have an IPv4 table.
+The names of the VRFs of a device that have an IPv4 or an IPv6 table.
 
 In the order of the device's answer, as the device wrote them; never the global table, never a
 name that starts with __ (the device's own). On ios and iosxe, the VRFs whose protocols hold
-ipv4; on nxos, every VRF but default. On junos, the routing instances that have a table
-NAME.inet.0, never master. ValueError when the device refused the read or its answer
+ipv4 or ipv6; on nxos, every VRF but default. On junos, the routing instances that have a table
+NAME.inet.0 or NAME.inet6.0, never master. ValueError when the device refused the read or its answer
 is not a list of VRFs; never an empty list for an answer that cannot be read.
 With BOGO_REPLAY set, the saved output is read.
 ```
@@ -1442,9 +1560,13 @@ Snapshot: routes, neighbours, interfaces and configuration of one device, read i
 ### compare
 
 ```
-compare(a: Snapshot, b: Snapshot) -> SnapshotDiff
+compare(a: Snapshot | Topology, b: Snapshot | Topology) -> SnapshotDiff | TopologyDiff
 
-a is before, b is after. Uptimes, hold times and metrics are not compared.
+a is before, b is after: two snapshots of one device, or two topologies.
+
+Two snapshots: uptimes, hold times and metrics are not compared. The IPv6 routes and the IPv6
+addresses of the interfaces are compared only when both snapshots read them (families (4, 6)).
+Two topologies, such as a plan and the live network: links and devices are compared, addresses are not.
 ```
 
 ### load_snapshot
@@ -1452,14 +1574,15 @@ a is before, b is after. Uptimes, hold times and metrics are not compared.
 ```
 load_snapshot(path: str) -> Snapshot
 
-A snapshot saved with .save(path). Contacts no device. ValueError when the file is not a
-snapshot, is damaged, or was written by another snapshot version.
+A snapshot saved with .save(path). Contacts no device. Reads the versions 1, 2 and 3: a file of version 1
+or 2 gives families None. ValueError when the file is not a snapshot, is damaged, or was written by another
+snapshot version.
 ```
 
 ### Snapshot
 
 ```
-class Snapshot(device: str, platform: str, taken: Moment, routes: list[Row], neighbors: list[Row], interfaces: list[Row], config: Config, vrf_routes: dict[str, list[Row]] | None = None)
+class Snapshot(device: str, platform: str, taken: Moment, routes: list[Row], neighbors: list[Row], interfaces: list[Row], config: Config, vrf_routes: dict[str, list[Row]] | None = None, *, families: tuple[int, ...] | None = None, ipv6_unread: str = '')
 
 The state of one device at one time, from snapshot() or load_snapshot(). Give two to compare().
 
@@ -1470,6 +1593,9 @@ routes is the global table
 vrf_routes: the table of each vrf read with snapshot(d, vrfs=[...]), by name, in the order read
 vrfs: the names of the vrfs read (read-only)
 config: the running configuration, as a Config
+families: (4, 6) when the IPv6 part was read whole, (4,) when it was not; None for a snapshot of a platform
+with no IPv6 reader (nxos, asa, aireos), from a file of version 1 or 2, or built without it
+ipv6_unread: why the IPv6 part is not there, with families (4,); else ""
 
   .save(path: str) -> None
       Write it to a JSON file that load_snapshot() reads back. ValueError, and nothing written, when a
@@ -1486,14 +1612,20 @@ snapshot(d: Device, vrfs: list[str] = []) -> Snapshot
 The commands come from the platform table. A thing the platform has not (routes on AireOS,
 neighbours on an ASA) is an empty list. The routes are those of the global table.
 vrfs names vrfs whose tables are read too, on ios, iosxe, nxos and junos; snapshot(d, vrfs=vrfs(d)) reads
-them all. All or nothing: a vrf whose table the device does not prove is a VrfError, a routing table
-that cannot be read whole is a ValueError, and no snapshot is returned.
+them all. All or nothing: a vrf whose table the device does not prove is a VrfError, a routing table,
+a list of interfaces or a list of neighbours that cannot be read whole is a ValueError, and no
+snapshot is returned.
+On ios, iosxe and junos the IPv6 side is read after the rest, as one whole: the IPv6 routes, the column
+ipv6_address of the interfaces, and the IPv6 addresses in the column mgmt_addresses of the neighbours
+(IPv4 addresses only otherwise); when a part of it cannot be read,
+the snapshot holds the IPv4 side only, with families (4,), the reason in ipv6_unread and one warning
+line. On nxos, asa and aireos the IPv4 side only, with families None.
 ```
 
 ### SnapshotDiff
 
 ```
-class SnapshotDiff(routes_added: list[Row], routes_removed: list[Row], neighbors_added: list[Row], neighbors_removed: list[Row], interfaces_added: list[Row], interfaces_removed: list[Row], interfaces_changed: list[tuple[Row, Row]], config: ConfigDiff, vrfs_only_before: list[str] | None = None, vrfs_only_after: list[str] | None = None)
+class SnapshotDiff(routes_added: list[Row], routes_removed: list[Row], neighbors_added: list[Row], neighbors_removed: list[Row], interfaces_added: list[Row], interfaces_removed: list[Row], interfaces_changed: list[tuple[Row, Row]], config: ConfigDiff, vrfs_only_before: list[str] | None = None, vrfs_only_after: list[str] | None = None, *, ipv6_not_read_before: str = '', ipv6_not_read_after: str = '')
 
 What compare(before, after) found. bool(d) is True when anything differs, or when a vrf was read
 by one snapshot only; print() shows + - ~ lines.
@@ -1503,6 +1635,9 @@ interfaces_removed: the rows only in after, or only in before
 interfaces_changed: (before, after) pairs of an interface whose address, status or protocol changed
 config: the ConfigDiff of the two configurations
 vrfs_only_before, vrfs_only_after: the vrfs read by one snapshot only, whose routes are not compared
+ipv6_not_read_before, ipv6_not_read_after: why a snapshot holds no IPv6 part, else ""; the IPv6 routes and
+addresses are compared only when both snapshots read them, and print() shows an IPv6 section when exactly one
+did
 ```
 
 ### VrfError
@@ -1754,15 +1889,18 @@ One cable of a Topology: device a, its port a_port, device b, its port b_port.
 ### Neighbor
 
 ```
-class Neighbor(device: str, local_port: Intf, name: str, port: str, platform: str, ip: IP | None, source: str)
+class Neighbor(device: str, local_port: Intf, name: str, port: str, platform: str, ip: IP | None, source: str, addresses: tuple[IP, ...] = ())
 
 One neighbour seen by CDP or LLDP, from neighbors().
 
 device: the device that sees it; local_port: its own port
 name: the neighbour's name; port: the neighbour's port as it announces it
 platform: the neighbour's model or software as announced, or empty
-ip: its management address, or None
+ip: its management address: the IPv4 address the answer gives for it, else the first IPv6 address of
+    addresses that is not link-local, multicast, loopback or unspecified; None when there is none
 source: "cdp", "lldp" or "cdp+lldp" (CDP values first, gaps filled from LLDP)
+addresses: every management address the neighbour announces, both families, link-local ones included,
+    in the order of the answer, each once
 ```
 
 ### neighbors
@@ -1776,18 +1914,40 @@ The neighbours CDP and LLDP see on d, one entry per neighbour and local port, so
 ### Topology
 
 ```
-class Topology(nodes: list[str], links: list[Link], failed: list[tuple[str, str]])
+class Topology(nodes: list[str], links: list[Link], failed: list[tuple[str, str]], addresses: dict[str, tuple[IP, ...]] | None = None)
 
 The devices and cables CDP and LLDP see. Built by topology().
 
+addresses: for each name of nodes, the addresses that are known, IPv4 and IPv6: the ip of the Device
+    first, then what the neighbours announce for it, link-local ones included, each once
+
+  .draw(path: str, title: str = '', ports: bool = True, addresses: bool = False, top: list[str] | None = None) -> Picture
+      Draw the topology as a .png or an .svg, chosen by the file ending, and return it as a Picture for report().
+      
+      ports: write the port names; addresses: write the first IPv4 and the first IPv6 address in each box.
+      top: the devices of the top row, such as ["core-sw1", "core-sw2"]. Without it the middle of the network
+      stands on top. A dashed box is a device that was asked and failed.
   .neighbors_of(name: str) -> list[str]
       The names linked to this node, sorted. ValueError when name is not a node.
   .path(a: str, b: str) -> list[str]
       The names from a to b with the fewest hops, both ends included. [] when there is no way.
       
       Hops are counted in what CDP and LLDP see: cables, not routing. It is not the path a packet takes.
+  .read(text: str) -> Topology
+      Read a text that .tree() wrote, or that you wrote in the same form, such as a plan of the network.
+      
+      It takes the text, not a path: Topology.read(Path("plan.txt").read_text()). Lines that start with # are
+      comments. A line that does not fit is an error with its number: nothing is guessed.
   .save(path: str) -> None
       Write .json, .csv or .dot, chosen by the file ending.
+  .tree(root: str | None = None, ascii: bool = False) -> str
+      The topology as a text tree, one line for one link, seen from one device. print() it, or keep it in a file.
+      
+      root: the device on the first line, as in .nodes. Without it, the device with the most links.
+      ascii: write |- `- and -- in place of the box signs, and only ASCII signs.
+      On a line the left port is on the device above, the right port on the device named. ? is a port not known.
+      (*) after a name: the device is shown in full on another line. The parts of the network with no link to the
+      root follow, each after an empty line. Topology.read() reads the text back. Addresses and .failed are not in it.
 ```
 
 ### topology
@@ -1798,17 +1958,32 @@ topology(devices: list[Device], parallel: int = 10) -> Topology
 Read the neighbours of every device, `parallel` at a time. A device that fails goes to .failed.
 ```
 
+### TopologyDiff
+
+```
+class TopologyDiff(links_added: list[Link], links_removed: list[Link], links_changed: list[tuple[Link, Link]], links_not_read: list[Link], nodes_added: list[str], nodes_removed: list[str], failed_before: list[tuple[str, str]], failed_after: list[tuple[str, str]])
+
+What compare(before, after) found between two topologies. bool(d) is True when anything differs, or when a
+device of either side could not be read; print() shows + - ~ ? lines.
+
+links_added, links_removed: the links only in after, or only in before
+links_changed: (before, after) pairs of a link that has another port at one end
+links_not_read: the links of one side only that join a device in .failed: nobody can say more
+nodes_added, nodes_removed: the devices only in after, or only in before
+failed_before, failed_after: .failed of the two topologies
+```
+
 ## traps
 
-SNMP traps: the decoding of one packet (version 1 or 2c) into a Trap.
+SNMP traps: the decoding of one packet (version 1, 2c or 3) into a Trap.
 
 ### Trap
 
 ```
 class Trap(source: IP, device: str, oid: str, uptime: Duration | None, values: list[SnmpValue], received: Moment)
 
-One SNMP trap or inform (version 1 or 2c), as the block of `on trap` is given it. The community
-is never kept.
+One SNMP trap or inform (version 1, 2c or 3), as the block of `on trap` is given it. The community
+and the keys are never kept.
 
 source: the address that sent it
 device: the name of the device of the `from` list with that address, or empty

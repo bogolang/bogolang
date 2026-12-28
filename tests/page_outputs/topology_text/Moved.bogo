@@ -1,0 +1,19 @@
+edition 2027
+
+
+class Moved:
+    @staticmethod
+    def main(args: list[str]) -> None:
+        plan: Topology = Topology.read("""
+            core-sw1
+            |- Gi1/0/1 -- Gi1/0/49  access-sw2
+            |- Gi1/0/2 -- Gi1/0/49  access-sw3
+            `- Gi1/0/4 -- Gi1/0/49  access-sw4
+        """)
+        live: Topology = Topology.read("""
+            core-sw1
+            |- Gi1/0/3 -- Gi1/0/49  access-sw3
+            `- Gi1/0/5 -- Gi0/1  access-sw9
+        """)
+        live.failed.append(("access-sw4", "timed out"))
+        print(compare(plan, live))

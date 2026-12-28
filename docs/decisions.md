@@ -408,7 +408,7 @@ packages both run on that engine. Nothing is compiled to native code.
 | Network features | All six groups A to F are kept (section 10) |
 | PyPI package | `bogolang` (free on 2026-11-16, not reserved) |
 | GitHub name | `bogolang` (free on 2026-11-16, not reserved) |
-| How the work is split (confirmed) | Fable does the design and the hard parts (type checker, compiler logic). Opus agents do the reading and writing (tests, standard library, examples, documentation). |
+| How the work is split (confirmed) | One worker does the design and the hard parts (type checker, compiler logic). Others do the reading and writing (tests, standard library, examples, documentation). |
 
 ## Features
 

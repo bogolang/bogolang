@@ -1,0 +1,4 @@
+!
+hostname fw-empty
+!
+end

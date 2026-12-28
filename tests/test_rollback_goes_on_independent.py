@@ -26,6 +26,7 @@ from typing import Any
 import pytest
 from conftest import in_main, make_build
 from netmiko.exceptions import ReadTimeout as NetmikoReadTimeout
+from test_junos_change_independent import TIMER3, until
 
 from bogolang import change as change_mod
 from bogolang import device
@@ -1603,10 +1604,10 @@ def test_p10_junos_a_refused_rollback_line(lab: Lab, revert: Duration | None, d:
     lab.junos.say[J_ROLLBACK[1]] = "syntax error."
     with pytest.raises(ChangeError) as e:
         run(EDGE, J_APPLY, J_ROLLBACK, revert=revert)
-    assert str(e.value) == ("The change on edge1 failed: the verify line `the test` is false. THE ROLLBACK WAS NOT "
-                            f"COMMITTED (the device refused the rollback line `{J_ROLLBACK[1]}`): Bogolang emptied the "
-                            "draft and committed nothing. The device's own timer is set: it goes back to its "
-                            f"configuration of before the change within {d} minute(s).")
+    assert until(str(e.value)) == ("The change on edge1 failed: the verify line `the test` is false. THE ROLLBACK WAS "
+                                   f"NOT COMMITTED (the device refused the rollback line `{J_ROLLBACK[1]}`): Bogolang "
+                                   "emptied the draft and committed nothing. "
+                                   + TIMER3.replace("10 minute", f"{d} minute"))
     assert e.value.rolled_back is False
     log = lab.junos.log
     i = log.index(J_ROLLBACK[1])

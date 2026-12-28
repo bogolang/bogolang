@@ -1,0 +1,3109 @@
+{
+ "base > base": {
+  "type": "SnapshotDiff",
+  "bool": false,
+  "repr": "SnapshotDiff(no difference)",
+  "str": [
+   "No difference."
+  ],
+  "fields": {
+   "routes_added": [],
+   "routes_removed": [],
+   "neighbors_added": [],
+   "neighbors_removed": [],
+   "interfaces_added": [],
+   "interfaces_removed": [],
+   "interfaces_changed": [],
+   "config": "No difference.",
+   "vrfs_only_before": [],
+   "vrfs_only_after": [],
+   "ipv6_not_read_before": "it is a snapshot that holds no IPv6 part: it was saved by an earlier version of Bogolang, or built by a program",
+   "ipv6_not_read_after": "it is a snapshot that holds no IPv6 part: it was saved by an earlier version of Bogolang, or built by a program",
+   "_ipv6": false
+  }
+ },
+ "base > again": {
+  "type": "SnapshotDiff",
+  "bool": false,
+  "repr": "SnapshotDiff(no difference)",
+  "str": [
+   "No difference."
+  ],
+  "fields": {
+   "routes_added": [],
+   "routes_removed": [],
+   "neighbors_added": [],
+   "neighbors_removed": [],
+   "interfaces_added": [],
+   "interfaces_removed": [],
+   "interfaces_changed": [],
+   "config": "No difference.",
+   "vrfs_only_before": [],
+   "vrfs_only_after": [],
+   "ipv6_not_read_before": "it is a snapshot that holds no IPv6 part: it was saved by an earlier version of Bogolang, or built by a program",
+   "ipv6_not_read_after": "it is a snapshot that holds no IPv6 part: it was saved by an earlier version of Bogolang, or built by a program",
+   "_ipv6": false
+  }
+ },
+ "base > moved": {
+  "type": "SnapshotDiff",
+  "bool": true,
+  "repr": "SnapshotDiff(changes)",
+  "str": [
+   "Routes",
+   "  + O 203.0.113.0/24 via 198.51.100.3, Gi0/0/0",
+   "  - O 203.0.113.0/24 via 198.51.100.2, Gi0/0/0",
+   "Neighbours",
+   "  + sw2.example on Gi0/0/2, its port 1",
+   "  - sw1.example on Gi0/0/1, its port Gi1/0/1",
+   "Interfaces",
+   "  + Gi0/0/2 192.0.2.5 up/up",
+   "  - Gi0/0/1 192.0.2.1 up/up",
+   "  ~ Gi0/0/0: 198.51.100.9 up/up, now 198.51.100.9 down/down",
+   "Configuration",
+   "  - interface GigabitEthernet0/0/1 / ip address 192.0.2.1 255.255.255.0",
+   "  + interface GigabitEthernet0/0/1 / ip address 192.0.2.2 255.255.255.0"
+  ],
+  "fields": {
+   "routes_added": [
+    {
+     "vrf": "",
+     "protocol": "O",
+     "type": "",
+     "network": "203.0.113.0",
+     "prefix_length": "24",
+     "distance": "1",
+     "metric": "20",
+     "nexthop_ip": "198.51.100.3",
+     "nexthop_if": "Gi0/0/0",
+     "uptime": "1d"
+    }
+   ],
+   "routes_removed": [
+    {
+     "vrf": "",
+     "protocol": "O",
+     "type": "",
+     "network": "203.0.113.0",
+     "prefix_length": "24",
+     "distance": "1",
+     "metric": "20",
+     "nexthop_ip": "198.51.100.2",
+     "nexthop_if": "Gi0/0/0",
+     "uptime": "1d"
+    }
+   ],
+   "neighbors_added": [
+    {
+     "neighbor_name": "sw2.example",
+     "mgmt_address": "192.0.2.9",
+     "platform": "cisco C9300",
+     "local_interface": "Gi0/0/2",
+     "neighbor_interface": "1"
+    }
+   ],
+   "neighbors_removed": [
+    {
+     "neighbor_name": "sw1.example",
+     "mgmt_address": "192.0.2.9",
+     "platform": "cisco C9300",
+     "local_interface": "Gi0/0/1",
+     "neighbor_interface": "Gi1/0/1"
+    }
+   ],
+   "interfaces_added": [
+    {
+     "interface": "Gi0/0/2",
+     "ip_address": "192.0.2.5",
+     "status": "up",
+     "proto": "up"
+    }
+   ],
+   "interfaces_removed": [
+    {
+     "interface": "Gi0/0/1",
+     "ip_address": "192.0.2.1",
+     "status": "up",
+     "proto": "up"
+    }
+   ],
+   "interfaces_changed": [
+    [
+     {
+      "interface": "Gi0/0/0",
+      "ip_address": "198.51.100.9",
+      "status": "up",
+      "proto": "up"
+     },
+     {
+      "interface": "Gi0/0/0",
+      "ip_address": "198.51.100.9",
+      "status": "down",
+      "proto": "down"
+     }
+    ]
+   ],
+   "config": "- interface GigabitEthernet0/0/1 / ip address 192.0.2.1 255.255.255.0\n+ interface GigabitEthernet0/0/1 / ip address 192.0.2.2 255.255.255.0",
+   "vrfs_only_before": [],
+   "vrfs_only_after": [],
+   "ipv6_not_read_before": "it is a snapshot that holds no IPv6 part: it was saved by an earlier version of Bogolang, or built by a program",
+   "ipv6_not_read_after": "it is a snapshot that holds no IPv6 part: it was saved by an earlier version of Bogolang, or built by a program",
+   "_ipv6": false
+  }
+ },
+ "base > vrf": {
+  "type": "SnapshotDiff",
+  "bool": true,
+  "repr": "SnapshotDiff(changes)",
+  "str": [
+   "VRFs",
+   "  red: read after only, its routes are not compared",
+   "  blue: read after only, its routes are not compared"
+  ],
+  "fields": {
+   "routes_added": [],
+   "routes_removed": [],
+   "neighbors_added": [],
+   "neighbors_removed": [],
+   "interfaces_added": [],
+   "interfaces_removed": [],
+   "interfaces_changed": [],
+   "config": "No difference.",
+   "vrfs_only_before": [],
+   "vrfs_only_after": [
+    "red",
+    "blue"
+   ],
+   "ipv6_not_read_before": "it is a snapshot that holds no IPv6 part: it was saved by an earlier version of Bogolang, or built by a program",
+   "ipv6_not_read_after": "it is a snapshot that holds no IPv6 part: it was saved by an earlier version of Bogolang, or built by a program",
+   "_ipv6": false
+  }
+ },
+ "base > vrf moved": {
+  "type": "SnapshotDiff",
+  "bool": true,
+  "repr": "SnapshotDiff(changes)",
+  "str": [
+   "VRFs",
+   "  red: read after only, its routes are not compared"
+  ],
+  "fields": {
+   "routes_added": [],
+   "routes_removed": [],
+   "neighbors_added": [],
+   "neighbors_removed": [],
+   "interfaces_added": [],
+   "interfaces_removed": [],
+   "interfaces_changed": [],
+   "config": "No difference.",
+   "vrfs_only_before": [],
+   "vrfs_only_after": [
+    "red"
+   ],
+   "ipv6_not_read_before": "it is a snapshot that holds no IPv6 part: it was saved by an earlier version of Bogolang, or built by a program",
+   "ipv6_not_read_after": "it is a snapshot that holds no IPv6 part: it was saved by an earlier version of Bogolang, or built by a program",
+   "_ipv6": false
+  }
+ },
+ "base > both": {
+  "type": "SnapshotDiff",
+  "bool": true,
+  "repr": "SnapshotDiff(changes)",
+  "str": [
+   "IPv6",
+   "  not read before: it is a snapshot that holds no IPv6 part: it was saved by an earlier version of Bogolang, or built by a program",
+   "Interfaces",
+   "  - Gi0/0/1 192.0.2.1 up/up"
+  ],
+  "fields": {
+   "routes_added": [],
+   "routes_removed": [],
+   "neighbors_added": [],
+   "neighbors_removed": [],
+   "interfaces_added": [],
+   "interfaces_removed": [
+    {
+     "interface": "Gi0/0/1",
+     "ip_address": "192.0.2.1",
+     "status": "up",
+     "proto": "up"
+    }
+   ],
+   "interfaces_changed": [],
+   "config": "No difference.",
+   "vrfs_only_before": [],
+   "vrfs_only_after": [],
+   "ipv6_not_read_before": "it is a snapshot that holds no IPv6 part: it was saved by an earlier version of Bogolang, or built by a program",
+   "_ipv6": false
+  }
+ },
+ "base > both moved": {
+  "type": "SnapshotDiff",
+  "bool": true,
+  "repr": "SnapshotDiff(changes)",
+  "str": [
+   "IPv6",
+   "  not read before: it is a snapshot that holds no IPv6 part: it was saved by an earlier version of Bogolang, or built by a program",
+   "Interfaces",
+   "  - Gi0/0/1 192.0.2.1 up/up"
+  ],
+  "fields": {
+   "routes_added": [],
+   "routes_removed": [],
+   "neighbors_added": [],
+   "neighbors_removed": [],
+   "interfaces_added": [],
+   "interfaces_removed": [
+    {
+     "interface": "Gi0/0/1",
+     "ip_address": "192.0.2.1",
+     "status": "up",
+     "proto": "up"
+    }
+   ],
+   "interfaces_changed": [],
+   "config": "No difference.",
+   "vrfs_only_before": [],
+   "vrfs_only_after": [],
+   "ipv6_not_read_before": "it is a snapshot that holds no IPv6 part: it was saved by an earlier version of Bogolang, or built by a program",
+   "_ipv6": false
+  }
+ },
+ "base > only 4": {
+  "type": "SnapshotDiff",
+  "bool": false,
+  "repr": "SnapshotDiff(no difference)",
+  "str": [
+   "No difference."
+  ],
+  "fields": {
+   "routes_added": [],
+   "routes_removed": [],
+   "neighbors_added": [],
+   "neighbors_removed": [],
+   "interfaces_added": [],
+   "interfaces_removed": [],
+   "interfaces_changed": [],
+   "config": "No difference.",
+   "vrfs_only_before": [],
+   "vrfs_only_after": [],
+   "ipv6_not_read_before": "it is a snapshot that holds no IPv6 part: it was saved by an earlier version of Bogolang, or built by a program",
+   "ipv6_not_read_after": "the answer was refused",
+   "_ipv6": false
+  }
+ },
+ "base > other": [
+  "ValueError",
+  "These snapshots are of two devices, r1 and r2. Compare two snapshots of the same device."
+ ],
+ "again > base": {
+  "type": "SnapshotDiff",
+  "bool": false,
+  "repr": "SnapshotDiff(no difference)",
+  "str": [
+   "No difference."
+  ],
+  "fields": {
+   "routes_added": [],
+   "routes_removed": [],
+   "neighbors_added": [],
+   "neighbors_removed": [],
+   "interfaces_added": [],
+   "interfaces_removed": [],
+   "interfaces_changed": [],
+   "config": "No difference.",
+   "vrfs_only_before": [],
+   "vrfs_only_after": [],
+   "ipv6_not_read_before": "it is a snapshot that holds no IPv6 part: it was saved by an earlier version of Bogolang, or built by a program",
+   "ipv6_not_read_after": "it is a snapshot that holds no IPv6 part: it was saved by an earlier version of Bogolang, or built by a program",
+   "_ipv6": false
+  }
+ },
+ "again > again": {
+  "type": "SnapshotDiff",
+  "bool": false,
+  "repr": "SnapshotDiff(no difference)",
+  "str": [
+   "No difference."
+  ],
+  "fields": {
+   "routes_added": [],
+   "routes_removed": [],
+   "neighbors_added": [],
+   "neighbors_removed": [],
+   "interfaces_added": [],
+   "interfaces_removed": [],
+   "interfaces_changed": [],
+   "config": "No difference.",
+   "vrfs_only_before": [],
+   "vrfs_only_after": [],
+   "ipv6_not_read_before": "it is a snapshot that holds no IPv6 part: it was saved by an earlier version of Bogolang, or built by a program",
+   "ipv6_not_read_after": "it is a snapshot that holds no IPv6 part: it was saved by an earlier version of Bogolang, or built by a program",
+   "_ipv6": false
+  }
+ },
+ "again > moved": {
+  "type": "SnapshotDiff",
+  "bool": true,
+  "repr": "SnapshotDiff(changes)",
+  "str": [
+   "Routes",
+   "  + O 203.0.113.0/24 via 198.51.100.3, Gi0/0/0",
+   "  - O 203.0.113.0/24 via 198.51.100.2, Gi0/0/0",
+   "Neighbours",
+   "  + sw2.example on Gi0/0/2, its port 1",
+   "  - sw1.example on Gi0/0/1, its port Gi1/0/1",
+   "Interfaces",
+   "  + Gi0/0/2 192.0.2.5 up/up",
+   "  - Gi0/0/1 192.0.2.1 up/up",
+   "  ~ Gi0/0/0: 198.51.100.9 up/up, now 198.51.100.9 down/down",
+   "Configuration",
+   "  - interface GigabitEthernet0/0/1 / ip address 192.0.2.1 255.255.255.0",
+   "  + interface GigabitEthernet0/0/1 / ip address 192.0.2.2 255.255.255.0"
+  ],
+  "fields": {
+   "routes_added": [
+    {
+     "vrf": "",
+     "protocol": "O",
+     "type": "",
+     "network": "203.0.113.0",
+     "prefix_length": "24",
+     "distance": "1",
+     "metric": "20",
+     "nexthop_ip": "198.51.100.3",
+     "nexthop_if": "Gi0/0/0",
+     "uptime": "1d"
+    }
+   ],
+   "routes_removed": [
+    {
+     "vrf": "",
+     "protocol": "O",
+     "type": "",
+     "network": "203.0.113.0",
+     "prefix_length": "24",
+     "distance": "1",
+     "metric": "20",
+     "nexthop_ip": "198.51.100.2",
+     "nexthop_if": "Gi0/0/0",
+     "uptime": "1d"
+    }
+   ],
+   "neighbors_added": [
+    {
+     "neighbor_name": "sw2.example",
+     "mgmt_address": "192.0.2.9",
+     "platform": "cisco C9300",
+     "local_interface": "Gi0/0/2",
+     "neighbor_interface": "1"
+    }
+   ],
+   "neighbors_removed": [
+    {
+     "neighbor_name": "sw1.example",
+     "mgmt_address": "192.0.2.9",
+     "platform": "cisco C9300",
+     "local_interface": "Gi0/0/1",
+     "neighbor_interface": "Gi1/0/1"
+    }
+   ],
+   "interfaces_added": [
+    {
+     "interface": "Gi0/0/2",
+     "ip_address": "192.0.2.5",
+     "status": "up",
+     "proto": "up"
+    }
+   ],
+   "interfaces_removed": [
+    {
+     "interface": "Gi0/0/1",
+     "ip_address": "192.0.2.1",
+     "status": "up",
+     "proto": "up"
+    }
+   ],
+   "interfaces_changed": [
+    [
+     {
+      "interface": "Gi0/0/0",
+      "ip_address": "198.51.100.9",
+      "status": "up",
+      "proto": "up"
+     },
+     {
+      "interface": "Gi0/0/0",
+      "ip_address": "198.51.100.9",
+      "status": "down",
+      "proto": "down"
+     }
+    ]
+   ],
+   "config": "- interface GigabitEthernet0/0/1 / ip address 192.0.2.1 255.255.255.0\n+ interface GigabitEthernet0/0/1 / ip address 192.0.2.2 255.255.255.0",
+   "vrfs_only_before": [],
+   "vrfs_only_after": [],
+   "ipv6_not_read_before": "it is a snapshot that holds no IPv6 part: it was saved by an earlier version of Bogolang, or built by a program",
+   "ipv6_not_read_after": "it is a snapshot that holds no IPv6 part: it was saved by an earlier version of Bogolang, or built by a program",
+   "_ipv6": false
+  }
+ },
+ "again > vrf": {
+  "type": "SnapshotDiff",
+  "bool": true,
+  "repr": "SnapshotDiff(changes)",
+  "str": [
+   "VRFs",
+   "  red: read after only, its routes are not compared",
+   "  blue: read after only, its routes are not compared"
+  ],
+  "fields": {
+   "routes_added": [],
+   "routes_removed": [],
+   "neighbors_added": [],
+   "neighbors_removed": [],
+   "interfaces_added": [],
+   "interfaces_removed": [],
+   "interfaces_changed": [],
+   "config": "No difference.",
+   "vrfs_only_before": [],
+   "vrfs_only_after": [
+    "red",
+    "blue"
+   ],
+   "ipv6_not_read_before": "it is a snapshot that holds no IPv6 part: it was saved by an earlier version of Bogolang, or built by a program",
+   "ipv6_not_read_after": "it is a snapshot that holds no IPv6 part: it was saved by an earlier version of Bogolang, or built by a program",
+   "_ipv6": false
+  }
+ },
+ "again > vrf moved": {
+  "type": "SnapshotDiff",
+  "bool": true,
+  "repr": "SnapshotDiff(changes)",
+  "str": [
+   "VRFs",
+   "  red: read after only, its routes are not compared"
+  ],
+  "fields": {
+   "routes_added": [],
+   "routes_removed": [],
+   "neighbors_added": [],
+   "neighbors_removed": [],
+   "interfaces_added": [],
+   "interfaces_removed": [],
+   "interfaces_changed": [],
+   "config": "No difference.",
+   "vrfs_only_before": [],
+   "vrfs_only_after": [
+    "red"
+   ],
+   "ipv6_not_read_before": "it is a snapshot that holds no IPv6 part: it was saved by an earlier version of Bogolang, or built by a program",
+   "ipv6_not_read_after": "it is a snapshot that holds no IPv6 part: it was saved by an earlier version of Bogolang, or built by a program",
+   "_ipv6": false
+  }
+ },
+ "again > both": {
+  "type": "SnapshotDiff",
+  "bool": true,
+  "repr": "SnapshotDiff(changes)",
+  "str": [
+   "IPv6",
+   "  not read before: it is a snapshot that holds no IPv6 part: it was saved by an earlier version of Bogolang, or built by a program",
+   "Interfaces",
+   "  - Gi0/0/1 192.0.2.1 up/up"
+  ],
+  "fields": {
+   "routes_added": [],
+   "routes_removed": [],
+   "neighbors_added": [],
+   "neighbors_removed": [],
+   "interfaces_added": [],
+   "interfaces_removed": [
+    {
+     "interface": "Gi0/0/1",
+     "ip_address": "192.0.2.1",
+     "status": "up",
+     "proto": "up"
+    }
+   ],
+   "interfaces_changed": [],
+   "config": "No difference.",
+   "vrfs_only_before": [],
+   "vrfs_only_after": [],
+   "ipv6_not_read_before": "it is a snapshot that holds no IPv6 part: it was saved by an earlier version of Bogolang, or built by a program",
+   "_ipv6": false
+  }
+ },
+ "again > both moved": {
+  "type": "SnapshotDiff",
+  "bool": true,
+  "repr": "SnapshotDiff(changes)",
+  "str": [
+   "IPv6",
+   "  not read before: it is a snapshot that holds no IPv6 part: it was saved by an earlier version of Bogolang, or built by a program",
+   "Interfaces",
+   "  - Gi0/0/1 192.0.2.1 up/up"
+  ],
+  "fields": {
+   "routes_added": [],
+   "routes_removed": [],
+   "neighbors_added": [],
+   "neighbors_removed": [],
+   "interfaces_added": [],
+   "interfaces_removed": [
+    {
+     "interface": "Gi0/0/1",
+     "ip_address": "192.0.2.1",
+     "status": "up",
+     "proto": "up"
+    }
+   ],
+   "interfaces_changed": [],
+   "config": "No difference.",
+   "vrfs_only_before": [],
+   "vrfs_only_after": [],
+   "ipv6_not_read_before": "it is a snapshot that holds no IPv6 part: it was saved by an earlier version of Bogolang, or built by a program",
+   "_ipv6": false
+  }
+ },
+ "again > only 4": {
+  "type": "SnapshotDiff",
+  "bool": false,
+  "repr": "SnapshotDiff(no difference)",
+  "str": [
+   "No difference."
+  ],
+  "fields": {
+   "routes_added": [],
+   "routes_removed": [],
+   "neighbors_added": [],
+   "neighbors_removed": [],
+   "interfaces_added": [],
+   "interfaces_removed": [],
+   "interfaces_changed": [],
+   "config": "No difference.",
+   "vrfs_only_before": [],
+   "vrfs_only_after": [],
+   "ipv6_not_read_before": "it is a snapshot that holds no IPv6 part: it was saved by an earlier version of Bogolang, or built by a program",
+   "ipv6_not_read_after": "the answer was refused",
+   "_ipv6": false
+  }
+ },
+ "again > other": [
+  "ValueError",
+  "These snapshots are of two devices, r1 and r2. Compare two snapshots of the same device."
+ ],
+ "moved > base": {
+  "type": "SnapshotDiff",
+  "bool": true,
+  "repr": "SnapshotDiff(changes)",
+  "str": [
+   "Routes",
+   "  + O 203.0.113.0/24 via 198.51.100.2, Gi0/0/0",
+   "  - O 203.0.113.0/24 via 198.51.100.3, Gi0/0/0",
+   "Neighbours",
+   "  + sw1.example on Gi0/0/1, its port Gi1/0/1",
+   "  - sw2.example on Gi0/0/2, its port 1",
+   "Interfaces",
+   "  + Gi0/0/1 192.0.2.1 up/up",
+   "  - Gi0/0/2 192.0.2.5 up/up",
+   "  ~ Gi0/0/0: 198.51.100.9 down/down, now 198.51.100.9 up/up",
+   "Configuration",
+   "  - interface GigabitEthernet0/0/1 / ip address 192.0.2.2 255.255.255.0",
+   "  + interface GigabitEthernet0/0/1 / ip address 192.0.2.1 255.255.255.0"
+  ],
+  "fields": {
+   "routes_added": [
+    {
+     "vrf": "",
+     "protocol": "O",
+     "type": "",
+     "network": "203.0.113.0",
+     "prefix_length": "24",
+     "distance": "1",
+     "metric": "20",
+     "nexthop_ip": "198.51.100.2",
+     "nexthop_if": "Gi0/0/0",
+     "uptime": "1d"
+    }
+   ],
+   "routes_removed": [
+    {
+     "vrf": "",
+     "protocol": "O",
+     "type": "",
+     "network": "203.0.113.0",
+     "prefix_length": "24",
+     "distance": "1",
+     "metric": "20",
+     "nexthop_ip": "198.51.100.3",
+     "nexthop_if": "Gi0/0/0",
+     "uptime": "1d"
+    }
+   ],
+   "neighbors_added": [
+    {
+     "neighbor_name": "sw1.example",
+     "mgmt_address": "192.0.2.9",
+     "platform": "cisco C9300",
+     "local_interface": "Gi0/0/1",
+     "neighbor_interface": "Gi1/0/1"
+    }
+   ],
+   "neighbors_removed": [
+    {
+     "neighbor_name": "sw2.example",
+     "mgmt_address": "192.0.2.9",
+     "platform": "cisco C9300",
+     "local_interface": "Gi0/0/2",
+     "neighbor_interface": "1"
+    }
+   ],
+   "interfaces_added": [
+    {
+     "interface": "Gi0/0/1",
+     "ip_address": "192.0.2.1",
+     "status": "up",
+     "proto": "up"
+    }
+   ],
+   "interfaces_removed": [
+    {
+     "interface": "Gi0/0/2",
+     "ip_address": "192.0.2.5",
+     "status": "up",
+     "proto": "up"
+    }
+   ],
+   "interfaces_changed": [
+    [
+     {
+      "interface": "Gi0/0/0",
+      "ip_address": "198.51.100.9",
+      "status": "down",
+      "proto": "down"
+     },
+     {
+      "interface": "Gi0/0/0",
+      "ip_address": "198.51.100.9",
+      "status": "up",
+      "proto": "up"
+     }
+    ]
+   ],
+   "config": "- interface GigabitEthernet0/0/1 / ip address 192.0.2.2 255.255.255.0\n+ interface GigabitEthernet0/0/1 / ip address 192.0.2.1 255.255.255.0",
+   "vrfs_only_before": [],
+   "vrfs_only_after": [],
+   "ipv6_not_read_before": "it is a snapshot that holds no IPv6 part: it was saved by an earlier version of Bogolang, or built by a program",
+   "ipv6_not_read_after": "it is a snapshot that holds no IPv6 part: it was saved by an earlier version of Bogolang, or built by a program",
+   "_ipv6": false
+  }
+ },
+ "moved > again": {
+  "type": "SnapshotDiff",
+  "bool": true,
+  "repr": "SnapshotDiff(changes)",
+  "str": [
+   "Routes",
+   "  + O 203.0.113.0/24 via 198.51.100.2, Gi0/0/0",
+   "  - O 203.0.113.0/24 via 198.51.100.3, Gi0/0/0",
+   "Neighbours",
+   "  + sw1.example on Gi0/0/1, its port Gi1/0/1",
+   "  - sw2.example on Gi0/0/2, its port 1",
+   "Interfaces",
+   "  + Gi0/0/1 192.0.2.1 up/up",
+   "  - Gi0/0/2 192.0.2.5 up/up",
+   "  ~ Gi0/0/0: 198.51.100.9 down/down, now 198.51.100.9 up/up",
+   "Configuration",
+   "  - interface GigabitEthernet0/0/1 / ip address 192.0.2.2 255.255.255.0",
+   "  + interface GigabitEthernet0/0/1 / ip address 192.0.2.1 255.255.255.0"
+  ],
+  "fields": {
+   "routes_added": [
+    {
+     "vrf": "",
+     "protocol": "O",
+     "type": "",
+     "network": "203.0.113.0",
+     "prefix_length": "24",
+     "distance": "1",
+     "metric": "20",
+     "nexthop_ip": "198.51.100.2",
+     "nexthop_if": "Gi0/0/0",
+     "uptime": "1d"
+    }
+   ],
+   "routes_removed": [
+    {
+     "vrf": "",
+     "protocol": "O",
+     "type": "",
+     "network": "203.0.113.0",
+     "prefix_length": "24",
+     "distance": "1",
+     "metric": "20",
+     "nexthop_ip": "198.51.100.3",
+     "nexthop_if": "Gi0/0/0",
+     "uptime": "1d"
+    }
+   ],
+   "neighbors_added": [
+    {
+     "neighbor_name": "sw1.example",
+     "mgmt_address": "192.0.2.9",
+     "platform": "cisco C9300",
+     "local_interface": "Gi0/0/1",
+     "neighbor_interface": "Gi1/0/1"
+    }
+   ],
+   "neighbors_removed": [
+    {
+     "neighbor_name": "sw2.example",
+     "mgmt_address": "192.0.2.9",
+     "platform": "cisco C9300",
+     "local_interface": "Gi0/0/2",
+     "neighbor_interface": "1"
+    }
+   ],
+   "interfaces_added": [
+    {
+     "interface": "Gi0/0/1",
+     "ip_address": "192.0.2.1",
+     "status": "up",
+     "proto": "up"
+    }
+   ],
+   "interfaces_removed": [
+    {
+     "interface": "Gi0/0/2",
+     "ip_address": "192.0.2.5",
+     "status": "up",
+     "proto": "up"
+    }
+   ],
+   "interfaces_changed": [
+    [
+     {
+      "interface": "Gi0/0/0",
+      "ip_address": "198.51.100.9",
+      "status": "down",
+      "proto": "down"
+     },
+     {
+      "interface": "Gi0/0/0",
+      "ip_address": "198.51.100.9",
+      "status": "up",
+      "proto": "up"
+     }
+    ]
+   ],
+   "config": "- interface GigabitEthernet0/0/1 / ip address 192.0.2.2 255.255.255.0\n+ interface GigabitEthernet0/0/1 / ip address 192.0.2.1 255.255.255.0",
+   "vrfs_only_before": [],
+   "vrfs_only_after": [],
+   "ipv6_not_read_before": "it is a snapshot that holds no IPv6 part: it was saved by an earlier version of Bogolang, or built by a program",
+   "ipv6_not_read_after": "it is a snapshot that holds no IPv6 part: it was saved by an earlier version of Bogolang, or built by a program",
+   "_ipv6": false
+  }
+ },
+ "moved > moved": {
+  "type": "SnapshotDiff",
+  "bool": false,
+  "repr": "SnapshotDiff(no difference)",
+  "str": [
+   "No difference."
+  ],
+  "fields": {
+   "routes_added": [],
+   "routes_removed": [],
+   "neighbors_added": [],
+   "neighbors_removed": [],
+   "interfaces_added": [],
+   "interfaces_removed": [],
+   "interfaces_changed": [],
+   "config": "No difference.",
+   "vrfs_only_before": [],
+   "vrfs_only_after": [],
+   "ipv6_not_read_before": "it is a snapshot that holds no IPv6 part: it was saved by an earlier version of Bogolang, or built by a program",
+   "ipv6_not_read_after": "it is a snapshot that holds no IPv6 part: it was saved by an earlier version of Bogolang, or built by a program",
+   "_ipv6": false
+  }
+ },
+ "moved > vrf": {
+  "type": "SnapshotDiff",
+  "bool": true,
+  "repr": "SnapshotDiff(changes)",
+  "str": [
+   "Routes",
+   "  + O 203.0.113.0/24 via 198.51.100.2, Gi0/0/0",
+   "  - O 203.0.113.0/24 via 198.51.100.3, Gi0/0/0",
+   "VRFs",
+   "  red: read after only, its routes are not compared",
+   "  blue: read after only, its routes are not compared",
+   "Neighbours",
+   "  + sw1.example on Gi0/0/1, its port Gi1/0/1",
+   "  - sw2.example on Gi0/0/2, its port 1",
+   "Interfaces",
+   "  + Gi0/0/1 192.0.2.1 up/up",
+   "  - Gi0/0/2 192.0.2.5 up/up",
+   "  ~ Gi0/0/0: 198.51.100.9 down/down, now 198.51.100.9 up/up",
+   "Configuration",
+   "  - interface GigabitEthernet0/0/1 / ip address 192.0.2.2 255.255.255.0",
+   "  + interface GigabitEthernet0/0/1 / ip address 192.0.2.1 255.255.255.0"
+  ],
+  "fields": {
+   "routes_added": [
+    {
+     "vrf": "",
+     "protocol": "O",
+     "type": "",
+     "network": "203.0.113.0",
+     "prefix_length": "24",
+     "distance": "1",
+     "metric": "20",
+     "nexthop_ip": "198.51.100.2",
+     "nexthop_if": "Gi0/0/0",
+     "uptime": "1d"
+    }
+   ],
+   "routes_removed": [
+    {
+     "vrf": "",
+     "protocol": "O",
+     "type": "",
+     "network": "203.0.113.0",
+     "prefix_length": "24",
+     "distance": "1",
+     "metric": "20",
+     "nexthop_ip": "198.51.100.3",
+     "nexthop_if": "Gi0/0/0",
+     "uptime": "1d"
+    }
+   ],
+   "neighbors_added": [
+    {
+     "neighbor_name": "sw1.example",
+     "mgmt_address": "192.0.2.9",
+     "platform": "cisco C9300",
+     "local_interface": "Gi0/0/1",
+     "neighbor_interface": "Gi1/0/1"
+    }
+   ],
+   "neighbors_removed": [
+    {
+     "neighbor_name": "sw2.example",
+     "mgmt_address": "192.0.2.9",
+     "platform": "cisco C9300",
+     "local_interface": "Gi0/0/2",
+     "neighbor_interface": "1"
+    }
+   ],
+   "interfaces_added": [
+    {
+     "interface": "Gi0/0/1",
+     "ip_address": "192.0.2.1",
+     "status": "up",
+     "proto": "up"
+    }
+   ],
+   "interfaces_removed": [
+    {
+     "interface": "Gi0/0/2",
+     "ip_address": "192.0.2.5",
+     "status": "up",
+     "proto": "up"
+    }
+   ],
+   "interfaces_changed": [
+    [
+     {
+      "interface": "Gi0/0/0",
+      "ip_address": "198.51.100.9",
+      "status": "down",
+      "proto": "down"
+     },
+     {
+      "interface": "Gi0/0/0",
+      "ip_address": "198.51.100.9",
+      "status": "up",
+      "proto": "up"
+     }
+    ]
+   ],
+   "config": "- interface GigabitEthernet0/0/1 / ip address 192.0.2.2 255.255.255.0\n+ interface GigabitEthernet0/0/1 / ip address 192.0.2.1 255.255.255.0",
+   "vrfs_only_before": [],
+   "vrfs_only_after": [
+    "red",
+    "blue"
+   ],
+   "ipv6_not_read_before": "it is a snapshot that holds no IPv6 part: it was saved by an earlier version of Bogolang, or built by a program",
+   "ipv6_not_read_after": "it is a snapshot that holds no IPv6 part: it was saved by an earlier version of Bogolang, or built by a program",
+   "_ipv6": false
+  }
+ },
+ "moved > vrf moved": {
+  "type": "SnapshotDiff",
+  "bool": true,
+  "repr": "SnapshotDiff(changes)",
+  "str": [
+   "Routes",
+   "  + O 203.0.113.0/24 via 198.51.100.2, Gi0/0/0",
+   "  - O 203.0.113.0/24 via 198.51.100.3, Gi0/0/0",
+   "VRFs",
+   "  red: read after only, its routes are not compared",
+   "Neighbours",
+   "  + sw1.example on Gi0/0/1, its port Gi1/0/1",
+   "  - sw2.example on Gi0/0/2, its port 1",
+   "Interfaces",
+   "  + Gi0/0/1 192.0.2.1 up/up",
+   "  - Gi0/0/2 192.0.2.5 up/up",
+   "  ~ Gi0/0/0: 198.51.100.9 down/down, now 198.51.100.9 up/up",
+   "Configuration",
+   "  - interface GigabitEthernet0/0/1 / ip address 192.0.2.2 255.255.255.0",
+   "  + interface GigabitEthernet0/0/1 / ip address 192.0.2.1 255.255.255.0"
+  ],
+  "fields": {
+   "routes_added": [
+    {
+     "vrf": "",
+     "protocol": "O",
+     "type": "",
+     "network": "203.0.113.0",
+     "prefix_length": "24",
+     "distance": "1",
+     "metric": "20",
+     "nexthop_ip": "198.51.100.2",
+     "nexthop_if": "Gi0/0/0",
+     "uptime": "1d"
+    }
+   ],
+   "routes_removed": [
+    {
+     "vrf": "",
+     "protocol": "O",
+     "type": "",
+     "network": "203.0.113.0",
+     "prefix_length": "24",
+     "distance": "1",
+     "metric": "20",
+     "nexthop_ip": "198.51.100.3",
+     "nexthop_if": "Gi0/0/0",
+     "uptime": "1d"
+    }
+   ],
+   "neighbors_added": [
+    {
+     "neighbor_name": "sw1.example",
+     "mgmt_address": "192.0.2.9",
+     "platform": "cisco C9300",
+     "local_interface": "Gi0/0/1",
+     "neighbor_interface": "Gi1/0/1"
+    }
+   ],
+   "neighbors_removed": [
+    {
+     "neighbor_name": "sw2.example",
+     "mgmt_address": "192.0.2.9",
+     "platform": "cisco C9300",
+     "local_interface": "Gi0/0/2",
+     "neighbor_interface": "1"
+    }
+   ],
+   "interfaces_added": [
+    {
+     "interface": "Gi0/0/1",
+     "ip_address": "192.0.2.1",
+     "status": "up",
+     "proto": "up"
+    }
+   ],
+   "interfaces_removed": [
+    {
+     "interface": "Gi0/0/2",
+     "ip_address": "192.0.2.5",
+     "status": "up",
+     "proto": "up"
+    }
+   ],
+   "interfaces_changed": [
+    [
+     {
+      "interface": "Gi0/0/0",
+      "ip_address": "198.51.100.9",
+      "status": "down",
+      "proto": "down"
+     },
+     {
+      "interface": "Gi0/0/0",
+      "ip_address": "198.51.100.9",
+      "status": "up",
+      "proto": "up"
+     }
+    ]
+   ],
+   "config": "- interface GigabitEthernet0/0/1 / ip address 192.0.2.2 255.255.255.0\n+ interface GigabitEthernet0/0/1 / ip address 192.0.2.1 255.255.255.0",
+   "vrfs_only_before": [],
+   "vrfs_only_after": [
+    "red"
+   ],
+   "ipv6_not_read_before": "it is a snapshot that holds no IPv6 part: it was saved by an earlier version of Bogolang, or built by a program",
+   "ipv6_not_read_after": "it is a snapshot that holds no IPv6 part: it was saved by an earlier version of Bogolang, or built by a program",
+   "_ipv6": false
+  }
+ },
+ "moved > both": {
+  "type": "SnapshotDiff",
+  "bool": true,
+  "repr": "SnapshotDiff(changes)",
+  "str": [
+   "Routes",
+   "  + O 203.0.113.0/24 via 198.51.100.2, Gi0/0/0",
+   "  - O 203.0.113.0/24 via 198.51.100.3, Gi0/0/0",
+   "IPv6",
+   "  not read before: it is a snapshot that holds no IPv6 part: it was saved by an earlier version of Bogolang, or built by a program",
+   "Neighbours",
+   "  + sw1.example on Gi0/0/1, its port Gi1/0/1",
+   "  - sw2.example on Gi0/0/2, its port 1",
+   "Interfaces",
+   "  - Gi0/0/2 192.0.2.5 up/up",
+   "  ~ Gi0/0/0: 198.51.100.9 down/down, now 198.51.100.9 up/up",
+   "Configuration",
+   "  - interface GigabitEthernet0/0/1 / ip address 192.0.2.2 255.255.255.0",
+   "  + interface GigabitEthernet0/0/1 / ip address 192.0.2.1 255.255.255.0"
+  ],
+  "fields": {
+   "routes_added": [
+    {
+     "vrf": "",
+     "protocol": "O",
+     "type": "",
+     "network": "203.0.113.0",
+     "prefix_length": "24",
+     "distance": "1",
+     "metric": "20",
+     "nexthop_ip": "198.51.100.2",
+     "nexthop_if": "Gi0/0/0",
+     "uptime": "1d"
+    }
+   ],
+   "routes_removed": [
+    {
+     "vrf": "",
+     "protocol": "O",
+     "type": "",
+     "network": "203.0.113.0",
+     "prefix_length": "24",
+     "distance": "1",
+     "metric": "20",
+     "nexthop_ip": "198.51.100.3",
+     "nexthop_if": "Gi0/0/0",
+     "uptime": "1d"
+    }
+   ],
+   "neighbors_added": [
+    {
+     "neighbor_name": "sw1.example",
+     "mgmt_address": "192.0.2.9",
+     "platform": "cisco C9300",
+     "local_interface": "Gi0/0/1",
+     "neighbor_interface": "Gi1/0/1"
+    }
+   ],
+   "neighbors_removed": [
+    {
+     "neighbor_name": "sw2.example",
+     "mgmt_address": "192.0.2.9",
+     "platform": "cisco C9300",
+     "local_interface": "Gi0/0/2",
+     "neighbor_interface": "1"
+    }
+   ],
+   "interfaces_added": [],
+   "interfaces_removed": [
+    {
+     "interface": "Gi0/0/2",
+     "ip_address": "192.0.2.5",
+     "status": "up",
+     "proto": "up"
+    }
+   ],
+   "interfaces_changed": [
+    [
+     {
+      "interface": "Gi0/0/0",
+      "ip_address": "198.51.100.9",
+      "status": "down",
+      "proto": "down"
+     },
+     {
+      "interface": "Gi0/0/0",
+      "ip_address": "198.51.100.9",
+      "status": "up",
+      "proto": "up",
+      "ipv6_address": "2001:db8::9"
+     }
+    ]
+   ],
+   "config": "- interface GigabitEthernet0/0/1 / ip address 192.0.2.2 255.255.255.0\n+ interface GigabitEthernet0/0/1 / ip address 192.0.2.1 255.255.255.0",
+   "vrfs_only_before": [],
+   "vrfs_only_after": [],
+   "ipv6_not_read_before": "it is a snapshot that holds no IPv6 part: it was saved by an earlier version of Bogolang, or built by a program",
+   "_ipv6": false
+  }
+ },
+ "moved > both moved": {
+  "type": "SnapshotDiff",
+  "bool": true,
+  "repr": "SnapshotDiff(changes)",
+  "str": [
+   "Routes",
+   "  + O 203.0.113.0/24 via 198.51.100.2, Gi0/0/0",
+   "  - O 203.0.113.0/24 via 198.51.100.3, Gi0/0/0",
+   "IPv6",
+   "  not read before: it is a snapshot that holds no IPv6 part: it was saved by an earlier version of Bogolang, or built by a program",
+   "Neighbours",
+   "  + sw1.example on Gi0/0/1, its port Gi1/0/1",
+   "  - sw2.example on Gi0/0/2, its port 1",
+   "Interfaces",
+   "  - Gi0/0/2 192.0.2.5 up/up",
+   "  ~ Gi0/0/0: 198.51.100.9 down/down, now 198.51.100.9 up/up",
+   "Configuration",
+   "  - interface GigabitEthernet0/0/1 / ip address 192.0.2.2 255.255.255.0",
+   "  + interface GigabitEthernet0/0/1 / ip address 192.0.2.1 255.255.255.0"
+  ],
+  "fields": {
+   "routes_added": [
+    {
+     "vrf": "",
+     "protocol": "O",
+     "type": "",
+     "network": "203.0.113.0",
+     "prefix_length": "24",
+     "distance": "1",
+     "metric": "20",
+     "nexthop_ip": "198.51.100.2",
+     "nexthop_if": "Gi0/0/0",
+     "uptime": "1d"
+    }
+   ],
+   "routes_removed": [
+    {
+     "vrf": "",
+     "protocol": "O",
+     "type": "",
+     "network": "203.0.113.0",
+     "prefix_length": "24",
+     "distance": "1",
+     "metric": "20",
+     "nexthop_ip": "198.51.100.3",
+     "nexthop_if": "Gi0/0/0",
+     "uptime": "1d"
+    }
+   ],
+   "neighbors_added": [
+    {
+     "neighbor_name": "sw1.example",
+     "mgmt_address": "192.0.2.9",
+     "platform": "cisco C9300",
+     "local_interface": "Gi0/0/1",
+     "neighbor_interface": "Gi1/0/1"
+    }
+   ],
+   "neighbors_removed": [
+    {
+     "neighbor_name": "sw2.example",
+     "mgmt_address": "192.0.2.9",
+     "platform": "cisco C9300",
+     "local_interface": "Gi0/0/2",
+     "neighbor_interface": "1"
+    }
+   ],
+   "interfaces_added": [],
+   "interfaces_removed": [
+    {
+     "interface": "Gi0/0/2",
+     "ip_address": "192.0.2.5",
+     "status": "up",
+     "proto": "up"
+    }
+   ],
+   "interfaces_changed": [
+    [
+     {
+      "interface": "Gi0/0/0",
+      "ip_address": "198.51.100.9",
+      "status": "down",
+      "proto": "down"
+     },
+     {
+      "interface": "Gi0/0/0",
+      "ip_address": "198.51.100.9",
+      "status": "up",
+      "proto": "up",
+      "ipv6_address": "2001:db8::a"
+     }
+    ]
+   ],
+   "config": "- interface GigabitEthernet0/0/1 / ip address 192.0.2.2 255.255.255.0\n+ interface GigabitEthernet0/0/1 / ip address 192.0.2.1 255.255.255.0",
+   "vrfs_only_before": [],
+   "vrfs_only_after": [],
+   "ipv6_not_read_before": "it is a snapshot that holds no IPv6 part: it was saved by an earlier version of Bogolang, or built by a program",
+   "_ipv6": false
+  }
+ },
+ "moved > only 4": {
+  "type": "SnapshotDiff",
+  "bool": true,
+  "repr": "SnapshotDiff(changes)",
+  "str": [
+   "Routes",
+   "  + O 203.0.113.0/24 via 198.51.100.2, Gi0/0/0",
+   "  - O 203.0.113.0/24 via 198.51.100.3, Gi0/0/0",
+   "Neighbours",
+   "  + sw1.example on Gi0/0/1, its port Gi1/0/1",
+   "  - sw2.example on Gi0/0/2, its port 1",
+   "Interfaces",
+   "  + Gi0/0/1 192.0.2.1 up/up",
+   "  - Gi0/0/2 192.0.2.5 up/up",
+   "  ~ Gi0/0/0: 198.51.100.9 down/down, now 198.51.100.9 up/up",
+   "Configuration",
+   "  - interface GigabitEthernet0/0/1 / ip address 192.0.2.2 255.255.255.0",
+   "  + interface GigabitEthernet0/0/1 / ip address 192.0.2.1 255.255.255.0"
+  ],
+  "fields": {
+   "routes_added": [
+    {
+     "vrf": "",
+     "protocol": "O",
+     "type": "",
+     "network": "203.0.113.0",
+     "prefix_length": "24",
+     "distance": "1",
+     "metric": "20",
+     "nexthop_ip": "198.51.100.2",
+     "nexthop_if": "Gi0/0/0",
+     "uptime": "1d"
+    }
+   ],
+   "routes_removed": [
+    {
+     "vrf": "",
+     "protocol": "O",
+     "type": "",
+     "network": "203.0.113.0",
+     "prefix_length": "24",
+     "distance": "1",
+     "metric": "20",
+     "nexthop_ip": "198.51.100.3",
+     "nexthop_if": "Gi0/0/0",
+     "uptime": "1d"
+    }
+   ],
+   "neighbors_added": [
+    {
+     "neighbor_name": "sw1.example",
+     "mgmt_address": "192.0.2.9",
+     "platform": "cisco C9300",
+     "local_interface": "Gi0/0/1",
+     "neighbor_interface": "Gi1/0/1"
+    }
+   ],
+   "neighbors_removed": [
+    {
+     "neighbor_name": "sw2.example",
+     "mgmt_address": "192.0.2.9",
+     "platform": "cisco C9300",
+     "local_interface": "Gi0/0/2",
+     "neighbor_interface": "1"
+    }
+   ],
+   "interfaces_added": [
+    {
+     "interface": "Gi0/0/1",
+     "ip_address": "192.0.2.1",
+     "status": "up",
+     "proto": "up"
+    }
+   ],
+   "interfaces_removed": [
+    {
+     "interface": "Gi0/0/2",
+     "ip_address": "192.0.2.5",
+     "status": "up",
+     "proto": "up"
+    }
+   ],
+   "interfaces_changed": [
+    [
+     {
+      "interface": "Gi0/0/0",
+      "ip_address": "198.51.100.9",
+      "status": "down",
+      "proto": "down"
+     },
+     {
+      "interface": "Gi0/0/0",
+      "ip_address": "198.51.100.9",
+      "status": "up",
+      "proto": "up"
+     }
+    ]
+   ],
+   "config": "- interface GigabitEthernet0/0/1 / ip address 192.0.2.2 255.255.255.0\n+ interface GigabitEthernet0/0/1 / ip address 192.0.2.1 255.255.255.0",
+   "vrfs_only_before": [],
+   "vrfs_only_after": [],
+   "ipv6_not_read_before": "it is a snapshot that holds no IPv6 part: it was saved by an earlier version of Bogolang, or built by a program",
+   "ipv6_not_read_after": "the answer was refused",
+   "_ipv6": false
+  }
+ },
+ "moved > other": [
+  "ValueError",
+  "These snapshots are of two devices, r1 and r2. Compare two snapshots of the same device."
+ ],
+ "vrf > base": {
+  "type": "SnapshotDiff",
+  "bool": true,
+  "repr": "SnapshotDiff(changes)",
+  "str": [
+   "VRFs",
+   "  red: read before only, its routes are not compared",
+   "  blue: read before only, its routes are not compared"
+  ],
+  "fields": {
+   "routes_added": [],
+   "routes_removed": [],
+   "neighbors_added": [],
+   "neighbors_removed": [],
+   "interfaces_added": [],
+   "interfaces_removed": [],
+   "interfaces_changed": [],
+   "config": "No difference.",
+   "vrfs_only_before": [
+    "red",
+    "blue"
+   ],
+   "vrfs_only_after": [],
+   "ipv6_not_read_before": "it is a snapshot that holds no IPv6 part: it was saved by an earlier version of Bogolang, or built by a program",
+   "ipv6_not_read_after": "it is a snapshot that holds no IPv6 part: it was saved by an earlier version of Bogolang, or built by a program",
+   "_ipv6": false
+  }
+ },
+ "vrf > again": {
+  "type": "SnapshotDiff",
+  "bool": true,
+  "repr": "SnapshotDiff(changes)",
+  "str": [
+   "VRFs",
+   "  red: read before only, its routes are not compared",
+   "  blue: read before only, its routes are not compared"
+  ],
+  "fields": {
+   "routes_added": [],
+   "routes_removed": [],
+   "neighbors_added": [],
+   "neighbors_removed": [],
+   "interfaces_added": [],
+   "interfaces_removed": [],
+   "interfaces_changed": [],
+   "config": "No difference.",
+   "vrfs_only_before": [
+    "red",
+    "blue"
+   ],
+   "vrfs_only_after": [],
+   "ipv6_not_read_before": "it is a snapshot that holds no IPv6 part: it was saved by an earlier version of Bogolang, or built by a program",
+   "ipv6_not_read_after": "it is a snapshot that holds no IPv6 part: it was saved by an earlier version of Bogolang, or built by a program",
+   "_ipv6": false
+  }
+ },
+ "vrf > moved": {
+  "type": "SnapshotDiff",
+  "bool": true,
+  "repr": "SnapshotDiff(changes)",
+  "str": [
+   "Routes",
+   "  + O 203.0.113.0/24 via 198.51.100.3, Gi0/0/0",
+   "  - O 203.0.113.0/24 via 198.51.100.2, Gi0/0/0",
+   "VRFs",
+   "  red: read before only, its routes are not compared",
+   "  blue: read before only, its routes are not compared",
+   "Neighbours",
+   "  + sw2.example on Gi0/0/2, its port 1",
+   "  - sw1.example on Gi0/0/1, its port Gi1/0/1",
+   "Interfaces",
+   "  + Gi0/0/2 192.0.2.5 up/up",
+   "  - Gi0/0/1 192.0.2.1 up/up",
+   "  ~ Gi0/0/0: 198.51.100.9 up/up, now 198.51.100.9 down/down",
+   "Configuration",
+   "  - interface GigabitEthernet0/0/1 / ip address 192.0.2.1 255.255.255.0",
+   "  + interface GigabitEthernet0/0/1 / ip address 192.0.2.2 255.255.255.0"
+  ],
+  "fields": {
+   "routes_added": [
+    {
+     "vrf": "",
+     "protocol": "O",
+     "type": "",
+     "network": "203.0.113.0",
+     "prefix_length": "24",
+     "distance": "1",
+     "metric": "20",
+     "nexthop_ip": "198.51.100.3",
+     "nexthop_if": "Gi0/0/0",
+     "uptime": "1d"
+    }
+   ],
+   "routes_removed": [
+    {
+     "vrf": "",
+     "protocol": "O",
+     "type": "",
+     "network": "203.0.113.0",
+     "prefix_length": "24",
+     "distance": "1",
+     "metric": "20",
+     "nexthop_ip": "198.51.100.2",
+     "nexthop_if": "Gi0/0/0",
+     "uptime": "1d"
+    }
+   ],
+   "neighbors_added": [
+    {
+     "neighbor_name": "sw2.example",
+     "mgmt_address": "192.0.2.9",
+     "platform": "cisco C9300",
+     "local_interface": "Gi0/0/2",
+     "neighbor_interface": "1"
+    }
+   ],
+   "neighbors_removed": [
+    {
+     "neighbor_name": "sw1.example",
+     "mgmt_address": "192.0.2.9",
+     "platform": "cisco C9300",
+     "local_interface": "Gi0/0/1",
+     "neighbor_interface": "Gi1/0/1"
+    }
+   ],
+   "interfaces_added": [
+    {
+     "interface": "Gi0/0/2",
+     "ip_address": "192.0.2.5",
+     "status": "up",
+     "proto": "up"
+    }
+   ],
+   "interfaces_removed": [
+    {
+     "interface": "Gi0/0/1",
+     "ip_address": "192.0.2.1",
+     "status": "up",
+     "proto": "up"
+    }
+   ],
+   "interfaces_changed": [
+    [
+     {
+      "interface": "Gi0/0/0",
+      "ip_address": "198.51.100.9",
+      "status": "up",
+      "proto": "up"
+     },
+     {
+      "interface": "Gi0/0/0",
+      "ip_address": "198.51.100.9",
+      "status": "down",
+      "proto": "down"
+     }
+    ]
+   ],
+   "config": "- interface GigabitEthernet0/0/1 / ip address 192.0.2.1 255.255.255.0\n+ interface GigabitEthernet0/0/1 / ip address 192.0.2.2 255.255.255.0",
+   "vrfs_only_before": [
+    "red",
+    "blue"
+   ],
+   "vrfs_only_after": [],
+   "ipv6_not_read_before": "it is a snapshot that holds no IPv6 part: it was saved by an earlier version of Bogolang, or built by a program",
+   "ipv6_not_read_after": "it is a snapshot that holds no IPv6 part: it was saved by an earlier version of Bogolang, or built by a program",
+   "_ipv6": false
+  }
+ },
+ "vrf > vrf": {
+  "type": "SnapshotDiff",
+  "bool": false,
+  "repr": "SnapshotDiff(no difference)",
+  "str": [
+   "No difference."
+  ],
+  "fields": {
+   "routes_added": [],
+   "routes_removed": [],
+   "neighbors_added": [],
+   "neighbors_removed": [],
+   "interfaces_added": [],
+   "interfaces_removed": [],
+   "interfaces_changed": [],
+   "config": "No difference.",
+   "vrfs_only_before": [],
+   "vrfs_only_after": [],
+   "ipv6_not_read_before": "it is a snapshot that holds no IPv6 part: it was saved by an earlier version of Bogolang, or built by a program",
+   "ipv6_not_read_after": "it is a snapshot that holds no IPv6 part: it was saved by an earlier version of Bogolang, or built by a program",
+   "_ipv6": false
+  }
+ },
+ "vrf > vrf moved": {
+  "type": "SnapshotDiff",
+  "bool": true,
+  "repr": "SnapshotDiff(changes)",
+  "str": [
+   "Routes",
+   "  + O 203.0.113.0/24 via 198.51.100.2, Gi0/0/0 (vrf red)",
+   "  - S 192.0.2.0/24 via 198.51.100.1, Gi0/0/0 (vrf red)",
+   "VRFs",
+   "  blue: read before only, its routes are not compared"
+  ],
+  "fields": {
+   "routes_added": [
+    {
+     "vrf": "red",
+     "protocol": "O",
+     "type": "",
+     "network": "203.0.113.0",
+     "prefix_length": "24",
+     "distance": "1",
+     "metric": "20",
+     "nexthop_ip": "198.51.100.2",
+     "nexthop_if": "Gi0/0/0",
+     "uptime": "1d"
+    }
+   ],
+   "routes_removed": [
+    {
+     "vrf": "red",
+     "protocol": "S",
+     "type": "",
+     "network": "192.0.2.0",
+     "prefix_length": "24",
+     "distance": "1",
+     "metric": "0",
+     "nexthop_ip": "198.51.100.1",
+     "nexthop_if": "Gi0/0/0",
+     "uptime": "1d"
+    }
+   ],
+   "neighbors_added": [],
+   "neighbors_removed": [],
+   "interfaces_added": [],
+   "interfaces_removed": [],
+   "interfaces_changed": [],
+   "config": "No difference.",
+   "vrfs_only_before": [
+    "blue"
+   ],
+   "vrfs_only_after": [],
+   "ipv6_not_read_before": "it is a snapshot that holds no IPv6 part: it was saved by an earlier version of Bogolang, or built by a program",
+   "ipv6_not_read_after": "it is a snapshot that holds no IPv6 part: it was saved by an earlier version of Bogolang, or built by a program",
+   "_ipv6": false
+  }
+ },
+ "vrf > both": {
+  "type": "SnapshotDiff",
+  "bool": true,
+  "repr": "SnapshotDiff(changes)",
+  "str": [
+   "VRFs",
+   "  red: read before only, its routes are not compared",
+   "  blue: read before only, its routes are not compared",
+   "IPv6",
+   "  not read before: it is a snapshot that holds no IPv6 part: it was saved by an earlier version of Bogolang, or built by a program",
+   "Interfaces",
+   "  - Gi0/0/1 192.0.2.1 up/up"
+  ],
+  "fields": {
+   "routes_added": [],
+   "routes_removed": [],
+   "neighbors_added": [],
+   "neighbors_removed": [],
+   "interfaces_added": [],
+   "interfaces_removed": [
+    {
+     "interface": "Gi0/0/1",
+     "ip_address": "192.0.2.1",
+     "status": "up",
+     "proto": "up"
+    }
+   ],
+   "interfaces_changed": [],
+   "config": "No difference.",
+   "vrfs_only_before": [
+    "red",
+    "blue"
+   ],
+   "vrfs_only_after": [],
+   "ipv6_not_read_before": "it is a snapshot that holds no IPv6 part: it was saved by an earlier version of Bogolang, or built by a program",
+   "_ipv6": false
+  }
+ },
+ "vrf > both moved": {
+  "type": "SnapshotDiff",
+  "bool": true,
+  "repr": "SnapshotDiff(changes)",
+  "str": [
+   "VRFs",
+   "  red: read before only, its routes are not compared",
+   "  blue: read before only, its routes are not compared",
+   "IPv6",
+   "  not read before: it is a snapshot that holds no IPv6 part: it was saved by an earlier version of Bogolang, or built by a program",
+   "Interfaces",
+   "  - Gi0/0/1 192.0.2.1 up/up"
+  ],
+  "fields": {
+   "routes_added": [],
+   "routes_removed": [],
+   "neighbors_added": [],
+   "neighbors_removed": [],
+   "interfaces_added": [],
+   "interfaces_removed": [
+    {
+     "interface": "Gi0/0/1",
+     "ip_address": "192.0.2.1",
+     "status": "up",
+     "proto": "up"
+    }
+   ],
+   "interfaces_changed": [],
+   "config": "No difference.",
+   "vrfs_only_before": [
+    "red",
+    "blue"
+   ],
+   "vrfs_only_after": [],
+   "ipv6_not_read_before": "it is a snapshot that holds no IPv6 part: it was saved by an earlier version of Bogolang, or built by a program",
+   "_ipv6": false
+  }
+ },
+ "vrf > only 4": {
+  "type": "SnapshotDiff",
+  "bool": true,
+  "repr": "SnapshotDiff(changes)",
+  "str": [
+   "VRFs",
+   "  red: read before only, its routes are not compared",
+   "  blue: read before only, its routes are not compared"
+  ],
+  "fields": {
+   "routes_added": [],
+   "routes_removed": [],
+   "neighbors_added": [],
+   "neighbors_removed": [],
+   "interfaces_added": [],
+   "interfaces_removed": [],
+   "interfaces_changed": [],
+   "config": "No difference.",
+   "vrfs_only_before": [
+    "red",
+    "blue"
+   ],
+   "vrfs_only_after": [],
+   "ipv6_not_read_before": "it is a snapshot that holds no IPv6 part: it was saved by an earlier version of Bogolang, or built by a program",
+   "ipv6_not_read_after": "the answer was refused",
+   "_ipv6": false
+  }
+ },
+ "vrf > other": [
+  "ValueError",
+  "These snapshots are of two devices, r1 and r2. Compare two snapshots of the same device."
+ ],
+ "vrf moved > base": {
+  "type": "SnapshotDiff",
+  "bool": true,
+  "repr": "SnapshotDiff(changes)",
+  "str": [
+   "VRFs",
+   "  red: read before only, its routes are not compared"
+  ],
+  "fields": {
+   "routes_added": [],
+   "routes_removed": [],
+   "neighbors_added": [],
+   "neighbors_removed": [],
+   "interfaces_added": [],
+   "interfaces_removed": [],
+   "interfaces_changed": [],
+   "config": "No difference.",
+   "vrfs_only_before": [
+    "red"
+   ],
+   "vrfs_only_after": [],
+   "ipv6_not_read_before": "it is a snapshot that holds no IPv6 part: it was saved by an earlier version of Bogolang, or built by a program",
+   "ipv6_not_read_after": "it is a snapshot that holds no IPv6 part: it was saved by an earlier version of Bogolang, or built by a program",
+   "_ipv6": false
+  }
+ },
+ "vrf moved > again": {
+  "type": "SnapshotDiff",
+  "bool": true,
+  "repr": "SnapshotDiff(changes)",
+  "str": [
+   "VRFs",
+   "  red: read before only, its routes are not compared"
+  ],
+  "fields": {
+   "routes_added": [],
+   "routes_removed": [],
+   "neighbors_added": [],
+   "neighbors_removed": [],
+   "interfaces_added": [],
+   "interfaces_removed": [],
+   "interfaces_changed": [],
+   "config": "No difference.",
+   "vrfs_only_before": [
+    "red"
+   ],
+   "vrfs_only_after": [],
+   "ipv6_not_read_before": "it is a snapshot that holds no IPv6 part: it was saved by an earlier version of Bogolang, or built by a program",
+   "ipv6_not_read_after": "it is a snapshot that holds no IPv6 part: it was saved by an earlier version of Bogolang, or built by a program",
+   "_ipv6": false
+  }
+ },
+ "vrf moved > moved": {
+  "type": "SnapshotDiff",
+  "bool": true,
+  "repr": "SnapshotDiff(changes)",
+  "str": [
+   "Routes",
+   "  + O 203.0.113.0/24 via 198.51.100.3, Gi0/0/0",
+   "  - O 203.0.113.0/24 via 198.51.100.2, Gi0/0/0",
+   "VRFs",
+   "  red: read before only, its routes are not compared",
+   "Neighbours",
+   "  + sw2.example on Gi0/0/2, its port 1",
+   "  - sw1.example on Gi0/0/1, its port Gi1/0/1",
+   "Interfaces",
+   "  + Gi0/0/2 192.0.2.5 up/up",
+   "  - Gi0/0/1 192.0.2.1 up/up",
+   "  ~ Gi0/0/0: 198.51.100.9 up/up, now 198.51.100.9 down/down",
+   "Configuration",
+   "  - interface GigabitEthernet0/0/1 / ip address 192.0.2.1 255.255.255.0",
+   "  + interface GigabitEthernet0/0/1 / ip address 192.0.2.2 255.255.255.0"
+  ],
+  "fields": {
+   "routes_added": [
+    {
+     "vrf": "",
+     "protocol": "O",
+     "type": "",
+     "network": "203.0.113.0",
+     "prefix_length": "24",
+     "distance": "1",
+     "metric": "20",
+     "nexthop_ip": "198.51.100.3",
+     "nexthop_if": "Gi0/0/0",
+     "uptime": "1d"
+    }
+   ],
+   "routes_removed": [
+    {
+     "vrf": "",
+     "protocol": "O",
+     "type": "",
+     "network": "203.0.113.0",
+     "prefix_length": "24",
+     "distance": "1",
+     "metric": "20",
+     "nexthop_ip": "198.51.100.2",
+     "nexthop_if": "Gi0/0/0",
+     "uptime": "1d"
+    }
+   ],
+   "neighbors_added": [
+    {
+     "neighbor_name": "sw2.example",
+     "mgmt_address": "192.0.2.9",
+     "platform": "cisco C9300",
+     "local_interface": "Gi0/0/2",
+     "neighbor_interface": "1"
+    }
+   ],
+   "neighbors_removed": [
+    {
+     "neighbor_name": "sw1.example",
+     "mgmt_address": "192.0.2.9",
+     "platform": "cisco C9300",
+     "local_interface": "Gi0/0/1",
+     "neighbor_interface": "Gi1/0/1"
+    }
+   ],
+   "interfaces_added": [
+    {
+     "interface": "Gi0/0/2",
+     "ip_address": "192.0.2.5",
+     "status": "up",
+     "proto": "up"
+    }
+   ],
+   "interfaces_removed": [
+    {
+     "interface": "Gi0/0/1",
+     "ip_address": "192.0.2.1",
+     "status": "up",
+     "proto": "up"
+    }
+   ],
+   "interfaces_changed": [
+    [
+     {
+      "interface": "Gi0/0/0",
+      "ip_address": "198.51.100.9",
+      "status": "up",
+      "proto": "up"
+     },
+     {
+      "interface": "Gi0/0/0",
+      "ip_address": "198.51.100.9",
+      "status": "down",
+      "proto": "down"
+     }
+    ]
+   ],
+   "config": "- interface GigabitEthernet0/0/1 / ip address 192.0.2.1 255.255.255.0\n+ interface GigabitEthernet0/0/1 / ip address 192.0.2.2 255.255.255.0",
+   "vrfs_only_before": [
+    "red"
+   ],
+   "vrfs_only_after": [],
+   "ipv6_not_read_before": "it is a snapshot that holds no IPv6 part: it was saved by an earlier version of Bogolang, or built by a program",
+   "ipv6_not_read_after": "it is a snapshot that holds no IPv6 part: it was saved by an earlier version of Bogolang, or built by a program",
+   "_ipv6": false
+  }
+ },
+ "vrf moved > vrf": {
+  "type": "SnapshotDiff",
+  "bool": true,
+  "repr": "SnapshotDiff(changes)",
+  "str": [
+   "Routes",
+   "  + S 192.0.2.0/24 via 198.51.100.1, Gi0/0/0 (vrf red)",
+   "  - O 203.0.113.0/24 via 198.51.100.2, Gi0/0/0 (vrf red)",
+   "VRFs",
+   "  blue: read after only, its routes are not compared"
+  ],
+  "fields": {
+   "routes_added": [
+    {
+     "vrf": "red",
+     "protocol": "S",
+     "type": "",
+     "network": "192.0.2.0",
+     "prefix_length": "24",
+     "distance": "1",
+     "metric": "0",
+     "nexthop_ip": "198.51.100.1",
+     "nexthop_if": "Gi0/0/0",
+     "uptime": "1d"
+    }
+   ],
+   "routes_removed": [
+    {
+     "vrf": "red",
+     "protocol": "O",
+     "type": "",
+     "network": "203.0.113.0",
+     "prefix_length": "24",
+     "distance": "1",
+     "metric": "20",
+     "nexthop_ip": "198.51.100.2",
+     "nexthop_if": "Gi0/0/0",
+     "uptime": "1d"
+    }
+   ],
+   "neighbors_added": [],
+   "neighbors_removed": [],
+   "interfaces_added": [],
+   "interfaces_removed": [],
+   "interfaces_changed": [],
+   "config": "No difference.",
+   "vrfs_only_before": [],
+   "vrfs_only_after": [
+    "blue"
+   ],
+   "ipv6_not_read_before": "it is a snapshot that holds no IPv6 part: it was saved by an earlier version of Bogolang, or built by a program",
+   "ipv6_not_read_after": "it is a snapshot that holds no IPv6 part: it was saved by an earlier version of Bogolang, or built by a program",
+   "_ipv6": false
+  }
+ },
+ "vrf moved > vrf moved": {
+  "type": "SnapshotDiff",
+  "bool": false,
+  "repr": "SnapshotDiff(no difference)",
+  "str": [
+   "No difference."
+  ],
+  "fields": {
+   "routes_added": [],
+   "routes_removed": [],
+   "neighbors_added": [],
+   "neighbors_removed": [],
+   "interfaces_added": [],
+   "interfaces_removed": [],
+   "interfaces_changed": [],
+   "config": "No difference.",
+   "vrfs_only_before": [],
+   "vrfs_only_after": [],
+   "ipv6_not_read_before": "it is a snapshot that holds no IPv6 part: it was saved by an earlier version of Bogolang, or built by a program",
+   "ipv6_not_read_after": "it is a snapshot that holds no IPv6 part: it was saved by an earlier version of Bogolang, or built by a program",
+   "_ipv6": false
+  }
+ },
+ "vrf moved > both": {
+  "type": "SnapshotDiff",
+  "bool": true,
+  "repr": "SnapshotDiff(changes)",
+  "str": [
+   "VRFs",
+   "  red: read before only, its routes are not compared",
+   "IPv6",
+   "  not read before: it is a snapshot that holds no IPv6 part: it was saved by an earlier version of Bogolang, or built by a program",
+   "Interfaces",
+   "  - Gi0/0/1 192.0.2.1 up/up"
+  ],
+  "fields": {
+   "routes_added": [],
+   "routes_removed": [],
+   "neighbors_added": [],
+   "neighbors_removed": [],
+   "interfaces_added": [],
+   "interfaces_removed": [
+    {
+     "interface": "Gi0/0/1",
+     "ip_address": "192.0.2.1",
+     "status": "up",
+     "proto": "up"
+    }
+   ],
+   "interfaces_changed": [],
+   "config": "No difference.",
+   "vrfs_only_before": [
+    "red"
+   ],
+   "vrfs_only_after": [],
+   "ipv6_not_read_before": "it is a snapshot that holds no IPv6 part: it was saved by an earlier version of Bogolang, or built by a program",
+   "_ipv6": false
+  }
+ },
+ "vrf moved > both moved": {
+  "type": "SnapshotDiff",
+  "bool": true,
+  "repr": "SnapshotDiff(changes)",
+  "str": [
+   "VRFs",
+   "  red: read before only, its routes are not compared",
+   "IPv6",
+   "  not read before: it is a snapshot that holds no IPv6 part: it was saved by an earlier version of Bogolang, or built by a program",
+   "Interfaces",
+   "  - Gi0/0/1 192.0.2.1 up/up"
+  ],
+  "fields": {
+   "routes_added": [],
+   "routes_removed": [],
+   "neighbors_added": [],
+   "neighbors_removed": [],
+   "interfaces_added": [],
+   "interfaces_removed": [
+    {
+     "interface": "Gi0/0/1",
+     "ip_address": "192.0.2.1",
+     "status": "up",
+     "proto": "up"
+    }
+   ],
+   "interfaces_changed": [],
+   "config": "No difference.",
+   "vrfs_only_before": [
+    "red"
+   ],
+   "vrfs_only_after": [],
+   "ipv6_not_read_before": "it is a snapshot that holds no IPv6 part: it was saved by an earlier version of Bogolang, or built by a program",
+   "_ipv6": false
+  }
+ },
+ "vrf moved > only 4": {
+  "type": "SnapshotDiff",
+  "bool": true,
+  "repr": "SnapshotDiff(changes)",
+  "str": [
+   "VRFs",
+   "  red: read before only, its routes are not compared"
+  ],
+  "fields": {
+   "routes_added": [],
+   "routes_removed": [],
+   "neighbors_added": [],
+   "neighbors_removed": [],
+   "interfaces_added": [],
+   "interfaces_removed": [],
+   "interfaces_changed": [],
+   "config": "No difference.",
+   "vrfs_only_before": [
+    "red"
+   ],
+   "vrfs_only_after": [],
+   "ipv6_not_read_before": "it is a snapshot that holds no IPv6 part: it was saved by an earlier version of Bogolang, or built by a program",
+   "ipv6_not_read_after": "the answer was refused",
+   "_ipv6": false
+  }
+ },
+ "vrf moved > other": [
+  "ValueError",
+  "These snapshots are of two devices, r1 and r2. Compare two snapshots of the same device."
+ ],
+ "both > base": {
+  "type": "SnapshotDiff",
+  "bool": true,
+  "repr": "SnapshotDiff(changes)",
+  "str": [
+   "IPv6",
+   "  not read after: it is a snapshot that holds no IPv6 part: it was saved by an earlier version of Bogolang, or built by a program",
+   "Interfaces",
+   "  + Gi0/0/1 192.0.2.1 up/up"
+  ],
+  "fields": {
+   "routes_added": [],
+   "routes_removed": [],
+   "neighbors_added": [],
+   "neighbors_removed": [],
+   "interfaces_added": [
+    {
+     "interface": "Gi0/0/1",
+     "ip_address": "192.0.2.1",
+     "status": "up",
+     "proto": "up"
+    }
+   ],
+   "interfaces_removed": [],
+   "interfaces_changed": [],
+   "config": "No difference.",
+   "vrfs_only_before": [],
+   "vrfs_only_after": [],
+   "ipv6_not_read_after": "it is a snapshot that holds no IPv6 part: it was saved by an earlier version of Bogolang, or built by a program",
+   "_ipv6": false
+  }
+ },
+ "both > again": {
+  "type": "SnapshotDiff",
+  "bool": true,
+  "repr": "SnapshotDiff(changes)",
+  "str": [
+   "IPv6",
+   "  not read after: it is a snapshot that holds no IPv6 part: it was saved by an earlier version of Bogolang, or built by a program",
+   "Interfaces",
+   "  + Gi0/0/1 192.0.2.1 up/up"
+  ],
+  "fields": {
+   "routes_added": [],
+   "routes_removed": [],
+   "neighbors_added": [],
+   "neighbors_removed": [],
+   "interfaces_added": [
+    {
+     "interface": "Gi0/0/1",
+     "ip_address": "192.0.2.1",
+     "status": "up",
+     "proto": "up"
+    }
+   ],
+   "interfaces_removed": [],
+   "interfaces_changed": [],
+   "config": "No difference.",
+   "vrfs_only_before": [],
+   "vrfs_only_after": [],
+   "ipv6_not_read_after": "it is a snapshot that holds no IPv6 part: it was saved by an earlier version of Bogolang, or built by a program",
+   "_ipv6": false
+  }
+ },
+ "both > moved": {
+  "type": "SnapshotDiff",
+  "bool": true,
+  "repr": "SnapshotDiff(changes)",
+  "str": [
+   "Routes",
+   "  + O 203.0.113.0/24 via 198.51.100.3, Gi0/0/0",
+   "  - O 203.0.113.0/24 via 198.51.100.2, Gi0/0/0",
+   "IPv6",
+   "  not read after: it is a snapshot that holds no IPv6 part: it was saved by an earlier version of Bogolang, or built by a program",
+   "Neighbours",
+   "  + sw2.example on Gi0/0/2, its port 1",
+   "  - sw1.example on Gi0/0/1, its port Gi1/0/1",
+   "Interfaces",
+   "  + Gi0/0/2 192.0.2.5 up/up",
+   "  ~ Gi0/0/0: 198.51.100.9 up/up, now 198.51.100.9 down/down",
+   "Configuration",
+   "  - interface GigabitEthernet0/0/1 / ip address 192.0.2.1 255.255.255.0",
+   "  + interface GigabitEthernet0/0/1 / ip address 192.0.2.2 255.255.255.0"
+  ],
+  "fields": {
+   "routes_added": [
+    {
+     "vrf": "",
+     "protocol": "O",
+     "type": "",
+     "network": "203.0.113.0",
+     "prefix_length": "24",
+     "distance": "1",
+     "metric": "20",
+     "nexthop_ip": "198.51.100.3",
+     "nexthop_if": "Gi0/0/0",
+     "uptime": "1d"
+    }
+   ],
+   "routes_removed": [
+    {
+     "vrf": "",
+     "protocol": "O",
+     "type": "",
+     "network": "203.0.113.0",
+     "prefix_length": "24",
+     "distance": "1",
+     "metric": "20",
+     "nexthop_ip": "198.51.100.2",
+     "nexthop_if": "Gi0/0/0",
+     "uptime": "1d"
+    }
+   ],
+   "neighbors_added": [
+    {
+     "neighbor_name": "sw2.example",
+     "mgmt_address": "192.0.2.9",
+     "platform": "cisco C9300",
+     "local_interface": "Gi0/0/2",
+     "neighbor_interface": "1"
+    }
+   ],
+   "neighbors_removed": [
+    {
+     "neighbor_name": "sw1.example",
+     "mgmt_address": "192.0.2.9",
+     "platform": "cisco C9300",
+     "local_interface": "Gi0/0/1",
+     "neighbor_interface": "Gi1/0/1"
+    }
+   ],
+   "interfaces_added": [
+    {
+     "interface": "Gi0/0/2",
+     "ip_address": "192.0.2.5",
+     "status": "up",
+     "proto": "up"
+    }
+   ],
+   "interfaces_removed": [],
+   "interfaces_changed": [
+    [
+     {
+      "interface": "Gi0/0/0",
+      "ip_address": "198.51.100.9",
+      "status": "up",
+      "proto": "up",
+      "ipv6_address": "2001:db8::9"
+     },
+     {
+      "interface": "Gi0/0/0",
+      "ip_address": "198.51.100.9",
+      "status": "down",
+      "proto": "down"
+     }
+    ]
+   ],
+   "config": "- interface GigabitEthernet0/0/1 / ip address 192.0.2.1 255.255.255.0\n+ interface GigabitEthernet0/0/1 / ip address 192.0.2.2 255.255.255.0",
+   "vrfs_only_before": [],
+   "vrfs_only_after": [],
+   "ipv6_not_read_after": "it is a snapshot that holds no IPv6 part: it was saved by an earlier version of Bogolang, or built by a program",
+   "_ipv6": false
+  }
+ },
+ "both > vrf": {
+  "type": "SnapshotDiff",
+  "bool": true,
+  "repr": "SnapshotDiff(changes)",
+  "str": [
+   "VRFs",
+   "  red: read after only, its routes are not compared",
+   "  blue: read after only, its routes are not compared",
+   "IPv6",
+   "  not read after: it is a snapshot that holds no IPv6 part: it was saved by an earlier version of Bogolang, or built by a program",
+   "Interfaces",
+   "  + Gi0/0/1 192.0.2.1 up/up"
+  ],
+  "fields": {
+   "routes_added": [],
+   "routes_removed": [],
+   "neighbors_added": [],
+   "neighbors_removed": [],
+   "interfaces_added": [
+    {
+     "interface": "Gi0/0/1",
+     "ip_address": "192.0.2.1",
+     "status": "up",
+     "proto": "up"
+    }
+   ],
+   "interfaces_removed": [],
+   "interfaces_changed": [],
+   "config": "No difference.",
+   "vrfs_only_before": [],
+   "vrfs_only_after": [
+    "red",
+    "blue"
+   ],
+   "ipv6_not_read_after": "it is a snapshot that holds no IPv6 part: it was saved by an earlier version of Bogolang, or built by a program",
+   "_ipv6": false
+  }
+ },
+ "both > vrf moved": {
+  "type": "SnapshotDiff",
+  "bool": true,
+  "repr": "SnapshotDiff(changes)",
+  "str": [
+   "VRFs",
+   "  red: read after only, its routes are not compared",
+   "IPv6",
+   "  not read after: it is a snapshot that holds no IPv6 part: it was saved by an earlier version of Bogolang, or built by a program",
+   "Interfaces",
+   "  + Gi0/0/1 192.0.2.1 up/up"
+  ],
+  "fields": {
+   "routes_added": [],
+   "routes_removed": [],
+   "neighbors_added": [],
+   "neighbors_removed": [],
+   "interfaces_added": [
+    {
+     "interface": "Gi0/0/1",
+     "ip_address": "192.0.2.1",
+     "status": "up",
+     "proto": "up"
+    }
+   ],
+   "interfaces_removed": [],
+   "interfaces_changed": [],
+   "config": "No difference.",
+   "vrfs_only_before": [],
+   "vrfs_only_after": [
+    "red"
+   ],
+   "ipv6_not_read_after": "it is a snapshot that holds no IPv6 part: it was saved by an earlier version of Bogolang, or built by a program",
+   "_ipv6": false
+  }
+ },
+ "both > both": {
+  "type": "SnapshotDiff",
+  "bool": false,
+  "repr": "SnapshotDiff(no difference)",
+  "str": [
+   "No difference."
+  ],
+  "fields": {
+   "routes_added": [],
+   "routes_removed": [],
+   "neighbors_added": [],
+   "neighbors_removed": [],
+   "interfaces_added": [],
+   "interfaces_removed": [],
+   "interfaces_changed": [],
+   "config": "No difference.",
+   "vrfs_only_before": [],
+   "vrfs_only_after": [],
+   "_ipv6": true
+  }
+ },
+ "both > both moved": {
+  "type": "SnapshotDiff",
+  "bool": true,
+  "repr": "SnapshotDiff(changes)",
+  "str": [
+   "Routes",
+   "  - S 2001:db8:1::/64 via 2001:db8::1, Gi0/0/0",
+   "Interfaces",
+   "  ~ Gi0/0/0: 198.51.100.9 up/up ipv6 2001:db8::9, now 198.51.100.9 up/up ipv6 2001:db8::a"
+  ],
+  "fields": {
+   "routes_added": [],
+   "routes_removed": [
+    {
+     "vrf": "",
+     "protocol": "S",
+     "type": "",
+     "network": "2001:db8:1::",
+     "prefix_length": "64",
+     "distance": "1",
+     "metric": "0",
+     "nexthop_ip": "2001:db8::1",
+     "nexthop_if": "Gi0/0/0",
+     "uptime": "1d"
+    }
+   ],
+   "neighbors_added": [],
+   "neighbors_removed": [],
+   "interfaces_added": [],
+   "interfaces_removed": [],
+   "interfaces_changed": [
+    [
+     {
+      "interface": "Gi0/0/0",
+      "ip_address": "198.51.100.9",
+      "status": "up",
+      "proto": "up",
+      "ipv6_address": "2001:db8::9"
+     },
+     {
+      "interface": "Gi0/0/0",
+      "ip_address": "198.51.100.9",
+      "status": "up",
+      "proto": "up",
+      "ipv6_address": "2001:db8::a"
+     }
+    ]
+   ],
+   "config": "No difference.",
+   "vrfs_only_before": [],
+   "vrfs_only_after": [],
+   "_ipv6": true
+  }
+ },
+ "both > only 4": {
+  "type": "SnapshotDiff",
+  "bool": true,
+  "repr": "SnapshotDiff(changes)",
+  "str": [
+   "IPv6",
+   "  not read after: the answer was refused",
+   "Interfaces",
+   "  + Gi0/0/1 192.0.2.1 up/up"
+  ],
+  "fields": {
+   "routes_added": [],
+   "routes_removed": [],
+   "neighbors_added": [],
+   "neighbors_removed": [],
+   "interfaces_added": [
+    {
+     "interface": "Gi0/0/1",
+     "ip_address": "192.0.2.1",
+     "status": "up",
+     "proto": "up"
+    }
+   ],
+   "interfaces_removed": [],
+   "interfaces_changed": [],
+   "config": "No difference.",
+   "vrfs_only_before": [],
+   "vrfs_only_after": [],
+   "ipv6_not_read_after": "the answer was refused",
+   "_ipv6": false
+  }
+ },
+ "both > other": [
+  "ValueError",
+  "These snapshots are of two devices, r1 and r2. Compare two snapshots of the same device."
+ ],
+ "both moved > base": {
+  "type": "SnapshotDiff",
+  "bool": true,
+  "repr": "SnapshotDiff(changes)",
+  "str": [
+   "IPv6",
+   "  not read after: it is a snapshot that holds no IPv6 part: it was saved by an earlier version of Bogolang, or built by a program",
+   "Interfaces",
+   "  + Gi0/0/1 192.0.2.1 up/up"
+  ],
+  "fields": {
+   "routes_added": [],
+   "routes_removed": [],
+   "neighbors_added": [],
+   "neighbors_removed": [],
+   "interfaces_added": [
+    {
+     "interface": "Gi0/0/1",
+     "ip_address": "192.0.2.1",
+     "status": "up",
+     "proto": "up"
+    }
+   ],
+   "interfaces_removed": [],
+   "interfaces_changed": [],
+   "config": "No difference.",
+   "vrfs_only_before": [],
+   "vrfs_only_after": [],
+   "ipv6_not_read_after": "it is a snapshot that holds no IPv6 part: it was saved by an earlier version of Bogolang, or built by a program",
+   "_ipv6": false
+  }
+ },
+ "both moved > again": {
+  "type": "SnapshotDiff",
+  "bool": true,
+  "repr": "SnapshotDiff(changes)",
+  "str": [
+   "IPv6",
+   "  not read after: it is a snapshot that holds no IPv6 part: it was saved by an earlier version of Bogolang, or built by a program",
+   "Interfaces",
+   "  + Gi0/0/1 192.0.2.1 up/up"
+  ],
+  "fields": {
+   "routes_added": [],
+   "routes_removed": [],
+   "neighbors_added": [],
+   "neighbors_removed": [],
+   "interfaces_added": [
+    {
+     "interface": "Gi0/0/1",
+     "ip_address": "192.0.2.1",
+     "status": "up",
+     "proto": "up"
+    }
+   ],
+   "interfaces_removed": [],
+   "interfaces_changed": [],
+   "config": "No difference.",
+   "vrfs_only_before": [],
+   "vrfs_only_after": [],
+   "ipv6_not_read_after": "it is a snapshot that holds no IPv6 part: it was saved by an earlier version of Bogolang, or built by a program",
+   "_ipv6": false
+  }
+ },
+ "both moved > moved": {
+  "type": "SnapshotDiff",
+  "bool": true,
+  "repr": "SnapshotDiff(changes)",
+  "str": [
+   "Routes",
+   "  + O 203.0.113.0/24 via 198.51.100.3, Gi0/0/0",
+   "  - O 203.0.113.0/24 via 198.51.100.2, Gi0/0/0",
+   "IPv6",
+   "  not read after: it is a snapshot that holds no IPv6 part: it was saved by an earlier version of Bogolang, or built by a program",
+   "Neighbours",
+   "  + sw2.example on Gi0/0/2, its port 1",
+   "  - sw1.example on Gi0/0/1, its port Gi1/0/1",
+   "Interfaces",
+   "  + Gi0/0/2 192.0.2.5 up/up",
+   "  ~ Gi0/0/0: 198.51.100.9 up/up, now 198.51.100.9 down/down",
+   "Configuration",
+   "  - interface GigabitEthernet0/0/1 / ip address 192.0.2.1 255.255.255.0",
+   "  + interface GigabitEthernet0/0/1 / ip address 192.0.2.2 255.255.255.0"
+  ],
+  "fields": {
+   "routes_added": [
+    {
+     "vrf": "",
+     "protocol": "O",
+     "type": "",
+     "network": "203.0.113.0",
+     "prefix_length": "24",
+     "distance": "1",
+     "metric": "20",
+     "nexthop_ip": "198.51.100.3",
+     "nexthop_if": "Gi0/0/0",
+     "uptime": "1d"
+    }
+   ],
+   "routes_removed": [
+    {
+     "vrf": "",
+     "protocol": "O",
+     "type": "",
+     "network": "203.0.113.0",
+     "prefix_length": "24",
+     "distance": "1",
+     "metric": "20",
+     "nexthop_ip": "198.51.100.2",
+     "nexthop_if": "Gi0/0/0",
+     "uptime": "1d"
+    }
+   ],
+   "neighbors_added": [
+    {
+     "neighbor_name": "sw2.example",
+     "mgmt_address": "192.0.2.9",
+     "platform": "cisco C9300",
+     "local_interface": "Gi0/0/2",
+     "neighbor_interface": "1"
+    }
+   ],
+   "neighbors_removed": [
+    {
+     "neighbor_name": "sw1.example",
+     "mgmt_address": "192.0.2.9",
+     "platform": "cisco C9300",
+     "local_interface": "Gi0/0/1",
+     "neighbor_interface": "Gi1/0/1"
+    }
+   ],
+   "interfaces_added": [
+    {
+     "interface": "Gi0/0/2",
+     "ip_address": "192.0.2.5",
+     "status": "up",
+     "proto": "up"
+    }
+   ],
+   "interfaces_removed": [],
+   "interfaces_changed": [
+    [
+     {
+      "interface": "Gi0/0/0",
+      "ip_address": "198.51.100.9",
+      "status": "up",
+      "proto": "up",
+      "ipv6_address": "2001:db8::a"
+     },
+     {
+      "interface": "Gi0/0/0",
+      "ip_address": "198.51.100.9",
+      "status": "down",
+      "proto": "down"
+     }
+    ]
+   ],
+   "config": "- interface GigabitEthernet0/0/1 / ip address 192.0.2.1 255.255.255.0\n+ interface GigabitEthernet0/0/1 / ip address 192.0.2.2 255.255.255.0",
+   "vrfs_only_before": [],
+   "vrfs_only_after": [],
+   "ipv6_not_read_after": "it is a snapshot that holds no IPv6 part: it was saved by an earlier version of Bogolang, or built by a program",
+   "_ipv6": false
+  }
+ },
+ "both moved > vrf": {
+  "type": "SnapshotDiff",
+  "bool": true,
+  "repr": "SnapshotDiff(changes)",
+  "str": [
+   "VRFs",
+   "  red: read after only, its routes are not compared",
+   "  blue: read after only, its routes are not compared",
+   "IPv6",
+   "  not read after: it is a snapshot that holds no IPv6 part: it was saved by an earlier version of Bogolang, or built by a program",
+   "Interfaces",
+   "  + Gi0/0/1 192.0.2.1 up/up"
+  ],
+  "fields": {
+   "routes_added": [],
+   "routes_removed": [],
+   "neighbors_added": [],
+   "neighbors_removed": [],
+   "interfaces_added": [
+    {
+     "interface": "Gi0/0/1",
+     "ip_address": "192.0.2.1",
+     "status": "up",
+     "proto": "up"
+    }
+   ],
+   "interfaces_removed": [],
+   "interfaces_changed": [],
+   "config": "No difference.",
+   "vrfs_only_before": [],
+   "vrfs_only_after": [
+    "red",
+    "blue"
+   ],
+   "ipv6_not_read_after": "it is a snapshot that holds no IPv6 part: it was saved by an earlier version of Bogolang, or built by a program",
+   "_ipv6": false
+  }
+ },
+ "both moved > vrf moved": {
+  "type": "SnapshotDiff",
+  "bool": true,
+  "repr": "SnapshotDiff(changes)",
+  "str": [
+   "VRFs",
+   "  red: read after only, its routes are not compared",
+   "IPv6",
+   "  not read after: it is a snapshot that holds no IPv6 part: it was saved by an earlier version of Bogolang, or built by a program",
+   "Interfaces",
+   "  + Gi0/0/1 192.0.2.1 up/up"
+  ],
+  "fields": {
+   "routes_added": [],
+   "routes_removed": [],
+   "neighbors_added": [],
+   "neighbors_removed": [],
+   "interfaces_added": [
+    {
+     "interface": "Gi0/0/1",
+     "ip_address": "192.0.2.1",
+     "status": "up",
+     "proto": "up"
+    }
+   ],
+   "interfaces_removed": [],
+   "interfaces_changed": [],
+   "config": "No difference.",
+   "vrfs_only_before": [],
+   "vrfs_only_after": [
+    "red"
+   ],
+   "ipv6_not_read_after": "it is a snapshot that holds no IPv6 part: it was saved by an earlier version of Bogolang, or built by a program",
+   "_ipv6": false
+  }
+ },
+ "both moved > both": {
+  "type": "SnapshotDiff",
+  "bool": true,
+  "repr": "SnapshotDiff(changes)",
+  "str": [
+   "Routes",
+   "  + S 2001:db8:1::/64 via 2001:db8::1, Gi0/0/0",
+   "Interfaces",
+   "  ~ Gi0/0/0: 198.51.100.9 up/up ipv6 2001:db8::a, now 198.51.100.9 up/up ipv6 2001:db8::9"
+  ],
+  "fields": {
+   "routes_added": [
+    {
+     "vrf": "",
+     "protocol": "S",
+     "type": "",
+     "network": "2001:db8:1::",
+     "prefix_length": "64",
+     "distance": "1",
+     "metric": "0",
+     "nexthop_ip": "2001:db8::1",
+     "nexthop_if": "Gi0/0/0",
+     "uptime": "1d"
+    }
+   ],
+   "routes_removed": [],
+   "neighbors_added": [],
+   "neighbors_removed": [],
+   "interfaces_added": [],
+   "interfaces_removed": [],
+   "interfaces_changed": [
+    [
+     {
+      "interface": "Gi0/0/0",
+      "ip_address": "198.51.100.9",
+      "status": "up",
+      "proto": "up",
+      "ipv6_address": "2001:db8::a"
+     },
+     {
+      "interface": "Gi0/0/0",
+      "ip_address": "198.51.100.9",
+      "status": "up",
+      "proto": "up",
+      "ipv6_address": "2001:db8::9"
+     }
+    ]
+   ],
+   "config": "No difference.",
+   "vrfs_only_before": [],
+   "vrfs_only_after": [],
+   "_ipv6": true
+  }
+ },
+ "both moved > both moved": {
+  "type": "SnapshotDiff",
+  "bool": false,
+  "repr": "SnapshotDiff(no difference)",
+  "str": [
+   "No difference."
+  ],
+  "fields": {
+   "routes_added": [],
+   "routes_removed": [],
+   "neighbors_added": [],
+   "neighbors_removed": [],
+   "interfaces_added": [],
+   "interfaces_removed": [],
+   "interfaces_changed": [],
+   "config": "No difference.",
+   "vrfs_only_before": [],
+   "vrfs_only_after": [],
+   "_ipv6": true
+  }
+ },
+ "both moved > only 4": {
+  "type": "SnapshotDiff",
+  "bool": true,
+  "repr": "SnapshotDiff(changes)",
+  "str": [
+   "IPv6",
+   "  not read after: the answer was refused",
+   "Interfaces",
+   "  + Gi0/0/1 192.0.2.1 up/up"
+  ],
+  "fields": {
+   "routes_added": [],
+   "routes_removed": [],
+   "neighbors_added": [],
+   "neighbors_removed": [],
+   "interfaces_added": [
+    {
+     "interface": "Gi0/0/1",
+     "ip_address": "192.0.2.1",
+     "status": "up",
+     "proto": "up"
+    }
+   ],
+   "interfaces_removed": [],
+   "interfaces_changed": [],
+   "config": "No difference.",
+   "vrfs_only_before": [],
+   "vrfs_only_after": [],
+   "ipv6_not_read_after": "the answer was refused",
+   "_ipv6": false
+  }
+ },
+ "both moved > other": [
+  "ValueError",
+  "These snapshots are of two devices, r1 and r2. Compare two snapshots of the same device."
+ ],
+ "only 4 > base": {
+  "type": "SnapshotDiff",
+  "bool": false,
+  "repr": "SnapshotDiff(no difference)",
+  "str": [
+   "No difference."
+  ],
+  "fields": {
+   "routes_added": [],
+   "routes_removed": [],
+   "neighbors_added": [],
+   "neighbors_removed": [],
+   "interfaces_added": [],
+   "interfaces_removed": [],
+   "interfaces_changed": [],
+   "config": "No difference.",
+   "vrfs_only_before": [],
+   "vrfs_only_after": [],
+   "ipv6_not_read_before": "the answer was refused",
+   "ipv6_not_read_after": "it is a snapshot that holds no IPv6 part: it was saved by an earlier version of Bogolang, or built by a program",
+   "_ipv6": false
+  }
+ },
+ "only 4 > again": {
+  "type": "SnapshotDiff",
+  "bool": false,
+  "repr": "SnapshotDiff(no difference)",
+  "str": [
+   "No difference."
+  ],
+  "fields": {
+   "routes_added": [],
+   "routes_removed": [],
+   "neighbors_added": [],
+   "neighbors_removed": [],
+   "interfaces_added": [],
+   "interfaces_removed": [],
+   "interfaces_changed": [],
+   "config": "No difference.",
+   "vrfs_only_before": [],
+   "vrfs_only_after": [],
+   "ipv6_not_read_before": "the answer was refused",
+   "ipv6_not_read_after": "it is a snapshot that holds no IPv6 part: it was saved by an earlier version of Bogolang, or built by a program",
+   "_ipv6": false
+  }
+ },
+ "only 4 > moved": {
+  "type": "SnapshotDiff",
+  "bool": true,
+  "repr": "SnapshotDiff(changes)",
+  "str": [
+   "Routes",
+   "  + O 203.0.113.0/24 via 198.51.100.3, Gi0/0/0",
+   "  - O 203.0.113.0/24 via 198.51.100.2, Gi0/0/0",
+   "Neighbours",
+   "  + sw2.example on Gi0/0/2, its port 1",
+   "  - sw1.example on Gi0/0/1, its port Gi1/0/1",
+   "Interfaces",
+   "  + Gi0/0/2 192.0.2.5 up/up",
+   "  - Gi0/0/1 192.0.2.1 up/up",
+   "  ~ Gi0/0/0: 198.51.100.9 up/up, now 198.51.100.9 down/down",
+   "Configuration",
+   "  - interface GigabitEthernet0/0/1 / ip address 192.0.2.1 255.255.255.0",
+   "  + interface GigabitEthernet0/0/1 / ip address 192.0.2.2 255.255.255.0"
+  ],
+  "fields": {
+   "routes_added": [
+    {
+     "vrf": "",
+     "protocol": "O",
+     "type": "",
+     "network": "203.0.113.0",
+     "prefix_length": "24",
+     "distance": "1",
+     "metric": "20",
+     "nexthop_ip": "198.51.100.3",
+     "nexthop_if": "Gi0/0/0",
+     "uptime": "1d"
+    }
+   ],
+   "routes_removed": [
+    {
+     "vrf": "",
+     "protocol": "O",
+     "type": "",
+     "network": "203.0.113.0",
+     "prefix_length": "24",
+     "distance": "1",
+     "metric": "20",
+     "nexthop_ip": "198.51.100.2",
+     "nexthop_if": "Gi0/0/0",
+     "uptime": "1d"
+    }
+   ],
+   "neighbors_added": [
+    {
+     "neighbor_name": "sw2.example",
+     "mgmt_address": "192.0.2.9",
+     "platform": "cisco C9300",
+     "local_interface": "Gi0/0/2",
+     "neighbor_interface": "1"
+    }
+   ],
+   "neighbors_removed": [
+    {
+     "neighbor_name": "sw1.example",
+     "mgmt_address": "192.0.2.9",
+     "platform": "cisco C9300",
+     "local_interface": "Gi0/0/1",
+     "neighbor_interface": "Gi1/0/1"
+    }
+   ],
+   "interfaces_added": [
+    {
+     "interface": "Gi0/0/2",
+     "ip_address": "192.0.2.5",
+     "status": "up",
+     "proto": "up"
+    }
+   ],
+   "interfaces_removed": [
+    {
+     "interface": "Gi0/0/1",
+     "ip_address": "192.0.2.1",
+     "status": "up",
+     "proto": "up"
+    }
+   ],
+   "interfaces_changed": [
+    [
+     {
+      "interface": "Gi0/0/0",
+      "ip_address": "198.51.100.9",
+      "status": "up",
+      "proto": "up"
+     },
+     {
+      "interface": "Gi0/0/0",
+      "ip_address": "198.51.100.9",
+      "status": "down",
+      "proto": "down"
+     }
+    ]
+   ],
+   "config": "- interface GigabitEthernet0/0/1 / ip address 192.0.2.1 255.255.255.0\n+ interface GigabitEthernet0/0/1 / ip address 192.0.2.2 255.255.255.0",
+   "vrfs_only_before": [],
+   "vrfs_only_after": [],
+   "ipv6_not_read_before": "the answer was refused",
+   "ipv6_not_read_after": "it is a snapshot that holds no IPv6 part: it was saved by an earlier version of Bogolang, or built by a program",
+   "_ipv6": false
+  }
+ },
+ "only 4 > vrf": {
+  "type": "SnapshotDiff",
+  "bool": true,
+  "repr": "SnapshotDiff(changes)",
+  "str": [
+   "VRFs",
+   "  red: read after only, its routes are not compared",
+   "  blue: read after only, its routes are not compared"
+  ],
+  "fields": {
+   "routes_added": [],
+   "routes_removed": [],
+   "neighbors_added": [],
+   "neighbors_removed": [],
+   "interfaces_added": [],
+   "interfaces_removed": [],
+   "interfaces_changed": [],
+   "config": "No difference.",
+   "vrfs_only_before": [],
+   "vrfs_only_after": [
+    "red",
+    "blue"
+   ],
+   "ipv6_not_read_before": "the answer was refused",
+   "ipv6_not_read_after": "it is a snapshot that holds no IPv6 part: it was saved by an earlier version of Bogolang, or built by a program",
+   "_ipv6": false
+  }
+ },
+ "only 4 > vrf moved": {
+  "type": "SnapshotDiff",
+  "bool": true,
+  "repr": "SnapshotDiff(changes)",
+  "str": [
+   "VRFs",
+   "  red: read after only, its routes are not compared"
+  ],
+  "fields": {
+   "routes_added": [],
+   "routes_removed": [],
+   "neighbors_added": [],
+   "neighbors_removed": [],
+   "interfaces_added": [],
+   "interfaces_removed": [],
+   "interfaces_changed": [],
+   "config": "No difference.",
+   "vrfs_only_before": [],
+   "vrfs_only_after": [
+    "red"
+   ],
+   "ipv6_not_read_before": "the answer was refused",
+   "ipv6_not_read_after": "it is a snapshot that holds no IPv6 part: it was saved by an earlier version of Bogolang, or built by a program",
+   "_ipv6": false
+  }
+ },
+ "only 4 > both": {
+  "type": "SnapshotDiff",
+  "bool": true,
+  "repr": "SnapshotDiff(changes)",
+  "str": [
+   "IPv6",
+   "  not read before: the answer was refused",
+   "Interfaces",
+   "  - Gi0/0/1 192.0.2.1 up/up"
+  ],
+  "fields": {
+   "routes_added": [],
+   "routes_removed": [],
+   "neighbors_added": [],
+   "neighbors_removed": [],
+   "interfaces_added": [],
+   "interfaces_removed": [
+    {
+     "interface": "Gi0/0/1",
+     "ip_address": "192.0.2.1",
+     "status": "up",
+     "proto": "up"
+    }
+   ],
+   "interfaces_changed": [],
+   "config": "No difference.",
+   "vrfs_only_before": [],
+   "vrfs_only_after": [],
+   "ipv6_not_read_before": "the answer was refused",
+   "_ipv6": false
+  }
+ },
+ "only 4 > both moved": {
+  "type": "SnapshotDiff",
+  "bool": true,
+  "repr": "SnapshotDiff(changes)",
+  "str": [
+   "IPv6",
+   "  not read before: the answer was refused",
+   "Interfaces",
+   "  - Gi0/0/1 192.0.2.1 up/up"
+  ],
+  "fields": {
+   "routes_added": [],
+   "routes_removed": [],
+   "neighbors_added": [],
+   "neighbors_removed": [],
+   "interfaces_added": [],
+   "interfaces_removed": [
+    {
+     "interface": "Gi0/0/1",
+     "ip_address": "192.0.2.1",
+     "status": "up",
+     "proto": "up"
+    }
+   ],
+   "interfaces_changed": [],
+   "config": "No difference.",
+   "vrfs_only_before": [],
+   "vrfs_only_after": [],
+   "ipv6_not_read_before": "the answer was refused",
+   "_ipv6": false
+  }
+ },
+ "only 4 > only 4": {
+  "type": "SnapshotDiff",
+  "bool": false,
+  "repr": "SnapshotDiff(no difference)",
+  "str": [
+   "No difference."
+  ],
+  "fields": {
+   "routes_added": [],
+   "routes_removed": [],
+   "neighbors_added": [],
+   "neighbors_removed": [],
+   "interfaces_added": [],
+   "interfaces_removed": [],
+   "interfaces_changed": [],
+   "config": "No difference.",
+   "vrfs_only_before": [],
+   "vrfs_only_after": [],
+   "ipv6_not_read_before": "the answer was refused",
+   "ipv6_not_read_after": "the answer was refused",
+   "_ipv6": false
+  }
+ },
+ "only 4 > other": [
+  "ValueError",
+  "These snapshots are of two devices, r1 and r2. Compare two snapshots of the same device."
+ ],
+ "other > base": [
+  "ValueError",
+  "These snapshots are of two devices, r2 and r1. Compare two snapshots of the same device."
+ ],
+ "other > again": [
+  "ValueError",
+  "These snapshots are of two devices, r2 and r1. Compare two snapshots of the same device."
+ ],
+ "other > moved": [
+  "ValueError",
+  "These snapshots are of two devices, r2 and r1. Compare two snapshots of the same device."
+ ],
+ "other > vrf": [
+  "ValueError",
+  "These snapshots are of two devices, r2 and r1. Compare two snapshots of the same device."
+ ],
+ "other > vrf moved": [
+  "ValueError",
+  "These snapshots are of two devices, r2 and r1. Compare two snapshots of the same device."
+ ],
+ "other > both": [
+  "ValueError",
+  "These snapshots are of two devices, r2 and r1. Compare two snapshots of the same device."
+ ],
+ "other > both moved": [
+  "ValueError",
+  "These snapshots are of two devices, r2 and r1. Compare two snapshots of the same device."
+ ],
+ "other > only 4": [
+  "ValueError",
+  "These snapshots are of two devices, r2 and r1. Compare two snapshots of the same device."
+ ],
+ "other > other": {
+  "type": "SnapshotDiff",
+  "bool": false,
+  "repr": "SnapshotDiff(no difference)",
+  "str": [
+   "No difference."
+  ],
+  "fields": {
+   "routes_added": [],
+   "routes_removed": [],
+   "neighbors_added": [],
+   "neighbors_removed": [],
+   "interfaces_added": [],
+   "interfaces_removed": [],
+   "interfaces_changed": [],
+   "config": "No difference.",
+   "vrfs_only_before": [],
+   "vrfs_only_after": [],
+   "ipv6_not_read_before": "it is a snapshot that holds no IPv6 part: it was saved by an earlier version of Bogolang, or built by a program",
+   "ipv6_not_read_after": "it is a snapshot that holds no IPv6 part: it was saved by an earlier version of Bogolang, or built by a program",
+   "_ipv6": false
+  }
+ }
+}

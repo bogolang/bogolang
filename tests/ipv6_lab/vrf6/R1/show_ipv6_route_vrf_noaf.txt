@@ -1,0 +1,1 @@
+% IPv6 routing table NOAF does not exist

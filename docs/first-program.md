@@ -111,6 +111,14 @@ What is new here:
   [reach.md](reach.md) describes them, and `bogo doc ping_all` prints the entry in the
   terminal.
 
+An IPv6 address holds colons, so it is written `ip"..."`. It is an `IP` too, and the list may
+hold both families. `ping_all` pings each address over its own family:
+
+```bogo
+routers: list[IP] = [192.0.2.1, ip"2001:db8::1"]
+results: list[PingResult] = ping_all(routers, count=3)
+```
+
 ## 4. Check it
 
 ```
@@ -264,6 +272,6 @@ device     command  start_local                start_utc                  second
 - [language.md](language.md): the class rule, the types, the new statements.
 - [tools.md](tools.md): every `bogo` command and option.
 - [devices.md](devices.md): sessions to devices, read-only by default.
-- [../examples](../examples): thirteen programs, each with saved answers, ready for
+- [../examples](../examples): fourteen programs, each with saved answers, ready for
   `--replay`. The one closest to this page is
   [../examples/reach_hosts](../examples/reach_hosts).

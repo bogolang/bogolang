@@ -21,6 +21,7 @@ from bogolang.secret import Secret
 from bogolang.snapshot import snapshot
 from bogolang.topology import neighbors
 from conftest import build_and_run, in_main
+from test_junos_change_independent import until
 
 EDGE = Device(name="edge1", ip=IP("10.0.0.1"), platform="junos")
 
@@ -610,8 +611,8 @@ def test_refused_read_on_junos(live: Path, capsys: pytest.CaptureFixture[str]) -
 # --- DESIGN.md 75.1: the session lost while `commit confirmed` is sent ---------------------------
 
 LOST = ("The change on edge1 is not confirmed: the session failed while the commit was sent ({why}). "
-        "The device may have made the commit. It was not confirmed, so the device takes it back by itself "
-        "within 5 minute(s). Check the device.")
+        "The device may have made the commit. If it did, its own timer of 5 minute(s) takes the change back by "
+        "itself. The change may still be active until then: commit nothing on this device until UNTIL. Check the device.")
 
 
 class _CommitFake:
@@ -666,7 +667,7 @@ def test_session_lost_during_the_commit_says_it_may_be_made(monkeypatch: pytest.
     fake = _CommitFake(OSError("the socket is closed"), exit_fails=True)
     with pytest.raises(ChangeError) as e:
         _commit_run(monkeypatch, fake)
-    assert str(e.value) == LOST.format(why="the socket is closed")  # the failed exit hides nothing
+    assert until(str(e.value)) == LOST.format(why="the socket is closed")  # the failed exit hides nothing
     assert e.value.rolled_back is False and e.value.device == "edge1"
     assert "Nothing was applied" not in str(e.value)
     line = _commit_line()
@@ -679,7 +680,7 @@ def test_stop_during_the_commit_writes_the_sentence_and_goes_on(monkeypatch: pyt
                                                                  capsys: pytest.CaptureFixture[str]) -> None:
     with pytest.raises(KeyboardInterrupt):
         _commit_run(monkeypatch, _CommitFake(KeyboardInterrupt()))
-    err = capsys.readouterr().err.splitlines()
+    err = until(capsys.readouterr().err).splitlines()
     assert LOST.format(why="KeyboardInterrupt").replace("the session failed", "the program was stopped") in err
     line = _commit_line()
     assert line.ok is False and "KeyboardInterrupt" in line.error

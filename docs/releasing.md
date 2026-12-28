@@ -94,6 +94,9 @@ message.
 8. **Publish.** Put every file of the folder at the address of the releases, the `.sig` files
    too. On the project's site, `deploy/push.py --release FOLDER` of the site project sends
    every file that `SHA256SUMS` names, then compares the sums the site serves with the file.
+   The source goes to the public repository, with a commit, a tag and a Release. The starter
+   goes to PyPI from the folder `starter`: `python -m build`, then `twine upload dist/*`. It
+   holds no code of Bogolang, only the fetching of the installer.
 9. **The site.** Refresh the site from the commit of the release and put it online. Then read
    `SHA256SUMS` at the address of the releases: its lines must be the ones of step 7, and each
    `.sig` file it names must be served. Then run `bogo upgrade` from the version before, on
@@ -109,11 +112,6 @@ message.
 - The address must serve `SHA256SUMS` and every file it names, the `.sig` files included,
   over https.
 - The installers carry that line. If it ever changes, build them again.
-
-## Once, at the first publication
-
-- The starter is uploaded to PyPI from the folder `starter`: `python -m build`, then
-  `twine upload dist/*`. It holds no code of Bogolang, only the fetching of the installer.
 
 ## A mirror inside a company
 

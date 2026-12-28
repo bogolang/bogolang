@@ -17,6 +17,7 @@ import ast
 import builtins
 import contextlib
 import hashlib
+import ipaddress
 import os
 import re
 import shutil
@@ -34,7 +35,7 @@ else:
     import fcntl
 
 from .diag import BogoError, Diag, text_of
-from .reader import Source, read_source
+from .reader import Source, source_of
 from . import net, units
 from .typemap import ExprType, TypeMap
 
@@ -684,6 +685,7 @@ def _on_mistakes(bogo: Path, tree: ast.Module, src: Source | None = None) -> lis
                     diags.append(_at(bogo, src, inner, "error", "a change cannot be inside an on block",
                                      "The sender of an event can be forged, and it arrives when nobody is "
                                      "watching. Tell a person, with mail(...) or webhook(...)."))
+            # M31a was here until part 3a of 0.4.0: the listeners hear IPv6 now (DESIGN.md 91.20)
     return diags
 
 
@@ -895,6 +897,46 @@ def _never_equal(bogo: Path, tree: ast.Module, src: Source, types: TypeMap, head
     return sorted(diags, key=lambda d: (d.line, d.col))
 
 
+def _netconf_changes(bogo: Path, tree: ast.Module, src: Source, types: TypeMap, header: int) -> list[Diag]:
+    """A `change on` a NetconfSession (DESIGN.md 91.23 section 13): no show(...) in its verify part, and no
+    `rollback 0` written as a line. The run refuses both too, where the check does not know the target."""
+    diags: list[Diag] = []
+    for block in ast.walk(tree):
+        if not isinstance(block, ast.With):
+            continue
+        for call in (i.context_expr for i in block.items):
+            if not (isinstance(call, ast.Call) and isinstance(call.func, ast.Name) and call.func.id == "__bogo_change__"
+                    and call.args):
+                continue
+            on = call.args[0]
+            line, end = on.lineno + (on.lineno > header), on.end_lineno or on.lineno
+            t = types.type_at(line, on.col_offset, end + (end > header), on.end_col_offset or 0)
+            if t is None or t.classes() != {"bogolang.netconf.NetconfSession"}:
+                continue
+            nc = on.id if isinstance(on, ast.Name) else "nc"
+            for n in (x for step in block.body for x in ast.walk(step)):
+                if isinstance(n, ast.Call) and isinstance(n.func, ast.Attribute) and n.func.attr == "check" and (
+                        isinstance(n.func.value, ast.Name) and n.func.value.id == "__bogo_c__"):
+                    # `show` is the reader in a verify line only, and there a comprehension can take its name
+                    names = [x for x in ast.walk(n) if isinstance(x, ast.Name) and x.id == "show"]
+                    # (but for what its first `for` goes through, which is read outside of it)
+                    own = {id(x) for c in ast.walk(n) if isinstance(c, (ast.ListComp, ast.SetComp, ast.DictComp,
+                                                                       ast.GeneratorExp))
+                           and any(isinstance(y, ast.Name) and y.id == "show" for g in c.generators
+                                   for y in ast.walk(g.target))
+                           for x in {*ast.walk(c)} - {*ast.walk(c.generators[0].iter)}}
+                    diags += [_at(bogo, src, x, "error", "show() does not work in a change over NETCONF",
+                                  f'Read with {nc}.get_config(path), or with ssh(d).show("...").')
+                              for x in names if id(x) not in own]
+                elif (isinstance(n, ast.Call) and isinstance(n.func, ast.Attribute) and n.func.attr == "line"
+                      and len(n.args) == 1 and isinstance(n.args[0], ast.Constant)
+                      and re.fullmatch(r"\s*rollback\s+0+\s*", str(n.args[0].value))):
+                    diags.append(_at(bogo, src, n.args[0], "error", f"`{str(n.args[0].value).strip()}` cannot undo a change "
+                                     "over NETCONF: it is the configuration with the change in it", "Write `rollback 1`.",
+                                     True))
+    return sorted(diags, key=lambda d: (d.line, d.col))
+
+
 def _rules(bogo: Path, tree: ast.Module, src: Source, strict: bool = False) -> list[Diag]:
     """The messages of Bogolang's own rules on the written Python of one file, before the type check,
     in the order of their places. strict: the project has the rule strict_host_keys."""
@@ -982,7 +1024,44 @@ def _syntax(bogo: Path, src: Source, e: SyntaxError) -> Diag:
     if shared is not None:
         return Diag(bogo, p.line, a + 1, b, "error", f"{shared[0]} keeps its line to itself", shared[1])
     said = "this is not valid syntax" if e.msg == "invalid syntax" else f"this is not valid syntax: {e.msg}"
+    if _ipv6_at(s, p.col):
+        said = _M32
     return Diag(bogo, p.line, p.col + 1, p.end_col, "error", said, "", p.end_line)
+
+
+_M32 = 'this is not valid syntax. If this is an IPv6 address, write it in quotes after ip, for example ip"2001:db8::1".'
+_V6_RUN = re.compile(r"[0-9A-Fa-f:.]+(?:/\d+)?")
+_LITERAL_SAID = re.compile(r'^"[^"]*" is not a known unit$|^"[^"]*" looks like a MAC address, ')
+
+
+def _ipv6_at(s: str, col: int) -> re.Match[str] | None:
+    """M32 (DESIGN.md 91.2 1h-8, 91.9 H14): the longest run of hex digits, : and . that holds or touches the
+    column col of the line s, with a /N after it, when it is a valid IPv6 address or network; else None. Asked
+    only where the check already has an error, so a valid program is never touched."""
+    runs = [m for m in _V6_RUN.finditer(s) if m.start() <= col <= m.end()]
+    if not runs:
+        return None
+    m = max(runs, key=lambda r: len(r[0]))
+    try:
+        return m if ipaddress.ip_interface(m[0]).version == 6 else None
+    except ValueError:
+        return None
+
+
+def _m32_literal(raw: str, diags: list[Diag]) -> list[Diag]:
+    """91.9 H14: an error of the unit joiner or of the look of a MAC at a valid IPv6 text is M32, said once for
+    that text; the other errors stay as they are."""
+    lines, out, seen = raw.replace("\r\n", "\n").split("\n"), [], set()
+    for d in diags:
+        s = lines[d.line - 1] if 1 <= d.line <= len(lines) else ""
+        m = _ipv6_at(s, d.col - 1) if d.level == "error" and _LITERAL_SAID.match(d.message) else None
+        if m is not None:
+            if (d.line, m.start()) not in seen:
+                seen.add((d.line, m.start()))
+                out.append(Diag(d.path, d.line, m.start() + 1, m.end(), "error", _M32, "", d.line))
+            continue
+        out.append(d)
+    return out
 
 
 _SPACED_UNIT = re.compile(r"(?<![\w.])(\d+(?:\.\d+)?)([ \t]+)([A-Za-z]+)\b")
@@ -1400,7 +1479,7 @@ _PARTS: dict[tuple[str, int], str] = {
     ("__bogo_expect__", 1): "a test of a rule",
     ("check", 1): "a test of verify",  # __bogo_c__.check(...) of a change block
 }
-_CHANGE_CLASSES = ("_Change", "_JunosChange")
+_CHANGE_CLASSES = ("_Change", "_JunosChange", "_NetconfChange")
 _STATEMENT_WORDS = {"parallel": "for ... parallel", "wait": "wait until", "retry": "retry", "every": "every",
                     "watch": "watch", "window": "only between", "alert": "alert when", "change": "change on",
                     "rule": "rule", "expect": "rule"}
@@ -1504,7 +1583,8 @@ def _plain(msg: str, code: str = "", always: str = "", name: str = "") -> tuple[
     said = _said_by_code(code, msg, always) or _said(msg)
     if said is None:  # a helper's name never reaches the engineer: the words of its statement
         said = (_UNFORESEEN + " " + _HELPER_NAME.sub(lambda h: _STATEMENT_WORDS.get(h[1], "a statement"), msg)
-                .replace('"check" of "_Change"', "verify").replace('"check" of "_JunosChange"', "verify"), "")
+                .replace('"check" of "_Change"', "verify").replace('"check" of "_JunosChange"', "verify")
+                .replace('"check" of "_NetconfChange"', "verify"), "")
     if name and said[1] == _TEST_FIRST:
         said = said[0], _TEST_FIRST.replace(" x ", f" {name} ")
     return said
@@ -1844,7 +1924,7 @@ def _said(msg: str) -> tuple[str, str] | None:
         return _value(m[1], m[2])
     m = _HELPER_ARG.match(msg)
     if m and (part := _helper_part(m[2], m[3], int(m[1]))) is not None:
-        return _said_of_part(part, m[4], m[5])
+        return _said_of_part(part, m[4], m[5].replace(" | NetconfSession", ""))  # as 0.3.0 said it
     m = _ARG.match(msg)
     if m:
         which = f"argument {m[1]}" if m[1] else m[2]
@@ -2064,10 +2144,12 @@ def _build(entry: Path, root: Path, gen: Path, python: Path | None, project_edit
     for bogo in (_lone_files(root, entry) if lone else _bogo_files(root, entry)):
         if bogo in skip:
             continue
+        raw = ""
         try:
-            src = read_source(bogo, project_edition)
+            raw = text_of(bogo)
+            src = source_of(bogo, raw, project_edition)
         except BogoError as e:
-            result.diags += e.diags
+            result.diags += _m32_literal(raw, e.diags)
             continue
         result.diags += src.warnings
         try:
@@ -2214,6 +2296,9 @@ def _build(entry: Path, root: Path, gen: Path, python: Path | None, project_edit
                              if (d.path, d.line) not in errs]
             # DESIGN.md 87.4: two kinds of value that are never equal
             result.diags += [d for d in _never_equal(f.bogo, f.tree, f.src, result.types[f.bogo], f.header)
+                             if (d.path, d.line) not in errs]
+            # DESIGN.md 91.23: what a change over NETCONF does not take
+            result.diags += [d for d in _netconf_changes(f.bogo, f.tree, f.src, result.types[f.bogo], f.header)
                              if (d.path, d.line) not in errs]
     if leftover and result.ok:
         # the type checker said something this code did not understand: never hide it

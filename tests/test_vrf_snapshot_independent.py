@@ -153,6 +153,26 @@ def golden_file(platform: str, n: int) -> str:
     return (GOLDEN / f"{platform}-{n}.json").read_text(encoding="utf-8")
 
 
+def as_030(text: str) -> str:
+    """A snapshot file of step 1f-a with what 1f-a adds taken out, written as 0.3.0 writes it: its version 1 or 2, no
+    families or ipv6_unread, no IPv6 route row, no mgmt_addresses or ipv6_address column (DESIGN.md 91.10 1f-8, 1e-5,
+    1d-b; added 2026-12-14)."""
+    j = json.loads(text)
+    # narrowed at the merge, 2026-12-14: what is taken out must be where 1f-8, 1f-6, 1e-5 and 1d-b put it, else fail
+    families = j.pop("families")
+    assert j["version"] == 3 and families in ([4], [4, 6])
+    assert (j.pop("ipv6_unread") != "") if families == [4] else "ipv6_unread" not in j
+    six = [":" in r["network"] for r in j["routes"]]
+    assert six == sorted(six) and (families == [4, 6] or not any(six))  # IPv6 rows only when read, after IPv4
+    j["version"] = 2 if "vrfs" in j else 1
+    j["routes"] = [r for r in j["routes"] if ":" not in r["network"]]
+    for key, column, added in (("neighbors", "mgmt_addresses", True), ("interfaces", "ipv6_address", families == [4, 6])):
+        if added:
+            assert all(list(r)[-1] == column for r in j[key]), column
+            j[key] = [{k: v for k, v in r.items() if k != column} for r in j[key]]
+    return json.dumps(j, indent=1, ensure_ascii=False)
+
+
 _TIME = re.compile(r'^( "(?:taken|config_taken)": )".*"(,?)$', re.M)
 
 
@@ -289,9 +309,11 @@ def test_3_1_new_signatures() -> None:
     p = inspect.signature(snapshot).parameters
     assert list(p) == ["d", "vrfs"], list(p)
     assert p["vrfs"].default == []
-    sp = list(inspect.signature(Snapshot).parameters.values())
+    # changed 2026-12-14 (DESIGN.md 91.10 1f-4, 1f-12): Snapshot and SnapshotDiff gain two keyword-only parameters
+    # each, after these; the parameters a call can give by position are compared
+    sp = [x for x in inspect.signature(Snapshot).parameters.values() if x.kind != x.KEYWORD_ONLY]
     assert sp[-1].name == "vrf_routes" and sp[-1].default is None, [x.name for x in sp]
-    dp = list(inspect.signature(SnapshotDiff).parameters.values())
+    dp = [x for x in inspect.signature(SnapshotDiff).parameters.values() if x.kind != x.KEYWORD_ONLY]
     assert [x.name for x in dp[-2:]] == ["vrfs_only_before", "vrfs_only_after"], [x.name for x in dp]
     assert dp[-1].default is None and dp[-2].default is None
 
@@ -330,17 +352,30 @@ def test_01_no_names_is_exactly_today(replay: Path, tmp_path: Path, monkeypatch:
     # check with an empty list, so junos and asa work as today
     g, d = golden(platform), BY_PLATFORM[platform]
     s = snap_vrfs(d, empty)
+    # changed 2026-12-14 (DESIGN.md 91.10 step 1f-a; the goldens are never made again, the changes are written here by
+    # hand): on ios, iosxe and junos the neighbour rows gain the last column mgmt_addresses (1e-5); junos reads IPv6
+    # whole from the answers it already reads (X168): two inet6.0 rows after the IPv4 ones, ipv6_address on every
+    # interface row (1d-b), and the ~ line names the IPv6 addresses (1f-13); ios and iosxe have no IPv6 answer in these
+    # folders (U8, X167). Their files are of version 3 (1f-8): as_030 takes out what 1f-a adds, and the rest is the
+    # golden file byte for byte. nxos and asa: as before (G12).
+    if platform in ("ios", "iosxe", "junos"):
+        g["snapshot"]["neighbors"] = [c + ["mgmt_addresses"] for c in g["snapshot"]["neighbors"]]
+    if platform == "junos":
+        g["snapshot"]["routes"] += [g["snapshot"]["routes"][0]] * 2
+        g["snapshot"]["interfaces"] = [c + ["ipv6_address"] for c in g["snapshot"]["interfaces"]]
+        g["compare"]["str"] = "Interfaces\n  ~ ge-0/0/3:  up/down ipv6 none, now  up/up ipv6 none"
+    old = as_030 if platform in ("ios", "iosxe", "junos") else str
     assert {"routes": [r.columns for r in s.routes], "neighbors": [r.columns for r in s.neighbors],
             "interfaces": [r.columns for r in s.interfaces], "config": s.config.text,
             "record": rows()} == g["snapshot"]
     assert s.vrfs == [] and s.vrf_routes == {}
     first = tmp_path / "first.json"
     s.save(str(first))
-    assert blank_times(first.read_text(encoding="utf-8")) == blank_times(golden_file(platform, 1))
+    assert blank_times(old(first.read_text(encoding="utf-8"))) == blank_times(golden_file(platform, 1))
     monkeypatch.setenv("BOGO_REPLAY", str(tmp_path / "answers-2"))
     second = tmp_path / "second.json"
     snap_vrfs(d, empty).save(str(second))
-    assert blank_times(second.read_text(encoding="utf-8")) == blank_times(golden_file(platform, 2))
+    assert blank_times(old(second.read_text(encoding="utf-8"))) == blank_times(golden_file(platform, 2))
     diff = compare(load_snapshot(str(first)), load_snapshot(str(second)))
     assert {"str": str(diff), "bool": bool(diff), "repr": repr(diff)} == g["compare"]
     assert diff.vrfs_only_before == [] and diff.vrfs_only_after == []  # type: ignore[attr-defined]
@@ -438,6 +473,8 @@ def test_19_reads_in_order_a_name_twice_read_once(replay: Path, platform: str, g
     assert rows()[1:3] == [[d.name, "show ip route vrf A", True, ""], [d.name, "show ip route vrf B", True, ""]]
     assert s.vrfs == ["A", "B"] and list(s.vrf_routes) == ["A", "B"]
     g = golden(platform)["snapshot"]
+    if platform != "nxos":  # changed 2026-12-14 (DESIGN.md 91.10 1e-5): the neighbour rows gain mgmt_addresses, last
+        g["neighbors"] = [c + ["mgmt_addresses"] for c in g["neighbors"]]
     assert [r.columns for r in s.routes] == g["routes"]  # 6.6: s.routes is the global table, as today
     assert ([r.columns for r in s.neighbors], [r.columns for r in s.interfaces], s.config.text) == (
         g["neighbors"], g["interfaces"], g["config"])
@@ -517,8 +554,8 @@ def test_20_no_proof_under_replay(replay: Path) -> None:
     assert str(e) == (
         "R1 has no vrf 'B', or did not answer 'show ip route vrf B' with its table: the answer holds no line "
         "'Routing Table: B'. It said: '% IP routing table B does not exist'. vrfs(d) lists the vrfs of a device "
-        f"that have an IPv4 table; a vrf name is case-sensitive. Under --replay this answer is the saved file {p}."
-        + RETURNED)
+        f"that have an IPv4 or an IPv6 table; a vrf name is case-sensitive. Under --replay this answer is the saved "
+        f"file {p}." + RETURNED)  # changed 2026-12-15 (DESIGN.md 91.16, M38)
     assert (e.device, e.vrf) == ("R1", "B")  # type: ignore[attr-defined]
     # 6.4: the global routes, then A, then B; nothing after B is needed to tell the error
     assert commands()[:3] == ["show ip route", "show ip route vrf A", "show ip route vrf B"]
@@ -541,8 +578,8 @@ def test_20_part_b_then_c_then_d(replay: Path) -> None:
     assert str(e) == (
         "R2 has no vrf 'default', or did not answer 'show ip route vrf default' with its table: the answer holds "
         "no line 'Routing Table: default'. It said: '% IP routing table default does not exist'. vrfs(d) lists the "
-        "vrfs of a device that have an IPv4 table; a vrf name is case-sensitive. The global table is read with "
-        f"routes(d), with no vrf. Under --replay this answer is the saved file {p}." + RETURNED)
+        "vrfs of a device that have an IPv4 or an IPv6 table; a vrf name is case-sensitive. The global table is read "
+        f"with routes(d), with no vrf. Under --replay this answer is the saved file {p}." + RETURNED)  # changed 2026-12-15 (DESIGN.md 91.16, M38)
 
 
 def test_20_proof_of_another_vrf_under_replay(replay: Path) -> None:
@@ -564,7 +601,7 @@ def test_20_no_proof_live_gives_both_sentences_of_part_d(live: Path) -> None:
     assert str(e) == (
         "R1 has no vrf 'B', or did not answer 'show ip route vrf B' with its table: the answer holds no line "
         "'Routing Table: B'. It said: 'output of show ip route vrf B'. vrfs(d) lists the vrfs of a device that "
-        "have an IPv4 table; a vrf name is case-sensitive." + RETURNED + TAKE_BOTH)
+        "have an IPv4 or an IPv6 table; a vrf name is case-sensitive." + RETURNED + TAKE_BOTH)  # changed 2026-12-15 (DESIGN.md 91.16, M38)
     assert commands()[:3] == ["show ip route", "show ip route vrf A", "show ip route vrf B"]
 
 
@@ -582,8 +619,10 @@ def test_20_live_snapshot_with_proof_succeeds(live: Path) -> None:
     FakeConn.answers = {**r1_live_answers(), "show ip route vrf A": ios_table("A")}
     s = snap_vrfs(R1, ["A"])
     assert s.vrfs == ["A"] and len(s.vrf_routes["A"]) == 3
+    # changed 2026-12-14 (DESIGN.md 91.10 1f-5): the IPv6 table is asked after the commands of 0.3.0; the fake session
+    # answers it with no table, so the IPv6 part is not read and nothing more is sent
     assert commands() == ["show ip route", "show ip route vrf A", "show cdp neighbors detail",
-                          "show ip interface brief", "show running-config"]
+                          "show ip interface brief", "show running-config", "show ipv6 route"]
 
 
 # === 21: routes(s, vrf=...) by the branches of section 7 ============================================
@@ -812,7 +851,10 @@ def test_17_vrfs_give_version_2_and_load_back_equal(replay: Path, tmp_path: Path
     s = snap_vrfs(d, ["BLUE", "EMPTY"])
     f = tmp_path / "v2.json"
     s.save(str(f))
-    saved = json.loads(blank_times(f.read_text(encoding="utf-8")))
+    # changed 2026-12-14 (DESIGN.md 91.10 1f-8, 1e-5): on ios and iosxe the file is of version 3 (families [4]: no IPv6
+    # answer in this folder) and its neighbour rows hold mgmt_addresses; as_030 takes them out, the rest is version 2
+    text = f.read_text(encoding="utf-8")
+    saved = json.loads(blank_times(text if platform == "nxos" else as_030(text)))
     _expected_v2(platform, saved)
     assert list(saved["vrfs"]) == ["BLUE", "EMPTY"] and saved["vrfs"]["EMPTY"] == []
     assert saved["vrfs"]["BLUE"] == [{c: r[c] for c in r.columns} for r in s.vrf_routes["BLUE"]]
@@ -864,9 +906,10 @@ def _file(tmp_path: Path, version: Any, vrfs: Any = "absent") -> Path:
 
 
 LOADER: list[tuple[Any, Any, str]] = [
-    (3, "absent", "{p} is a snapshot of version 3; this Bogolang reads versions 1 and 2."),
-    (7, "absent", "{p} is a snapshot of version 7; this Bogolang reads versions 1 and 2."),
-    ("2", {"A": []}, "{p} is a snapshot of version '2'; this Bogolang reads versions 1 and 2."),
+    # changed 2026-12-14 (DESIGN.md 91.10 1f-9, M37a, M37c): version 3 is read now; one with no families is M37c
+    (3, "absent", "{p} is a damaged snapshot file: 'families' is neither [4, 6] nor [4]."),
+    (7, "absent", "{p} is a snapshot of version 7; this Bogolang reads versions 1, 2 and 3."),
+    ("2", {"A": []}, "{p} is a snapshot of version '2'; this Bogolang reads versions 1, 2 and 3."),
     (1, {}, "{p} is a damaged snapshot file: a file of version 1 holds no 'vrfs'."),
     (1, {"A": []}, "{p} is a damaged snapshot file: a file of version 1 holds no 'vrfs'."),
     (2, "absent", DAMAGED_VRFS),

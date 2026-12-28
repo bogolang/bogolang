@@ -83,11 +83,142 @@ vrfs(d: Device) -> list[str]
 `routes` reads the routing table of a device, or takes the one inside a snapshot (see
 [devices.md](devices.md#snapshot-and-compare)). A `RouteTable` answers the longest match.
 
+On `ios` and `iosxe`, `routes(d)` gives one table of both families: it sends `show ip route`,
+then `show ipv6 route`, in one session, and the table holds the IPv4 routes in the device's
+order, then the IPv6 routes. `routes(d, vrf="NAME")` does the same with `show ip route vrf NAME`
+and `show ipv6 route vrf NAME`. On `junos` the table holds both families too: `routes(d)` reads
+the tables `inet.0` and `inet6.0` from its one answer, with no new command, and `routes(d,
+vrf="NAME")` sends `show route active-path table NAME.inet6.0 | display xml` once `NAME.inet.0`
+has proved the routing instance. On `nxos` and `asa` the table holds the IPv4 routes only in this
+version, and says so: `families` is `(4,)` and `ipv6_unread` gives the reason. The table of a
+snapshot (`routes(s)`) holds what the snapshot holds: both families when it read IPv6, else the
+IPv4 routes with the reason (the snapshot's own, or that it was saved by an earlier version).
+Nothing IPv6 is sent to an `nxos` or `asa` device, and no warning line is printed for it.
+
 | Call | Result |
 |---|---|
 | `rt.lookup(ip)` | `Route` or `None`: the longest match |
 | `rt.lookup_all(ip)` | `list[Route]`: every route of that longest match, such as equal-cost paths |
-| `rt.routes`, `len(rt)`, `for r in rt` | All the routes |
+| `rt.routes`, `len(rt)`, `for r in rt` | All the routes, of both families |
+| `rt.families` | The families read: `(4, 6)`, `(4,)` or `(6,)`; `None` for a table built by hand |
+| `rt.ipv6_unread` | Why the IPv6 routes are not there, on a table with `families` `(4,)`; else `""` |
+| `rt.ipv4`, `rt.ipv6` | A table of the routes of one family, in order |
+
+```bogo
+rt1: Device = Device(name="edge-rt1", ip=192.0.2.1, platform="iosxe")
+t: RouteTable = routes(rt1)
+print(t.families, len(t.ipv4), len(t.ipv6))
+for r in t.ipv6:
+    print(r)
+print(t.lookup(ip"2001:db8:10::9"))
+```
+
+Run with `--replay` on saved outputs, it printed:
+
+```
+(4, 6) 3 4
+S ::/0 via 2001:db8:0:a::2
+C 2001:db8:10::/64 is directly connected, GigabitEthernet0/0/1
+L 2001:db8:10::1/128 receives the traffic itself, GigabitEthernet0/0/1
+L ff00::/8 receives the traffic itself, Null0
+C 2001:db8:10::/64 is directly connected, GigabitEthernet0/0/1
+```
+
+- **Every IOS-XE device has at least one IPv6 route**, even with no IPv6 configured:
+  `L ff00::/8 receives the traffic itself, Null0`. The device takes in the multicast packets for
+  its own use; it does not discard them. A program that lists the discard routes by
+  `r.interface == "Null0"` finds this row too. A route of the kind `L` whose line says `receive`
+  prints `receives the traffic itself`; an IPv4 `L` route still prints `is directly connected`.
+- **Mixed families break planning and sorting.** A program written for 0.3.0 that gives all the
+  route subnets of `routes(d)` of an `ios` or `iosxe` device to `summarize`, `next_free` or
+  `free_nets` gets a `ValueError` (two families), and one that sorts the next hops gets a
+  `TypeError`. `routes(d).ipv4` gives the rows of 0.3.0. `len(routes(d))` is one more on every
+  IOS-XE device, and a loop prints one more line.
+- **When the IPv6 answer cannot be read whole, the IPv4 table is still given.** The table then
+  has `families` `(4,)` and holds no IPv6 route at all, never a part. `ipv6_unread` says why,
+  most often naming the command and the line, and one line goes to standard error:
+  `warning: edge-rt1: the IPv6 routing table was not read: REASON. The IPv4 table is given; an
+  IPv6 lookup on it is an error.` For a VRF it says `the IPv6 routing table of the vrf 'NAME'`.
+  That line comes once per call. A log message inside the IPv6 answer, and a saved answer that
+  another VRF name wrote, still get their own warning lines, as for the IPv4 read. A time-out or a lost session during the IPv6 read is such a reason too. The IPv4 answer keeps
+  its own rule: whole or not at all.
+- **An IPv6 lookup on a table not read for IPv6 is a `ValueError`**, not `None`, on every
+  platform: `The routing table of edge-rt1 was not read for IPv6: REASON. lookup(2001:db8::9) cannot
+  say whether a route exists.` The same for `lookup_all` and for `t.ipv6`. On the table of a
+  snapshot (`routes(s)`) that did not read IPv6 an IPv6 lookup is that error too, worded `The
+  routing table built from a snapshot of NAME ...`. On a table read
+  from an `nxos` or `asa` device the reason is `on platform nxos this version of Bogolang reads the
+  IPv4 table only` (with its platform). In 0.3.0 the answer was `None`.
+- `t.ipv4` and `t.ipv6` are made once and kept. An IPv6 lookup on `t.ipv4`, or an IPv4 lookup on
+  `t.ipv6`, is a `ValueError` that says to use the whole table. `t.ipv4.ipv4` is `t.ipv4`.
+- **A table built by hand**, `RouteTable([...])`, has `families` `None` and answers every lookup
+  as in 0.3.0, also when its routes come from a read table: `RouteTable([r for r in t if ...])`
+  answers an IPv6 lookup with `None`. To keep the check, give
+  `families=t.families, ipv6_unread=t.ipv6_unread` (both by keyword). `families=(4,)` needs a
+  reason: from `t.ipv4`, whose `ipv6_unread` is empty, write one, for example
+  `ipv6_unread="IPv4 routes only"`. `families` takes `None`, `(4,)`, `(6,)` or `(4, 6)`, made of whole
+  numbers of type `int`: `(4.0,)` is refused. A table
+  saved with `pickle` by 0.3.0 answers as in 0.3.0.
+- **The IPv6 table is read whole or not at all.** Bogolang reads `show ipv6 route` with its own
+  reader, not with the known layout, which loses lines. A line must be a blank line, the exec
+  timestamps before the header, the header `IPv6 Routing Table - NAME - N entries` (NAME
+  `default`, or the VRF asked, letters in their case), the legend, a route line
+  `CODE PREFIX [x/y]`, or a via line under its route: `via ADDRESS`, `via ADDRESS, INTERFACE`,
+  `via INTERFACE, directly connected` or `via INTERFACE, receive`, the comma followed by exactly
+  one space. A route line may end with `, tag N`: the tag is read and not kept, so a program
+  cannot see the tag of an IPv6 route. Every route needs a via line, and the header's N must
+  equal the routes read. Any other line gives "not read". So do: a next hop with a zone (`%`),
+  an IPv4-mapped or IPv4-compatible next hop, a multicast next hop, `::`, a link-local next hop
+  with no interface, the old form `via ::, INTERFACE`, a space before the comma or none after
+  it, and an interface word that holds `%` or is itself an IPv6 address (`via 2001:db8::1,
+  ff02::1`). An interface name with a colon, such as `Serial0/0/0:0`, is read. The digits and
+  spaces must be plain ASCII, so a line of no-break spaces is not a blank line, and a prefix
+  length has no leading zero (`/064` is not read).
+- **Classic IOS** prints its IPv6 header without the table name (`IPv6 Routing Table - 9
+  entries`), so on such a device every `routes(d)` gives the IPv4 table with the warning.
+- **A VRF with IPv4 only** answers `% IPv6 routing table NAME does not exist`. After the IPv4
+  table has proved the VRF, that answer is read as a VRF with no IPv6 table: `families` `(4, 6)`,
+  no IPv6 row, no warning.
+- **A VRF with IPv6 only** answers the IPv4 command with `% IP routing table vrf NAME does not
+  exist`, as an unknown VRF does. After exactly that answer (blank lines and log lines apart),
+  Bogolang sends `show ipv6 route vrf NAME` to prove the VRF: when the first header of its answer
+  names the VRF exactly as written, the VRF exists and its IPv6 routes are read, with no IPv4 row
+  and `families` `(4, 6)`. When that table cannot be read whole, the table is empty, `families` is
+  `(4,)` and the one warning line above is printed. Any other IPv6 answer proves nothing: the call
+  raises the `VrfError` of an unknown VRF, whose last sentence says what the IPv6 answer was
+  (`Nor does the answer to 'show ipv6 route vrf NAME' prove an IPv6 table of the vrf 'NAME': it
+  said '...'`). So an unknown VRF, or one with no address family, costs two commands and two
+  run-record rows. The names `default`, `global` and `all` never get this second command. On
+  Junos the same is done after the answer with no table and no error: `show route active-path
+  table NAME.inet6.0 | display xml` is sent, and only a table named exactly `NAME.inet6.0` proves
+  the instance (never for `master`, `default` or `global`). An answer that is an error (a missing
+  instance) sends nothing more. NX-OS is as before. Seen on one virtual IOS-XE router and one
+  virtual Junos switch, one release each.
+- **On Junos the IPv6 routes come from the same XML.** The rows of `inet.0` come first, in the
+  order of the answer, then those of `inet6.0`. The IPv4 table keeps its rule: a route of `inet.0`
+  that cannot be read fails the call. The IPv6 part is read whole or not at all, and when it is not
+  read the IPv4 table is given with `families` `(4,)` and the one warning line above. The reasons:
+  `the table inet6.0 of the answer to 'C' holds a route Bogolang cannot read, destination 'D'`
+  (also for a destination that is not IPv6), `the answer to 'C' holds no table inet6.0`, and for a
+  routing instance `the answer to 'C' is not a route table 'NAME.inet6.0' Bogolang reads: WHY`,
+  where WHY is `it holds the table 'X'` (or `the tables 'X', 'Y'`), `it says 'TEXT'` (`it said
+  nothing` when the error has no text), or the words of an answer that is not the XML asked. Under
+  `--replay` each of these ends with `; under --replay this answer is the saved file PATH`. A
+  routing instance with no IPv6 table answers with no table and no error: that is read as no IPv6
+  route, `families` `(4, 6)` and no warning line (seen on one virtual Junos switch). A routing instance that its
+  IPv4 table does not prove stays the `VrfError` of 0.3.0, and nothing IPv6 is sent for it, but
+  for the proof of an instance with IPv6 only told above.
+  `routes(d, vrf="NAME")` sends one more command, so a folder saved by 0.3.0 gives the IPv4 table
+  with the warning (no saved answer for the IPv6 command); `routes(d)` sends none, so such a folder
+  gives both families.
+- **A Junos device lists a few IPv6 routes of its own**, even with no IPv6 configured: a
+  link-local `/128` of its management port (`Local fe80::.../128 is directly connected, fxp0.0`),
+  and `INET6 ff02::2/128 has no next hop` (Junos says `MultiRecv` and gives no next hop). So a
+  lookup of a link-local address can find a `/128` row. `len(routes(d))` on a Junos device is at
+  least two more than in 0.3.0; `routes(d).ipv4` gives the rows of 0.3.0.
+- `Output.table()` on `show ipv6 route`, called by a program, is unchanged: it gives the known
+  layout's values, which can be wrong (`GigabitEthernet0/0.100` read as `GigabitEthernet0/0`).
+  Use `routes(d)`.
 
 A `Route` has `.net` (`Net`), `.protocol` (`str`), `.next_hop` (`IP` or `None`), `.interface`
 (`str`), `.distance` and `.metric` (`int`).
@@ -149,26 +280,29 @@ answers.
   fails is saved again with `--save-replay`.
 - A VRF name is compared in its case: `blue` is not `BLUE`. When the name is `default` or
   `global` on IOS or IOS-XE and the device has no such VRF, the error adds that the global table
-  is read with `routes(d)`, with no `vrf`; for `all`, that `vrfs(d)` lists the VRFs.
+  is read with `routes(d)`, with no `vrf`; for `all`, that `vrfs(d)` lists the VRFs. The IPv6
+  part is sent only once the IPv4 part has proved the VRF; a `VrfError` sends nothing of IPv6.
 - **On NX-OS `vrf="all"` is refused** with `VrfError` before anything is sent: its answer mixes
   the routes of every VRF in one table, and a `Route` does not say its VRF, so a lookup could
   answer with a route of another VRF. Read one VRF at a time:
   `for name in vrfs(d): t = routes(d, vrf=name)`, and the global table with `routes(d)`. Up to
   0.2.0 the call gave the mixed table; a saved answer for `all` is no longer read.
-- `vrfs(d)` lists the VRFs of a device **that have an IPv4 table**, in the order of the device's
-  answer, as the device wrote them: on `ios` and `iosxe` the rows of `show vrf` whose protocols
-  hold `ipv4`, on `nxos` every row of `show vrf` but `default`. The global table is never listed,
-  nor a name that starts with `__` (the device's own). So `"X" in vrfs(d)` is false for a VRF
-  with IPv6 only. A device that refuses `show vrf`, an answer with no header line, or on NX-OS an
+- `vrfs(d)` lists the VRFs of a device **that have an IPv4 or an IPv6 table**, in the order of the
+  device's answer, as the device wrote them: on `ios` and `iosxe` the rows of `show vrf` whose
+  protocols hold `ipv4` or `ipv6` (a row with an empty protocols column, a VRF with no address
+  family, is not listed), on `nxos` every row of `show vrf` but `default`. The global table is
+  never listed, nor a name that starts with `__` (the device's own). A device that refuses `show vrf`, an answer with no header line, or on NX-OS an
   answer with no row `default` (NX-OS always lists it, so the answer was cut short), is a
   `ValueError`, never an empty list; on IOS and IOS-XE an empty answer, or the header alone, is
   `[]`, also with the exec timestamp lines (`Load for ...`, `Time source is ...`) before it. A name the device allows but Bogolang's name rule refuses (letters, digits, `_`, `-`, `.`,
   `:`) is still listed. On `junos` `vrfs` lists the routing instances that have a table
-  `NAME.inet.0` (`show route instance`), in the order of the answer; never `master`, never a name
+  `NAME.inet.0` or `NAME.inet6.0` (`show route instance`), in the order of the answer; never
+  `master`, never a name
   that starts with `__`. An answer that is refused, is not the XML asked, or holds no instance
   `master` (Junos always lists it, so the answer was cut short) is a `ValueError`.
 - In the run record, `ok` means the device did not refuse the command, not that the answer is
-  the table asked: a read that ends in `VrfError` keeps its row, as the device answered it.
+  the table asked: a read that ends in `VrfError` keeps its row, as the device answered it. The
+  IPv6 command has its own row; when the device refuses it, that row has `ok` false.
 - **Saved answers.** A VRF table is saved under the name of its command, in small letters with
   each run of other signs written `_`. So two VRF names that differ only by case or by such
   signs (`A` and `a`, `red-1` and `red_1`) share one file. Under `--save-replay` the second read
@@ -176,9 +310,20 @@ answers.
   does not name gets `VrfError`, and its sentence names the saved file. On Junos the saved text
   may prove both names (a name in other letters saves the real table), one, or neither, so the
   warning there says the other name "may" be refused. A very long VRF name
-  makes a long file path, which Windows may refuse beyond 260 characters.
+  makes a long file path, which Windows may refuse beyond 260 characters. The IPv6 answer has its
+  own file, `show_ipv6_route.txt` or `show_ipv6_route_vrf_NAME.txt`, with the same warning. A
+  folder saved by 0.3.0 has none: under `--replay` the command is not sent, it gets no row in the
+  run record, and the IPv4 table is given with the warning line. `bogo test` then passes where a
+  live run on 0.4.0 can meet the IPv6 rows: save the answers again with `--save-replay`.
 - A snapshot holds the global table, and the table of each VRF it was given:
-  `snapshot(d, vrfs=vrfs(d))` reads them all ([devices.md](devices.md#snapshot-and-compare)).
+  `snapshot(d, vrfs=vrfs(d))` reads every VRF that `vrfs(d)` lists, a VRF with IPv6 only too: its
+  IPv6 command is sent right after its IPv4 one, as its proof, and its table holds IPv6 rows only
+  ([devices.md](devices.md#snapshot-and-compare)). A `--replay` folder saved before 0.4.0 of a
+  device with such a VRF has no answer for it: `snapshot(d, vrfs=vrfs(d))`, and a loop of
+  `routes(d, vrf=name)` over `vrfs(d)`, now stop with `Replay mode has no saved output for ...`
+  (a `RuntimeError`), or with a `VrfError` when the IPv4 answer of that VRF was saved. Save the
+  answers of that device again with `--save-replay`, or name the VRFs to read instead of
+  `vrfs(d)`.
   `routes(s)` gives the global table only; `routes(s, vrf="NAME")` gives the table of a VRF the
   snapshot read, with no device contacted (an empty table is an answer). On a VRF it did not read,
   `routes(s, vrf=...)` still gives the rows of `s.routes` that carry that name, as before (so
@@ -193,7 +338,12 @@ answers.
   as `S  198.51.100.158 [0/0], TLS-VIF0` (no mask, no `via`, no time), under an `is subnetted`
   line, is read as a route on that interface. An answer with no `Gateway of last resort` line is refused too,
   unless it is the answer of a switch with no IP routing (`Default gateway is ...`), which gives an
-  empty table. On every platform a route whose network cannot be read as a subnet is refused
+  empty table. On `nxos` too, a network line (`198.51.100.0/24, ubest/mbest: 1/0`) must be followed,
+  blank lines and log messages apart, by a via line that makes a route; up to 0.3.0 such a route
+  was lost in silence. On `asa` the same holds for a route whose network and mask stand alone on
+  their line (`S        198.51.100.0 255.255.255.0`): the next line must be its `[x/y] via` line.
+  When the line after a network line is one the known layout cannot read, the error names that
+  line. On every platform a route whose network cannot be read as a subnet is refused
   (the NX-OS line `Route not found` stays an empty table), and on Junos a route the answer does
   not give whole. A refused table is a `ValueError` that says why, most often naming the first
   line it cannot read and counting the others; `snapshot(d)` then raises that error and gives no snapshot. Up to 0.2.0 such
@@ -479,7 +629,8 @@ With a term `ssh` that accepts TCP port `ssh` from `192.0.2.0/24`, this prints
   any other action it does not know, a term with two final actions, and a prefix list that is
   missing, empty or written with `apply-path`.
 - A term is passed over when the addresses asked cannot match its addresses, or when it names
-  protocols and the protocol asked is not one of them, whatever else it says. A term `ping`
+  protocols and the protocol asked is not one of them, whatever else it says (but for
+  `protocol 0` and `protocol hop-by-hop`, below). A term `ping`
   with `protocol icmp` and `icmp-type echo-request` does not stop a TCP question. It stops an
   ICMP question whose addresses match:
   ```
@@ -487,6 +638,15 @@ With a term `ssh` that accepts TCP port `ssh` from `192.0.2.0/24`, this prints
   ```
   The addresses of a term must always be readable: a missing prefix list stops the test even
   on a term for another protocol.
+- In family inet, a term with `protocol 0`, or `protocol hop-by-hop` (the name of number 0),
+  stops the test with `AclError` when its addresses match the question, whatever protocol is
+  asked: what the device makes of the protocol number 0 is not known. A term whose addresses do
+  not match is passed over. Other ways of writing a number, such as `00` or `06`, are read as
+  before, as another protocol. A term `odd` with `source-address 198.51.100.0/24` and
+  `protocol 0`, asked a UDP question from 198.51.100.7 to 192.0.2.1 on port 53:
+  ```
+  AclError: Term 'odd' of filter 'MGMT-IN' names the protocol number 0. The filter test does not know what the device makes of it.
+  ```
 - A port condition with a question that is ICMP, or has no protocol, is refused: Junos reads
   the port from the place where TCP and UDP carry it, whatever the protocol. For `port X`,
   which means either side, when one port was given and it is not X, the test asks for the

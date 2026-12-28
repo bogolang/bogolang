@@ -232,7 +232,7 @@ def test_the_starting_pieces_pass_the_check(tmp_path: Path) -> None:
         body = re.sub(r"\$\{\d+\|([^,|]*)[^}]*\}", r"\1", body)  # a choice: its first word
         body = re.sub(r"\$\d+", "", body)
         if not body.lstrip().startswith("edition"):
-            continue  # a piece of a method: tried by the agent who wrote it, inside a program
+            continue  # a piece of a method: tried by the worker who wrote it, inside a program
         cls = re.search(r"^class (\w+)", body, re.M)
         assert cls is not None, name
         file = tmp_path / f"{cls[1].lower()}.bogo"

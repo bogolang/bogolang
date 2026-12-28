@@ -1,0 +1,54 @@
+{
+ "format": "bogolang snapshot",
+ "version": 1,
+ "device": "W1",
+ "ip": "192.0.2.7",
+ "platform": "aireos",
+ "taken": "2026-12-14T09:00:00+01:00",
+ "routes": [],
+ "neighbors": [
+  {
+   "chassis_id": "core-sw1.example.net",
+   "mgmt_address": "192.0.2.1",
+   "platform": "cisco WS-C3850-24P",
+   "neighbor_interface": "GigabitEthernet1/0/10",
+   "local_interface": "1",
+   "neighbor_description": "Cisco IOS Software, IOS-XE Software, Catalyst L3 Switch Software (CAT3K_CAA-UNIVERSALK9-M), Version 16.9.5",
+   "capabilities": "Router Switch IGMP "
+  }
+ ],
+ "interfaces": [
+  {
+   "int_count": "3",
+   "name": "management",
+   "port": "1",
+   "vlan_id": "10",
+   "ip_address": "192.0.2.20",
+   "type": "Static",
+   "ap_mgr": "Yes",
+   "guest": "No"
+  },
+  {
+   "int_count": "3",
+   "name": "service-port",
+   "port": "N/A",
+   "vlan_id": "N/A",
+   "ip_address": "198.51.100.20",
+   "type": "Static",
+   "ap_mgr": "No",
+   "guest": "No"
+  },
+  {
+   "int_count": "3",
+   "name": "virtual",
+   "port": "N/A",
+   "vlan_id": "N/A",
+   "ip_address": "203.0.113.1",
+   "type": "Static",
+   "ap_mgr": "No",
+   "guest": "No"
+  }
+ ],
+ "config": "config sysname wlc-clean\n",
+ "config_taken": "2026-12-14T08:00:00+00:00"
+}

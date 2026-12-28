@@ -92,6 +92,26 @@ def known_hosts(*lines: str, raw: bytes | None = None) -> Path:
 
 # --- the test servers --------------------------------------------------------------------------
 
+class _JumpEnd:
+    """The jump host's end of a forwarded channel, used as the socket of the device server behind it.
+    When the client closes the device session, the device server's thread wakes on the end of the
+    channel and closes it: that writes a close message on the jump host's connection. When the client
+    has already closed that connection too, the write fails, and paramiko raises EOFError in the
+    server's own thread. A real jump host drops that message, since nobody is left to read it."""
+
+    def __init__(self, chan: Any) -> None:
+        self._chan = chan
+
+    def __getattr__(self, name: str) -> Any:
+        return getattr(self._chan, name)
+
+    def close(self) -> None:
+        try:
+            self._chan.close()
+        except EOFError:
+            pass  # the client has left the jump host
+
+
 class Server:
     """An SSH server on 127.0.0.1. It counts the TCP connections and the authentication requests.
     accept=False: every login is refused. behind: the server a direct-tcpip channel is linked to."""
@@ -134,7 +154,7 @@ class Server:
         while self.behind is not None and t.is_active():
             chan = t.accept(1)
             if chan is not None:
-                threading.Thread(target=self.behind.serve, args=(chan,), daemon=True).start()
+                threading.Thread(target=self.behind.serve, args=(_JumpEnd(chan),), daemon=True).start()
 
     def close(self) -> None:
         if hasattr(self, "sock"):

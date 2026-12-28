@@ -1,0 +1,1015 @@
+{
+ "commit": "9c6c6c3 plus the uncommitted step 1b",
+ "calls": {
+  "N1 global": {
+   "result": {
+    "routes": [
+     [
+      "0.0.0.0/0",
+      "static",
+      "192.0.2.1",
+      "",
+      1,
+      0,
+      "static 0.0.0.0/0 via 192.0.2.1"
+     ],
+     [
+      "10.20.30.0/24",
+      "direct",
+      null,
+      "Vlan10",
+      0,
+      0,
+      "direct 10.20.30.0/24 is directly connected, Vlan10"
+     ],
+     [
+      "10.20.30.1/32",
+      "local",
+      null,
+      "Vlan10",
+      0,
+      0,
+      "local 10.20.30.1/32 is directly connected, Vlan10"
+     ],
+     [
+      "10.20.40.0/24",
+      "ospf-1 intra",
+      "10.20.31.2",
+      "Eth1/1",
+      110,
+      41,
+      "ospf-1 intra 10.20.40.0/24 via 10.20.31.2, Eth1/1"
+     ],
+     [
+      "10.20.40.0/24",
+      "ospf-1 intra",
+      "10.20.32.2",
+      "Eth1/2",
+      110,
+      41,
+      "ospf-1 intra 10.20.40.0/24 via 10.20.32.2, Eth1/2"
+     ],
+     [
+      "10.99.0.0/16",
+      "bgp-65000 external",
+      "192.0.2.9",
+      "",
+      20,
+      0,
+      "bgp-65000 external 10.99.0.0/16 via 192.0.2.9"
+     ]
+    ],
+    "len": 6,
+    "repr": "RouteTable(6 routes)"
+   },
+   "record": [
+    [
+     "N1",
+     "show ip route",
+     true,
+     ""
+    ]
+   ],
+   "err": ""
+  },
+  "N1 vrf BLUE": {
+   "result": {
+    "routes": [
+     [
+      "0.0.0.0/0",
+      "static",
+      "192.0.2.1",
+      "",
+      1,
+      0,
+      "static 0.0.0.0/0 via 192.0.2.1"
+     ],
+     [
+      "10.20.30.0/24",
+      "direct",
+      null,
+      "Vlan10",
+      0,
+      0,
+      "direct 10.20.30.0/24 is directly connected, Vlan10"
+     ],
+     [
+      "10.20.30.1/32",
+      "local",
+      null,
+      "Vlan10",
+      0,
+      0,
+      "local 10.20.30.1/32 is directly connected, Vlan10"
+     ],
+     [
+      "10.20.40.0/24",
+      "ospf-1 intra",
+      "10.20.31.2",
+      "Eth1/1",
+      110,
+      41,
+      "ospf-1 intra 10.20.40.0/24 via 10.20.31.2, Eth1/1"
+     ],
+     [
+      "10.20.40.0/24",
+      "ospf-1 intra",
+      "10.20.32.2",
+      "Eth1/2",
+      110,
+      41,
+      "ospf-1 intra 10.20.40.0/24 via 10.20.32.2, Eth1/2"
+     ],
+     [
+      "10.99.0.0/16",
+      "bgp-65000 external",
+      "192.0.2.9",
+      "",
+      20,
+      0,
+      "bgp-65000 external 10.99.0.0/16 via 192.0.2.9"
+     ]
+    ],
+    "len": 6,
+    "repr": "RouteTable(6 routes)"
+   },
+   "record": [
+    [
+     "N1",
+     "show ip route vrf BLUE",
+     true,
+     ""
+    ]
+   ],
+   "err": ""
+  },
+  "FW1 global": {
+   "result": {
+    "routes": [
+     [
+      "0.0.0.0/0",
+      "S",
+      "198.51.100.1",
+      "outside",
+      1,
+      0,
+      "S 0.0.0.0/0 via 198.51.100.1, outside"
+     ],
+     [
+      "10.20.40.0/24",
+      "C",
+      null,
+      "inside",
+      0,
+      0,
+      "C 10.20.40.0/24 is directly connected, inside"
+     ],
+     [
+      "10.20.40.1/32",
+      "L",
+      null,
+      "inside",
+      0,
+      0,
+      "L 10.20.40.1/32 is directly connected, inside"
+     ],
+     [
+      "10.60.0.0/16",
+      "S",
+      "10.20.40.2",
+      "inside",
+      1,
+      0,
+      "S 10.60.0.0/16 via 10.20.40.2, inside"
+     ],
+     [
+      "198.51.100.0/24",
+      "C",
+      null,
+      "outside",
+      0,
+      0,
+      "C 198.51.100.0/24 is directly connected, outside"
+     ],
+     [
+      "198.51.100.10/32",
+      "L",
+      null,
+      "outside",
+      0,
+      0,
+      "L 198.51.100.10/32 is directly connected, outside"
+     ]
+    ],
+    "len": 6,
+    "repr": "RouteTable(6 routes)"
+   },
+   "record": [
+    [
+     "FW1",
+     "show route",
+     true,
+     ""
+    ]
+   ],
+   "err": ""
+  },
+  "FW1 vrf BLUE": {
+   "error": [
+    "ValueError",
+    "FW1 is an ASA, which has no vrf in 'show route'. Call routes() without vrf."
+   ],
+   "record": [],
+   "err": ""
+  },
+  "sw1 global": {
+   "result": {
+    "routes": [
+     [
+      "0.0.0.0/0",
+      "Static",
+      "192.0.2.1",
+      "fxp0.0",
+      5,
+      0,
+      "Static 0.0.0.0/0 via 192.0.2.1, fxp0.0"
+     ],
+     [
+      "192.0.2.0/24",
+      "Direct",
+      null,
+      "fxp0.0",
+      0,
+      0,
+      "Direct 192.0.2.0/24 is directly connected, fxp0.0"
+     ],
+     [
+      "192.0.2.14/32",
+      "Local",
+      null,
+      "fxp0.0",
+      0,
+      0,
+      "Local 192.0.2.14/32 is directly connected, fxp0.0"
+     ],
+     [
+      "192.0.2.1/32",
+      "Local",
+      null,
+      "",
+      0,
+      0,
+      "Local 192.0.2.1/32 rejects the traffic: the sender is told it cannot be reached"
+     ],
+     [
+      "198.51.100.0/24",
+      "Direct",
+      null,
+      "irb.10",
+      0,
+      0,
+      "Direct 198.51.100.0/24 is directly connected, irb.10"
+     ],
+     [
+      "198.51.100.1/32",
+      "Local",
+      null,
+      "irb.10",
+      0,
+      0,
+      "Local 198.51.100.1/32 is directly connected, irb.10"
+     ],
+     [
+      "203.0.113.0/24",
+      "Static",
+      null,
+      "",
+      5,
+      0,
+      "Static 203.0.113.0/24 discards the traffic"
+     ]
+    ],
+    "len": 7,
+    "repr": "RouteTable(7 routes)"
+   },
+   "record": [
+    [
+     "sw1",
+     "show route active-path | display xml",
+     true,
+     ""
+    ]
+   ],
+   "err": ""
+  },
+  "sw1 vrf BLUE": {
+   "result": {
+    "routes": [
+     [
+      "203.0.113.0/25",
+      "OSPF",
+      "198.51.100.6",
+      "ge-0/0/2.0",
+      10,
+      20,
+      "OSPF 203.0.113.0/25 via 198.51.100.6, ge-0/0/2.0"
+     ],
+     [
+      "192.0.2.64/26",
+      "BGP",
+      "192.0.2.65",
+      "ae0.10",
+      170,
+      0,
+      "BGP 192.0.2.64/26 via 192.0.2.65, ae0.10"
+     ]
+    ],
+    "len": 2,
+    "repr": "RouteTable(2 routes)"
+   },
+   "record": [
+    [
+     "sw1",
+     "show route active-path table BLUE.inet.0 | display xml",
+     true,
+     ""
+    ]
+   ],
+   "err": ""
+  },
+  "WLC1 global": {
+   "error": [
+    "ValueError",
+    "routes() does not work on platform 'aireos' (WLC1). Supported platforms: ios, iosxe, asa, nxos, junos."
+   ],
+   "record": [],
+   "err": ""
+  },
+  "N1 vrfs": {
+   "error": [
+    "RuntimeError",
+    "Replay mode has no saved output for 'show vrf'. The file needed is <ANSWERS>/N1/show_vrf.txt."
+   ],
+   "record": [
+    [
+     "N1",
+     "show vrf",
+     false,
+     "Replay mode has no saved output for 'show vrf'. The file needed is <ANSWERS>/N1/show_vrf.txt."
+    ]
+   ],
+   "err": ""
+  },
+  "N1 snapshot": {
+   "result": {
+    "routes": [
+     [
+      "0.0.0.0/0",
+      "static",
+      "192.0.2.1",
+      "",
+      1,
+      0,
+      "static 0.0.0.0/0 via 192.0.2.1"
+     ],
+     [
+      "10.20.30.0/24",
+      "direct",
+      null,
+      "Vlan10",
+      0,
+      0,
+      "direct 10.20.30.0/24 is directly connected, Vlan10"
+     ],
+     [
+      "10.20.30.1/32",
+      "local",
+      null,
+      "Vlan10",
+      0,
+      0,
+      "local 10.20.30.1/32 is directly connected, Vlan10"
+     ],
+     [
+      "10.20.40.0/24",
+      "ospf-1 intra",
+      "10.20.31.2",
+      "Eth1/1",
+      110,
+      41,
+      "ospf-1 intra 10.20.40.0/24 via 10.20.31.2, Eth1/1"
+     ],
+     [
+      "10.20.40.0/24",
+      "ospf-1 intra",
+      "10.20.32.2",
+      "Eth1/2",
+      110,
+      41,
+      "ospf-1 intra 10.20.40.0/24 via 10.20.32.2, Eth1/2"
+     ],
+     [
+      "10.99.0.0/16",
+      "bgp-65000 external",
+      "192.0.2.9",
+      "",
+      20,
+      0,
+      "bgp-65000 external 10.99.0.0/16 via 192.0.2.9"
+     ]
+    ]
+   },
+   "record": [
+    [
+     "N1",
+     "show ip route",
+     true,
+     ""
+    ],
+    [
+     "N1",
+     "show cdp neighbors detail",
+     true,
+     ""
+    ],
+    [
+     "N1",
+     "show ip interface brief",
+     true,
+     ""
+    ],
+    [
+     "N1",
+     "show running-config",
+     true,
+     ""
+    ]
+   ],
+   "err": ""
+  },
+  "N1 neighbors": {
+   "error": [
+    "RuntimeError",
+    "Replay mode has no saved output for 'show lldp neighbors detail'. The file needed is <ANSWERS>/N1/show_lldp_neighbors_detail.txt."
+   ],
+   "record": [
+    [
+     "N1",
+     "show cdp neighbors detail",
+     true,
+     ""
+    ],
+    [
+     "N1",
+     "show lldp neighbors detail",
+     false,
+     "Replay mode has no saved output for 'show lldp neighbors detail'. The file needed is <ANSWERS>/N1/show_lldp_neighbors_detail.txt."
+    ]
+   ],
+   "err": ""
+  },
+  "N1 synthetic": {
+   "result": {
+    "routes": [
+     [
+      "0.0.0.0/0",
+      "static",
+      "192.0.2.1",
+      "",
+      1,
+      0,
+      "static 0.0.0.0/0 via 192.0.2.1"
+     ],
+     [
+      "198.51.100.0/24",
+      "ospf-1 intra",
+      "192.0.2.2",
+      "Eth1/1",
+      110,
+      41,
+      "ospf-1 intra 198.51.100.0/24 via 192.0.2.2, Eth1/1"
+     ],
+     [
+      "198.51.100.0/24",
+      "ospf-1 intra",
+      "192.0.2.3",
+      "Eth1/2",
+      110,
+      41,
+      "ospf-1 intra 198.51.100.0/24 via 192.0.2.3, Eth1/2"
+     ]
+    ],
+    "len": 3,
+    "repr": "RouteTable(3 routes)"
+   },
+   "record": [
+    [
+     "N1",
+     "show ip route",
+     true,
+     ""
+    ]
+   ],
+   "err": ""
+  },
+  "N1 X78": {
+   "result": {
+    "routes": [
+     [
+      "0.0.0.0/0",
+      "static",
+      "192.0.2.1",
+      "",
+      1,
+      0,
+      "static 0.0.0.0/0 via 192.0.2.1"
+     ],
+     [
+      "198.51.100.0/24",
+      "ospf-1 intra",
+      "192.0.2.2",
+      "Eth1/1",
+      110,
+      41,
+      "ospf-1 intra 198.51.100.0/24 via 192.0.2.2, Eth1/1"
+     ],
+     [
+      "198.51.100.0/24",
+      "ospf-1 intra",
+      "192.0.2.3",
+      "Eth1/2",
+      110,
+      41,
+      "ospf-1 intra 198.51.100.0/24 via 192.0.2.3, Eth1/2"
+     ]
+    ],
+    "len": 3,
+    "repr": "RouteTable(3 routes)"
+   },
+   "record": [
+    [
+     "N1",
+     "show ip route",
+     true,
+     ""
+    ]
+   ],
+   "err": ""
+  },
+  "N1 X79": {
+   "result": {
+    "routes": [
+     [
+      "0.0.0.0/0",
+      "static",
+      "192.0.2.1",
+      "",
+      1,
+      0,
+      "static 0.0.0.0/0 via 192.0.2.1"
+     ],
+     [
+      "198.51.100.0/24",
+      "ospf-1 intra",
+      "192.0.2.2",
+      "Eth1/1",
+      110,
+      41,
+      "ospf-1 intra 198.51.100.0/24 via 192.0.2.2, Eth1/1"
+     ],
+     [
+      "198.51.100.0/24",
+      "ospf-1 intra",
+      "192.0.2.3",
+      "Eth1/2",
+      110,
+      41,
+      "ospf-1 intra 198.51.100.0/24 via 192.0.2.3, Eth1/2"
+     ]
+    ],
+    "len": 3,
+    "repr": "RouteTable(3 routes)"
+   },
+   "record": [
+    [
+     "N1",
+     "show ip route",
+     true,
+     ""
+    ]
+   ],
+   "err": ""
+  },
+  "N1 X78 snapshot": {
+   "result": {
+    "routes": [
+     [
+      "0.0.0.0/0",
+      "static",
+      "192.0.2.1",
+      "",
+      1,
+      0,
+      "static 0.0.0.0/0 via 192.0.2.1"
+     ],
+     [
+      "198.51.100.0/24",
+      "ospf-1 intra",
+      "192.0.2.2",
+      "Eth1/1",
+      110,
+      41,
+      "ospf-1 intra 198.51.100.0/24 via 192.0.2.2, Eth1/1"
+     ],
+     [
+      "198.51.100.0/24",
+      "ospf-1 intra",
+      "192.0.2.3",
+      "Eth1/2",
+      110,
+      41,
+      "ospf-1 intra 198.51.100.0/24 via 192.0.2.3, Eth1/2"
+     ]
+    ]
+   },
+   "record": [
+    [
+     "N1",
+     "show ip route",
+     true,
+     ""
+    ],
+    [
+     "N1",
+     "show cdp neighbors detail",
+     true,
+     ""
+    ],
+    [
+     "N1",
+     "show ip interface brief",
+     true,
+     ""
+    ],
+    [
+     "N1",
+     "show running-config",
+     true,
+     ""
+    ]
+   ],
+   "err": ""
+  },
+  "N1 X80": {
+   "result": {
+    "routes": [],
+    "len": 0,
+    "repr": "RouteTable(0 routes)"
+   },
+   "record": [
+    [
+     "N1",
+     "show ip route",
+     true,
+     ""
+    ]
+   ],
+   "err": ""
+  },
+  "N1 X81": {
+   "result": {
+    "routes": [
+     [
+      "198.51.100.0/24",
+      "ospf-1 intra",
+      "192.0.2.1",
+      "Eth1/1",
+      110,
+      41,
+      "ospf-1 intra 198.51.100.0/24 via 192.0.2.1, Eth1/1"
+     ]
+    ],
+    "len": 1,
+    "repr": "RouteTable(1 routes)"
+   },
+   "record": [
+    [
+     "N1",
+     "show ip route",
+     true,
+     ""
+    ]
+   ],
+   "err": ""
+  },
+  "N1 via first": {
+   "error": [
+    "ValueError",
+    "N1 answered 'show ip route' with a route whose network Bogolang cannot read as a subnet, line 7: '    *via 192.0.2.9, [1/0], 3w2d, static'. A table read without it could lack routes, so no table is given. This version of Bogolang does not read this form of line. The whole answer is the .text of s.show(\"show ip route\") on a session from ssh(d). Under --replay this answer is the saved file <ANSWERS>/N1/show_ip_route.txt."
+   ],
+   "record": [
+    [
+     "N1",
+     "show ip route",
+     true,
+     ""
+    ]
+   ],
+   "err": ""
+  },
+  "N1 blank and log": {
+   "result": {
+    "routes": [
+     [
+      "0.0.0.0/0",
+      "static",
+      "192.0.2.1",
+      "",
+      1,
+      0,
+      "static 0.0.0.0/0 via 192.0.2.1"
+     ],
+     [
+      "198.51.100.0/24",
+      "ospf-1 intra",
+      "192.0.2.2",
+      "Eth1/1",
+      110,
+      41,
+      "ospf-1 intra 198.51.100.0/24 via 192.0.2.2, Eth1/1"
+     ],
+     [
+      "198.51.100.0/24",
+      "ospf-1 intra",
+      "192.0.2.3",
+      "Eth1/2",
+      110,
+      41,
+      "ospf-1 intra 198.51.100.0/24 via 192.0.2.3, Eth1/2"
+     ]
+    ],
+    "len": 3,
+    "repr": "RouteTable(3 routes)"
+   },
+   "record": [
+    [
+     "N1",
+     "show ip route",
+     true,
+     ""
+    ]
+   ],
+   "err": "warning: N1 printed a log message inside its answer to 'show ip route', line 11; it is not part of the table: '2026 Dec  8 10:01:02 N1 %ETHPORT-5-IF_UP: Interface Ethernet1/1 is up in mode access'\n"
+  },
+  "tcping X86": {
+   "result": false,
+   "record": [
+    [
+     "host.example.net",
+     "resolve",
+     true,
+     ""
+    ],
+    [
+     "2001:db8::10",
+     "tcping port 22",
+     false,
+     "the port did not open"
+    ]
+   ],
+   "err": ""
+  },
+  "tcping X87": {
+   "error": [
+    "RuntimeError",
+    "Replay mode has no saved answer for tcping 2001:db8::10 port 22. The file needed is <ANSWERS>/reach/tcping_2001_db8_10_port_22.txt."
+   ],
+   "record": [
+    [
+     "host.example.net",
+     "resolve",
+     true,
+     ""
+    ],
+    [
+     "2001:db8::10",
+     "tcping port 22",
+     false,
+     "Replay mode has no saved answer for tcping 2001:db8::10 port 22. The file needed is <ANSWERS>/reach/tcping_2001_db8_10_port_22.txt."
+    ]
+   ],
+   "err": ""
+  },
+  "tcping second open": {
+   "result": false,
+   "record": [
+    [
+     "host.example.net",
+     "resolve",
+     true,
+     ""
+    ],
+    [
+     "2001:db8::10",
+     "tcping port 22",
+     false,
+     "the port did not open"
+    ]
+   ],
+   "err": ""
+  },
+  "tcping one address": {
+   "result": true,
+   "record": [
+    [
+     "192.0.2.10",
+     "tcping port 22",
+     true,
+     ""
+    ]
+   ],
+   "err": ""
+  },
+  "ping name": {
+   "result": {
+    "host": "2001:db8::10",
+    "str": "3 sent, 2 received, 33.3% loss, min/avg/max 1.1ms/1.15ms/1.2ms, jitter 0.1ms"
+   },
+   "record": [
+    [
+     "host.example.net",
+     "resolve",
+     true,
+     ""
+    ],
+    [
+     "2001:db8::10",
+     "ping",
+     true,
+     ""
+    ]
+   ],
+   "err": ""
+  },
+  "trace json": {
+   "result": {
+    "type": "list",
+    "hops": [
+     "1  192.0.2.1  1.1ms",
+     "2  192.0.2.10  2ms"
+    ]
+   },
+   "record": [
+    [
+     "192.0.2.10",
+     "trace",
+     true,
+     ""
+    ]
+   ],
+   "err": ""
+  },
+  "trace text": {
+   "result": {
+    "type": "list",
+    "hops": [
+     "1  192.0.2.1  2ms  0% loss",
+     "2  *  *  100% loss",
+     "3  192.0.2.10  5ms  0% loss"
+    ]
+   },
+   "record": [
+    [
+     "192.0.2.10",
+     "trace",
+     true,
+     ""
+    ]
+   ],
+   "err": ""
+  },
+  "trace name": {
+   "result": {
+    "type": "list",
+    "hops": [
+     "1  2001:db8::1  1.1ms",
+     "2  2001:db8::10  2ms"
+    ]
+   },
+   "record": [
+    [
+     "host.example.net",
+     "resolve",
+     true,
+     ""
+    ],
+    [
+     "2001:db8::10",
+     "trace",
+     true,
+     ""
+    ]
+   ],
+   "err": ""
+  }
+ },
+ "checks": {
+  "trace annotated": {
+   "ok": true,
+   "diags": []
+  },
+  "trace list unannotated": {
+   "ok": true,
+   "diags": []
+  },
+  "trace host": {
+   "ok": false,
+   "diags": [
+    [
+     "error",
+     5,
+     "list[Hop] has no .host",
+     ""
+    ]
+   ]
+  },
+  "syntax v6": {
+   "ok": false,
+   "diags": [
+    [
+     "error",
+     5,
+     "this is not valid syntax",
+     ""
+    ]
+   ]
+  },
+  "syntax v6 in a call": {
+   "ok": false,
+   "diags": [
+    [
+     "error",
+     5,
+     "this is not valid syntax",
+     ""
+    ]
+   ]
+  },
+  "syntax time": {
+   "ok": false,
+   "diags": [
+    [
+     "error",
+     5,
+     "this is not valid syntax",
+     ""
+    ]
+   ]
+  },
+  "syntax 1:2": {
+   "ok": false,
+   "diags": [
+    [
+     "error",
+     5,
+     "this is not valid syntax",
+     ""
+    ]
+   ]
+  },
+  "syntax v6 dotted": {
+   "ok": false,
+   "diags": [
+    [
+     "error",
+     5,
+     "this is not valid syntax",
+     ""
+    ]
+   ]
+  },
+  "syntax two colons and a letter": {
+   "ok": false,
+   "diags": [
+    [
+     "error",
+     5,
+     "\"g\" is not a known unit",
+     "Known units: B, GB, GHz, Gbps, GiB, Hz, KiB, MB, MHz, Mbps, MiB, W, bps, d, dB, dBW, dBi, dBm, erl, ft, h, kB, kHz, kbps, km, m, mW, mi, min, ms, nm, pct, pps, s."
+    ]
+   ]
+  },
+  "listener mixed": {
+   "ok": true,
+   "diags": []
+  },
+  "listener v6 only": {
+   "ok": true,
+   "diags": []
+  },
+  "listener v4 only": {
+   "ok": true,
+   "diags": []
+  }
+ }
+}

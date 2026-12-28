@@ -1,0 +1,8 @@
+<rpc-reply xmlns:junos="http://xml.juniper.net/junos/26.2R1.7/junos">
+    <route-table-error>
+        <route-table-error-str>No routing tables matching specification.</route-table-error-str>
+    </route-table-error>
+    <cli>
+        <banner></banner>
+    </cli>
+</rpc-reply>

@@ -1,0 +1,23 @@
+Ethernet0/0            [up/up]
+    unassigned
+Ethernet0/1            [up/up]
+    FE80::A8BB:CCFF:FE00:110
+    2001:DB8:0:A::1
+Ethernet0/1.100        [up/up]
+    FE80::AAAA:BBBB:CCCC:1
+    2001:DB8:0:B100::1
+Ethernet0/2            [up/up]
+    FE80::1
+    2001:DB8:0:B::1
+Ethernet0/3            [up/up]
+    FE80::A8BB:CCFF:FE00:130
+    2001:DB8:0:100:A8BB:CCFF:FE00:130
+Loopback0              [up/up]
+    FE80::A8BB:CCFF:FE00:100
+    2001:DB8:0:FE::1
+    2001:DB8:0:FF::1
+Loopback2              [up/up]
+    FE80::A8BB:CCFF:FE00:100
+Loopback3              [administratively down/down]
+    FE80::A8BB:CCFF:FE00:100
+    2001:DB8:0:FD::1

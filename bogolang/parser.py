@@ -206,16 +206,25 @@ def _form(h: _Head) -> tuple[str, Parts | Bad] | None:
             return w, _ONLY
         return w, {"between": (2, both - 1), "and": (both + 1, last - 2), "zone": (last - 1, last - 1)}
 
-    # on KIND [port N] [address IP] from SENDERS [matching TEXT] [as NAME]:   two names in a row are never Python
+    # on KIND [tcp] [port N] [address IP] from SENDERS [matching TEXT] [as NAME]:   two names in a row are never
+    # Python. tcp is a word of syslog only, and wants a port (DESIGN.md 91.20, P3-B1 and P3-B2).
     if w == "on" and last >= 1 and _plain_name(c[1]):
         if c[1].text not in _EVENTS:
             return w, (f"on {c[1].text} is not known", "Bogolang listens to: on syslog, on trap, on netflow.")
-        source = h.find("from", 2, plain=True)
+        tcp = h.word(2, "tcp")
+        if tcp and c[1].text != "syslog":
+            return w, (f"on {c[1].text} takes no tcp", f"Only syslog is heard over TCP: write on {c[1].text} without tcp.")
+        at = 3 if tcp else 2  # where the port part starts
+        source = h.find("from", at, plain=True)
         if not h.block() or source is None:
             return w, _ON
-        addr = h.find("address", 2, stop=source, plain=True)
+        addr = h.find("address", at, stop=source, plain=True)
         head = source if addr is None else addr  # where the port part ends
-        if (head > 2 and not (h.word(2, "port") and head > 3)) or (addr is not None and source - addr < 2):
+        if tcp and not (h.word(at, "port") and head > at + 1):
+            return w, ("on syslog tcp needs a port",
+                       "Makers send syslog over TCP to different ports, so there is no default. "
+                       "Write the port the devices send to: on syslog tcp port 6514 from devices as e:")
+        if (head > at and not (h.word(at, "port") and head > at + 1)) or (addr is not None and source - addr < 2):
             return w, _ON
         named = h.find("as", source + 2, plain=True)
         matching = h.find("matching", source + 2, stop=named)
@@ -225,8 +234,10 @@ def _form(h: _Head) -> tuple[str, Parts | Bad] | None:
         if matching is not None and c[1].text == "netflow":
             return w, ("on netflow takes no matching", "Test the flow with an if in the block.")
         parts = {"kind": (1, 1)}
-        if head > 2:
-            parts["port"] = (3, head - 1)
+        if tcp:
+            parts["tcp"] = (2, 2)
+        if head > at:
+            parts["port"] = (at + 1, head - 1)
         if addr is not None:
             parts["address"] = (addr + 1, source - 1)
         parts["from"] = (source + 1, stop - 1)

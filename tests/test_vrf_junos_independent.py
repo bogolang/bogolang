@@ -113,7 +113,7 @@ EXAMPLE_J1 = (
 EXAMPLE_J3 = (
     "lab-sw1 has no routing instance 'NOPE-X' with an IPv4 table, or did not answer 'show route active-path table "
     "NOPE-X.inet.0 | display xml' with its table: the answer is an error, not a table. It said: 'No routing tables "
-    "matching specification'. vrfs(d) lists the routing instances that have an IPv4 table.")
+    "matching specification'. vrfs(d) lists the routing instances that have an IPv4 or an IPv6 table.")  # changed 2026-12-15 (DESIGN.md 91.16, M38): the hint names both families
 
 
 # --- the sentences of 5.6, from parts --------------------------------------------------------------
@@ -136,14 +136,22 @@ def j1(dev: str, name: str, tables: list[str], hint: str = "") -> str:
 def j2(dev: str, name: str) -> str:
     return (f"{dev} answered '{tcmd(name)}' with no table '{name}.inet.0' and no error: the routing instance "
             f"'{name}' may exist with no IPv4 table, or with one that holds no route now. vrfs(d) lists the routing "
-            f"instances that have one.")
+            f"instances that have an IPv4 or an IPv6 table.")  # changed 2026-12-15 (DESIGN.md 91.16, M38): the hint names both families
 
 
 def j3(dev: str, name: str, words: str | None = SAID_NOPE) -> str:
     said = "It said nothing." if words is None else f"It said: '{words}'."
     return (f"{dev} has no routing instance '{name}' with an IPv4 table, or did not answer '{tcmd(name)}' with its "
             f"table: the answer is an error, not a table. {said} vrfs(d) lists the routing instances that have an "
-            f"IPv4 table.")
+            f"IPv4 or an IPv6 table.")  # changed 2026-12-15 (DESIGN.md 91.16, M38): the hint names both families
+
+
+def m34_none(root: Path | str, dev: str, name: str) -> str:
+    """Added 2026-12-15 (DESIGN.md 91.16, 1f-3, M34): after J2 the IPv6 proof is sent; under --replay a folder with no
+    saved answer for it."""
+    c6 = f"show route active-path table {name}.inet6.0 | display xml"
+    return (f" Nor does the answer to '{c6}' hold the table '{name}.inet6.0': there is no saved answer for it under "
+            f"--replay (the file needed is {saved_path(root, dev, c6)}).")
 
 
 def part_c(root: Path | str, dev: str, command: str) -> str:
@@ -250,8 +258,37 @@ def outcome(fn: Callable[[], Any], shape: Callable[[Any], Any] = route_list) -> 
     return out
 
 
+# Changed on 2026-12-14 by DESIGN.md 91.10 1c-1: routes(d) on junos holds the rows of inet6.0 of the same answer
+# after the IPv4 ones. The golden is never made again: the change is written here by hand (91.10 3.5).
+JUNOS_INET6 = [["fe80::be24:11ff:fef8:f970/128", "Local", "None", "fxp0.0", 0, 0], ["ff02::2/128", "INET6", "None", "", 0, 0]]
+
+
 def golden(platform: str) -> dict[str, Any]:
-    return json.loads((GOLDEN / f"{platform}.json").read_text(encoding="utf-8"))
+    g: dict[str, Any] = json.loads((GOLDEN / f"{platform}.json").read_text(encoding="utf-8"))
+    if platform == "junos":  # the global table: routes(d), and a vrf that is a false value (DECISION 27)
+        for key in ("routes(d)", "routes(d, vrf=None)", "routes(d, vrf='')", "routes(d, vrf=False)", "routes(d, vrf=0)"):
+            g["calls"][key]["result"] = g["calls"][key]["result"] + JUNOS_INET6
+    return g
+
+
+def as_030(text: str) -> str:
+    """A snapshot file of step 1f-a with what 1f-a adds taken out, written as 0.3.0 writes it: its version 1 or 2, no
+    families or ipv6_unread, no IPv6 route row, no mgmt_addresses or ipv6_address column (DESIGN.md 91.10 1f-8, 1e-5,
+    1d-b; added 2026-12-14)."""
+    j = json.loads(text)
+    # narrowed at the merge, 2026-12-14: what is taken out must be where 1f-8, 1f-6, 1e-5 and 1d-b put it, else fail
+    families = j.pop("families")
+    assert j["version"] == 3 and families in ([4], [4, 6])
+    assert (j.pop("ipv6_unread") != "") if families == [4] else "ipv6_unread" not in j
+    six = [":" in r["network"] for r in j["routes"]]
+    assert six == sorted(six) and (families == [4, 6] or not any(six))  # IPv6 rows only when read, after IPv4
+    j["version"] = 2 if "vrfs" in j else 1
+    j["routes"] = [r for r in j["routes"] if ":" not in r["network"]]
+    for key, column, added in (("neighbors", "mgmt_addresses", True), ("interfaces", "ipv6_address", families == [4, 6])):
+        if added:
+            assert all(list(r)[-1] == column for r in j[key]), column
+            j[key] = [{k: v for k, v in r.items() if k != column} for r in j[key]]
+    return json.dumps(j, indent=1, ensure_ascii=False)
 
 
 _TIME = re.compile(r'^( "(?:taken|config_taken)": )".*"(,?)$', re.M)
@@ -335,8 +372,12 @@ def live(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
     return tmp_path
 
 
-def _warnings(err: str) -> list[str]:
-    return [line for line in err.splitlines() if line.startswith("warning:")]
+def _warnings(err: str, vrf: str = "") -> list[str]:
+    # Changed on 2026-12-14 by DESIGN.md 91.10 1c-4: a proved instance now sends its IPv6 command, and the fake
+    # session of these tests has no answer for it, so one M33 line follows; it is not the warning of 90.48 4.8.
+    # Only the M33 line of the vrf named here is left out, in its VRF form (91.11 R3): any other M33 line stays.
+    m33 = f"warning: lab-sw1: the IPv6 routing table of the vrf '{vrf}' was not read: "
+    return [line for line in err.splitlines() if line.startswith("warning:") and not (vrf and line.startswith(m33))]
 
 
 def _flat(text: str | None) -> str:
@@ -358,8 +399,9 @@ def test_3_2_vrferror_is_a_valueerror_and_a_runtimeerror() -> None:
 def test_6_5_and_10_docstrings() -> None:
     # 6.5, 10.2, 10.3: the docstrings of vrfs, routes and snapshot
     v = _flat(getattr(importlib.import_module(VRFS_HOME), "vrfs").__doc__)
-    assert v.startswith("The names of the VRFs of a device that have an IPv4 table.")
-    assert "On junos, the routing instances that have a table NAME.inet.0, never master." in v
+    # changed 2026-12-15 (DESIGN.md 91.16 1f-1): both families
+    assert v.startswith("The names of the VRFs of a device that have an IPv4 or an IPv6 table.")
+    assert "On junos, the routing instances that have a table NAME.inet.0 or NAME.inet6.0, never master." in v
     r = _flat(routes.__doc__)
     assert "vrf names a VRF; on Junos the table NAME.inet.0." in r
     assert "The answer must prove the table of that vrf, else VrfError." in r
@@ -381,16 +423,26 @@ def test_c_25_junos_goldens_of_tests_1_11_17(replay: Path, tmp_path: Path, monke
         assert outcome(lambda: routes(SW1, vrf=value)) == g["calls"][f"routes(d, vrf={label})"], label
     start = len(device.record())
     s = snapshot(SW1)
+    # changed 2026-12-14 (DESIGN.md 91.10 step 1f-a, X168; the goldens are never made again, the changes are written
+    # here by hand): the snapshot reads IPv6 whole from the answers it already reads: the two inet6.0 rows after the
+    # IPv4 ones (1f-6), ipv6_address on every interface row (1d-b), mgmt_addresses on every neighbour row (1e-5), the
+    # ~ line names the IPv6 addresses (1f-13); the file is of version 3 (1f-8), the golden file once as_030 takes out
+    # what 1f-a adds
+    want = g["snapshot"]
+    want["routes"] = want["routes"] + [want["routes"][0]] * 2
+    want["neighbors"] = [c + ["mgmt_addresses"] for c in want["neighbors"]]
+    want["interfaces"] = [c + ["ipv6_address"] for c in want["interfaces"]]
+    g["compare"]["str"] = "Interfaces\n  ~ ge-0/0/3:  up/down ipv6 none, now  up/up ipv6 none"
     assert {"routes": [r.columns for r in s.routes], "neighbors": [r.columns for r in s.neighbors],
             "interfaces": [r.columns for r in s.interfaces], "config": s.config.text,
-            "record": rows(start)} == g["snapshot"]
+            "record": rows(start)} == want
     first, second = tmp_path / "junos-1.json", tmp_path / "junos-2.json"
     s.save(str(first))
-    assert blank_times(first.read_text(encoding="utf-8")) == blank_times(
+    assert blank_times(as_030(first.read_text(encoding="utf-8"))) == blank_times(
         (GOLDEN / "junos-1.json").read_text(encoding="utf-8"))
     monkeypatch.setenv("BOGO_REPLAY", str(tmp_path / "answers-2"))
     snapshot(SW1).save(str(second))
-    assert blank_times(second.read_text(encoding="utf-8")) == blank_times(
+    assert blank_times(as_030(second.read_text(encoding="utf-8"))) == blank_times(
         (GOLDEN / "junos-2.json").read_text(encoding="utf-8"))
     diff = compare(load_snapshot(str(first)), load_snapshot(str(second)))
     assert {"str": str(diff), "bool": bool(diff), "repr": repr(diff)} == g["compare"]
@@ -407,13 +459,15 @@ def test_c_26_global_table_of_lab_sw1_keeps_inet0_only(replay: Path, tmp_path: P
     assert rows() == [["lab-sw1", ROUTES, True, ""]]
     start = len(device.record())
     s = snapshot(LAB)
+    # changed 2026-12-14 (DESIGN.md 91.10 1f-6, 1f-8, X168): since 1f-a the snapshot holds the 2 inet6.0 rows too, and
+    # its file is of version 3
     assert route_list(routes(s)) == g["calls"]["routes(d)"]["result"]
     assert s.vrfs == []
     assert rows(start) == [["lab-sw1", c, ok, e] for _, c, ok, e in g["snapshot"]["record"]]
     f = tmp_path / "lab.json"
     s.save(str(f))
     saved = json.loads(f.read_text(encoding="utf-8"))
-    assert saved["version"] == 1 and "vrfs" not in saved
+    assert saved["version"] == 3 and saved["families"] == [4, 6] and "vrfs" not in saved
 
 
 def test_c_27_blue_on_the_golden_answer(replay: Path) -> None:
@@ -551,7 +605,7 @@ def test_35_no_table_is_j2(replay: Path, name: str, answer: str) -> None:
     # 35 (5.3, 5.6 J2, DECISION 53): an empty <route-information>: VrfError, never an empty table
     put(replay, "lab-sw1", tcmd(name), answer)
     e = vrf_error(lambda: routes(LAB, vrf=name))
-    assert str(e) == j2("lab-sw1", name) + part_c(replay, "lab-sw1", tcmd(name))
+    assert str(e) == j2("lab-sw1", name) + part_c(replay, "lab-sw1", tcmd(name)) + m34_none(replay, "lab-sw1", name)  # 2026-12-15 (91.16, 1f-3): J2 sends the IPv6 proof
     assert (e.device, e.vrf) == ("lab-sw1", name)  # type: ignore[attr-defined]
     assert rows() == [["lab-sw1", tcmd(name), True, ""]]
 
@@ -651,7 +705,8 @@ def test_39_part_c_slug_of_a_name_with_signs(replay: Path) -> None:
     p = put(replay, "lab-sw1", tcmd("red.1:x"), F6)
     assert p.name == "show_route_active_path_table_red_1_x_inet_0_display_xml.txt"
     e = vrf_error(lambda: routes(LAB, vrf="red.1:x"))
-    assert str(e) == j2("lab-sw1", "red.1:x") + f" Under --replay this answer is the saved file {p}."
+    assert str(e) == (j2("lab-sw1", "red.1:x") + f" Under --replay this answer is the saved file {p}."
+                      + m34_none(replay, "lab-sw1", "red.1:x"))  # 2026-12-15 (91.16, 1f-3): J2 sends the IPv6 proof
 
 
 # === 40: the warning at --save-replay on junos (9.2, DECISION 61) =====================================
@@ -663,7 +718,7 @@ def test_40_BOGO_A_then_bogo_a_warns_then_j1(live: Path, monkeypatch: pytest.Mon
     monkeypatch.setenv("BOGO_SAVE_REPLAY", str(save))
     FakeConn.answers = {tcmd("BOGO-A"): F2, tcmd("bogo-a"): F5}
     assert strs(routes(LAB, vrf="BOGO-A")) == ROUTES_A
-    assert _warnings(capsys.readouterr().err) == []
+    assert _warnings(capsys.readouterr().err, "BOGO-A") == []
     e = vrf_error(lambda: routes(LAB, vrf="bogo-a"))
     path = save / "lab-sw1" / "show_route_active_path_table_bogo_a_inet_0_display_xml.txt"
     assert _warnings(capsys.readouterr().err) == [warning(path, "bogo-a", "BOGO-A")]
@@ -680,7 +735,7 @@ def test_40_red_1_then_red_1_underscore_warns_then_j3(live: Path, monkeypatch: p
     assert strs(routes(LAB, vrf="red-1")) == ROUTES_A
     e = vrf_error(lambda: routes(LAB, vrf="red_1"))
     path = save / "lab-sw1" / "show_route_active_path_table_red_1_inet_0_display_xml.txt"
-    assert _warnings(capsys.readouterr().err) == [warning(path, "red_1", "red-1")]
+    assert _warnings(capsys.readouterr().err, "red-1") == [warning(path, "red_1", "red-1")]
     assert str(e) == j3("lab-sw1", "red_1")
 
 
@@ -691,7 +746,7 @@ def test_c_40_same_name_twice_gives_no_warning(live: Path, monkeypatch: pytest.M
     FakeConn.answers = {tcmd("BOGO-A"): F2}
     routes(LAB, vrf="BOGO-A")
     routes(LAB, vrf="BOGO-A")
-    assert _warnings(capsys.readouterr().err) == []
+    assert _warnings(capsys.readouterr().err, "BOGO-A") == []
 
 
 def test_40_no_warning_when_replay_is_set_too(live: Path, monkeypatch: pytest.MonkeyPatch,
@@ -704,7 +759,7 @@ def test_40_no_warning_when_replay_is_set_too(live: Path, monkeypatch: pytest.Mo
     monkeypatch.setattr(device, "_Live", no_live)
     assert strs(routes(LAB, vrf="BOGO-A")) == ROUTES_A
     e = vrf_error(lambda: routes(LAB, vrf="bogo-a"))
-    assert _warnings(capsys.readouterr().err) == []
+    assert _warnings(capsys.readouterr().err, "BOGO-A") == []
     assert not save.exists() or list(save.rglob("*.txt")) == []
     assert str(e) == EXAMPLE_J1 + part_c(folder, "lab-sw1", tcmd("bogo-a")) + SHARED
 
@@ -764,7 +819,7 @@ def instances(*cores: str) -> str:
 
 INSTANCE_CASES: list[tuple[str, str, list[str]]] = [
     ("master-only", instances(MASTER), []),
-    ("inet6-only", instances(MASTER, _core("V6", "V6.inet6.0")), []),
+    ("inet6-only", instances(MASTER, _core("V6", "V6.inet6.0")), ["V6"]),  # changed 2026-12-15 (DESIGN.md 91.16 1f-1)
     ("table-of-another-name", instances(MASTER, _core("Y", "X.inet.0")), []),
     ("listed-twice", instances(MASTER, _core("A", "A.inet.0"), _core("B", "B.inet.0"), _core("A", "A.inet.0")),
      ["A", "B"]),
@@ -907,11 +962,14 @@ def test_46_snapshot_with_instances(replay: Path, tmp_path: Path, given: Any) ->
     assert [r["vrf"] for r in s.vrf_routes["BOGO-A"]] == ["BOGO-A", "BOGO-A"]
     assert [r["vrf"] for r in s.vrf_routes["BOGO-B"]] == ["BOGO-B"]
     assert repr(s).endswith(", 2 vrfs)")
-    assert route_list(routes(s)) == golden("junos")["calls"]["routes(d)"]["result"]  # 7.5: the global table
+    # 7.5: the global table; a snapshot holds IPv4 only until 1f-a (DESIGN.md 91.10 D52), so not the 2 inet6.0 rows
+    assert route_list(routes(s)) == golden("junos")["calls"]["routes(d)"]["result"][:-2]
     f = tmp_path / "lab-v2.json"
     s.save(str(f))
     saved = json.loads(f.read_text(encoding="utf-8"))
-    assert saved["version"] == 2 and list(saved["vrfs"]) == ["BOGO-A", "BOGO-B"]
+    # changed 2026-12-14 (DESIGN.md 91.10 1f-8, 12.2 item 13): version 3; this folder has no file for the IPv6 table of
+    # BOGO-A (U8), so the IPv6 part is not read, families [4]
+    assert saved["version"] == 3 and saved["families"] == [4] and list(saved["vrfs"]) == ["BOGO-A", "BOGO-B"]
     back = load_snapshot(str(f))
     assert back == s and back.vrfs == ["BOGO-A", "BOGO-B"]
     assert strs(routes(s, vrf="BOGO-A")) == ROUTES_A and strs(routes(back, vrf="BOGO-B")) == ROUTES_B
@@ -947,9 +1005,13 @@ def test_48_instance_with_no_table_live(live: Path) -> None:
     got: list[Any] = []
     e = vrf_error(lambda: got.append(snapshot(LAB, vrfs=["BOGO-A", "mgmt_junos", "BOGO-B"])))  # type: ignore
     assert got == []
-    assert str(e) == j2("lab-sw1", "mgmt_junos") + RETURNED + TAKE_BOTH
+    # changed 2026-12-15 (DESIGN.md 91.16, 1f-7, M34): J2 sends the IPv6 proof at its place; this fake session
+    # answers it with nothing
+    six = "show route active-path table mgmt_junos.inet6.0 | display xml"
+    assert str(e) == (j2("lab-sw1", "mgmt_junos") + f" Nor does the answer to '{six}' hold the table "
+                      "'mgmt_junos.inet6.0': the answer is not complete XML." + RETURNED + TAKE_BOTH)
     assert (e.device, e.vrf) == ("lab-sw1", "mgmt_junos")  # type: ignore[attr-defined]
-    assert commands() == [ROUTES, tcmd("BOGO-A"), tcmd("mgmt_junos")]
+    assert commands() == [ROUTES, tcmd("BOGO-A"), tcmd("mgmt_junos"), six]
 
 
 def test_48_instance_with_no_table_under_replay(replay: Path) -> None:
@@ -957,7 +1019,8 @@ def test_48_instance_with_no_table_under_replay(replay: Path) -> None:
     _lab_tables(replay)
     put(replay, "lab-sw1", tcmd("mgmt_junos"), F6)
     e = vrf_error(lambda: snapshot(LAB, vrfs=["BOGO-A", "mgmt_junos", "BOGO-B"]))  # type: ignore[call-arg]
-    assert str(e) == j2("lab-sw1", "mgmt_junos") + part_c(replay, "lab-sw1", tcmd("mgmt_junos")) + RETURNED
+    assert str(e) == (j2("lab-sw1", "mgmt_junos") + part_c(replay, "lab-sw1", tcmd("mgmt_junos"))
+                      + m34_none(replay, "lab-sw1", "mgmt_junos") + RETURNED)  # 2026-12-15 (91.16, 1f-3): J2 sends the IPv6 proof
     assert commands() == [ROUTES, tcmd("BOGO-A"), tcmd("mgmt_junos")]
 
 
@@ -1034,7 +1097,8 @@ def test_50_tables_with_an_empty_or_missing_name(replay: Path, text: str, beside
     put(replay, "lab-sw1", tcmd("BOGO-A"), text)
     e = vrf_error(lambda: routes(LAB, vrf="BOGO-A"))
     c = part_c(replay, "lab-sw1", tcmd("BOGO-A"))
-    expected = j1("lab-sw1", "BOGO-A", ["inet.0"]) + c + SHARED if beside else j2("lab-sw1", "BOGO-A") + c
+    expected = (j1("lab-sw1", "BOGO-A", ["inet.0"]) + c + SHARED if beside
+                else j2("lab-sw1", "BOGO-A") + c + m34_none(replay, "lab-sw1", "BOGO-A"))  # 2026-12-15 (91.16, 1f-3): J2 sends the IPv6 proof
     assert str(e) == expected
 
 
@@ -1146,7 +1210,7 @@ def test_53_refused_command_inside_a_snapshot_live(live: Path, platform: str, na
 def said(d: Device, name: str, first: str) -> str:
     return (f"{d.name} has no vrf '{name}', or did not answer 'show ip route vrf {name}' with its table: the answer "
             f"holds no line 'Routing Table: {name}'. It said: '{first}'. vrfs(d) lists the vrfs of a device that "
-            f"have an IPv4 table; a vrf name is case-sensitive.")
+            f"have an IPv4 or an IPv6 table; a vrf name is case-sensitive.")  # changed 2026-12-15 (91.16, M38): R1 only
 
 
 FIRST_NEW = [

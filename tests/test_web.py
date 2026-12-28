@@ -452,7 +452,7 @@ def test_token_not_sent_to_another_host_on_redirect(monkeypatch: pytest.MonkeyPa
 
     monkeypatch.setattr(urllib.request.HTTPSHandler, "https_open", fake_open)
     monkeypatch.setattr(urllib.request.HTTPHandler, "http_open", fake_open)
-    # the choice made in web.py (main session): a redirect to another host is not followed at all
+    # the choice made in web.py (lead worker): a redirect to another host is not followed at all
     with pytest.raises(RuntimeError, match="another address"):
         _REAL_FETCH(f"{API}/x", {"Authorization": f"Bearer {TOKEN}"}, True, 5.0)
     assert [h for h, _ in seen] == ["api.example.com"]  # the other host was never contacted

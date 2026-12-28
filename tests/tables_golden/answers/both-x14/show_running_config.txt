@@ -1,0 +1,4 @@
+!
+hostname both-x14
+!
+end

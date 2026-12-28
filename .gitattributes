@@ -12,3 +12,21 @@ tests/acl_real/** text eol=lf
 tests/junos_real/inet6/** text eol=lf
 # the golden of the configuration object before ASA banner lines (DESIGN.md 90.55, 6.3), kept as made
 tests/confobj_golden/*.json text eol=lf
+# the saved answers of the lists read whole (DESIGN.md 91.2, 91.5), compared byte for byte; one holds \r\r\n on purpose
+tests/tables_golden/** -text
+# the lab answers of two IOS-XE routers for part 1 of 0.4.0 (DESIGN.md 91.10, section 14), masked, kept as read
+tests/ipv6_lab/** -text
+# the goldens of pair two of part 1 of 0.4.0 (DESIGN.md 91.10): snapshot files as save wrote them, and pickles
+tests/pair2_golden/** -text
+# the real packets of part 2 of 0.4.0 (DESIGN.md 91.19), scrubbed, never made again: kept byte for byte
+tests/real_packets/** -text
+# the NETCONF answers of one lab switch (DESIGN.md 91.21, subsection 27), masked, never made again: kept byte for byte
+tests/netconf_lab/** -text
+# the mails that mail of 0.3.0 handed over (DESIGN.md 91.24, section 9), never made again: compared byte for byte
+tests/mail_golden/** -text
+# the golden of topologies, charts and tables before the drawing (DESIGN.md 91.26), never made again: kept byte for byte
+tests/draw_golden/** -text
+# the golden of compare() on two snapshots before it took topologies (DESIGN.md 91.27), never made again
+tests/compare_golden/** -text
+# the golden of the endings with no stop on the IOS family (DESIGN.md 91.25, IX60), kept as made
+tests/ios_stop_golden/** text eol=lf

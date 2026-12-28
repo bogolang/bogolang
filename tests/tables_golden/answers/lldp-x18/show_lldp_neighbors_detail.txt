@@ -1,0 +1,43 @@
+------------------------------------------------
+Local Intf: Gi1/0/48
+Chassis id: 0050.5600.0001
+Port id: Gi0/0/0
+Port Description: Gi0/0/0
+System Name: edge-rt1
+
+System Description: 
+Cisco IOS Software [Amsterdam], ISR Software (X86_64_LINUX_IOSD-UNIVERSALK9-M), Version 17.3.4a
+Copyright (c) 1986-2021 by Cisco Systems, Inc.
+
+Time remaining: 101 seconds
+System Capabilities: B,R
+Enabled Capabilities: R
+Management Addresses:
+    IP: 192.0.2.254
+Auto Negotiation - not supported
+Physical media capabilities - not advertised
+Media Attachment Unit type - not advertised
+Vlan ID: - not advertised
+
+------------------------------------------------
+Local Intf: Gi1/0/2
+Chassis id: 0050.5600.0001
+Port id: Gi1/0/50
+Port Description: Gi1/0/50
+
+System Description: 
+Cisco IOS Software [Amsterdam], ISR Software (X86_64_LINUX_IOSD-UNIVERSALK9-M), Version 17.3.4a
+Copyright (c) 1986-2021 by Cisco Systems, Inc.
+
+Time remaining: 101 seconds
+System Capabilities: B,R
+Enabled Capabilities: R
+Management Addresses:
+    IP: 192.0.2.3
+Auto Negotiation - not supported
+Physical media capabilities - not advertised
+Media Attachment Unit type - not advertised
+Vlan ID: - not advertised
+
+
+Total entries displayed: 2

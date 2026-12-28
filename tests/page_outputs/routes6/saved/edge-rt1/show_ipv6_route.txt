@@ -1,0 +1,13 @@
+IPv6 Routing Table - default - 4 entries
+Codes: C - Connected, L - Local, S - Static, U - Per-user Static route
+       B - BGP, R - RIP, H - NHRP, HG - NHRP registered
+       Hg - NHRP registration summary, HE - NHRP External, I1 - ISIS L1
+       I2 - ISIS L2, IA - ISIS interarea, IS - ISIS summary, D - EIGRP
+S   ::/0 [1/0]
+     via 2001:DB8:0:A::2
+C   2001:DB8:10::/64 [0/0]
+     via GigabitEthernet0/0/1, directly connected
+L   2001:DB8:10::1/128 [0/0]
+     via GigabitEthernet0/0/1, receive
+L   FF00::/8 [0/0]
+     via Null0, receive

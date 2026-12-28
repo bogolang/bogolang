@@ -1,10 +1,11 @@
 """Listeners: on syslog|trap|netflow, listen(), stop_listening() (DESIGN.md 29.1, 29.5 to 29.8, 29.11).
 
-Written from the contract, not the code. Every packet goes to 127.0.0.1 on a high port picked free
-by the test; the sender is the program under test itself, so every source is 127.0.0.1.
-Two tests hold a port on the wildcard address without sending anything: on Windows a socket on
-127.0.0.1 does not stop another program from binding 0.0.0.0, so it is the only portable way to
-make a port "held by another program".
+Written from the contract, not the code. Every packet goes to 127.0.0.1 or ::1 on a high port picked
+free by the test; the sender is the program under test itself, so every source is 127.0.0.1 or ::1.
+A test that needs ::1 skips, with its reason, on a machine that has none (DESIGN.md 91.20, P3-G1).
+Some tests hold a port without sending anything. Since step 3a a listener with no `address` refuses a
+port held on 0.0.0.0, 127.0.0.1, :: or ::1 alike ("another program already holds it"). Observed on
+Windows, where it needs SO_EXCLUSIVEADDRUSE; inferred on Linux until its suite runs (91.20, S3a-11).
 """
 from __future__ import annotations
 

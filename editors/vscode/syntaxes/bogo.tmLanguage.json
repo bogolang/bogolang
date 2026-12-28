@@ -154,16 +154,17 @@
       ]
     },
     "on": {
-      "comment": "on syslog|trap|netflow [port N] [address IP] from EXPR [matching TEXT] [as NAME]:",
-      "begin": "^[ \\t]*(on)[ \\t]+(syslog|trap|netflow)\\b",
+      "comment": "on syslog|trap|netflow [port N] [address IP] from EXPR [matching TEXT] [as NAME]:, and on syslog tcp port N ...",
+      "begin": "^[ \\t]*(on)[ \\t]+(syslog|trap|netflow)\\b(?:[ \\t]+(tcp)\\b)?",
       "beginCaptures": {
         "1": { "name": "keyword.control.flow.bogo" },
-        "2": { "name": "support.type.event.bogo" }
+        "2": { "name": "support.type.event.bogo" },
+        "3": { "name": "keyword.control.flow.bogo" }
       },
       "end": "$",
       "patterns": [
         {
-          "match": "(?<=syslog|trap|netflow)[ \\t]+(port)\\b",
+          "match": "(?<=syslog|trap|netflow|tcp)[ \\t]+(port)\\b",
           "captures": { "1": { "name": "keyword.control.flow.bogo" } }
         },
         {

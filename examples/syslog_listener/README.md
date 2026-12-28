@@ -20,6 +20,6 @@ hand, and the names and addresses are invented.
 
 To use it on your own network, put your devices in `devices` and point their
 syslog at this computer, UDP port 5514. Without `--replay` the program really
-opens UDP port 5514 on every address of the computer and listens for one
+opens UDP port 5514 on every address of the computer, IPv4 and IPv6, and listens for one
 minute (`listen(1min)`). The firewall of the computer must let the packets in.
 Port 514, the usual syslog port, needs an administrator on most systems.

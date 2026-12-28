@@ -1,0 +1,12 @@
+edition 2027
+
+
+class All6:
+    """watch-listen.md: a from list of IPv6 entries only runs, and hears its IPv6 sender."""
+
+    on syslog from [ip"2001:db8::5"] as e:
+        print("got", e.source, e.message)
+
+    @staticmethod
+    def main(args: list[str]) -> None:
+        listen()

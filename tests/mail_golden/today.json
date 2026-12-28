@@ -1,0 +1,296 @@
+{
+ "plain": {
+  "out": "",
+  "err": "",
+  "error": null,
+  "record": [
+   [
+    "mail",
+    "mail to someone@example.com, other@example.net: Link report",
+    "2026-12-27T08:00:00+00:00",
+    true,
+    "",
+    ""
+   ]
+  ]
+ },
+ "accents": {
+  "out": "",
+  "err": "",
+  "error": null,
+  "record": [
+   [
+    "mail",
+    "mail to someone@example.com: D\u00e9bit du mois, relev\u00e9 complet des liaisons de la journ\u00e9e et de la nuit",
+    "2026-12-27T08:00:00+00:00",
+    true,
+    "",
+    ""
+   ]
+  ]
+ },
+ "long_body": {
+  "out": "",
+  "err": "",
+  "error": null,
+  "record": [
+   [
+    "mail",
+    "mail to someone@example.com: xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+    "2026-12-27T08:00:00+00:00",
+    true,
+    "",
+    ""
+   ]
+  ]
+ },
+ "empty": {
+  "out": "",
+  "err": "",
+  "error": null,
+  "record": [
+   [
+    "mail",
+    "mail to someone@example.com: ",
+    "2026-12-27T08:00:00+00:00",
+    true,
+    "",
+    ""
+   ]
+  ]
+ },
+ "pdf": {
+  "out": "",
+  "err": "",
+  "error": null,
+  "record": [
+   [
+    "mail",
+    "mail to someone@example.com: With a file",
+    "2026-12-27T08:00:00+00:00",
+    true,
+    "",
+    ""
+   ]
+  ]
+ },
+ "name_accents": {
+  "out": "",
+  "err": "",
+  "error": null,
+  "record": [
+   [
+    "mail",
+    "mail to someone@example.com: With a file",
+    "2026-12-27T08:00:00+00:00",
+    true,
+    "",
+    ""
+   ]
+  ]
+ },
+ "messages": {
+  "out": "",
+  "err": "",
+  "error": null,
+  "record": [
+   [
+    "mail",
+    "mail to someone@example.com: Mails inside",
+    "2026-12-27T08:00:00+00:00",
+    true,
+    "",
+    ""
+   ]
+  ]
+ },
+ "multipart": {
+  "out": "",
+  "err": "",
+  "error": null,
+  "record": [
+   [
+    "mail",
+    "mail to someone@example.com: One inside",
+    "2026-12-27T08:00:00+00:00",
+    true,
+    "",
+    ""
+   ]
+  ]
+ },
+ "office": {
+  "out": "",
+  "err": "",
+  "error": null,
+  "record": [
+   [
+    "mail",
+    "mail to someone@example.com: Office files",
+    "2026-12-27T08:00:00+00:00",
+    true,
+    "",
+    ""
+   ]
+  ]
+ },
+ "literal_v4": {
+  "out": "",
+  "err": "",
+  "error": null,
+  "record": [
+   [
+    "mail",
+    "mail to a@[192.0.2.1]: S",
+    "2026-12-27T08:00:00+00:00",
+    true,
+    "",
+    ""
+   ]
+  ]
+ },
+ "address_accent": {
+  "out": "",
+  "err": "",
+  "error": null,
+  "record": [
+   [
+    "mail",
+    "mail to jos\u00e9@example.com: S",
+    "2026-12-27T08:00:00+00:00",
+    true,
+    "",
+    ""
+   ]
+  ]
+ },
+ "subject_tab": {
+  "out": "",
+  "err": "",
+  "error": null,
+  "record": [
+   [
+    "mail",
+    "mail to someone@example.com: one\ttwo",
+    "2026-12-27T08:00:00+00:00",
+    true,
+    "",
+    ""
+   ]
+  ]
+ },
+ "dry": {
+  "out": "DRY RUN: mail to someone@example.com, other@example.net. Nothing is sent.\nSubject: D\u00e9bit\nAll\nup\nAttachments: in.eml, report.pdf\n",
+  "err": "",
+  "error": null,
+  "record": []
+ },
+ "replay": {
+  "out": "REPLAY: mail to someone@example.com. Nothing is sent.\nSubject: D\u00e9bit\nAll\nup\nAttachments: in.eml\n",
+  "err": "",
+  "error": null,
+  "record": []
+ },
+ "dry_and_replay": {
+  "out": "DRY RUN: mail to someone@example.com. Nothing is sent.\nSubject: S\nB\nAttachments: in.eml\n",
+  "err": "",
+  "error": null,
+  "record": []
+ },
+ "no_address": {
+  "out": "",
+  "err": "",
+  "error": [
+   "ValueError",
+   "mail: 'to' holds no address."
+  ],
+  "record": []
+ },
+ "bad_address": {
+  "out": "",
+  "err": "",
+  "error": [
+   "ValueError",
+   "mail: 'someone' does not look like a mail address (name@example.com)."
+  ],
+  "record": []
+ },
+ "missing": {
+  "out": "",
+  "err": "",
+  "error": [
+   "FileNotFoundError",
+   "mail: the attachment none.pdf does not exist. Nothing was sent."
+  ],
+  "record": []
+ },
+ "missing_dry": {
+  "out": "",
+  "err": "",
+  "error": [
+   "FileNotFoundError",
+   "mail: the attachment none.pdf does not exist. Nothing was sent."
+  ],
+  "record": []
+ },
+ "no_settings": {
+  "out": "",
+  "err": "",
+  "error": [
+   "RuntimeError",
+   "No mail settings are stored. Store them first with: bogo login --mail"
+  ],
+  "record": []
+ },
+ "damaged": {
+  "out": "",
+  "err": "",
+  "error": [
+   "RuntimeError",
+   "The stored mail settings are damaged. Store them again with: bogo login --mail"
+  ],
+  "record": []
+ },
+ "failed_send": {
+  "out": "",
+  "err": "",
+  "error": [
+   "RuntimeError",
+   "The mail to someone@example.com did not leave: 535 bad login for ***"
+  ],
+  "record": [
+   [
+    "mail",
+    "mail to someone@example.com: Subject",
+    "2026-12-27T08:00:00+00:00",
+    false,
+    "535 bad login for ***",
+    ""
+   ]
+  ]
+ },
+ "weird": {
+  "out": "",
+  "err": "",
+  "error": [
+   "ValueError",
+   "not enough values to unpack (expected 2, got 1)"
+  ],
+  "record": []
+ },
+ "slashes": {
+  "out": "",
+  "err": "",
+  "error": null,
+  "record": [
+   [
+    "mail",
+    "mail to someone@example.com: S",
+    "2026-12-27T08:00:00+00:00",
+    true,
+    "",
+    ""
+   ]
+  ]
+ }
+}

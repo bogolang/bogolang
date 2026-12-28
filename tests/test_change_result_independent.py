@@ -31,7 +31,7 @@ import test_junos_change_independent as jx  # the Junos fakes, not edited
 import test_rollback_goes_on_independent as gx  # Rack, the fake of 2b, not edited
 
 from bogolang import device, flow, prelude
-from bogolang.change import ChangeError, __bogo_change__
+from bogolang.change import ChangeError, __bogo_change__, _forget_all
 from bogolang.device import Device, Session
 from bogolang.net import IP
 from bogolang.output import export, table
@@ -345,6 +345,38 @@ def j_slow_checks(b: Bench) -> list[Any]:
     return [jx._slow(b.__dict__["jnow"], 31)]
 
 
+def j_cost(line: str, seconds: float) -> Step:
+    """The answer to `line` takes `seconds` on the false clock. A line that ends with a space is a beginning."""
+    def step(b: Bench, mp: pytest.MonkeyPatch) -> None:
+        j_slow(b, mp)
+        now, answer = b.__dict__["jnow"], b.j.answer
+
+        def slow_answer(cmd: str) -> str:
+            got = answer(cmd)
+            if cmd == line or (line.endswith(" ") and cmd.startswith(line)):
+                now[0] += seconds
+            return got
+        mp.setattr(b.j, "answer", slow_answer)
+    return step
+
+
+def j_no_answer(b: Bench, mp: pytest.MonkeyPatch) -> None:
+    """The read of the verify part gets no answer, and the answer never comes (DESIGN.md 91.22)."""
+    b.j.queue["run show configuration system ntp"] = [TimeoutError("late")]
+
+    def never(self: Any) -> None:
+        raise TimeoutError("the device did not finish its answer")
+    mp.setattr(jx.FakeTransport, "catch_up", never)
+
+
+def j_hides(show: Callable[[str], Any]) -> bool:
+    try:
+        show("configuration system ntp")
+    except Exception:
+        pass
+    return True
+
+
 @dataclass(frozen=True)
 class Case:
     id: str
@@ -531,6 +563,7 @@ IOS_CASES = [
 ]
 
 J_FALSE = [jx.FALSE]
+MIN1 = Duration(1, "min")
 J_ENDINGS: dict[str, tuple[Callable[[Bench, pytest.MonkeyPatch], dict[str, Any]], str, bool, str, dict[str, Any]]] = {
     "J1": (setup_of(), "done", False, "confirmed", {"ends": "none"}),
     "J2": (setup_of(J_STEP(jx.APPLY[0], lambda b: "\nsyntax error.")), "not made", False, "none", {}),
@@ -546,6 +579,18 @@ J_ENDINGS: dict[str, tuple[Callable[[Bench, pytest.MonkeyPatch], dict[str, Any]]
             {"began": True, "counts": (0, 0, 0, 1, 0, 0)}),
     "J7b": (setup_of(J_STEP("commit", jlost), checks=J_FALSE), "not rolled back", False, "unsure",
             {"began": True, "counts": (0, 0, 0, 0, 0, 1), "maybe": True}),
+    # DESIGN.md 91.22: the device's own timer, a rollback that changes nothing, an answer that never comes
+    "SM1a": (setup_of(j_cost("commit confirmed ", 31), checks=J_FALSE, revert=MIN1), "not rolled back", False, "runs",
+             {"began": True, "counts": (0, 0, 1, 0, 0, 0)}),
+    "SM1b": (setup_of(j_cost("rollback 1", 31), checks=J_FALSE, revert=MIN1), "not rolled back", False, "runs",
+             {"began": True, "counts": (0, 0, 0, 0, 0, 1)}),
+    "SM5": (setup_of(j_cost("commit confirmed ", 31), revert=MIN1), "not confirmed", False, "runs", {}),
+    "SM6": (setup_of(j_cost("commit", 61), revert=MIN1), "in doubt", False, "unsure", {}),
+    "SMA1": (setup_of(lambda b, mp: b.j.queue.__setitem__("show | compare", ["", jx.DIFF, "[edit]"]), checks=J_FALSE),
+             "not rolled back", False, "runs", {"began": True, "counts": (0, 0, 0, 0, 0, 1)}),
+    "SMB1-1": (setup_of(j_no_answer, checks=J_FALSE), "not rolled back", False, "runs",
+               {"began": True, "counts": (0, 0, 1, 0, 0, 0)}),
+    "SMB1-2": (setup_of(j_no_answer, checks=[(j_hides, "the test")]), "not confirmed", False, "runs", {}),
 }
 
 
@@ -562,6 +607,7 @@ def leave_stop(base: Callable[[Bench, pytest.MonkeyPatch], dict[str, Any]]
                 drive(b, **kw)
             except ChangeError as e:
                 sentence = str(e)
+        _forget_all()  # the same change again, to compare: it must not be refused (DESIGN.md 91.22)
         n = jx._steps(b.j).count("exit configuration-mode")
         b.j = says.JLab()
         b.j.stop_at = ("exit configuration-mode", n)
@@ -637,6 +683,7 @@ class Out:
 def play(case: Case, base: Path) -> Out:
     tmp = base / case.id
     tmp.mkdir(parents=True, exist_ok=True)
+    _forget_all()  # one test may play many endings
     with pytest.MonkeyPatch.context() as mp:
         b = fresh(mp, tmp)
         default = J_DEFAULT if case.junos else {"d": rdev(), **IOS_DEFAULT}
@@ -1466,7 +1513,8 @@ def test_compat_a_junos_false_verify(tmp_path: Path) -> None:
     o = play(Case("compat-J5", setup_of(checks=J_FALSE), "", False, "", junos=True), tmp_path)
     assert isinstance(o.error, ChangeError) and o.error.rolled_back is True
     assert str(o.error).startswith(says.JVERIFY)
-    assert [r.command for r in o.record][-3:] == ["[rollback] rollback 1", "[rollback] commit",
+    assert [r.command for r in o.record][-4:] == ["[rollback] rollback 1", "[compare] show | compare",
+                                                  "[rollback] commit",
                                                   "[leave] exit configuration-mode"]
 
 

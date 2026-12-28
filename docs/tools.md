@@ -62,7 +62,8 @@ code of the program otherwise. An error that the program does not catch ends it 
 Ctrl+C ends it with 130, on Windows and on Linux. It is a stop, not an error: the end of a
 `watch` and the run record still come, then one line on the error output, with no traceback:
 `bogo: stopped by Ctrl+C.` A program that catches `KeyboardInterrupt` itself keeps its own end
-([Watching and listening](watch-listen.md#stopped-by-ctrlc)).
+([Watching and listening](watch-listen.md#stopped-by-ctrlc)). During the drawing of a topology a stop
+can be lost, seldom ([What is not proven](not-proven.md#mail-reports-and-other-services)).
 
 Every command of `bogo` ends a stop by Ctrl+C the same way: the one line, printed once, no
 traceback, and the code 130. This holds for a packed program too. `bogo test` stopped runs no
@@ -101,16 +102,17 @@ with no saved answer fails, and the message names the file it needs.
 |---|---|
 | Device sessions (`show`, `run`, `backup`, `snapshot` and the readers) | `FOLDER/DEVICE/COMMAND.txt`, one file per command |
 | `snmp_get`, `snmp_walk` | `FOLDER/DEVICE/snmp.txt` |
+| `netconf` | `FOLDER/DEVICE/netconf/` ([its files](apis-platforms.md#replay-and-saved-files)) |
 | `ping`, `ping_all`, `trace`, `tcping`, `resolve`, `scan` | `FOLDER/reach/` |
 | `http_get`, Meraki, RESTCONF, `inventory_api` | `FOLDER/web/` |
 | `on syslog`, `on trap`, `on netflow` | `FOLDER/listen/` (no port is opened) |
 
 In a replay a `change` block connects to nothing and changes nothing: its lines go to the run
 record only. `webhook(...)` and `mail(...)` print what they would send, with the word
-`REPLAY`, and send nothing.
+`REPLAY`, and send nothing. `mail_draft(...)` writes its file, as `export` and `report` do.
 
-The files are plain text, so you can write one by hand for a trial. Of the thirteen programs
-in [../examples](../examples), the eight that would use the network carry
+The files are plain text, so you can write one by hand for a trial. Of the fourteen programs
+in [../examples](../examples), the nine that would use the network carry
 their saved answers in a folder `saved`. The other five contact nothing.
 
 ### `--save-replay FOLDER`
@@ -125,6 +127,7 @@ Read the saved files before you share them: they hold what the devices answered.
 |---|---|
 | A `change` block | Prints the `apply` and `rollback` lines it would send, and sends nothing |
 | `mail(...)`, `webhook(...)` | Printed, not sent |
+| `mail_draft(...)` | **Its file is written.** Nothing is sent, with or without `--dry` |
 | An `only between` block outside its window | Skipped with a line, where it would stop the program |
 | `dry_run()` | Gives `True`, so the program can say "would add" and not "added" |
 | Read-only commands (`show`, `ping` and the rest) | **Run for real.** Add `--replay` to contact nothing at all |
@@ -259,7 +262,14 @@ of the project.
 [Net("192.0.2.0/26"), Net("192.0.2.64/26"), Net("192.0.2.128/26"), Net("192.0.2.192/26")]
 >>> 192.0.2.77 in n
 True
+>>> m = ip"2001:db8::/48"
+>>> m.split(50)
+[Net("2001:db8::/50"), Net("2001:db8:0:4000::/50"), Net("2001:db8:0:8000::/50"), Net("2001:db8:0:c000::/50")]
+>>> ip"2001:db8:0:4000::7" in m
+True
 ```
+
+An IPv6 network or address is written `ip"..."` in the shell too.
 
 The `.bogo` files of a project cannot be imported in the shell yet.
 
@@ -330,8 +340,8 @@ Python there. It is built on PyInstaller, which the installed Bogolang carries.
 
 - A program with an error is not packed.
 - The file is `dist/NAME.exe` on Windows and `dist/NAME`, with no ending, on Linux.
-- A pack takes one to three minutes. The file is about 60 to 75 MB. As measured: 61 MB for a
-  small program alone and 63 MB for a small project on Windows, 70 to 71 MB on Linux. The
+- A pack takes one to four minutes. The file is about 60 to 75 MB. Measured for 0.4.0: about 61 MB for a
+  small program alone and about 67 MB for a small project on Windows, about 75 MB on Linux. The
   packages a project adds make it larger by their own size.
 - A file made on Windows runs on Windows, one made on Linux on Linux.
 - It holds the engine, the program, the built-in commands and the packages of the project.
@@ -531,7 +541,7 @@ right:` and the path of the file. The exit code is 2 when the upgrade could not 
 ## `bogo version` and `bogo uninstall`
 
 `bogo version` prints the version of Bogolang and of the engine, such as
-`Bogolang 0.3.0, engine Python 3.15`. Inside a project it names the engine of the project,
+`Bogolang 0.4.0, engine Python 3.15`. Inside a project it names the engine of the project,
 which `bogo engine use` may have changed.
 
 `bogo uninstall` removes a Bogolang put in place by the Linux installer. It asks first;

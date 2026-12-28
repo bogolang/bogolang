@@ -12,7 +12,7 @@ import re
 from functools import lru_cache
 
 from bogolang.confobj import InterfaceConfig, Section
-from bogolang.net import IfAddr, Intf, VlanSet
+from bogolang.net import IP, IfAddr, Intf, VlanSet
 
 __all__ = ["Statement", "parse", "find", "sections", "hostname", "set_lines", "inactive", "warnings",
            "interfaces", "JunosInterface"]
@@ -363,6 +363,9 @@ class JunosInterface(JunosSection, InterfaceConfig):
         self.access_vlan: int | None = None
         self.trunk_vlans: VlanSet | None = None
         self.mode = ""
+        self.ipv6_addresses: list[IfAddr] = []
+        self._ipv6_link_local = None  # Junos has no such line (1d-6)
+        self.ipv6_other: list[str] = []
         for r in rests:
             if r[0] == "description" and len(r) == 2:
                 q = r[1]
@@ -377,6 +380,21 @@ class JunosInterface(JunosSection, InterfaceConfig):
                 self.address = IfAddr(addresses[0][3])
             except ValueError:
                 pass  # a value that cannot be read leaves its field empty
+        addresses6 = [r for r in rests if r[:3] == ("family", "inet6", "address") and len(r) > 3]
+        routed6 = False  # 91.13 A7: only a value whose address reads as IPv6 makes the unit routed
+        for r in addresses6:
+            try:
+                routed6 = routed6 or IP(r[3].split("/")[0]).version == 6
+            except ValueError:
+                pass
+        for r in addresses6:  # 1d-6: only A/L with nothing after it; other family inet6 lines are not kept (D58)
+            try:
+                if len(r) == 4 and "/" in r[3] and IfAddr(r[3]).ip.version == 6:
+                    self.ipv6_addresses.append(IfAddr(r[3]))
+                    continue
+            except ValueError:
+                pass
+            self.ipv6_other.append(" ".join(r[3:]))
         if switching:
             modes = [r[1] for r in switching if r[:1] in (("interface-mode",), ("port-mode",)) and len(r) == 2]
             # no mode word is access, the Junos default; a word it cannot read leaves the mode empty
@@ -388,7 +406,7 @@ class JunosInterface(JunosSection, InterfaceConfig):
                     self.access_vlan = next(iter(found[0]))
             elif self.mode == "trunk" and found and all(f is not None for f in found):
                 self.trunk_vlans = VlanSet(",".join(str(f) for f in found if f is not None))
-        elif addresses:
+        elif addresses or routed6:  # an inet6 address alone makes it routed too (D59, 91.13 A7)
             self.mode = "routed"
 
 

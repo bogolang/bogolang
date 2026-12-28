@@ -1,0 +1,21 @@
+# rule: 8.10.7
+# says: a flow has a sampling rate, 0 in a saved file that has none, and an sFlow sample has no start
+# with: listen_sflow
+# expect: output
+# | tcp 0 1.5kB 3 False
+# | icmp 100 228B 1 True
+# | 2 2
+edition 2027
+
+
+class F134OnNetflowSflow:
+    devices: list[Device] = [Device(name="sw1", ip=192.0.2.21, platform="junos")]
+
+    on netflow port 6343 from devices as f:
+        n: int = f.sampling_rate
+        print(f.protocol, n, f.bytes, f.packets, f.start is None)
+
+    @staticmethod
+    def main(args: list[str]) -> None:
+        for c in listen():
+            print(c.received, c.handled)

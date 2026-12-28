@@ -6,7 +6,7 @@ record, and saved outputs for `--replay`. It ends with the table of what works o
 platform.
 
 Examples: [`device_table`](../examples/device_table), [`backup_diff`](../examples/backup_diff),
-[`snapshot_compare`](../examples/snapshot_compare).
+[`snapshot_compare`](../examples/snapshot_compare), [`dual_stack`](../examples/dual_stack).
 
 ## Device
 
@@ -20,6 +20,15 @@ with the same name are the same device.
 ```bogo
 sw: Device = Device(name="core-sw1", ip=192.0.2.11, platform="iosxe", role="core", site="north")
 print(sw.name, sw.ip, sw.platform, sw.extra.get("trunk", ""))
+```
+
+The address may be an IPv6 one, written `ip"..."`. A session to that device then goes over IPv6.
+That was tried only to this computer, never to a device
+([not-proven.md](not-proven.md#devices-and-sessions)).
+
+```bogo
+sw6: Device = Device(name="core-sw6", ip=ip"2001:db8::16", platform="iosxe")
+print(sw6.name, sw6.ip, sw6.ip.version)
 ```
 
 ## inventory
@@ -50,7 +59,10 @@ name,ip,platform,role,site,login
 core-sw1,192.0.2.11,iosxe,core,north,
 edge-rt2,192.0.2.12,iosxe,router,north,
 access-sw3,198.51.100.23,ios,access,south,branch
+core-sw6,2001:db8::16,iosxe,core,north,
 ```
+
+An `ip` of either family is read; in a file it is written plain, with no `ip"..."`.
 
 A YAML file is a list of devices (`- name: core-sw1` then `ip: 192.0.2.11` on the next line),
 or a mapping whose `devices` key holds that list.
@@ -292,6 +304,23 @@ It stops a plain `strict=False`, not a session a program opens itself with a Pyt
 nor a program that sets out to go around it. A program that starts `bogo run` itself on a file
 of another project runs that file under the other project's rule.
 
+**NETCONF.** `netconf` ([its page](apis-platforms.md#netconf)) has no `strict` argument. It checks
+host keys in a project with the rule above, and accepts any key elsewhere. It uses port 830, and a
+key is known for one port: in the file its line starts with `[192.0.2.11]:830`, or
+`[2001:db8::11]:830` for an IPv6 address. The line that `ssh` made on port 22 counts only for
+`netconf(..., port=22)`, even when the device has one key for both ports. To make the key known,
+connect once with OpenSSH to the port of NETCONF. The second line is for a device behind the jump
+host 198.51.100.5, whose own key is the one of port 22:
+
+```text
+ssh -p 830 192.0.2.11
+ssh -J 198.51.100.5 -p 830 192.0.2.11
+```
+
+To remove an old one: `ssh-keygen -R "[192.0.2.11]:830"`. The cases are those of the table above, but
+for `no key`. The failed line of the run record is `netconf`. No temporary copy of the known keys
+is made.
+
 **Limits.**
 
 - A host is found by its address only, as written in the file: no host name, no pattern (a line
@@ -446,8 +475,15 @@ print(f"{name.text}: {up} of {len(states)} interfaces up")
 - The login comes from `bogo login --snmp PROFILE`, chosen by the `snmp` column. Version 3
   passwords shorter than 8 characters are refused. A community or a password never appears in
   a message or in the run record.
+- The same login checks the version 3 traps of the device in `on trap`
+  ([watch-listen.md](watch-listen.md#traps)): one login per device, so the trap user is the user
+  that polls.
+- A device with an IPv6 address is asked over IPv6. An address with a zone, such as
+  `fe80::1%eth0`, is refused before anything is sent, also under `--replay`:
+  `ValueError: snmp: the address fe80::1%eth0 of core-sw1 holds a zone. SNMP to a link-local
+  address is not supported in this version. Give its global address.`
 
-Tried on a real device: version 3 with SHA and AES. Version 2c was not tried.
+Tried on a real device: version 3 with SHA and AES, over IPv4. Version 2c and IPv6 were not tried.
 
 ## Backup and diff
 
@@ -507,7 +543,15 @@ load_snapshot(path: str) -> Snapshot
 ```
 
 `snapshot(d)` opens one session and reads the routes, the neighbours, the interfaces and the
-configuration. Take one before a piece of work and one after, then compare them.
+configuration. Take one before a piece of work and one after, then compare them. `compare` takes two
+topologies too ([the topology as a text](logs-topology.md#the-topology-as-a-text)).
+
+On `ios`, `iosxe` and `junos` a snapshot holds both families: the IPv4 and the IPv6 routes, and the
+IPv4 and the IPv6 addresses of each interface. Its IPv6 side is one whole: it is all there, or
+none of it is. On `nxos`, `asa` and `aireos` a snapshot holds the IPv4 side only, as before, and
+nothing IPv6 is sent. The example [`dual_stack`](../examples/dual_stack) compares two snapshots of
+an IOS-XE router reached at an IPv6 address, on answers of a lab router, and names the IPv6 route
+the router lost.
 
 ```bogo
 sw: Device = Device(name="core-sw1", ip=192.0.2.11, platform="iosxe")
@@ -526,6 +570,37 @@ print(len(moved.routes_added), len(moved.interfaces_changed))
   before and after) and `config` (a `ConfigDiff`). It is false when nothing moved.
 - What changes by itself is not compared: route age, hold times, metrics, uptimes. A route is
   the same route when its VRF, protocol, network, prefix length and next hop are the same.
+- `s.families` says what the snapshot holds: `(4, 6)` both families, `(4,)` the IPv4 side only
+  because the IPv6 side was not read (then `s.ipv6_unread` gives the reason), and `None` for a
+  snapshot that never tried: one of `nxos`, `asa` or `aireos`, a file saved by Bogolang 0.3.0, or
+  one built by a program without `families`.
+- On `ios` and `iosxe` the IPv6 side is read after everything else: `show ipv6 route`, then
+  `show ipv6 interface brief`, then `show ipv6 route vrf NAME` for each VRF, in the order given. On
+  `junos` the global IPv6 routes and the IPv6 addresses come from the answers already read (no
+  new command), then `show route active-path table NAME.inet6.0 | display xml` for each VRF.
+- When one IPv6 part cannot be read (refused, not whole, no saved file under `--replay`), nothing
+  more IPv6 is sent and the snapshot keeps its IPv4 side only. It is still returned, with one
+  warning line: `warning: R1: snapshot(): the IPv6 part was not read: REASON. The snapshot holds
+  the IPv4 part only.` A replay folder saved by 0.3.0 for `ios` or `iosxe` has no IPv6 file, so a
+  snapshot there gives this line once. An interface in a state that `show ipv6 interface brief`
+  was not yet seen to print is such a part: Bogolang reads `[up/up]`, `[up/down]`, `[down/down]`
+  and `[administratively down/down]` only, so a device with an interface in another state (such as
+  `[down/up]`) keeps no IPv6 side in its snapshot and prints the warning line. When closing the
+  session then fails, that error is added to the reason; it is not raised.
+- With IPv6 read, the interface rows get a last column `ipv6_address`: the IPv6 addresses of the
+  interface, joined by one space, as the device wrote them, or empty. On `ios` and `iosxe` the
+  two lists are joined by interface name; an interface in one list and not in the other is a
+  reason not to read IPv6. On `ios`, `iosxe` and `junos` the neighbour rows get a last column
+  `mgmt_addresses`: every address of the neighbour, joined by one space (IPv4 only when the IPv6
+  side was not read). `mgmt_address` stays as it was.
+- When both snapshots read IPv6, `compare` compares the IPv6 routes too, and a changed interface
+  line names the IPv6 addresses: `~ Gi1: 192.0.2.1 up/up ipv6 FE80::1, now 192.0.2.1 up/up ipv6
+  none`. The `+` and `-` lines do not change. When only one side read IPv6, the IPv6 routes of
+  both sides are left out (also routes a program put in a snapshot), and a section `IPv6` says
+  which side was not read and why (`not read before: ...` or
+  `not read after: ...`); the diff is then true. `d.ipv6_not_read_before` and
+  `d.ipv6_not_read_after` give the reasons, or `""`. When neither side read IPv6, the text is
+  the IPv4 text, as before.
 - A thing the platform does not have is an empty list: no routes on AireOS, no neighbours on
   an ASA. Neighbours come from CDP, and from LLDP on Junos. The routes are those of the global
   table, unless VRFs are named (below).
@@ -554,6 +629,24 @@ print(after.vrfs)
   shows that VRF as read before only. The same holds for a routing table, global or of a VRF, that
   cannot be read whole: it is a `ValueError` that ends with `snapshot() returned nothing.`, and no
   snapshot is returned ([planning-routes-acl.md](planning-routes-acl.md#route-lookup)).
+- The list of interfaces and the list of neighbours are read whole or not at all too. A line of
+  the interface answer that Bogolang cannot read, an answer with no interface and no header, a
+  CDP entry the reader loses, or an address line under a neighbour that Bogolang cannot read, is
+  a `ValueError` that says what was wrong, and no snapshot is returned. A log
+  message inside the interface answer is left out, with a warning. The error says that the whole
+  answer is the `.text` of `s.show(...)` on a session from `ssh(d)`.
+- On NX-OS an unnumbered interface, printed on two lines with the interface that lends its address
+  in brackets under it, is a row with an empty `ip_address` and the lender in the column
+  `unnumbered`. That column is then on every row of the list, empty on the others. A list with no
+  unnumbered interface has no such column, so test for it first: `"unnumbered" in r.columns`. An
+  `unnumbered` line in any other form is refused, with its line named.
+- A snapshot stops at the first table it cannot read whole. It reads the global routes, the routes
+  of each VRF asked, the neighbours, the interfaces, then the configuration. Nothing is sent after
+  the table that failed, not even `show running-config`.
+- The address of a CDP neighbour in a snapshot row (`mgmt_address`) is the first IPv4 address of
+  its `Entry address(es)` (on NX-OS, of its `Mgmt address(es)`), also when an IPv6 address is
+  listed before it. `neighbors(d)` gives every address of the neighbour in `Neighbor.addresses`
+  ([Neighbours](logs-topology.md#neighbours)).
 - `compare` compares the global table, then each VRF read by both snapshots. A VRF read by one
   snapshot only is listed in `vrfs_only_before` or `vrfs_only_after`, in a section `VRFs` of the
   text, and its routes are not compared. The diff is then true, so `if compare(a, b):` never
@@ -562,12 +655,15 @@ print(after.vrfs)
   rule of `routes(d, vrf=...)`. On NX-OS the names `default` (the global table, which every
   snapshot already holds) and `all` (every VRF in one answer) are refused. On Junos the name
   `master` (the global table) is refused.
-- A snapshot that read a VRF is saved as a file of version 2, which Bogolang 0.2.0 refuses with
-  a clear sentence. A snapshot with no VRF is saved as version 1, as before, and every older file
-  still loads.
+- A snapshot with `families` set (it tried IPv6) is saved as a file of version 3, with
+  `"families"` after `"platform"`, and `"ipv6_unread"` after it when the IPv6 side was not read.
+  Bogolang 0.3.0 refuses a version 3 file with a clear sentence. Otherwise a snapshot that read a
+  VRF is saved as version 2, which Bogolang 0.2.0 refuses, and one with no VRF as version 1, as
+  before. Every older file still loads, with `families` `None`, and saves back to the same bytes.
 - Keep a snapshot with `save` and `load_snapshot`. A `Snapshot` kept with Python's `pickle` by
   Bogolang 0.2.0 has no VRF tables when this version reads it back: `routes(s)` still works, but
-  printing it, `==`, `save`, `compare` and anything about its VRFs fail with `AttributeError`.
+  printing it, `==`, `save`, `compare` and anything about its VRFs fail with `AttributeError`. One
+  kept by 0.3.0 reads back with `families` `None`.
 
 The output of [`snapshot_compare`](../examples/snapshot_compare) under `--replay` lists each
 route, neighbour, interface and configuration line that moved, by section, and `No difference.`
@@ -575,17 +671,18 @@ for a device where nothing moved.
 
 ## The run record
 
-Every command the program sends to a device is one line of the run record (the terminal
-settings the SSH package sends by itself are not, see above): SSH commands, SNMP calls, the
-lines of a change block, and the reach commands of [reach.md](reach.md). A session command that
-the read-only rules refused is a line too, marked as failed, and so are a command the device
-refused and a session that could not open (above). Each line holds the
-device, the command, the start time in local time and in UTC, how long it took, whether it
-worked, and the error. A last column, `said`, holds what a device answered to a line of a change
-it took ([changes.md](changes.md#the-run-record-of-a-change)); the table on standard error shows
-it only when a line has something in it. Secrets never enter it. A line that worked (`ok`) is a
-command the device did not refuse: it does not say the answer was the one asked. A VRF table
-that the answer does not prove keeps its line and still raises `VrfError`
+Every command the program sends to a device is one line of the run record (the terminal settings the
+SSH package sends by itself are not, see above): SSH commands, NETCONF requests, SNMP calls, the
+lines of a change block, and the reach commands of [reach.md](reach.md). A session command that the
+read-only rules refused is a line too, marked as failed, and so are a command the device refused and
+a session that could not open (above). Each line holds the device, the command, the start time in
+local time and in UTC, how long it took, whether it worked, and the error. A last column, `said`,
+holds what a device answered to a line of a change it took
+([changes.md](changes.md#the-run-record-of-a-change)); the table on standard error shows it only
+when a line has something in it. Bogolang itself writes no password of a login in it; for NETCONF,
+read the limits under [Secrets](apis-platforms.md#secrets). A line that worked (`ok`) is a command
+the device did not refuse: it does not say the answer was the one asked. A VRF table that the answer
+does not prove keeps its line and still raises `VrfError`
 ([planning-routes-acl.md](planning-routes-acl.md#route-lookup)).
 
 ```
@@ -613,6 +710,7 @@ SNMP packet, no jump host. `bogo test` does the same with the folder `replay` be
 |---|---|
 | A session command | `FOLDER/DEVICE/COMMAND.txt`, the command in small letters with each run of other signs written `_`: `show running-config` is `show_running_config.txt` |
 | SNMP values | `FOLDER/DEVICE/snmp.txt`, one value per line: OID, kind and text, separated by tabs |
+| NETCONF answers | `FOLDER/DEVICE/netconf/...`, see [apis-platforms.md](apis-platforms.md#replay-and-saved-files) |
 | Reach commands | `FOLDER/reach/...`, see [reach.md](reach.md#saved-answers---replay-and---save-replay) |
 
 One command has one file. A program that reads the same command several times, in a loop
@@ -620,8 +718,9 @@ with `every` or `wait until` for one, saves only the last answer, and a replay g
 answer each time. A replay cannot give a command answers that change from one read to the
 next.
 
-The files are plain text, so a test can use an output written by hand. A missing file stops
-the command and names the file needed:
+The files are plain text, so a test can use an output written by hand. Its line ends are
+read as a live session gives them: for example `\r\r\n` or `\n\r` is one line end, never a blank
+line. A missing file stops the command and names the file needed:
 
 ```
 RuntimeError: Replay mode has no saved output for 'show running-config'. The file needed is ...\saved\core-sw1\show_running_config.txt.
@@ -637,7 +736,8 @@ written `netmiko:juniper_junos` keeps sessions only.
   Neighbours come from LLDP: Junos has no CDP. A route protocol is the word Junos writes, such
   as `Static`, `Direct` or `OSPF`.
 - The configuration object works on paths ([config-audit-templates.md](config-audit-templates.md)),
-  and the `change` block on the commit model of Junos ([changes.md](changes.md#changes-on-junos)).
+  and the `change` block on the commit model of Junos ([changes.md](changes.md#changes-on-junos)), over
+  SSH or over [NETCONF](changes.md#changes-over-netconf).
 
 The readers were built against the answers of a virtual Junos switch of one release
 (26.2R1.7), and the `change` block was tried on such a switch. No physical Junos device was
@@ -646,8 +746,9 @@ used. `optics` was not tried: it needs a device with a transceiver.
 ## What works on which platform
 
 The table is `bogolang/platforms.py`. A function used on a platform that does not have it
-is refused with one sentence that lists the platforms that do. Two functions do not read that
-table: `logs()` checks no platform, and RESTCONF keeps its own list (`iosxe` and `nxos`).
+is refused with one sentence that lists the platforms that do. Three functions do not read that
+table: `logs()` checks no platform, RESTCONF keeps its own list (`iosxe` and `nxos`), and so does
+NETCONF (`iosxe` and `junos`).
 
 | | `ios` | `iosxe` | `asa` | `nxos` | `aireos` | `junos` | `netmiko:NAME` |
 |---|---|---|---|---|---|---|---|
@@ -666,6 +767,8 @@ table: `logs()` checks no platform, and RESTCONF keeps its own list (`iosxe` and
 | Device timer (`revert_after`) | yes | yes | | | | yes | |
 | `logs` (no check: `show logging`, on Junos `show log messages \| no-more`) | yes | yes | yes | yes | yes | yes | yes |
 | `restconf` | | yes | | yes | | | |
+| `netconf`, to read | | yes | | | | yes | |
+| `change` block over `netconf` | | | | | | yes | |
 
 `netmiko:NAME` is a device of another maker, named as the SSH package (netmiko) names it, such
 as `netmiko:arista_eos`. It gets sessions, `show`, `run` and saved outputs, and `logs()`, which
@@ -702,4 +805,5 @@ twice, and does not read `switchport description`. The readers are not proven on
 switch on NX-OS, and their outputs in the tests were written by hand.
 
 Never tried on real equipment: the console port, an Ethernet switch on NX-OS, Junos on real
-hardware, and `optics`. See [not-proven.md](not-proven.md).
+hardware, `optics`, and NETCONF on IOS-XE. NETCONF has met one virtual Junos switch, for reads and for the
+`change` block, and no other device. See [not-proven.md](not-proven.md).

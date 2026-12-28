@@ -1,5 +1,5 @@
-"""NetFlow 5, NetFlow 9 (RFC 3954) and IPFIX (RFC 7011): the flow records of one UDP packet
-(DESIGN.md 29.8).
+"""NetFlow 5, NetFlow 9 (RFC 3954), IPFIX (RFC 7011) and sFlow 5: the flow records of one UDP packet
+(DESIGN.md 29.8; sFlow 91.20, P3-D1 to P3-D9).
 
 Read here with struct. The `netflow` package was tried and not used: it reads any packet that
 happens to be valid UTF-8 as hex text, keys templates by template id only, and fails on damage
@@ -10,6 +10,11 @@ Templates are kept per exporter and per source id (v9) or observation domain (IP
 is read set by set, in order: a data set that comes before its template, even in the same
 packet, is counted as unreadable. Damage is a ValueError for the whole packet. Templates read
 before the damage in that packet are kept, because each one was whole.
+
+An sFlow 5 datagram starts with the 32-bit number 5 (NetFlow 5 starts with the 16-bit 5, so the two
+never meet). Each flow sample whose raw packet header holds an IPv4 or IPv6 packet gives one Flow, read
+from the sampled header by capture._decode. Counter samples, other records and frames that are not IP
+are skipped; every length and count is checked against the bytes received before it is used.
 """
 from __future__ import annotations
 
@@ -17,7 +22,8 @@ import struct
 from datetime import datetime, timedelta, timezone
 from typing import Any
 
-from bogolang.capture import _NAMES, _ip
+from bogolang.capture import _ETHERNET, _NAMES, Packet, _decode, _ip
+from bogolang.device import _missing
 from bogolang.net import IP
 from bogolang.reach import Moment
 from bogolang.units import Size
@@ -41,18 +47,28 @@ _USED = set(_ADDR) | {1, 2, 4, 5, 7, 10, 11, 14, 21, 22, 23, 24, 85, 86, 150, 15
 _INT = {1: "B", 2: "H", 4: "I", 8: "Q"}
 _VARIABLE = 65535
 _SKIP = -1  # an enterprise field: skipped by its length
+_SFLOW = b"\0\0\0\5"
+_U32 = struct.Struct("!I")
+_I2 = struct.Struct("!II")
+_I4 = struct.Struct("!IIII")
+_SAMPLE = struct.Struct("!IIIIIII")         # flow sample (0,1): sequence, source, rate, pool, drops, input, output
+_SAMPLE_X = struct.Struct("!IIIIIIIIII")    # expanded (0,3): sequence, source type and index, rate, pool, drops,
+                                            # input format and value, output format and value
+_LINKS = {1: _ETHERNET, 11: 101, 12: 101}   # header protocol -> link type of capture: Ethernet, raw IPv4, raw IPv6
 
 
 class Flow:
-    """One flow record. A value the exporter did not send is None, 0 or an empty text.
-    The size of the flow (the argument size) is read as .bytes, a Size."""
+    """One flow record, or one sampled packet of sFlow. A value the exporter did not send is None, 0 or an
+    empty text. The size of the flow (the argument size) is read as .bytes, a Size. .sampling_rate is N when
+    the exporter took one packet in N, 0 when it did not say: Bogolang does not multiply."""
 
     __slots__ = ("exporter", "src", "dst", "src_port", "dst_port", "protocol", "bytes", "packets",
-                 "start", "end", "in_if", "out_if", "tos", "next_hop", "received")
+                 "start", "end", "in_if", "out_if", "tos", "next_hop", "received", "sampling_rate")
 
     def __init__(self, exporter: IP, src: IP | None, dst: IP | None, src_port: int, dst_port: int,
                  protocol: str, size: Size, packets: int, start: Moment | None, end: Moment | None,
-                 in_if: int, out_if: int, tos: int, next_hop: IP | None, received: Moment) -> None:
+                 in_if: int, out_if: int, tos: int, next_hop: IP | None, received: Moment,
+                 sampling_rate: int = 0) -> None:
         self.exporter = exporter
         self.src = src
         self.dst = dst
@@ -68,6 +84,7 @@ class Flow:
         self.tos = tos
         self.next_hop = next_hop
         self.received = received
+        self.sampling_rate = sampling_rate
 
     def __repr__(self) -> str:
         def end(ip: IP | None, port: int) -> str:
@@ -122,8 +139,15 @@ class Decoder:
         be read because their template has not arrived yet."""
         when = Moment(received)
         version = int.from_bytes(data[:2]) if len(data) >= 2 else 0
-        if version not in (5, 9, 10):
-            raise ValueError(f"The packet from {exporter} is not NetFlow 5, 9 or IPFIX.")
+        sflow = data[:4] == _SFLOW
+        if version not in (5, 9, 10) and not sflow:
+            raise ValueError(f"The packet from {exporter} is not NetFlow 5, 9, IPFIX or sFlow 5.")
+        if sflow:
+            try:
+                return _sflow(data, exporter, when), 0
+            except (_Damage, struct.error, OverflowError, ValueError) as e:
+                words = f": {e}" if isinstance(e, _Damage) else ""
+                raise ValueError(f"The sFlow datagram from {exporter} is damaged{words}.") from None
         try:
             if version == 5:
                 return _v5(data, exporter, when), 0
@@ -257,7 +281,8 @@ class _Damage(Exception):
 def _v5(data: bytes, exporter: IP, when: Moment) -> list[Flow]:
     if len(data) < _V5_HEAD.size:
         raise _Damage("its header is cut short")
-    _, count, up, secs, nsecs, _, _, _, _ = _V5_HEAD.unpack_from(data)
+    _, count, up, secs, nsecs, _, _, _, sampling = _V5_HEAD.unpack_from(data)
+    rate = sampling & 0x3FFF  # the top 2 bits say the sampling mode, the other 14 the interval (P3-D4)
     if len(data) < _V5_HEAD.size + count * _V5_REC.size:
         raise _Damage(f"its count of {count} records does not fit the {len(data)} bytes received")
     clock = (up, secs * 10**6 + nsecs // 1000)
@@ -266,8 +291,91 @@ def _v5(data: bytes, exporter: IP, when: Moment) -> list[Flow]:
             _V5_REC.iter_unpack(data[_V5_HEAD.size:_V5_HEAD.size + count * _V5_REC.size]):
         flows.append(Flow(exporter, _ip(src), _ip(dst), sp, dp, _NAMES.get(proto, str(proto)),
                           Size(octets, "B"), pkts, _uptime(first, clock), _uptime(last, clock),
-                          i, o, tos, _ip(hop), when))
+                          i, o, tos, _ip(hop), when, rate))
     return flows
+
+
+def _part(data: bytes, at: int, n: int, what: str) -> tuple[bytes, int]:
+    """The n bytes of `what` at `at`, and where the next part starts. Damage when they run past the data."""
+    if n > len(data) - at:
+        raise _Damage(f"{what} of {n} bytes runs past the {len(data)} bytes it is in")
+    return data[at:at + n], at + n
+
+
+def _count(n: int, data: bytes, at: int, what: str) -> int:
+    """A count read from the packet, refused when its items (8 bytes at least each) cannot fit."""
+    if n > (len(data) - at) // 8:
+        raise _Damage(f"its count of {n} {what} does not fit the bytes received")
+    return n
+
+
+def _sflow(data: bytes, exporter: IP, when: Moment) -> list[Flow]:
+    """An sFlow 5 datagram (91.20, P3-D1 to P3-D8): one Flow per flow sample (0,1) or expanded flow sample
+    (0,3) whose raw packet header (0,1) holds an IPv4 or IPv6 packet. The agent address is read past, not
+    used: .exporter is the UDP sender (P3-D6)."""
+    kind = _I2.unpack_from(data)[1]
+    if kind not in (0, 1, 2):
+        raise _Damage(f"its agent address type {kind} is unknown")
+    at = 8 + (0, 4, 16)[kind]  # past the agent address
+    count = _I4.unpack_from(data, at)[3]  # after the sub-agent, the sequence and the uptime
+    at += 16
+    flows: list[Flow] = []
+    for _ in range(_count(count, data, at, "samples")):
+        fmt, n = _I2.unpack_from(data, at)
+        body, at = _part(data, at + 8, n, "a sample")
+        if fmt == 1:  # flow sample: the interface numbers carry their format in the top 2 bits
+            _, _, rate, _, _, i, o = _SAMPLE.unpack_from(body)
+            in_if, out_if, p = _face(i >> 30, i & 0x3FFFFFFF), _face(o >> 30, o & 0x3FFFFFFF), _SAMPLE.size
+        elif fmt == 3:  # expanded flow sample: the formats in words of their own (from the sFlow text only)
+            _, _, _, rate, _, _, fi, i, fo, o = _SAMPLE_X.unpack_from(body)
+            in_if, out_if, p = _face(fi, i), _face(fo, o), _SAMPLE_X.size
+        else:  # counter samples and other kinds: skipped by their length (P3-D3, P3-D7)
+            continue
+        flow = None
+        records = _U32.unpack_from(body, p)[0]
+        p += 4
+        for _ in range(_count(records, body, p, "records")):
+            rfmt, rn = _I2.unpack_from(body, p)
+            record, p = _part(body, p + 8, rn, "a record")
+            if rfmt == 1 and flow is None:  # one Flow per sample: a second raw header is passed over
+                flow = _header(record, exporter, when, rate, in_if, out_if)
+        if flow is not None:
+            flows.append(flow)
+    return flows
+
+
+def _face(form: int, value: int) -> int:
+    """An interface number of a flow sample: the SNMP number when its format is 0, else 0 (not one interface).
+    0x3FFFFFFF is the sFlow mark of an interface that is not known."""
+    return value if form == 0 and value != 0x3FFFFFFF else 0
+
+
+def _header(record: bytes, exporter: IP, when: Moment, rate: int, in_if: int, out_if: int) -> Flow | None:
+    """A raw packet header record: a Flow when the frame holds an IPv4 or IPv6 packet, else None (P3-D5)."""
+    proto, frame, _, n = _I4.unpack_from(record)
+    header, _ = _part(record, _I4.size, n, "a sampled header")
+    link = _LINKS.get(proto)
+    if link is None:  # another header protocol: skipped (P3-D7)
+        return None
+    try:
+        import dpkt  # type: ignore[import-untyped]
+    except ImportError:
+        raise _missing("dpkt") from None
+    p = Packet(when, Size(frame, "B"))
+    try:
+        net = _decode(dpkt, p, link, header)
+    except Exception:  # dpkt refuses the frame: damage, never another error
+        raise _Damage("a sampled header cannot be read") from None
+    if net is None:  # not IPv4 or IPv6: no Flow, counted nowhere (P3-D5)
+        return None
+    # tos: the whole byte (P3-D4). The length of the IP packet, as NetFlow counts bytes (layer 3, fix round R1);
+    # the frame length of the record when the header says 0 (an IPv4 length left to the card, an IPv6 jumbogram).
+    if isinstance(net, dpkt.ip.IP):
+        tos, length = net.tos, net.len
+    else:
+        tos, length = net.fc, net.plen + 40 if net.plen else 0
+    return Flow(exporter, p.src, p.dst, p.src_port or 0, p.dst_port or 0, p.protocol,
+                Size(length or frame, "B"), 1, None, None, in_if, out_if, tos, None, when, rate)
 
 
 def _variable(t: _Template, data: bytes, p: int, stop: int) -> tuple[dict[int, Any], int]:
@@ -342,13 +450,17 @@ def _text(m: Moment | None) -> str | None:
 
 
 def dump(f: Flow) -> dict[str, object]:
-    """The flow as a JSON-safe dict, for a saved replay file."""
+    """The flow as a JSON-safe dict, for a saved replay file. The sampling rate is written only when it was
+    sent, so a flow with none is saved as 0.3.0 saved it."""
     def ip(a: IP | None) -> str | None:
         return None if a is None else str(a)
-    return {"exporter": str(f.exporter), "src": ip(f.src), "dst": ip(f.dst), "src_port": f.src_port,
-            "dst_port": f.dst_port, "protocol": f.protocol, "bytes": int(f.bytes.value),
-            "packets": f.packets, "start": _text(f.start), "end": _text(f.end), "in_if": f.in_if,
-            "out_if": f.out_if, "tos": f.tos, "next_hop": ip(f.next_hop), "received": _text(f.received)}
+    d: dict[str, object] = {"exporter": str(f.exporter), "src": ip(f.src), "dst": ip(f.dst), "src_port": f.src_port,
+         "dst_port": f.dst_port, "protocol": f.protocol, "bytes": int(f.bytes.value),
+         "packets": f.packets, "start": _text(f.start), "end": _text(f.end), "in_if": f.in_if,
+         "out_if": f.out_if, "tos": f.tos, "next_hop": ip(f.next_hop), "received": _text(f.received)}
+    if f.sampling_rate:
+        d["sampling_rate"] = f.sampling_rate
+    return d
 
 
 def load(d: dict[str, object]) -> Flow:
@@ -380,4 +492,4 @@ def load(d: dict[str, object]) -> Flow:
     return Flow(exporter, ip("src"), ip("dst"), get("src_port", int), get("dst_port", int),
                 get("protocol", str), Size(get("bytes", int), "B"), get("packets", int),
                 moment("start"), moment("end"), get("in_if", int), get("out_if", int), get("tos", int),
-                ip("next_hop"), received)
+                ip("next_hop"), received, 0 if d.get("sampling_rate") is None else get("sampling_rate", int))

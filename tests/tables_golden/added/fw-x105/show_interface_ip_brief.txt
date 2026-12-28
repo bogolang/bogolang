@@ -1,0 +1,6 @@
+Interface                  IP-Address      OK? Method Status                Protocol
+GigabitEthernet0/0         198.51.100.10   YES CONFIG up                    up
+%LINK-3-UPDOWN: Interface Ethernet1/2, changed state to down
+GigabitEthernet0/1         192.0.2.1       YES CONFIG up                    up
+GigabitEthernet0/2         unassigned      YES unset  administratively down down
+Management0/0              unassigned      YES unset  down                  down

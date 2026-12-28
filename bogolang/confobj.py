@@ -136,6 +136,14 @@ class Section:
         return f"Section({self.line!r})"
 
 
+def _v4(value: str) -> bool:
+    """The value of an "ipv6 address" line is an IPv4 address: the line is not IPv6 (91.13 A7 on ios, R1)."""
+    try:
+        return IP(value.split("/")[0]).version == 4
+    except ValueError:
+        return False
+
+
 def _vlans(old: VlanSet | None, words: list[str]) -> VlanSet:
     """Apply 'switchport trunk allowed vlan ...' words to what was allowed before."""
     every = VlanSet("1-4094")
@@ -159,7 +167,22 @@ class InterfaceConfig(Section):
     address: the primary IPv4 address as an IfAddr, or None
     mode: "access", "trunk", "routed" or empty
     access_vlan: the access VLAN number, or None
-    trunk_vlans: the allowed VLANs of a trunk as a VlanSet, or None when not written"""
+    trunk_vlans: the allowed VLANs of a trunk as a VlanSet, or None when not written
+    ipv6_addresses: each "ipv6 address A/L" line with nothing after it, as an IfAddr, in block order
+    ipv6_link_local: the address of the last "ipv6 address A link-local" line, or None
+    ipv6_other: every other "ipv6 address" line, as written, without those two words"""
+
+    # the value of an object pickled by version 0.3.0, which has no such field (DESIGN.md 91.10 1d-5, G13)
+    _ipv6_link_local: IP | None = None
+
+    # a property, so that a table of these objects keeps the columns of 0.3.0 in their order, this one last (91.13 A1)
+    @property
+    def ipv6_link_local(self) -> IP | None:
+        """The address of the last "ipv6 address A link-local" line, or None."""
+        return self._ipv6_link_local
+
+    def __setstate__(self, state: dict[str, object]) -> None:
+        self.__dict__.update({"ipv6_addresses": [], "ipv6_other": [], **state})
 
     def __init__(self, node: _Node) -> None:
         super().__init__(node)
@@ -169,16 +192,36 @@ class InterfaceConfig(Section):
         self.address: IfAddr | None = None
         self.access_vlan: int | None = None
         self.trunk_vlans: VlanSet | None = None
+        self.ipv6_addresses: list[IfAddr] = []
+        self._ipv6_link_local = None
+        self.ipv6_other: list[str] = []
         self._mode = ""
         routed = False
         for c in node.children:
             w = c.text.split()
-            routed = routed or w == ["no", "switchport"] or (w[:2] == ["ip", "address"] and len(w) > 2)
+            routed = routed or w == ["no", "switchport"] or (w[:2] == ["ip", "address"] and len(w) > 2) \
+                or (w[:2] == ["ipv6", "address"] and len(w) > 2 and not _v4(w[2])) or w == ["ipv6", "enable"]  # 1d-5
+            if w[:2] == ["ipv6", "address"]:
+                self._ipv6(c.text.strip(), w)
+                continue
             try:
                 self._read(c.text, w)
             except (ValueError, IndexError):
                 continue  # a line it cannot read leaves its field empty, never drops the interface
         self.mode = self._mode or ("routed" if routed else "")
+
+    def _ipv6(self, line: str, w: list[str]) -> None:
+        """An "ipv6 address" line (1d-5): only the forms seen are read, every other one is kept as text."""
+        try:
+            if len(w) == 3 and "/" in w[2] and IfAddr(w[2]).ip.version == 6:
+                self.ipv6_addresses.append(IfAddr(w[2]))
+                return
+            if len(w) == 4 and w[3] == "link-local" and IP(w[2]).version == 6:
+                self._ipv6_link_local = IP(w[2])
+                return
+        except ValueError:
+            pass
+        self.ipv6_other.append(line.split(None, 2)[2] if len(w) > 2 else "")
 
     def _read(self, line: str, w: list[str]) -> None:
         if w[0] == "description":

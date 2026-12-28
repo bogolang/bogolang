@@ -234,6 +234,26 @@ class _Iface(paramiko.ServerInterface):
         return paramiko.OPEN_SUCCEEDED
 
 
+class _JumpEnd:
+    """The jump host's end of a forwarded channel, used as the socket of the device server behind it.
+    When the client closes the device session, the device server's thread wakes on the end of the
+    channel and closes it: that writes a close message on the jump host's connection. When the client
+    has already closed that connection too, the write fails, and paramiko raises EOFError in the
+    server's own thread. A real jump host drops that message, since nobody is left to read it."""
+
+    def __init__(self, chan: paramiko.Channel) -> None:
+        self._chan = chan
+
+    def __getattr__(self, name: str) -> Any:
+        return getattr(self._chan, name)
+
+    def close(self) -> None:
+        try:
+            self._chan.close()
+        except EOFError:
+            pass  # the client has left the jump host
+
+
 class SSHServer:
     """Holds host keys, counts TCP connections and authentication requests. Refuses every login
     unless `accept_login` (the jump). With `behind`, it accepts `direct-tcpip` and runs that server
@@ -295,7 +315,7 @@ class SSHServer:
             except Exception:
                 return
             if chan is not None and self.behind is not None:
-                self._spawn(self.behind.serve, chan)
+                self._spawn(self.behind.serve, _JumpEnd(chan))
 
     def stop(self) -> None:
         self._stop.set()

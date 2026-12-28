@@ -1,0 +1,5 @@
+
+ Number of Interfaces.......................... 3
+
+Interface Name                   Port Vlan Id  IP Address      Type    Ap Mgr Guest
+-------------------------------- ---- -------- --------------- ------- ------ -----

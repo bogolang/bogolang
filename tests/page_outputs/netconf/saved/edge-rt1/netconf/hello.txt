@@ -1,0 +1,4 @@
+urn:ietf:params:netconf:base:1.0
+urn:ietf:params:netconf:base:1.1
+urn:ietf:params:xml:ns:yang:ietf-interfaces?module=ietf-interfaces&revision=2014-05-08
+urn:ietf:params:xml:ns:yang:ietf-ip?module=ietf-ip&revision=2014-06-16

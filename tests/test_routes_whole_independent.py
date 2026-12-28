@@ -312,6 +312,16 @@ def warnings_of(err: str) -> list[str]:
     return [x for x in err.splitlines() if x.startswith("warning:")]
 
 
+def m33_u8(folder: Path, d: Device = R1, vrf: str = "") -> str:
+    """DESIGN.md 91.2 section 10, item 6: a 0.3.0 replay folder gives the IPv4 table, U8 and M33 (step 1b)."""
+    c = f"show ipv6 route vrf {vrf}" if vrf else "show ipv6 route"
+    of = f" of the vrf '{vrf}'" if vrf else ""
+    path = folder / d.name / (re.sub(r"[^a-z0-9]+", "_", c.lower()) + ".txt")
+    return (f"warning: {d.name}: the IPv6 routing table{of} was not read: there is no saved answer for '{c}' under "
+            f"--replay (the file needed is {path}; save the answers again with --save-replay to see the IPv6 routes). "
+            "The IPv4 table is given; an IPv6 lookup on it is an error.")
+
+
 def no_live(*a: object, **k: object) -> None:
     raise AssertionError("the live transport was built: something was about to be contacted")
 
@@ -348,7 +358,7 @@ def test_X1_full_table_every_known_kind(replay: Path, capsys: pytest.CaptureFixt
     put(replay, "R1", IOS_CMD, ios(FULL, legend=legend))
     assert route_list(routes(R1)) == FULL_ROWS
     assert rows() == [["R1", IOS_CMD, True, ""]]
-    assert warnings_of(capsys.readouterr().err) == []
+    assert warnings_of(capsys.readouterr().err) == [m33_u8(replay)]
 
 
 def test_X2_unknown_code_in_a_usual_shape(replay: Path) -> None:
@@ -428,7 +438,7 @@ def test_X16_log_between_two_routes(replay: Path, capsys: pytest.CaptureFixture[
     text = ios([GOOD_A, LOG_IOS, GOOD_B])
     put(replay, "R1", IOS_CMD, text)
     assert route_list(routes(R1)) == [ROW_A, ROW_B]
-    assert warnings_of(capsys.readouterr().err) == [m9(R1, IOS_CMD, 14, LOG_IOS)]
+    assert warnings_of(capsys.readouterr().err) == [m9(R1, IOS_CMD, 14, LOG_IOS), m33_u8(replay)]
     assert rows() == [["R1", IOS_CMD, True, ""]]
 
 
@@ -436,7 +446,7 @@ def test_X17_log_between_a_network_line_and_its_via(replay: Path, capsys: pytest
     text = ios(["O E2     198.51.100.128/25", LOG_IOS, "           [110/20] via 192.0.2.2, 3d04h, GigabitEthernet0/0/0"])
     put(replay, "R1", IOS_CMD, text)
     assert route_list(routes(R1)) == [["198.51.100.128/25", "O E2", "192.0.2.2", "GigabitEthernet0/0/0", 110, 20]]
-    assert warnings_of(capsys.readouterr().err) == [m9(R1, IOS_CMD, 14, LOG_IOS)]
+    assert warnings_of(capsys.readouterr().err) == [m9(R1, IOS_CMD, 14, LOG_IOS), m33_u8(replay)]
 
 
 def test_X18_log_inside_the_legend(replay: Path, capsys: pytest.CaptureFixture[str]) -> None:
@@ -444,7 +454,7 @@ def test_X18_log_inside_the_legend(replay: Path, capsys: pytest.CaptureFixture[s
     legend = "\n".join(lines[:3] + [LOG_IOS] + lines[3:])
     put(replay, "R1", IOS_CMD, ios([GOOD_A, GOOD_B], legend=legend))
     assert route_list(routes(R1)) == [ROW_A, ROW_B]
-    assert warnings_of(capsys.readouterr().err) == [m9(R1, IOS_CMD, 4, LOG_IOS)]
+    assert warnings_of(capsys.readouterr().err) == [m9(R1, IOS_CMD, 4, LOG_IOS), m33_u8(replay)]
 
 
 def test_X19_log_inside_a_vrf_answer(replay: Path, capsys: pytest.CaptureFixture[str]) -> None:
@@ -453,7 +463,8 @@ def test_X19_log_inside_a_vrf_answer(replay: Path, capsys: pytest.CaptureFixture
     text = "\n".join(lines[:7] + [LOG_IOS] + lines[7:]) + "\n"
     put(replay, "R1", "show ip route vrf BLUE", text)
     assert len(routes(R1, vrf="BLUE")) == 3
-    assert warnings_of(capsys.readouterr().err) == [m9(R1, "show ip route vrf BLUE", 8, LOG_IOS)]
+    assert warnings_of(capsys.readouterr().err) == [m9(R1, "show ip route vrf BLUE", 8, LOG_IOS),
+                                                    m33_u8(replay, vrf="BLUE")]
 
 
 def test_X20_log_that_cuts_a_route_line(replay: Path, capsys: pytest.CaptureFixture[str]) -> None:
@@ -478,7 +489,7 @@ def test_X21_caret_and_refusal_first_then_a_table(replay: Path, capsys: pytest.C
     assert route_list(routes(R1)) == [ROW_A, ROW_B]
     error = ("% Invalid input detected at '^' marker. Codes: L - local, C - connected, S - static, R - RIP, "
              "M - mobile, B - BGP D - EIGRP, EX - EIGRP external, O - OSPF, IA - OSPF inter area")
-    assert warnings_of(capsys.readouterr().err) == [f"warning: R1 refused 'show ip route': {error}"]
+    assert warnings_of(capsys.readouterr().err) == [f"warning: R1 refused 'show ip route': {error}", m33_u8(replay)]
     assert rows() == [["R1", IOS_CMD, False, error]]
 
 
@@ -547,7 +558,7 @@ NO_ROUTING = [
 def test_X30_device_with_no_ip_routing(replay: Path, capsys: pytest.CaptureFixture[str], text: str) -> None:
     put(replay, "R2", IOS_CMD, text)
     assert repr(routes(R2)) == "RouteTable(0 routes)"
-    assert warnings_of(capsys.readouterr().err) == []
+    assert warnings_of(capsys.readouterr().err) == [m33_u8(replay, R2)]
     assert rows() == [["R2", IOS_CMD, True, ""]]
 
 
@@ -1020,7 +1031,7 @@ def test_X71_default_gateway_not_set(replay: Path, capsys: pytest.CaptureFixture
     put(replay, "R1", IOS_CMD, "Default gateway is not set\n\nHost               Gateway           Last Use    "
                                "Total Uses  Interface\nICMP redirect cache is empty\n")
     assert repr(routes(R1)) == "RouteTable(0 routes)"
-    assert warnings_of(capsys.readouterr().err) == []
+    assert warnings_of(capsys.readouterr().err) == [m33_u8(replay)]
     assert rows() == [["R1", IOS_CMD, True, ""]]
 
 
@@ -1042,7 +1053,8 @@ def test_X73_two_log_lines_two_warnings(replay: Path, capsys: pytest.CaptureFixt
         + "C        203.0.113.0/24 is directly connected, Gi0/1\n" + log8 + "\n")
     assert route_list(routes(R1)) == [["198.51.100.0/24", "C", "None", "Gi0/0", 0, 0],
                                       ["203.0.113.0/24", "C", "None", "Gi0/1", 0, 0]]
-    assert warnings_of(capsys.readouterr().err) == [m9(R1, IOS_CMD, 6, log6), m9(R1, IOS_CMD, 8, log8)]
+    assert warnings_of(capsys.readouterr().err) == [m9(R1, IOS_CMD, 6, log6), m9(R1, IOS_CMD, 8, log8),
+                                                    m33_u8(replay)]
     assert rows() == [["R1", IOS_CMD, True, ""]]
 
 

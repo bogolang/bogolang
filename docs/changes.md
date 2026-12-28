@@ -71,7 +71,7 @@ class AddVlan:
         print(f"{sw.name}: VLAN {vid} {word}")
 ```
 
-- The target after `on` is a `Device`, or a session already open with `ssh(...)`.
+- The target after `on` is a `Device`, a session open with `ssh(...)`, or on Junos with `netconf(...)`.
 - `apply` and `rollback` hold device text: the lines go to the device as written, with their
   own indentation kept. A line that starts with `#` is device text there too.
 - `{expr}` puts a value into a line. It may be text, a whole number, or an address type: `IP`,
@@ -85,6 +85,26 @@ class AddVlan:
   On IOS, IOS-XE, ASA and NX-OS such a read waits for the prompt the device showed last, after
   the echo of the command. Bogolang writes nothing but the command, and a log message the device
   prints in that moment is never taken for the prompt.
+
+The same block works with IPv6: the device may be reached at an IPv6 address, and `{expr}` puts
+an IPv6 address into a line as Python writes it, in small letters and in its shortest form. IOS-XE
+writes the IPv6 addresses of its interfaces in capitals (seen on one virtual release). Other lines,
+as `ntp server`, are expected to be the same and were not seen. So `verify` compares capitals:
+
+```bogo
+sw: Device = Device(name="core-sw1", ip=ip"2001:db8::11", platform="iosxe")
+server: IP = ip"2001:db8::41"
+change on sw:
+    apply:
+        ntp server {server}
+    rollback:
+        no ntp server {server}
+    verify:
+        str(server).upper() in show("running-config | include ntp")
+```
+
+A session to an IPv6 address was tried only to this computer (`::1`), never to a device: see
+[not-proven.md](not-proven.md#devices-and-sessions).
 
 ### What the check refuses
 
@@ -171,7 +191,7 @@ at the top of configuration mode, takes the device out of configuration mode, an
 it would go out as commands. After each `apply` and `rollback` line Bogolang reads the prompt. When
 it is no longer one of configuration mode, no line after it is sent, and no
 `end` either. A prompt with a part in brackets is one of configuration mode, whatever the
-brackets hold: `R1(config-if)#`, and also the places whose prompt has no `config` in it, such as
+brackets hold: `R1(config-if)#`, and also the places where the prompt does not hold the word `config`, such as
 `R1(dhcp-config)#` after `ip dhcp pool` or `R1(ca-trustpoint)#`. Only a prompt with no brackets is
 outside: `R1#`, `R1>`, or on an ASA `fw1/ctx#`. For the `apply` lines the message is "The change on NAME failed: the apply line
 `exit` left configuration mode after 2 of 3 apply lines went in (the prompt after it is R1#)."
@@ -501,22 +521,22 @@ words in `said`. After the rollback lines the message ends "The device answered 
 confirm` with words Bogolang does not know (WORDS): the device's timer may still run. If it does,
 within N minute(s) it loads its configuration of before the change, which is the same state."
 
-A Ctrl+C stops the apply lines and sends the rollback. A second Ctrl+C, half a second or more
-later, can stop the rollback too. Before the stop goes on, one sentence says how far the
-rollback got: "The change on NAME failed: the program was stopped (KeyboardInterrupt). THE
-ROLLBACK WAS STOPPED (KeyboardInterrupt): N of M rollback lines were sent." It ends with the
-sentence on the device's timer, or with "No timer was set on the device: check it by hand now."
-The line during which the stop came is in the run record as failed, since the device may have
-taken it; the lines after it are `not sent: the program was stopped`. Nothing more is written on
-the session after that stop: not the cancel key, not `end`, and nothing when the session is
-closed. The same holds for any stop during a rollback, also one that a false `verify` line
-started. A second Ctrl+C that comes before the rollback has started (while Bogolang sends `end`
-after the apply lines, or looks for the prompt) cuts it too: no rollback line is sent, and the
-sentence says "THE ROLLBACK WAS NOT SENT (a second stop, KeyboardInterrupt, came before it
-started)", then the sentence on the timer or "check it by hand now". The rollback lines are in
-the record as `not sent: the program was stopped`. A Ctrl+C while Bogolang closes the session
-that a failed change opened does not hide the failure: its sentence is written on the error output
-first, once, then the stop goes on. The connection is closed in every case.
+A Ctrl+C stops the apply lines and sends the rollback. A second Ctrl+C, half a second or more later, can stop the rollback too. Before the stop goes on, one sentence says how far the rollback got: "The
+change on NAME failed: the program was stopped (KeyboardInterrupt). THE ROLLBACK WAS STOPPED (KeyboardInterrupt): N of M rollback lines were sent." It ends with the sentence on the device's timer, or
+with "No timer was set on the device: check it by hand now.", then "The apply lines may still be on the device." when an apply line was sent. The line during which the stop came is in the run record as failed, since the device may have taken it; the lines after it are `not sent: the
+program was stopped`. Nothing more is written on the session after that stop: not the cancel key, not `end`, and nothing when Bogolang closes the session: only the connection is closed. The lines the
+device took stay active. A session your program opened itself stays open, and the device may still be in configuration mode on it. The sentence says so. Close it. If your program goes on with it,
+Bogolang first sends the cancel key to find the prompt again. The same holds for any stop during a rollback, also one that a false `verify` line started. A second Ctrl+C that comes before the rollback
+has started (while Bogolang sends `end` after the apply lines, or looks for the prompt) cuts it too: no rollback line is sent, and the sentence says "THE ROLLBACK WAS NOT SENT (a second stop,
+KeyboardInterrupt, came before it started)", then the sentence on the timer or "check it by hand now". The rollback lines are in the record as `not sent: the program was stopped`. A Ctrl+C while
+Bogolang closes the session that a failed change opened does not hide the failure: its sentence is written on the error output first, once, then the stop goes on. Bogolang closes the connection that it opened. N counts the lines the device answered: the one after them may be on the device too.
+
+A stop before the first `apply` line sends no rollback line: nothing was changed. If the device's timer was set, it runs on, and the sentence says until when to change nothing. A stop after an `apply`
+line sends the rollback, with or without a `verify` section. Once the rollback has started, or once all lines are in and checked, a stop sends nothing more. If the change was not made whole, one
+sentence says what the device may hold. A Ctrl+C in the very first instructions of the end of the block can still pass with no sentence and no rollback. If you pressed Ctrl+C and saw no sentence, check
+the device.
+
+In a `for ... parallel` loop Ctrl+C does not stop a change that runs in a turn, and the devices still to come are changed too. Do not make changes in such a loop when you may have to stop it.
 
 When the device refuses an apply line, the message names that line, gives the words of the
 device, and says how many apply lines went in before it:
@@ -682,9 +702,9 @@ The record of the refused line above, with its columns of time left out:
 With a fifth apply line after the refused one, the record would show it as `False` with
 `not sent: the line before was refused`. A line during which the session failed, or the
 program was stopped, is `False` with the reason, and the lines after it are `not sent`. A
-`verify` read or the backup read cut by a stop has its line too: `False`, with
-`KeyboardInterrupt`, or `not sent: KeyboardInterrupt` when the read was never written. A read
-outside a change that a stop cuts leaves no line, as before.
+`verify` read or the backup read cut by a stop has its line too: `False`, with `KeyboardInterrupt`, or
+`not sent: KeyboardInterrupt` when the read was never written. On Junos a `verify` read not sent yet, since Bogolang
+still waited for the answer of the read before it, has none. A read outside a change that a stop cuts leaves none.
 
 Under `--replay` and `--dry` no device answers, so no warning comes and `said` stays empty. A
 replay still writes one line of the record for each line of the change.
@@ -751,7 +771,7 @@ The fields, in the engineer's words:
 | `rollback_went`, `rollback_refused`, `rollback_not_sent` | What became of the rollback lines |
 | `backup` | The file of the configuration read before, or `None` |
 | `started`, `lasted` | When the first line went, and how long it all took |
-| `why` | The sentence of the error or of the stop, word for word; "" when it went well |
+| `why` | The sentence of the error or of the stop, word for word; "" when it went well and no stop came |
 | `refused` | The apply line the device refused, one text, or "" |
 | `lines` | Every row: each line sent, each read, each `verify` test |
 | `applied` | The apply lines the device took |
@@ -992,7 +1012,7 @@ draft as one piece. The block uses that model:
 5. `commit confirmed N comment "bogolang <UTC time>"`. N is `revert_after` in whole minutes,
    and **10 when there is no `revert_after`**.
 6. The `verify` lines. `show(...)` is sent as `run show ...`.
-7. All true: `commit`, which confirms. One false: the `rollback` lines, then `commit`.
+7. All true: `commit`, which confirms. One false: the `rollback` lines, `show | compare`, then `commit`. Close to the end of the timer no `commit` is sent (below).
 
 ```bogo
 sw: Device = Device(name="edge-sw2", ip=192.0.2.21, platform="junos")
@@ -1008,42 +1028,87 @@ change on sw revert_after 5min:
 - **Which lines may be sent.** An `apply` line starts with `set`, `delete`, `activate`,
   `deactivate`, `rename`, `insert`, `copy` or `annotate`, is written with its full path, and
   holds no `|`. A `rollback` line may also be `rollback N`; `rollback 1` returns to the
-  configuration before the commit. Any other line is refused before anything is sent, in a
-  dry run too.
+  configuration before the commit. `rollback 0` is refused: once the change is committed, it is
+  the configuration with the change in it. Any other line is refused before anything is sent, in
+  a dry run too.
 - **A refused line costs nothing.** When the device answers `syntax error`, `unknown command`,
   `missing argument` or `error:`, or the draft fails `commit check`, nothing was applied. The
   draft is emptied (`rollback 0`) and the `rollback` lines are not sent.
+- **Bogolang never empties a draft that is not its own.** When the change fails before its first
+  `apply` line, as when an answer is lost while it looks for the draft of somebody else, it
+  leaves configuration mode and does not send `rollback 0`. The error says that the draft was
+  emptied only when the device took `rollback 0`.
 - **A refused `rollback` line stops the rollback.** The lines before it may already be in the
   draft, so the draft is emptied and nothing is committed: "THE ROLLBACK WAS NOT COMMITTED (the
   device refused the rollback line `LINE`): Bogolang emptied the draft and committed nothing.
-  The device's own timer is set: it goes back to its configuration of before the change within N
-  minute(s)." The timer of `commit confirmed` brings back the configuration of before the change.
-- **The timer must not win the race.** When less than 30 seconds are left before the device's
-  timer, the change is not confirmed. The error says that the device takes it back by itself.
+  The device's own timer of N minute(s) takes the change back by itself. The change may still be
+  active until then: commit nothing on this device until 14:32:10 UTC+01:00. Check the device."
+  The timer of `commit confirmed` brings back the configuration of before the change.
+- **The timer must not win the race.** The time counts from the sending of `commit confirmed`,
+  so the commit itself is in it. When less than 30 seconds of the N minutes are left, or none,
+  the change is not confirmed, and after a false `verify` line no rollback is committed. The
+  device takes the change back by itself. The error says what was sent: "NO ROLLBACK LINE WAS
+  SENT", or "THE ROLLBACK LINES WERE LOADED AND NOT COMMITTED" when the time ran out while they
+  went out. `rolled_back` is false. The clock is read before the confirming `commit`, before
+  the first `rollback` line and before their `commit`. The time is the larger of two clocks, as
+  on IOS. Give a `revert_after` well above the time a commit takes on the device.
+- When the answer to the confirming `commit` comes after the N minutes, the device may have
+  gone back first. The error says "The change on NAME may be confirmed", and the state is `in
+  doubt`.
+- When the answer to the confirming `commit` is empty or not known, it is the same: "The change on
+  NAME may be confirmed: the answer was not clear while the confirming `commit` was sent
+  (ANSWER)", the state is `in doubt` and `timer` is `unsure`. An answer that holds a refusal gives
+  "The change on NAME could not be confirmed".
+- **A rollback that changes nothing is not committed.** After the last `rollback` line Bogolang
+  sends `show | compare`; the run record has its line `[compare]`. When the device shows no
+  difference, the `commit` could keep the change. So it is not sent, the change is an error
+  with `rolled_back` false, and the device's timer takes the change back.
+- After a read in `verify` that got no answer, Bogolang first reads that answer, for up to 30
+  seconds. When it does not come, nothing more is committed and the device's timer takes the
+  change back.
+- **After an error that says that the device takes the change back by itself, commit nothing on
+  that device before the time the error gives.** Any commit on the device keeps the change that
+  failed, also one that changes nothing. The time is the N minutes and two minutes more, by the
+  clock of this computer: a device can go back some seconds late. It counts from the moment the
+  failed change left the device, so a long `verify` makes the wait longer. Bogolang refuses a new
+  `change` block of the same program on the same device until then: "an earlier change of this
+  program on this device is not confirmed". It says how long to wait. It cannot see another
+  program, another engineer, the command line, or the same device by another address.
 - A lost session: the device's timer does the rollback.
 - A session lost while `commit confirmed` is being sent, before its answer is read, gives a
   `ChangeError` with `rolled_back` false: "The change on NAME is not confirmed: the session
-  failed while the commit was sent (WHY). The device may have made the commit. It was not
-  confirmed, so the device takes it back by itself within N minute(s). Check the device." A
-  stop from outside at that moment (Ctrl+C) writes the same sentence on the error output and
-  goes on as a stop. The `[commit]` line of the run record is marked as failed. An answer
-  without `commit complete` is not this case: the device answered, and the error says that it
-  did not complete the commit and that nothing was applied.
+  failed while the commit was sent (WHY). The device may have made the commit. If it did, its own
+  timer of N minute(s) takes the change back by itself. The change may still be active until then:
+  commit nothing on this device until 14:32:10 UTC+01:00. Check the device." A stop from outside
+  at that moment (Ctrl+C) writes the same sentence on the error output and goes on as a stop. The
+  `[commit]` line of the run record is marked as failed. An answer that holds a refusal and no
+  `commit complete` is not this case: the error says that the device did not complete the commit
+  and that nothing was applied. An answer with neither of the two, or one that also says that the
+  commit will be rolled back automatically, is this case, with "the answer was not clear".
 - A session lost, or a stop, while a `commit` is sent may have made it. At the confirming
   `commit`: "The change on NAME may be confirmed: the session failed while the confirming
-  `commit` was sent (WHY). The device may have made the commit, or it takes the change back by
-  itself within N minute(s). Check the device." After Ctrl+C the error output says "The change on
+  `commit` was sent (WHY). The device may have made the commit. If it did not, its own timer of N
+  minute(s) takes the change back by itself: commit nothing on this device until 14:32:10
+  UTC+01:00. Check the device." After Ctrl+C the error output says "The change on
   NAME was sent, but the program was stopped at the confirming `commit` (KeyboardInterrupt)",
   then the same. At the rollback's `commit`: "THE ROLLBACK MAY NOT HAVE GONE IN (the session
-  failed while its `commit` was sent (WHY)): the device may have made that commit, or its own
-  timer takes the change back within N minute(s). Check the device now." A stop at a rollback
+  failed while its `commit` was sent (WHY)). The device may have made that commit. If it did not,
+  its own timer of N minute(s) takes the change back by itself: commit nothing on this device
+  until 14:32:10 UTC+01:00. Check the device now." A stop at a rollback
   line, before its `commit`, says "THE ROLLBACK WAS STOPPED (KeyboardInterrupt) before its commit:
   Bogolang empties the draft and commits nothing", then the sentence on the timer. After each of
   these stops Bogolang empties the draft and leaves configuration mode, as it always did.
 - A stop while Bogolang leaves configuration mode on Junos prints what the change had reached,
   then the stop goes on. The sentence of that ending is written once on the error output, with
   " The program was stopped (KeyboardInterrupt) while Bogolang left configuration mode." after it.
+  When the stop comes while `rollback 0` is sent, the sentence does not say that the draft was
+  emptied. It says that the device frees the draft and the lock when it ends the session.
   After a change made and confirmed nothing is printed.
+- A stop that comes while Bogolang ends the change on Junos sends no configuration line and no
+  `commit` after it. One sentence on the error output says what the device may hold, and `why` of
+  the result holds it. When the device may hold the change, the state is `in doubt` and the
+  sentence gives the time until which to commit nothing. A stop in a few instructions of the
+  program can still miss the sentence.
 - `commit synchronize` is not sent: on a device with two routing engines, the commit is not
   copied to the second one unless the device is set to do so.
 - The run record marks each line: `[enter]`, `[apply]`, `[compare]`, `[check]`, `[commit]`,
@@ -1055,8 +1120,90 @@ another login. Tried again with version 0.1.1, on the same release, on a port wi
 configuration: `revert_after 2min` with add, verify and remove (`commit confirmed 2`, the
 `verify` read, `commit`, twice; the port as before); a false `verify` line (the rollback lines,
 then `commit`; `rolled_back` true); a line the switch refuses ("Nothing was applied: the draft
-was emptied"; `rolled_back` false). The 30 second guard, a lost session and Ctrl+C were tried
+was emptied"; `rolled_back` false). Tried again with version 0.4.0: these three cases, a rollback that
+changes nothing (no `commit`; the switch went back by its timer), and a new change refused while
+that one waited. The 30 second guard, a lost session and Ctrl+C were tried
 in the tests only. Junos on real hardware was not tried.
+
+## Changes over NETCONF
+
+On Junos the target of a change can also be a session open with `netconf(...)`
+([its page](apis-platforms.md#netconf)). New in 0.4.0. The lines of the device are the same, so a
+program moves from SSH to NETCONF by its header and its `verify` lines:
+
+```bogo
+sw: Device = Device(name="edge-sw2", ip=ip"2001:db8::21", platform="junos")
+port: str = "configuration/interfaces/interface[name=ge-0/0/5]"
+with netconf(sw, timeout=2min) as nc:
+    change on nc revert_after 5min:
+        apply:
+            set interfaces ge-0/0/5 description spare
+        rollback:
+            rollback 1
+        verify:
+            nc.get_config(port).value("description") == "spare"
+```
+
+`as NAME` gives [the result](#the-result-of-a-change), as over SSH. With an IPv4 address nothing else
+changes. Take SSH for the usual case, and when `verify` needs
+`show`. Take NETCONF for a device that opens port 830 only, or for errors that the device gives as
+data.
+
+In order: the running configuration is read and kept in `backups`, as an `.xml` file; the draft of
+the device is locked; the `apply` lines are loaded, one request for each; what will change is
+printed; the draft is checked; a commit goes out with the device's timer behind it, 10 minutes when
+there is no `revert_after`; the `verify` lines run; a second commit confirms; the lock is given back.
+The rules of [Changes on Junos](#changes-on-junos) on the timer, on `rollback 0`, on a rollback that
+changes nothing and on the time to wait after a failed change are the same here.
+
+What is not the same:
+
+- **Junos only.** Another platform is refused, `iosxe` too. The device must offer a draft, a confirmed
+  commit and a check, or the change is refused before anything is sent.
+- **A line starts with `set`, `delete`, `activate`, `deactivate`, `copy` or `rename`**, or is
+  `rollback N` under `rollback`, with N from 1 to 49. `insert` and `annotate` work over SSH only: the
+  one switch that was tried refused them. So a new term of a filter goes to the end of its list and
+  cannot be moved. A line holds no control character, a tab among them, and a `delete` line names
+  what it deletes.
+- **There is no `show(...)` in `verify`.** Read with `nc.get_config(...)`, or by another way: a `ping`
+  or a read by `ssh(sw)` says more than the configuration does.
+- **Somebody else's draft or lock** makes the device refuse the lock. The change ends there, and
+  nothing of theirs is touched.
+- **A change that changes nothing sends no commit.** When the device shows no difference, the
+  `verify` lines still run. All true: `state` is `done`, `timer` is `none`, and one line on the error
+  output says that no commit was made. A change that only moves things in a list may show no
+  difference: make it over SSH.
+- **After an ending that leaves the change to the device's timer, the session is closed**, so that
+  nothing more sent on it can confirm the change. The next use of it is an error. That does not
+  bring the old configuration back sooner.
+- The time to wait after such an ending is one for both ways: a failed change over NETCONF also stops a
+  new one over SSH, and the other way round. The old configuration is back when `show system
+  commit` has a new first line with no `rollback pending` under it, and the lines of the change are
+  gone.
+- **Ctrl+C** before the first commit empties the draft and gives the lock back. After it, the
+  `rollback` lines are sent. During a request the connection is closed at once and nothing more is
+  sent; the sentence on the error output says what the device may hold.
+- **In a `for ... parallel` loop Ctrl+C does not stop the turns.** The devices still to come are changed
+  too. Do not make changes in such a loop when you may have to stop it.
+- `timeout` is the limit of each request, but a commit has 2 minutes at least. With a longer
+  `timeout`, a commit with no answer is waited for that long, and the time to wait counts from then.
+- A session made in the header, `change on netconf(sw):`, stays open until the program ends when the
+  change goes well. Write `with netconf(sw) as nc:`.
+- No comment goes with the commit. A device that asks for one refuses it, and the change is not made.
+- The backup can hold password hashes. It is a record to read, not a file to load as it is. A
+  configuration larger than 64 MiB cannot be kept, so such a device cannot be changed this way.
+- `--dry` sends no line of the change, but `netconf(sw)` around it opens its session: add `--replay`
+  to contact nothing. A replay needs the saved `hello.txt` and `get_config_all_da39a3ee.xml`. Give
+  `verify` a path: `get_config()` with none is saved in the same file as the backup read.
+
+Two things hold for both ways. A commit of yours can confirm the change of somebody else that still
+waits on its timer: Bogolang does not look for one. And a rollback can put the members of a list, the
+VLANs of a trunk for example, in another order, with the same meaning.
+
+Tried on 26 December 2026 on one virtual Junos switch (26.2R1.7), over IPv4, each case once: a change that
+succeeds and its removal, a false `verify` line, a refused line, and a refused `rollback` line, after
+which the switch went back by itself. No change was made on a device at an IPv6 address, over SSH or
+over NETCONF. The rest is in [not-proven.md](not-proven.md#changes).
 
 ## Platforms
 

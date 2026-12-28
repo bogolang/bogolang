@@ -114,7 +114,12 @@ class Plan:
 class TestPlan:
     def test_a_24_gives_two_25(self) -> None:
         assert Plan.halves(192.0.2.0/24) == [192.0.2.0/25, 192.0.2.128/25]
+
+    def test_a_64_gives_two_65(self) -> None:
+        assert Plan.halves(ip"2001:db8::/64") == [ip"2001:db8::/65", ip"2001:db8:0:0:8000::/65"]
 ```
+
+The same method splits an IPv6 network: an IPv6 network is a `Net` too, written `ip"..."`.
 
 [tools.md](tools.md) gives the options of `bogo test`.
 
@@ -376,7 +381,7 @@ value in the line; `{{` and `}}` send real braces.
 ### `rule` and `on`
 
 A `rule` is a list of tests, one per line, each true or false for one device. `audit(...)`
-runs the rules. An `on` block listens for syslog, traps or NetFlow, and runs for each event.
+runs the rules. An `on` block listens for syslog, traps, NetFlow or sFlow, and runs for each event.
 It is written in a class body only; its listener opens when the class is read, before `main`.
 
 ```bogo

@@ -1,7 +1,7 @@
 # Tables, reports and mail
 
 This page covers what a program gives back to people: a table on the screen, a CSV or Excel
-file, a chart, a report in HTML, Word or PDF, and a mail. The example
+file, a chart, a report in HTML, Word or PDF, a mail and a mail draft. The example
 [report_chart](../examples/report_chart) uses most of them.
 
 ## Rows
@@ -107,6 +107,8 @@ export(rows, "hosts.xlsx", ["host"])
 - Without `title` the chart is titled "y by x".
 - No window opens: the chart is drawn straight to the file.
 - `picture` of a file that does not exist is an error.
+- `draw` of a topology gives a `Picture` too, as a `.png` or an `.svg`. See
+  [the drawing](logs-topology.md#the-drawing).
 
 ```bogo
 readings: list[dict[str, Rate]] = [{"peak": 12Mbps}, {"peak": 86Mbps}, {"peak": 92Mbps}]
@@ -152,6 +154,11 @@ What a value becomes:
 In a Word template a table or a picture needs a paragraph of its own: the hole must stand alone
 in it. A hole in a table cell, a header or a footer takes text only. Word may split a hole over
 several pieces of text with different styles; Bogolang reads it whole.
+
+**An `.svg` picture goes into an HTML report only.** In a `.docx` or a `.pdf` report it is an error
+that says to draw it as `.png`. A Word report makes a picture 16 cm wide. The names of a campus of 30
+devices are then 2 to 3.5 points high, too small to read, and `ports=False` does not help. For more than
+a small network, use an HTML report, or give the `.svg` or `.png` as a file to open by itself.
 
 ### An example
 
@@ -274,8 +281,51 @@ Attachments: hosts.csv
 A program can ask whether it runs dry with `dry_run()`, to say "would send" and not "sent".
 
 **`mail` has never talked to a real mail server.** The tests replace the one function that
-sends. A draft placed in Outlook for the engineer to read and send himself is not in this
-version. See [not proven](not-proven.md).
+sends. See [not proven](not-proven.md).
+
+To read a mail and send it yourself, write it as a draft: see [`mail_draft`](#mail_draft).
 
 For posting one line to a chat or alerting tool, see `webhook` on the
 [APIs and platforms page](apis-platforms.md).
+
+## `mail_draft`
+
+| Command | Does |
+|---|---|
+| `mail_draft(to: str, subject: str, body: str, path: str, attach: list[str] \| None = None)` | writes one mail to a `.eml` file and sends nothing |
+
+Open the file in a mail program, read the mail, change it, and send it yourself.
+
+```bogo
+mail_draft("noc@example.com, oncall@example.com", "Loss report",
+           "Two hosts checked.\nOne is down.", "loss.eml", attach=["hosts.csv"])
+```
+
+The file carries the header `X-Unsent: 1`, which asks a mail program to open it as a mail not
+yet sent. Not every mail program does so. Another one may show it as a mail already received: use
+its command to edit it as a new message. Outlook classic and the new Outlook, on one Windows PC,
+opened it as a mail to write, with an empty From. Choose the sending account there before you
+send. No other mail program has been tried: see [not proven](not-proven.md).
+
+- The file holds the addresses, the subject, the text and the attachments. It holds no sender, no
+  date and no message id: adding them is left to the mail program. It names neither Bogolang nor
+  your computer.
+- No mail setting is needed or read, and nothing is contacted. The run record has no line for it.
+- The path must end in `.eml`. Its folder must exist. **A file already at the path is
+  replaced.** It is replaced only when the whole mail is ready, so a wrong address or a missing
+  attachment leaves the old file as it was.
+- Under `--dry` and `--replay` the file is written too, as `export` and `report` do.
+- When the old draft is open in a mail program, Windows can refuse the new one: the error says that the
+  draft could not be written. Close it there and run again.
+- An error that says "could not be written to its end", or a program stopped in the middle, can leave a file that is not
+  complete. Do not use it.
+- In a parallel loop, each turn must use its own path: two turns that write the same file can leave
+  a mixed one.
+- What the program writes in the text is in the file as it is: a password written in the text is in
+  the file.
+- An address is written as `name@example.com`, in ASCII characters. One with accents, quotes, a
+  name in front (`NOC <noc@example.com>`) or an IP address in place of the domain name is refused.
+  Type it in the mail program.
+- The subject is one line. The signs `=?`, which start an encoded word in a mail, are refused in an address, in
+  the subject and in the name of an attachment.
+- The text is plain. Attach an HTML report as a file.

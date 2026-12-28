@@ -1,7 +1,7 @@
 # Reach: ping, trace, scan and lookups
 
 This page covers the commands that test whether hosts answer: `ping`, `ping_all`, `tcping`,
-`trace`, `resolve`, `scan` and `vendor`, with their results `PingResult` and `Hop`. It also says
+`trace`, `resolve`, `scan` and `vendor`, with their results `PingResult`, `Trace` and `Hop`. It also says
 what works on Windows and on Linux, and how to run these commands on saved answers with no
 network.
 
@@ -17,6 +17,11 @@ Every command here takes a host in one of three forms:
 - anything with an `.ip`, such as a `Device` from the inventory (see [devices.md](devices.md))
 
 A name that does not resolve stops the command with a `ValueError` that says so.
+
+A name can have addresses of both families, IPv4 and IPv6. `tcping` tries each address in turn
+(below). `ping`, `ping_all` and `trace` use the first address the system gives, and say which one
+in `.host` of their result; with `source`, `ping` and `ping_all` use the first address of the
+source's family.
 
 ## ping
 
@@ -44,7 +49,7 @@ else:
 | `size` | whole bytes, 0 to 65500 | `56B` | Bytes of data in each packet. `size=112B` and `size=1472B` are written as they are |
 | `interval` | `10ms` or more | `1s` | Gap between two packets |
 | `ttl` | 1 to 255 | 64 | Hop limit of the packets |
-| `source` | an address of this machine | `None` | Send from this address. `None` lets the system choose |
+| `source` | an address of this machine | `None` | Send from this address. `None` lets the system choose. For a host name, the first address of the source's family is pinged |
 | `dont_fragment` | `True` or `False` | `False` | A packet too large for the path is not split. It counts as lost, and `.reason` says why |
 | `dscp` | 0 to 63 | 0 | The DSCP mark on each packet. See the limits on Windows below |
 
@@ -53,6 +58,14 @@ the option. For a host given by name, the name is looked up first:
 
 ```
 ValueError: size must be a whole number of bytes from 0 to 65500, got 70000 B.
+```
+
+A `source` of the other family than the host is refused the same way, on Windows and on Linux,
+also under `--replay`: an address of the other family, or a name with no address of the source's
+family.
+
+```
+ValueError: ping: the source 2001:db8::5 is an IPv6 address and the host 192.0.2.1 has no IPv6 address. Give a source of the same family as the host.
 ```
 
 Some calls with options:
@@ -134,6 +147,12 @@ tcping(host, port, timeout=2s) -> bool
 True when a TCP connection to the port opens. It works where ICMP is blocked. The port must be
 1 to 65535, and the timeout more than zero, as for `ping`.
 
+A host name is tried at each of its addresses, in the order the system gives them, one after the
+other, each with the full timeout. The answer is `True` at the first address that opens, `False`
+when none does. So a name with two addresses on a host that is down waits two timeouts. The
+result stays a `bool`: which address opened is in the run record only, one line per address
+tried.
+
 ```bogo
 if not tcping(192.0.2.1, 22, timeout=1s):
     print("SSH does not open on 192.0.2.1")
@@ -153,6 +172,21 @@ the host cannot be reached, or at a hop where the system refused to send a probe
 for hop in trace(203.0.113.20, max_hops=10, probes=2):
     print(hop)
 ```
+
+The result is a list of `Hop`, as before, so a program that worked with it still passes the
+check. When the program runs, that list is a `Trace`: a list of `Hop` with one more field, `.host`
+(`IP`), the address traced. For a host name it is the first address the system gave. The check
+sees a `list[Hop]`, so a program reads `.host` in one of two ways:
+
+```bogo
+t = trace(203.0.113.20, max_hops=10)
+print(Trace.of(t).host)
+if isinstance(t, Trace):
+    print(t.host)
+```
+
+`Trace.of(t)` gives the same list when it is the one `trace` returned, and a `ValueError` when it
+is a plain list. `list(t)`, a copy and a slice such as `t[1:]` are plain lists, without `.host`.
 
 ### Hop
 
@@ -323,6 +357,10 @@ Rules of the saved answers:
 - One answer per target. The count and the timeout are not in the file name, so a host pinged
   three times gets the same answer three times. `ping_all` uses the same files as `ping`.
 - A host given by name needs its `resolve` file too.
+- `tcping` of a name tries only the addresses that have a saved answer, in order, and writes no
+  line for the others. When no address of the name has one, the error names the file of the
+  first address. A folder saved by version 0.3.0 holds the first address only, so it answers as
+  in 0.3.0.
 - A sign a file name may not hold is written `_`: the answer of `::1` is `ping__1.txt`. A run of
   such signs becomes one `_`.
 - A ping or trace file in the text of the system's own tool, as older versions saved, is
@@ -342,7 +380,7 @@ Each call writes one line to the run record, which `bogo run --record` prints at
 | Call | Device column | Command column | Marked not ok when |
 |---|---|---|---|
 | `ping`, `ping_all` | the address | `ping` | no reply, or the reason |
-| `tcping(h, 22)` | the address | `tcping port 22` | the port did not open |
+| `tcping(h, 22)` | the address, one line per address tried | `tcping port 22` | the port did not open |
 | `trace` | the address | `trace` | the command itself failed |
 | `resolve` | the name or address | `resolve` | the name does not exist, or the address has no name |
 | `scan` | the subnet | `scan` or `scan port N` | the command itself failed |

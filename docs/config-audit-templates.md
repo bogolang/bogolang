@@ -84,9 +84,19 @@ An `InterfaceConfig` is a `Section` with these fields, read once:
 | `.description` | `str` | Empty when there is none |
 | `.shutdown` | `bool` | |
 | `.address` | `IfAddr` or `None` | The primary IPv4 address. Not a `secondary`, not `dhcp` |
-| `.mode` | `str` | `"access"`, `"trunk"`, `"routed"` or empty |
+| `.mode` | `str` | `"access"`, `"trunk"`, `"routed"` or empty. `"routed"` for `no switchport`, an `ip address`, an `ipv6 address` or an `ipv6 enable` line (an `ipv6 address` with nothing after it, or with an IPv4 address as its value, does not count), unless `switchport mode access` or `trunk` sets the mode |
 | `.access_vlan` | `int` or `None` | |
 | `.trunk_vlans` | `VlanSet` or `None` | `None` when there is no `allowed vlan` line, which on IOS means every VLAN. `add`, `remove` and `except` lines are followed |
+| `.ipv6_addresses` | `list[IfAddr]` | Each `ipv6 address A/L` line with nothing after it, in the order of the block |
+| `.ipv6_link_local` | `IP` or `None` | The address of the `ipv6 address A link-local` line; the last one when there are two |
+| `.ipv6_other` | `list[str]` | Every other `ipv6 address` line, as written, without those two words: `2001:db8:0:100::/64 eui-64`, `autoconfig`, `dhcp`, `anycast`, and a value that is not an IPv6 address. No line is dropped |
+
+The IPv6 fields read the forms seen on a device only. An `eui-64` line names a prefix, not the
+interface's address, so it goes to `.ipv6_other`; so do the forms never seen on a device
+(`autoconfig`, `dhcp`, `anycast`, a general prefix, an ASA `standby`). An `ipv6 nd` or `ipv6 mtu`
+line is not an address line and is in no field. On Junos, `family inet6 address A/L` fills
+`.ipv6_addresses`, `family inet6 address A/L eui-64` goes to `.ipv6_other`, `.ipv6_link_local` is
+`None`, and the other `family inet6` lines (`dhcpv6-client`) are not kept.
 
 ```bogo
 cfg: Config = load_config("configs/core-sw1.cfg", platform="iosxe")
@@ -112,6 +122,36 @@ Gi1/0/2 '' False None 'access' 10 None
 Gi1/0/3 '' True None '' None None
 Vl10 '' False 192.0.2.1/24 'routed' None None
 ```
+
+The IPv4 and the IPv6 fields of one interface are read from the same block. A file with an
+interface that has both families and one with IPv6 lines only:
+
+```bogo
+cfg: Config = load_config("configs/edge-rt1.cfg", platform="iosxe")
+for i in cfg.interfaces:
+    print(i.name, i.address, i.ipv6_addresses, i.ipv6_link_local, i.ipv6_other, repr(i.mode))
+```
+
+```
+interface GigabitEthernet0/0/0
+ ip address 192.0.2.1 255.255.255.252
+ ipv6 address FE80::1 link-local
+ ipv6 address 2001:DB8:0:A::1/64
+!
+interface GigabitEthernet0/0/1
+ ipv6 enable
+ ipv6 address 2001:DB8:0:100::/64 eui-64
+```
+
+prints:
+
+```
+Gi0/0/0 192.0.2.1/30 [IfAddr("2001:db8:0:a::1/64")] fe80::1 [] 'routed'
+Gi0/0/1 None [] None ['2001:DB8:0:100::/64 eui-64'] 'routed'
+```
+
+The addresses are written in small letters, as Python writes them; a line kept in `.ipv6_other`
+stays as the device wrote it.
 
 An interface whose
 name cannot be read is left out of `.interfaces`; `cfg.section("interface ...")` still finds
@@ -178,7 +218,8 @@ prints `edge-sw2 False ['system services telnet']`.
   number and never shows the line, because a configuration holds secrets.
 - `diff` of two Junos configurations compares their `set` lines.
 - On interfaces, `.shutdown` is true for `disable`; `.mode` comes from the switching family,
-  or is `"routed"` when the unit has an address. VLANs named by name are found through the
+  or is `"routed"` when the unit has a `family inet address`, or a `family inet6 address` whose address is
+  an IPv6 one (an IPv4 value there is kept in `.ipv6_other` only). VLANs named by name are found through the
   `vlans` block; when one name is not found, `.trunk_vlans` is empty.
 
 `.set_lines` and `.inactive` on a configuration of another platform are refused.

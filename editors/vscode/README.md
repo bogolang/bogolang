@@ -29,7 +29,8 @@ window.
   word such as `retry` to see its form.
 - **Completion.** The names of the file, the built-in names, and after a dot
   the members of the value before it, when the last good check knows its type.
-- **Go to the definition** (F12) of a name of your program.
+- **Go to the definition** (F12) of a name of your program and, with Bogolang
+  0.3.0 or later, of a name of a Python package.
 - **Format.** `Format Document` runs `bogo fmt`.
 - **Run.** Two commands in the command palette:
   - `Bogolang: Run this file` saves the file and runs `bogo run FILE` in a

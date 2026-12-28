@@ -68,6 +68,21 @@ example = "meraki_inventory"
 
 [[block]]
 page = "apis-platforms.md"
+first = "name              description      enabled"
+how = "made"
+code = 'r1: Device = Device(name="edge-rt1", ip=192.0.2.254, platform="iosxe")'
+code_nth = 2
+case = "netconf"
+
+[[block]]
+page = "apis-platforms.md"
+first = "['ge-0/0/0', 'ge-0/0/1']"
+how = "made"
+code = 'jump: Device = Device(name="jump1", ip=198.51.100.5, extra={"login": "jump"})'
+case = "netconf"
+
+[[block]]
+page = "apis-platforms.md"
 first = "core-sw1 192.0.2.1 iosxe hq {'serial': 'FOC0001', 'api_platform': 'cisco_xe'}"
 how = "made"
 code = 'devices: list[Device] = inventory_api("https://nms.example.com/api/v1/devices", token="nms",'
@@ -226,6 +241,19 @@ command = "run --replay saved --dry fields.bogo"
 
 [[block]]
 page = "config-audit-templates.md"
+first = "interface GigabitEthernet0/0/0"
+how = "not output"
+reason = "a file to read: configs/edge-rt1.cfg, with IPv4 and IPv6 lines (step 1i)"
+
+[[block]]
+page = "config-audit-templates.md"
+first = "Gi0/0/0 192.0.2.1/30 [IfAddr(\"2001:db8:0:a::1/64\")] fe80::1 [] 'routed'"
+how = "made"
+code = 'cfg: Config = load_config("configs/edge-rt1.cfg", platform="iosxe")'
+files = { "configs/edge-rt1.cfg" = "interface GigabitEthernet0/0/0" }
+
+[[block]]
+page = "config-audit-templates.md"
 first = "diff(a: Config, b: Config) -> ConfigDiff"
 how = "not output"
 reason = "a signature"
@@ -312,6 +340,12 @@ reason = "signatures"
 [[block]]
 page = "devices.md"
 first = "ssh 192.0.2.11"
+how = "not output"
+reason = "commands of OpenSSH"
+
+[[block]]
+page = "devices.md"
+first = "ssh -p 830 192.0.2.11"
 how = "not output"
 reason = "commands of OpenSSH"
 
@@ -551,13 +585,13 @@ reason = "a command"
 
 [[block]]
 page = "install.md"
-first = "Bogolang 0.3.0, engine Python 3.15"
+first = "Bogolang 0.4.0, engine Python 3.15"
 how = "made"
 command = "version"
 
 [[block]]
 page = "install.md"
-first = "sh bogolang-0.3.0-linux-x64.run"
+first = "sh bogolang-0.4.0-linux-x64.run"
 how = "not output"
 reason = "a command"
 
@@ -748,6 +782,14 @@ how = "made"
 code = 'sw1: Device = Device(name="core-sw1", ip=192.0.2.1, platform="iosxe")'
 case = "neighbors"
 
+# step 1i: the CDP and LLDP answers of the lab router R1 of tests/ipv6_lab, line ends made LF
+[[block]]
+page = "logs-topology.md"
+first = "Eth0/1 R2.lab.example 192.0.2.2 (IP(\"192.0.2.2\"), IP(\"2001:db8:0:a::2\"), IP(\"fe80::a8bb:ccff:fe00:210\")) cdp+lldp"
+how = "made"
+code = 'rt1: Device = Device(name="edge-rt1", ip=ip"2001:db8:0:a::1", platform="iosxe")'
+case = "neighbors6"
+
 [[block]]
 page = "logs-topology.md"
 first = "Topology(3 nodes, 2 links, 0 failed)"
@@ -764,6 +806,32 @@ code = 'sw1: Device = Device(name="core-sw1", ip=192.0.2.1, platform="iosxe")'
 code_nth = 2
 case = "neighbors"
 output = "topology.dot"
+
+# DESIGN.md 91.27: a topology as a text, and two compared
+[[block]]
+page = "logs-topology.md"
+first = "core-sw1"
+how = "made"
+code = 'sw1: Device = Device(name="core-sw1", ip=192.0.2.1, platform="iosxe")'
+code_nth = 4
+case = "neighbors"
+
+[[block]]
+page = "logs-topology.md"
+first = "Links"
+how = "made"
+program = "Moved.bogo"
+case = "topology_text"
+command = "run --replay saved --dry Moved.bogo"
+
+# DESIGN.md 91.28: the line on two names that may be one device
+[[block]]
+page = "logs-topology.md"
+first = "topology(): 'sw1.mgmt.example.net' and 'sw1.example.net' may be one device. Nothing in the answers shows that they are, so they are kept as two."
+how = "made"
+program = "Twins.bogo"
+case = "topology_names"
+command = "run --replay saved --dry Twins.bogo"
 
 # ---------------------------------------------------------------- output-reports-mail.md
 
@@ -839,6 +907,13 @@ reason = "a signature"
 
 [[block]]
 page = "planning-routes-acl.md"
+first = "(4, 6) 3 4"
+how = "made"
+code = 'rt1: Device = Device(name="edge-rt1", ip=192.0.2.1, platform="iosxe")'
+case = "routes6"
+
+[[block]]
+page = "planning-routes-acl.md"
 first = "S 0.0.0.0/0 via 203.0.113.1"
 how = "made"
 code = 'before: Snapshot = load_snapshot("before/edge-rt1.json")'
@@ -903,6 +978,14 @@ part = true
 
 [[block]]
 page = "planning-routes-acl.md"
+first = "AclError: Term 'odd' of filter 'MGMT-IN' names the protocol number 0. The filter test does not know what the device makes of it."
+how = "made"
+case = "acl"
+program = "junos_zero.bogo"
+command = "run --replay saved --dry junos_zero.bogo"
+
+[[block]]
+page = "planning-routes-acl.md"
 first = "Acl(EDGE6, filter6, 1 terms)"
 how = "made"
 code = 'v6: str = ("set firewall family inet6 filter EDGE6 term ssh from source-address 2001:db8:a::/48\n"'
@@ -943,6 +1026,15 @@ reason = "a signature"
 [[block]]
 page = "reach.md"
 first = "ValueError: size must be a whole number of bytes from 0 to 65500, got 70000 B."
+how = "made"
+case = "reach"
+program = "refusals.bogo"
+command = "run --replay saved --dry refusals.bogo"
+part = true
+
+[[block]]
+page = "reach.md"
+first = "ValueError: ping: the source 2001:db8::5 is an IPv6 address and the host 192.0.2.1 has no IPv6 address. Give a source of the same family as the host."
 how = "made"
 case = "reach"
 program = "refusals.bogo"
@@ -1202,6 +1294,9 @@ stdin = """1Gbps + 500Mbps
 n = 192.0.2.0/24
 n.split(26)
 192.0.2.77 in n
+m = ip"2001:db8::/48"
+m.split(50)
+ip"2001:db8:0:4000::7" in m
 exit
 """
 cover = ["echo"]
@@ -1315,6 +1410,42 @@ first = "error: an on block is written in a class, beside its methods"
 how = "excused"
 reason = """A short form of what the check prints: the file, line and column and the source line are \
 left out. Its message and hint are checked as quoted messages (messages.toml)."""
+
+[[block]]
+page = "watch-listen.md"
+first = "got 2001:db8::5 Configured from console by netops on vty0 (2001:db8::50)"
+how = "made"
+case = "listen6"
+program = "all6.bogo"
+command = "run --replay saved --dry all6.bogo"
+part = true
+
+[[block]]
+page = "watch-listen.md"
+first = "ValueError: on syslog: fe80::db8:1%eth0 in from, which carries a zone (%eth0). A listener does not tell one link from another: write the address without its zone, fe80::db8:1."
+how = "made"
+case = "listen6"
+program = "zone.bogo"
+command = "run --replay saved --dry zone.bogo"
+part = true
+
+[[block]]
+page = "watch-listen.md"
+first = "ValueError: on syslog: address fe80::1 is a link-local address. A listener does not take one in this version: give a global address of this computer, or no address to hear every one."
+how = "made"
+case = "listen6"
+program = "link.bogo"
+command = "run --replay saved --dry link.bogo"
+part = true
+
+[[block]]
+page = "watch-listen.md"
+first = "ValueError: on syslog: address 2001:db8::1%eth0 carries a zone (%eth0). A listener does not take a zone: write the address without it, 2001:db8::1."
+how = "made"
+case = "listen6"
+program = "zoned.bogo"
+command = "run --replay saved --dry zoned.bogo"
+part = true
 
 [[block]]
 page = "watch-listen.md"

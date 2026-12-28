@@ -1,0 +1,3 @@
+{"from": "192.0.2.21", "event": {"raw": "<190>1 2027-01-15T08:00:00Z lab-sw mgd 3695 UI_COMMIT [exampleSDID@32473 iut=\"3\"] Commit done", "source": "192.0.2.21", "received": "2027-01-15T08:00:00+00:00", "device": ""}}
+{"from": "192.0.2.21", "event": {"raw": "<190>1 2027-01-15T08:00:01Z lab-sw sshd 812 - - Accepted login", "source": "192.0.2.21", "received": "2027-01-15T08:00:00+00:00", "device": ""}}
+{"from": "192.0.2.21", "event": {"raw": "<187>1 2027-01-15T08:00:02Z lab-sw - - ID47 - %LINK-3-UPDOWN: Interface Gi0/1, changed state to down", "source": "192.0.2.21", "received": "2027-01-15T08:00:00+00:00", "device": ""}}

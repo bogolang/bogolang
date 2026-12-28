@@ -1,0 +1,50 @@
+interface Loopback0
+ ip address 192.0.2.101 255.255.255.255
+ ipv6 address 2001:DB8:0:FE::1/128
+ ipv6 address 2001:DB8:0:FF::1/128
+ ospfv3 1 ipv4 area 0
+ ospfv3 1 ipv6 area 0
+interface Loopback2
+ description link-local only
+ no ip address
+ ipv6 enable
+interface Loopback3
+ description shut down on purpose
+ ip address 192.0.2.103 255.255.255.255
+ shutdown
+ ipv6 address 2001:DB8:0:FD::1/128
+interface Ethernet0/0
+ description lab segment, management only
+ vrf forwarding MGMT
+ ip address 203.0.113.100 255.255.255.0
+ no ip redirects
+ no ip unreachables
+ no cdp enable
+ ipv6 nd ra suppress all
+ no keepalive
+ no lldp transmit
+ no lldp receive
+interface Ethernet0/1
+ ip address 192.0.2.1 255.255.255.252
+ ipv6 address 2001:DB8:0:A::1/64
+ ospfv3 network point-to-point
+ ospfv3 1 ipv4 area 0
+ ospfv3 1 ipv6 area 0
+interface Ethernet0/1.100
+ encapsulation dot1Q 100
+ vrf forwarding BLUE
+ ip address 192.0.2.9 255.255.255.252
+ ipv6 address FE80::AAAA:BBBB:CCCC:1 link-local
+ ipv6 address 2001:DB8:0:B100::1/64
+interface Ethernet0/2
+ ip address 192.0.2.5 255.255.255.252
+ ipv6 address FE80::1 link-local
+ ipv6 address 2001:DB8:0:B::1/64
+ ospfv3 network point-to-point
+ ospfv3 1 ipv4 area 0
+ ospfv3 1 ipv6 area 0
+interface Ethernet0/3
+ ip address 198.51.100.1 255.255.255.128
+ ipv6 address 2001:DB8:0:100::/64 eui-64
+ ospfv3 1 ipv4 area 1
+ ospfv3 1 ipv6 area 1

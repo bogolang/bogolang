@@ -1,0 +1,55 @@
+From: noc@example.com
+To: someone@example.com
+Subject: Mails inside
+Date: Sun, 27 Dec 2026 08:00:00 +0000
+Message-ID: <covered@example.com>
+MIME-Version: 1.0
+Content-Type: multipart/mixed; boundary="B"
+
+--B
+Content-Type: text/plain; charset="utf-8"
+Content-Transfer-Encoding: 7bit
+
+See the files.
+
+--B
+Content-Type: message/rfc822
+Content-Transfer-Encoding: base64
+Content-Disposition: attachment; filename="in.eml"
+MIME-Version: 1.0
+
+RnJvbTogYUBleGFtcGxlLmNvbQ0KVG86IGJAZXhhbXBsZS5uZXQNClN1YmplY3Q6IGluc2lkZQ0K
+DQpUaGUgdGV4dCBvZiB0aGUgbWFpbCB0aGF0IGlzIGluc2lkZS4gSXQgaXMgbG9uZyBlbm91Z2gg
+Zm9yIG1vcmUgdGhhbiBvbmUgbGluZSBvZiBiYXNlNjQuDQpTZWNvbmQgbGluZS4NCg==
+
+--B
+Content-Type: message/rfc822
+Content-Transfer-Encoding: base64
+Content-Disposition: attachment; filename="in.mht"
+MIME-Version: 1.0
+
+RnJvbTogYUBleGFtcGxlLmNvbQ0KVG86IGJAZXhhbXBsZS5uZXQNClN1YmplY3Q6IGluc2lkZQ0K
+DQpUaGUgdGV4dCBvZiB0aGUgbWFpbCB0aGF0IGlzIGluc2lkZS4gSXQgaXMgbG9uZyBlbm91Z2gg
+Zm9yIG1vcmUgdGhhbiBvbmUgbGluZSBvZiBiYXNlNjQuDQpTZWNvbmQgbGluZS4NCg==
+
+--B
+Content-Type: message/rfc822
+Content-Transfer-Encoding: base64
+Content-Disposition: attachment; filename="in.mhtml"
+MIME-Version: 1.0
+
+RnJvbTogYUBleGFtcGxlLmNvbQ0KVG86IGJAZXhhbXBsZS5uZXQNClN1YmplY3Q6IGluc2lkZQ0K
+DQpUaGUgdGV4dCBvZiB0aGUgbWFpbCB0aGF0IGlzIGluc2lkZS4gSXQgaXMgbG9uZyBlbm91Z2gg
+Zm9yIG1vcmUgdGhhbiBvbmUgbGluZSBvZiBiYXNlNjQuDQpTZWNvbmQgbGluZS4NCg==
+
+--B
+Content-Type: message/rfc822
+Content-Transfer-Encoding: base64
+Content-Disposition: attachment; filename="in.nws"
+MIME-Version: 1.0
+
+RnJvbTogYUBleGFtcGxlLmNvbQ0KVG86IGJAZXhhbXBsZS5uZXQNClN1YmplY3Q6IGluc2lkZQ0K
+DQpUaGUgdGV4dCBvZiB0aGUgbWFpbCB0aGF0IGlzIGluc2lkZS4gSXQgaXMgbG9uZyBlbm91Z2gg
+Zm9yIG1vcmUgdGhhbiBvbmUgbGluZSBvZiBiYXNlNjQuDQpTZWNvbmQgbGluZS4NCg==
+
+--B--

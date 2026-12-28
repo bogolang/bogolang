@@ -1,0 +1,4 @@
+!
+hostname cdp-x10
+!
+end

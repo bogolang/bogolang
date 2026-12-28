@@ -1,0 +1,6517 @@
+{
+ "commit": "9da1301",
+ "devices": {
+  "if-x1": [
+   "iosxe",
+   "192.0.2.14"
+  ],
+  "if-x1b": [
+   "ios",
+   "192.0.2.15"
+  ],
+  "if-x2": [
+   "iosxe",
+   "192.0.2.16"
+  ],
+  "if-x2m": [
+   "iosxe",
+   "192.0.2.18"
+  ],
+  "if-x2ios": [
+   "ios",
+   "192.0.2.17"
+  ],
+  "if-x3a": [
+   "iosxe",
+   "192.0.2.19"
+  ],
+  "if-x3b": [
+   "iosxe",
+   "192.0.2.20"
+  ],
+  "if-x4": [
+   "iosxe",
+   "192.0.2.21"
+  ],
+  "if-x5": [
+   "iosxe",
+   "192.0.2.22"
+  ],
+  "if-x5b": [
+   "iosxe",
+   "192.0.2.23"
+  ],
+  "if-hdr": [
+   "iosxe",
+   "192.0.2.12"
+  ],
+  "if-said": [
+   "iosxe",
+   "192.0.2.13"
+  ],
+  "nx-clean": [
+   "nxos",
+   "198.51.100.31"
+  ],
+  "nx-x6": [
+   "nxos",
+   "198.51.100.33"
+  ],
+  "nx-x6a": [
+   "nxos",
+   "198.51.100.34"
+  ],
+  "nx-x6b": [
+   "nxos",
+   "198.51.100.35"
+  ],
+  "nx-x6c": [
+   "nxos",
+   "198.51.100.36"
+  ],
+  "nx-x6d": [
+   "nxos",
+   "198.51.100.37"
+  ],
+  "nx-x7": [
+   "nxos",
+   "198.51.100.38"
+  ],
+  "nx-empty": [
+   "nxos",
+   "198.51.100.32"
+  ],
+  "fw-clean": [
+   "asa",
+   "198.51.100.8"
+  ],
+  "fw-x7": [
+   "asa",
+   "198.51.100.10"
+  ],
+  "fw-empty": [
+   "asa",
+   "198.51.100.9"
+  ],
+  "wlc-clean": [
+   "aireos",
+   "203.0.113.47"
+  ],
+  "wlc-x7": [
+   "aireos",
+   "203.0.113.50"
+  ],
+  "cdp-x8": [
+   "iosxe",
+   "192.0.2.6"
+  ],
+  "cdp-x9": [
+   "iosxe",
+   "192.0.2.7"
+  ],
+  "cdp-x10": [
+   "iosxe",
+   "192.0.2.4"
+  ],
+  "cdp-x11": [
+   "iosxe",
+   "192.0.2.5"
+  ],
+  "cdp-noport": [
+   "iosxe",
+   "192.0.2.2"
+  ],
+  "cdp-v6after": [
+   "ios",
+   "192.0.2.3"
+  ],
+  "lldp-x12": [
+   "iosxe",
+   "192.0.2.29"
+  ],
+  "lldp-lost": [
+   "iosxe",
+   "192.0.2.28"
+  ],
+  "lldp-x18": [
+   "iosxe",
+   "192.0.2.30"
+  ],
+  "both-x14": [
+   "iosxe",
+   "192.0.2.1"
+  ],
+  "good-x14": [
+   "iosxe",
+   "192.0.2.11"
+  ],
+  "nxc-clean": [
+   "nxos",
+   "198.51.100.39"
+  ],
+  "nxc-x19a": [
+   "nxos",
+   "198.51.100.40"
+  ],
+  "nxc-x19b": [
+   "nxos",
+   "198.51.100.41"
+  ],
+  "nxl-x16": [
+   "nxos",
+   "198.51.100.43"
+  ],
+  "nxl-x17a": [
+   "nxos",
+   "198.51.100.44"
+  ],
+  "nxl-x17b": [
+   "nxos",
+   "198.51.100.45"
+  ],
+  "nxl-x17c": [
+   "nxos",
+   "198.51.100.46"
+  ],
+  "nxl-case": [
+   "nxos",
+   "198.51.100.42"
+  ],
+  "wlc-x20": [
+   "aireos",
+   "203.0.113.48"
+  ],
+  "wlc-x20b": [
+   "aireos",
+   "203.0.113.49"
+  ],
+  "j-clean": [
+   "junos",
+   "203.0.113.25"
+  ],
+  "j-x15": [
+   "junos",
+   "203.0.113.27"
+  ],
+  "j-chassis": [
+   "junos",
+   "203.0.113.24"
+  ],
+  "j-ifname": [
+   "junos",
+   "203.0.113.26"
+  ]
+ },
+ "calls": {
+  "snapshot if-x1": {
+   "result": {
+    "neighbors": [
+     {
+      "neighbor_name": "access-sw2.example.net",
+      "mgmt_address": "192.0.2.2",
+      "platform": "cisco C9300-48P",
+      "neighbor_interface": "GigabitEthernet1/0/49",
+      "local_interface": "GigabitEthernet1/0/1",
+      "neighbor_description": "Cisco IOS Software [Cupertino], Catalyst L3 Switch Software (CAT9K_IOSXE), Version 17.9.4a, RELEASE SOFTWARE (fc3)",
+      "capabilities": "Switch IGMP"
+     },
+     {
+      "neighbor_name": "edge-rt1",
+      "mgmt_address": "192.0.2.254",
+      "platform": "cisco C9300-48P",
+      "neighbor_interface": "GigabitEthernet0/0/0",
+      "local_interface": "GigabitEthernet1/0/48",
+      "neighbor_description": "Cisco IOS Software [Cupertino], Catalyst L3 Switch Software (CAT9K_IOSXE), Version 17.9.4a, RELEASE SOFTWARE (fc3)",
+      "capabilities": "Switch IGMP"
+     }
+    ],
+    "interfaces": [
+     {
+      "interface": "GigabitEthernet0/0/0",
+      "ip_address": "192.0.2.10",
+      "status": "up",
+      "proto": "up"
+     },
+     {
+      "interface": "GigabitEthernet0/0/1",
+      "ip_address": "198.51.100.1",
+      "status": "up",
+      "proto": "up"
+     },
+     {
+      "interface": "GigabitEthernet0/0/2",
+      "ip_address": "unassigned",
+      "status": "administratively down",
+      "proto": "down"
+     },
+     {
+      "interface": "Te1/0/1",
+      "ip_address": "unassigned",
+      "status": "down",
+      "proto": "down"
+     },
+     {
+      "interface": "Loopback0",
+      "ip_address": "203.0.113.1",
+      "status": "up",
+      "proto": "up"
+     }
+    ]
+   },
+   "record": [
+    [
+     "if-x1",
+     "show ip route",
+     true,
+     ""
+    ],
+    [
+     "if-x1",
+     "show cdp neighbors detail",
+     true,
+     ""
+    ],
+    [
+     "if-x1",
+     "show ip interface brief",
+     true,
+     ""
+    ],
+    [
+     "if-x1",
+     "show running-config",
+     true,
+     ""
+    ]
+   ],
+   "stderr": ""
+  },
+  "neighbors if-x1": {
+   "raises": [
+    "RuntimeError",
+    "Replay mode has no saved output for 'show lldp neighbors detail'. The file needed is <ANSWERS>\\if-x1\\show_lldp_neighbors_detail.txt."
+   ],
+   "record": [
+    [
+     "if-x1",
+     "show cdp neighbors detail",
+     true,
+     ""
+    ],
+    [
+     "if-x1",
+     "show lldp neighbors detail",
+     false,
+     "Replay mode has no saved output for 'show lldp neighbors detail'. The file needed is <ANSWERS>\\if-x1\\show_lldp_neighbors_detail.txt."
+    ]
+   ],
+   "stderr": ""
+  },
+  "snapshot if-x1b": {
+   "result": {
+    "neighbors": [
+     {
+      "neighbor_name": "access-sw2.example.net",
+      "mgmt_address": "192.0.2.2",
+      "platform": "cisco C9300-48P",
+      "neighbor_interface": "GigabitEthernet1/0/49",
+      "local_interface": "GigabitEthernet1/0/1",
+      "neighbor_description": "Cisco IOS Software [Cupertino], Catalyst L3 Switch Software (CAT9K_IOSXE), Version 17.9.4a, RELEASE SOFTWARE (fc3)",
+      "capabilities": "Switch IGMP"
+     },
+     {
+      "neighbor_name": "edge-rt1",
+      "mgmt_address": "192.0.2.254",
+      "platform": "cisco C9300-48P",
+      "neighbor_interface": "GigabitEthernet0/0/0",
+      "local_interface": "GigabitEthernet1/0/48",
+      "neighbor_description": "Cisco IOS Software [Cupertino], Catalyst L3 Switch Software (CAT9K_IOSXE), Version 17.9.4a, RELEASE SOFTWARE (fc3)",
+      "capabilities": "Switch IGMP"
+     }
+    ],
+    "interfaces": [
+     {
+      "interface": "GigabitEthernet0/0/0",
+      "ip_address": "192.0.2.10",
+      "status": "up",
+      "proto": "up"
+     },
+     {
+      "interface": "GigabitEthernet0/0/1",
+      "ip_address": "198.51.100.1",
+      "status": "up",
+      "proto": "up"
+     },
+     {
+      "interface": "GigabitEthernet0/0/2",
+      "ip_address": "unassigned",
+      "status": "administratively down",
+      "proto": "down"
+     },
+     {
+      "interface": "Te1/0/1",
+      "ip_address": "unassigned",
+      "status": "down",
+      "proto": "down"
+     },
+     {
+      "interface": "Loopback0",
+      "ip_address": "203.0.113.1",
+      "status": "up",
+      "proto": "up"
+     }
+    ]
+   },
+   "record": [
+    [
+     "if-x1b",
+     "show ip route",
+     true,
+     ""
+    ],
+    [
+     "if-x1b",
+     "show cdp neighbors detail",
+     true,
+     ""
+    ],
+    [
+     "if-x1b",
+     "show ip interface brief",
+     true,
+     ""
+    ],
+    [
+     "if-x1b",
+     "show running-config",
+     true,
+     ""
+    ]
+   ],
+   "stderr": ""
+  },
+  "neighbors if-x1b": {
+   "raises": [
+    "RuntimeError",
+    "Replay mode has no saved output for 'show lldp neighbors detail'. The file needed is <ANSWERS>\\if-x1b\\show_lldp_neighbors_detail.txt."
+   ],
+   "record": [
+    [
+     "if-x1b",
+     "show cdp neighbors detail",
+     true,
+     ""
+    ],
+    [
+     "if-x1b",
+     "show lldp neighbors detail",
+     false,
+     "Replay mode has no saved output for 'show lldp neighbors detail'. The file needed is <ANSWERS>\\if-x1b\\show_lldp_neighbors_detail.txt."
+    ]
+   ],
+   "stderr": ""
+  },
+  "snapshot if-x2": {
+   "result": {
+    "neighbors": [
+     {
+      "neighbor_name": "access-sw2.example.net",
+      "mgmt_address": "192.0.2.2",
+      "platform": "cisco C9300-48P",
+      "neighbor_interface": "GigabitEthernet1/0/49",
+      "local_interface": "GigabitEthernet1/0/1",
+      "neighbor_description": "Cisco IOS Software [Cupertino], Catalyst L3 Switch Software (CAT9K_IOSXE), Version 17.9.4a, RELEASE SOFTWARE (fc3)",
+      "capabilities": "Switch IGMP"
+     },
+     {
+      "neighbor_name": "edge-rt1",
+      "mgmt_address": "192.0.2.254",
+      "platform": "cisco C9300-48P",
+      "neighbor_interface": "GigabitEthernet0/0/0",
+      "local_interface": "GigabitEthernet1/0/48",
+      "neighbor_description": "Cisco IOS Software [Cupertino], Catalyst L3 Switch Software (CAT9K_IOSXE), Version 17.9.4a, RELEASE SOFTWARE (fc3)",
+      "capabilities": "Switch IGMP"
+     }
+    ],
+    "interfaces": [
+     {
+      "interface": "GigabitEthernet0/0/0",
+      "ip_address": "192.0.2.10",
+      "status": "up",
+      "proto": "up"
+     },
+     {
+      "interface": "GigabitEthernet0/0/1",
+      "ip_address": "198.51.100.1",
+      "status": "up",
+      "proto": "up"
+     },
+     {
+      "interface": "GigabitEthernet0/0/2",
+      "ip_address": "unassigned",
+      "status": "administratively down",
+      "proto": "down"
+     },
+     {
+      "interface": "Te1/0/1",
+      "ip_address": "unassigned",
+      "status": "down",
+      "proto": "down"
+     },
+     {
+      "interface": "Loopback0",
+      "ip_address": "203.0.113.1",
+      "status": "up",
+      "proto": "up"
+     }
+    ]
+   },
+   "record": [
+    [
+     "if-x2",
+     "show ip route",
+     true,
+     ""
+    ],
+    [
+     "if-x2",
+     "show cdp neighbors detail",
+     true,
+     ""
+    ],
+    [
+     "if-x2",
+     "show ip interface brief",
+     true,
+     ""
+    ],
+    [
+     "if-x2",
+     "show running-config",
+     true,
+     ""
+    ]
+   ],
+   "stderr": ""
+  },
+  "neighbors if-x2": {
+   "raises": [
+    "RuntimeError",
+    "Replay mode has no saved output for 'show lldp neighbors detail'. The file needed is <ANSWERS>\\if-x2\\show_lldp_neighbors_detail.txt."
+   ],
+   "record": [
+    [
+     "if-x2",
+     "show cdp neighbors detail",
+     true,
+     ""
+    ],
+    [
+     "if-x2",
+     "show lldp neighbors detail",
+     false,
+     "Replay mode has no saved output for 'show lldp neighbors detail'. The file needed is <ANSWERS>\\if-x2\\show_lldp_neighbors_detail.txt."
+    ]
+   ],
+   "stderr": ""
+  },
+  "snapshot if-x2m": {
+   "result": {
+    "neighbors": [
+     {
+      "neighbor_name": "access-sw2.example.net",
+      "mgmt_address": "192.0.2.2",
+      "platform": "cisco C9300-48P",
+      "neighbor_interface": "GigabitEthernet1/0/49",
+      "local_interface": "GigabitEthernet1/0/1",
+      "neighbor_description": "Cisco IOS Software [Cupertino], Catalyst L3 Switch Software (CAT9K_IOSXE), Version 17.9.4a, RELEASE SOFTWARE (fc3)",
+      "capabilities": "Switch IGMP"
+     },
+     {
+      "neighbor_name": "edge-rt1",
+      "mgmt_address": "192.0.2.254",
+      "platform": "cisco C9300-48P",
+      "neighbor_interface": "GigabitEthernet0/0/0",
+      "local_interface": "GigabitEthernet1/0/48",
+      "neighbor_description": "Cisco IOS Software [Cupertino], Catalyst L3 Switch Software (CAT9K_IOSXE), Version 17.9.4a, RELEASE SOFTWARE (fc3)",
+      "capabilities": "Switch IGMP"
+     }
+    ],
+    "interfaces": [
+     {
+      "interface": "GigabitEthernet0/0/0",
+      "ip_address": "192.0.2.10",
+      "status": "up",
+      "proto": "up"
+     },
+     {
+      "interface": "GigabitEthernet0/0/1",
+      "ip_address": "198.51.100.1",
+      "status": "up",
+      "proto": "up"
+     },
+     {
+      "interface": "GigabitEthernet0/0/2",
+      "ip_address": "unassigned",
+      "status": "administratively down",
+      "proto": "down"
+     },
+     {
+      "interface": "Te1/0/1",
+      "ip_address": "unassigned",
+      "status": "down",
+      "proto": "down"
+     },
+     {
+      "interface": "Loopback0",
+      "ip_address": "203.0.113.1",
+      "status": "up",
+      "proto": "up"
+     }
+    ]
+   },
+   "record": [
+    [
+     "if-x2m",
+     "show ip route",
+     true,
+     ""
+    ],
+    [
+     "if-x2m",
+     "show cdp neighbors detail",
+     true,
+     ""
+    ],
+    [
+     "if-x2m",
+     "show ip interface brief",
+     true,
+     ""
+    ],
+    [
+     "if-x2m",
+     "show running-config",
+     true,
+     ""
+    ]
+   ],
+   "stderr": ""
+  },
+  "neighbors if-x2m": {
+   "raises": [
+    "RuntimeError",
+    "Replay mode has no saved output for 'show lldp neighbors detail'. The file needed is <ANSWERS>\\if-x2m\\show_lldp_neighbors_detail.txt."
+   ],
+   "record": [
+    [
+     "if-x2m",
+     "show cdp neighbors detail",
+     true,
+     ""
+    ],
+    [
+     "if-x2m",
+     "show lldp neighbors detail",
+     false,
+     "Replay mode has no saved output for 'show lldp neighbors detail'. The file needed is <ANSWERS>\\if-x2m\\show_lldp_neighbors_detail.txt."
+    ]
+   ],
+   "stderr": ""
+  },
+  "snapshot if-x2ios": {
+   "result": {
+    "neighbors": [
+     {
+      "neighbor_name": "access-sw2.example.net",
+      "mgmt_address": "192.0.2.2",
+      "platform": "cisco C9300-48P",
+      "neighbor_interface": "GigabitEthernet1/0/49",
+      "local_interface": "GigabitEthernet1/0/1",
+      "neighbor_description": "Cisco IOS Software [Cupertino], Catalyst L3 Switch Software (CAT9K_IOSXE), Version 17.9.4a, RELEASE SOFTWARE (fc3)",
+      "capabilities": "Switch IGMP"
+     },
+     {
+      "neighbor_name": "edge-rt1",
+      "mgmt_address": "192.0.2.254",
+      "platform": "cisco C9300-48P",
+      "neighbor_interface": "GigabitEthernet0/0/0",
+      "local_interface": "GigabitEthernet1/0/48",
+      "neighbor_description": "Cisco IOS Software [Cupertino], Catalyst L3 Switch Software (CAT9K_IOSXE), Version 17.9.4a, RELEASE SOFTWARE (fc3)",
+      "capabilities": "Switch IGMP"
+     }
+    ],
+    "interfaces": [
+     {
+      "interface": "GigabitEthernet0/0/0",
+      "ip_address": "192.0.2.10",
+      "status": "up",
+      "proto": "up"
+     },
+     {
+      "interface": "GigabitEthernet0/0/1",
+      "ip_address": "198.51.100.1",
+      "status": "up",
+      "proto": "up"
+     },
+     {
+      "interface": "GigabitEthernet0/0/2",
+      "ip_address": "unassigned",
+      "status": "administratively down",
+      "proto": "down"
+     },
+     {
+      "interface": "Te1/0/1",
+      "ip_address": "unassigned",
+      "status": "down",
+      "proto": "down"
+     },
+     {
+      "interface": "Loopback0",
+      "ip_address": "203.0.113.1",
+      "status": "up",
+      "proto": "up"
+     }
+    ]
+   },
+   "record": [
+    [
+     "if-x2ios",
+     "show ip route",
+     true,
+     ""
+    ],
+    [
+     "if-x2ios",
+     "show cdp neighbors detail",
+     true,
+     ""
+    ],
+    [
+     "if-x2ios",
+     "show ip interface brief",
+     true,
+     ""
+    ],
+    [
+     "if-x2ios",
+     "show running-config",
+     true,
+     ""
+    ]
+   ],
+   "stderr": ""
+  },
+  "neighbors if-x2ios": {
+   "raises": [
+    "RuntimeError",
+    "Replay mode has no saved output for 'show lldp neighbors detail'. The file needed is <ANSWERS>\\if-x2ios\\show_lldp_neighbors_detail.txt."
+   ],
+   "record": [
+    [
+     "if-x2ios",
+     "show cdp neighbors detail",
+     true,
+     ""
+    ],
+    [
+     "if-x2ios",
+     "show lldp neighbors detail",
+     false,
+     "Replay mode has no saved output for 'show lldp neighbors detail'. The file needed is <ANSWERS>\\if-x2ios\\show_lldp_neighbors_detail.txt."
+    ]
+   ],
+   "stderr": ""
+  },
+  "snapshot if-x3a": {
+   "result": {
+    "neighbors": [
+     {
+      "neighbor_name": "access-sw2.example.net",
+      "mgmt_address": "192.0.2.2",
+      "platform": "cisco C9300-48P",
+      "neighbor_interface": "GigabitEthernet1/0/49",
+      "local_interface": "GigabitEthernet1/0/1",
+      "neighbor_description": "Cisco IOS Software [Cupertino], Catalyst L3 Switch Software (CAT9K_IOSXE), Version 17.9.4a, RELEASE SOFTWARE (fc3)",
+      "capabilities": "Switch IGMP"
+     },
+     {
+      "neighbor_name": "edge-rt1",
+      "mgmt_address": "192.0.2.254",
+      "platform": "cisco C9300-48P",
+      "neighbor_interface": "GigabitEthernet0/0/0",
+      "local_interface": "GigabitEthernet1/0/48",
+      "neighbor_description": "Cisco IOS Software [Cupertino], Catalyst L3 Switch Software (CAT9K_IOSXE), Version 17.9.4a, RELEASE SOFTWARE (fc3)",
+      "capabilities": "Switch IGMP"
+     }
+    ],
+    "interfaces": [
+     {
+      "interface": "GigabitEthernet0/0/0",
+      "ip_address": "192.0.2.10",
+      "status": "up",
+      "proto": "up"
+     },
+     {
+      "interface": "GigabitEthernet0/0/1",
+      "ip_address": "198.51.100.1",
+      "status": "up",
+      "proto": "up"
+     },
+     {
+      "interface": "GigabitEthernet0/0/2",
+      "ip_address": "unassigned",
+      "status": "administratively down",
+      "proto": "down"
+     },
+     {
+      "interface": "Te1/0/1",
+      "ip_address": "unassigned",
+      "status": "down",
+      "proto": "down"
+     },
+     {
+      "interface": "Loopback0",
+      "ip_address": "203.0.113.1",
+      "status": "up",
+      "proto": "up"
+     }
+    ]
+   },
+   "record": [
+    [
+     "if-x3a",
+     "show ip route",
+     true,
+     ""
+    ],
+    [
+     "if-x3a",
+     "show cdp neighbors detail",
+     true,
+     ""
+    ],
+    [
+     "if-x3a",
+     "show ip interface brief",
+     true,
+     ""
+    ],
+    [
+     "if-x3a",
+     "show running-config",
+     true,
+     ""
+    ]
+   ],
+   "stderr": ""
+  },
+  "neighbors if-x3a": {
+   "raises": [
+    "RuntimeError",
+    "Replay mode has no saved output for 'show lldp neighbors detail'. The file needed is <ANSWERS>\\if-x3a\\show_lldp_neighbors_detail.txt."
+   ],
+   "record": [
+    [
+     "if-x3a",
+     "show cdp neighbors detail",
+     true,
+     ""
+    ],
+    [
+     "if-x3a",
+     "show lldp neighbors detail",
+     false,
+     "Replay mode has no saved output for 'show lldp neighbors detail'. The file needed is <ANSWERS>\\if-x3a\\show_lldp_neighbors_detail.txt."
+    ]
+   ],
+   "stderr": ""
+  },
+  "snapshot if-x3b": {
+   "result": {
+    "neighbors": [
+     {
+      "neighbor_name": "access-sw2.example.net",
+      "mgmt_address": "192.0.2.2",
+      "platform": "cisco C9300-48P",
+      "neighbor_interface": "GigabitEthernet1/0/49",
+      "local_interface": "GigabitEthernet1/0/1",
+      "neighbor_description": "Cisco IOS Software [Cupertino], Catalyst L3 Switch Software (CAT9K_IOSXE), Version 17.9.4a, RELEASE SOFTWARE (fc3)",
+      "capabilities": "Switch IGMP"
+     },
+     {
+      "neighbor_name": "edge-rt1",
+      "mgmt_address": "192.0.2.254",
+      "platform": "cisco C9300-48P",
+      "neighbor_interface": "GigabitEthernet0/0/0",
+      "local_interface": "GigabitEthernet1/0/48",
+      "neighbor_description": "Cisco IOS Software [Cupertino], Catalyst L3 Switch Software (CAT9K_IOSXE), Version 17.9.4a, RELEASE SOFTWARE (fc3)",
+      "capabilities": "Switch IGMP"
+     }
+    ],
+    "interfaces": [
+     {
+      "interface": "GigabitEthernet0/0/0",
+      "ip_address": "192.0.2.10",
+      "status": "up",
+      "proto": "up"
+     },
+     {
+      "interface": "GigabitEthernet0/0/1",
+      "ip_address": "198.51.100.1",
+      "status": "up",
+      "proto": "up"
+     },
+     {
+      "interface": "GigabitEthernet0/0/3",
+      "ip_address": "unassigned",
+      "status": "down",
+      "proto": "down"
+     },
+     {
+      "interface": "GigabitEthernet0/0/2",
+      "ip_address": "unassigned",
+      "status": "administratively down",
+      "proto": "down"
+     },
+     {
+      "interface": "Te1/0/1",
+      "ip_address": "unassigned",
+      "status": "down",
+      "proto": "down"
+     },
+     {
+      "interface": "Loopback0",
+      "ip_address": "203.0.113.1",
+      "status": "up",
+      "proto": "up"
+     }
+    ]
+   },
+   "record": [
+    [
+     "if-x3b",
+     "show ip route",
+     true,
+     ""
+    ],
+    [
+     "if-x3b",
+     "show cdp neighbors detail",
+     true,
+     ""
+    ],
+    [
+     "if-x3b",
+     "show ip interface brief",
+     true,
+     ""
+    ],
+    [
+     "if-x3b",
+     "show running-config",
+     true,
+     ""
+    ]
+   ],
+   "stderr": ""
+  },
+  "neighbors if-x3b": {
+   "raises": [
+    "RuntimeError",
+    "Replay mode has no saved output for 'show lldp neighbors detail'. The file needed is <ANSWERS>\\if-x3b\\show_lldp_neighbors_detail.txt."
+   ],
+   "record": [
+    [
+     "if-x3b",
+     "show cdp neighbors detail",
+     true,
+     ""
+    ],
+    [
+     "if-x3b",
+     "show lldp neighbors detail",
+     false,
+     "Replay mode has no saved output for 'show lldp neighbors detail'. The file needed is <ANSWERS>\\if-x3b\\show_lldp_neighbors_detail.txt."
+    ]
+   ],
+   "stderr": ""
+  },
+  "snapshot if-x4": {
+   "result": {
+    "neighbors": [
+     {
+      "neighbor_name": "access-sw2.example.net",
+      "mgmt_address": "192.0.2.2",
+      "platform": "cisco C9300-48P",
+      "neighbor_interface": "GigabitEthernet1/0/49",
+      "local_interface": "GigabitEthernet1/0/1",
+      "neighbor_description": "Cisco IOS Software [Cupertino], Catalyst L3 Switch Software (CAT9K_IOSXE), Version 17.9.4a, RELEASE SOFTWARE (fc3)",
+      "capabilities": "Switch IGMP"
+     },
+     {
+      "neighbor_name": "edge-rt1",
+      "mgmt_address": "192.0.2.254",
+      "platform": "cisco C9300-48P",
+      "neighbor_interface": "GigabitEthernet0/0/0",
+      "local_interface": "GigabitEthernet1/0/48",
+      "neighbor_description": "Cisco IOS Software [Cupertino], Catalyst L3 Switch Software (CAT9K_IOSXE), Version 17.9.4a, RELEASE SOFTWARE (fc3)",
+      "capabilities": "Switch IGMP"
+     }
+    ],
+    "interfaces": [
+     {
+      "interface": "GigabitEthernet0/0/0",
+      "ip_address": "192.0.2.10",
+      "status": "up",
+      "proto": "up"
+     },
+     {
+      "interface": "GigabitEthernet0/0/1",
+      "ip_address": "198.51.100.1",
+      "status": "up",
+      "proto": "up"
+     },
+     {
+      "interface": "GigabitEthernet0/0/2",
+      "ip_address": "unassigned",
+      "status": "administratively down",
+      "proto": "down"
+     },
+     {
+      "interface": "Te1/0/1",
+      "ip_address": "unassigned",
+      "status": "down",
+      "proto": "down"
+     },
+     {
+      "interface": "Loopback0",
+      "ip_address": "203.0.113.1",
+      "status": "up",
+      "proto": "up"
+     }
+    ]
+   },
+   "record": [
+    [
+     "if-x4",
+     "show ip route",
+     true,
+     ""
+    ],
+    [
+     "if-x4",
+     "show cdp neighbors detail",
+     true,
+     ""
+    ],
+    [
+     "if-x4",
+     "show ip interface brief",
+     true,
+     ""
+    ],
+    [
+     "if-x4",
+     "show running-config",
+     true,
+     ""
+    ]
+   ],
+   "stderr": ""
+  },
+  "neighbors if-x4": {
+   "raises": [
+    "RuntimeError",
+    "Replay mode has no saved output for 'show lldp neighbors detail'. The file needed is <ANSWERS>\\if-x4\\show_lldp_neighbors_detail.txt."
+   ],
+   "record": [
+    [
+     "if-x4",
+     "show cdp neighbors detail",
+     true,
+     ""
+    ],
+    [
+     "if-x4",
+     "show lldp neighbors detail",
+     false,
+     "Replay mode has no saved output for 'show lldp neighbors detail'. The file needed is <ANSWERS>\\if-x4\\show_lldp_neighbors_detail.txt."
+    ]
+   ],
+   "stderr": ""
+  },
+  "snapshot if-x5": {
+   "result": {
+    "neighbors": [
+     {
+      "neighbor_name": "access-sw2.example.net",
+      "mgmt_address": "192.0.2.2",
+      "platform": "cisco C9300-48P",
+      "neighbor_interface": "GigabitEthernet1/0/49",
+      "local_interface": "GigabitEthernet1/0/1",
+      "neighbor_description": "Cisco IOS Software [Cupertino], Catalyst L3 Switch Software (CAT9K_IOSXE), Version 17.9.4a, RELEASE SOFTWARE (fc3)",
+      "capabilities": "Switch IGMP"
+     },
+     {
+      "neighbor_name": "edge-rt1",
+      "mgmt_address": "192.0.2.254",
+      "platform": "cisco C9300-48P",
+      "neighbor_interface": "GigabitEthernet0/0/0",
+      "local_interface": "GigabitEthernet1/0/48",
+      "neighbor_description": "Cisco IOS Software [Cupertino], Catalyst L3 Switch Software (CAT9K_IOSXE), Version 17.9.4a, RELEASE SOFTWARE (fc3)",
+      "capabilities": "Switch IGMP"
+     }
+    ],
+    "interfaces": []
+   },
+   "record": [
+    [
+     "if-x5",
+     "show ip route",
+     true,
+     ""
+    ],
+    [
+     "if-x5",
+     "show cdp neighbors detail",
+     true,
+     ""
+    ],
+    [
+     "if-x5",
+     "show ip interface brief",
+     true,
+     ""
+    ],
+    [
+     "if-x5",
+     "show running-config",
+     true,
+     ""
+    ]
+   ],
+   "stderr": ""
+  },
+  "neighbors if-x5": {
+   "raises": [
+    "RuntimeError",
+    "Replay mode has no saved output for 'show lldp neighbors detail'. The file needed is <ANSWERS>\\if-x5\\show_lldp_neighbors_detail.txt."
+   ],
+   "record": [
+    [
+     "if-x5",
+     "show cdp neighbors detail",
+     true,
+     ""
+    ],
+    [
+     "if-x5",
+     "show lldp neighbors detail",
+     false,
+     "Replay mode has no saved output for 'show lldp neighbors detail'. The file needed is <ANSWERS>\\if-x5\\show_lldp_neighbors_detail.txt."
+    ]
+   ],
+   "stderr": ""
+  },
+  "snapshot if-x5b": {
+   "result": {
+    "neighbors": [
+     {
+      "neighbor_name": "access-sw2.example.net",
+      "mgmt_address": "192.0.2.2",
+      "platform": "cisco C9300-48P",
+      "neighbor_interface": "GigabitEthernet1/0/49",
+      "local_interface": "GigabitEthernet1/0/1",
+      "neighbor_description": "Cisco IOS Software [Cupertino], Catalyst L3 Switch Software (CAT9K_IOSXE), Version 17.9.4a, RELEASE SOFTWARE (fc3)",
+      "capabilities": "Switch IGMP"
+     },
+     {
+      "neighbor_name": "edge-rt1",
+      "mgmt_address": "192.0.2.254",
+      "platform": "cisco C9300-48P",
+      "neighbor_interface": "GigabitEthernet0/0/0",
+      "local_interface": "GigabitEthernet1/0/48",
+      "neighbor_description": "Cisco IOS Software [Cupertino], Catalyst L3 Switch Software (CAT9K_IOSXE), Version 17.9.4a, RELEASE SOFTWARE (fc3)",
+      "capabilities": "Switch IGMP"
+     }
+    ],
+    "interfaces": []
+   },
+   "record": [
+    [
+     "if-x5b",
+     "show ip route",
+     true,
+     ""
+    ],
+    [
+     "if-x5b",
+     "show cdp neighbors detail",
+     true,
+     ""
+    ],
+    [
+     "if-x5b",
+     "show ip interface brief",
+     true,
+     ""
+    ],
+    [
+     "if-x5b",
+     "show running-config",
+     true,
+     ""
+    ]
+   ],
+   "stderr": ""
+  },
+  "neighbors if-x5b": {
+   "raises": [
+    "RuntimeError",
+    "Replay mode has no saved output for 'show lldp neighbors detail'. The file needed is <ANSWERS>\\if-x5b\\show_lldp_neighbors_detail.txt."
+   ],
+   "record": [
+    [
+     "if-x5b",
+     "show cdp neighbors detail",
+     true,
+     ""
+    ],
+    [
+     "if-x5b",
+     "show lldp neighbors detail",
+     false,
+     "Replay mode has no saved output for 'show lldp neighbors detail'. The file needed is <ANSWERS>\\if-x5b\\show_lldp_neighbors_detail.txt."
+    ]
+   ],
+   "stderr": ""
+  },
+  "snapshot if-hdr": {
+   "result": {
+    "neighbors": [
+     {
+      "neighbor_name": "access-sw2.example.net",
+      "mgmt_address": "192.0.2.2",
+      "platform": "cisco C9300-48P",
+      "neighbor_interface": "GigabitEthernet1/0/49",
+      "local_interface": "GigabitEthernet1/0/1",
+      "neighbor_description": "Cisco IOS Software [Cupertino], Catalyst L3 Switch Software (CAT9K_IOSXE), Version 17.9.4a, RELEASE SOFTWARE (fc3)",
+      "capabilities": "Switch IGMP"
+     },
+     {
+      "neighbor_name": "edge-rt1",
+      "mgmt_address": "192.0.2.254",
+      "platform": "cisco C9300-48P",
+      "neighbor_interface": "GigabitEthernet0/0/0",
+      "local_interface": "GigabitEthernet1/0/48",
+      "neighbor_description": "Cisco IOS Software [Cupertino], Catalyst L3 Switch Software (CAT9K_IOSXE), Version 17.9.4a, RELEASE SOFTWARE (fc3)",
+      "capabilities": "Switch IGMP"
+     }
+    ],
+    "interfaces": []
+   },
+   "record": [
+    [
+     "if-hdr",
+     "show ip route",
+     true,
+     ""
+    ],
+    [
+     "if-hdr",
+     "show cdp neighbors detail",
+     true,
+     ""
+    ],
+    [
+     "if-hdr",
+     "show ip interface brief",
+     true,
+     ""
+    ],
+    [
+     "if-hdr",
+     "show running-config",
+     true,
+     ""
+    ]
+   ],
+   "stderr": ""
+  },
+  "neighbors if-hdr": {
+   "raises": [
+    "RuntimeError",
+    "Replay mode has no saved output for 'show lldp neighbors detail'. The file needed is <ANSWERS>\\if-hdr\\show_lldp_neighbors_detail.txt."
+   ],
+   "record": [
+    [
+     "if-hdr",
+     "show cdp neighbors detail",
+     true,
+     ""
+    ],
+    [
+     "if-hdr",
+     "show lldp neighbors detail",
+     false,
+     "Replay mode has no saved output for 'show lldp neighbors detail'. The file needed is <ANSWERS>\\if-hdr\\show_lldp_neighbors_detail.txt."
+    ]
+   ],
+   "stderr": ""
+  },
+  "snapshot if-said": {
+   "result": {
+    "neighbors": [
+     {
+      "neighbor_name": "access-sw2.example.net",
+      "mgmt_address": "192.0.2.2",
+      "platform": "cisco C9300-48P",
+      "neighbor_interface": "GigabitEthernet1/0/49",
+      "local_interface": "GigabitEthernet1/0/1",
+      "neighbor_description": "Cisco IOS Software [Cupertino], Catalyst L3 Switch Software (CAT9K_IOSXE), Version 17.9.4a, RELEASE SOFTWARE (fc3)",
+      "capabilities": "Switch IGMP"
+     },
+     {
+      "neighbor_name": "edge-rt1",
+      "mgmt_address": "192.0.2.254",
+      "platform": "cisco C9300-48P",
+      "neighbor_interface": "GigabitEthernet0/0/0",
+      "local_interface": "GigabitEthernet1/0/48",
+      "neighbor_description": "Cisco IOS Software [Cupertino], Catalyst L3 Switch Software (CAT9K_IOSXE), Version 17.9.4a, RELEASE SOFTWARE (fc3)",
+      "capabilities": "Switch IGMP"
+     }
+    ],
+    "interfaces": []
+   },
+   "record": [
+    [
+     "if-said",
+     "show ip route",
+     true,
+     ""
+    ],
+    [
+     "if-said",
+     "show cdp neighbors detail",
+     true,
+     ""
+    ],
+    [
+     "if-said",
+     "show ip interface brief",
+     true,
+     ""
+    ],
+    [
+     "if-said",
+     "show running-config",
+     true,
+     ""
+    ]
+   ],
+   "stderr": ""
+  },
+  "neighbors if-said": {
+   "raises": [
+    "RuntimeError",
+    "Replay mode has no saved output for 'show lldp neighbors detail'. The file needed is <ANSWERS>\\if-said\\show_lldp_neighbors_detail.txt."
+   ],
+   "record": [
+    [
+     "if-said",
+     "show cdp neighbors detail",
+     true,
+     ""
+    ],
+    [
+     "if-said",
+     "show lldp neighbors detail",
+     false,
+     "Replay mode has no saved output for 'show lldp neighbors detail'. The file needed is <ANSWERS>\\if-said\\show_lldp_neighbors_detail.txt."
+    ]
+   ],
+   "stderr": ""
+  },
+  "snapshot nx-clean": {
+   "result": {
+    "neighbors": [
+     {
+      "chassis_id": "SW1(FOC12345678)",
+      "neighbor_name": "SW1",
+      "mgmt_address": "198.51.100.11",
+      "platform": "N9K-C93180YC-EX",
+      "neighbor_interface": "Ethernet1/1",
+      "local_interface": "Ethernet1/1",
+      "neighbor_description": "Cisco Nexus Operating System (NX-OS) Software, Version 9.3(8)",
+      "interface_ip": "192.0.2.11",
+      "capabilities": "Router Switch IGMP Filtering Supports-STP-Dispute"
+     }
+    ],
+    "interfaces": [
+     {
+      "vrf": "default",
+      "interface": "Vlan10",
+      "ip_address": "192.0.2.10",
+      "status": "admin-up",
+      "link": "link-up",
+      "proto": "protocol-up"
+     },
+     {
+      "vrf": "default",
+      "interface": "Eth1/49",
+      "ip_address": "198.51.100.10",
+      "status": "admin-up",
+      "link": "link-down",
+      "proto": "protocol-down"
+     },
+     {
+      "vrf": "blue",
+      "interface": "Vlan20",
+      "ip_address": "203.0.113.10",
+      "status": "admin-up",
+      "link": "link-up",
+      "proto": "protocol-up"
+     }
+    ]
+   },
+   "record": [
+    [
+     "nx-clean",
+     "show ip route",
+     true,
+     ""
+    ],
+    [
+     "nx-clean",
+     "show cdp neighbors detail",
+     true,
+     ""
+    ],
+    [
+     "nx-clean",
+     "show ip interface brief",
+     true,
+     ""
+    ],
+    [
+     "nx-clean",
+     "show running-config",
+     true,
+     ""
+    ]
+   ],
+   "stderr": ""
+  },
+  "neighbors nx-clean": {
+   "raises": [
+    "RuntimeError",
+    "Replay mode has no saved output for 'show lldp neighbors detail'. The file needed is <ANSWERS>\\nx-clean\\show_lldp_neighbors_detail.txt."
+   ],
+   "record": [
+    [
+     "nx-clean",
+     "show cdp neighbors detail",
+     true,
+     ""
+    ],
+    [
+     "nx-clean",
+     "show lldp neighbors detail",
+     false,
+     "Replay mode has no saved output for 'show lldp neighbors detail'. The file needed is <ANSWERS>\\nx-clean\\show_lldp_neighbors_detail.txt."
+    ]
+   ],
+   "stderr": ""
+  },
+  "snapshot nx-x6": {
+   "result": {
+    "neighbors": [
+     {
+      "chassis_id": "SW1(FOC12345678)",
+      "neighbor_name": "SW1",
+      "mgmt_address": "198.51.100.11",
+      "platform": "N9K-C93180YC-EX",
+      "neighbor_interface": "Ethernet1/1",
+      "local_interface": "Ethernet1/1",
+      "neighbor_description": "Cisco Nexus Operating System (NX-OS) Software, Version 9.3(8)",
+      "interface_ip": "192.0.2.11",
+      "capabilities": "Router Switch IGMP Filtering Supports-STP-Dispute"
+     }
+    ],
+    "interfaces": [
+     {
+      "vrf": "default",
+      "interface": "Vlan10",
+      "ip_address": "192.0.2.10",
+      "status": "admin-up",
+      "link": "link-up",
+      "proto": "protocol-up"
+     },
+     {
+      "vrf": "blue",
+      "interface": "Vlan20",
+      "ip_address": "203.0.113.10",
+      "status": "admin-up",
+      "link": "link-up",
+      "proto": "protocol-up"
+     },
+     {
+      "vrf": "blue",
+      "interface": "Vlan30",
+      "ip_address": "203.0.113.30",
+      "status": "admin-down",
+      "link": "link-down",
+      "proto": "protocol-down"
+     }
+    ]
+   },
+   "record": [
+    [
+     "nx-x6",
+     "show ip route",
+     true,
+     ""
+    ],
+    [
+     "nx-x6",
+     "show cdp neighbors detail",
+     true,
+     ""
+    ],
+    [
+     "nx-x6",
+     "show ip interface brief",
+     true,
+     ""
+    ],
+    [
+     "nx-x6",
+     "show running-config",
+     true,
+     ""
+    ]
+   ],
+   "stderr": ""
+  },
+  "neighbors nx-x6": {
+   "raises": [
+    "RuntimeError",
+    "Replay mode has no saved output for 'show lldp neighbors detail'. The file needed is <ANSWERS>\\nx-x6\\show_lldp_neighbors_detail.txt."
+   ],
+   "record": [
+    [
+     "nx-x6",
+     "show cdp neighbors detail",
+     true,
+     ""
+    ],
+    [
+     "nx-x6",
+     "show lldp neighbors detail",
+     false,
+     "Replay mode has no saved output for 'show lldp neighbors detail'. The file needed is <ANSWERS>\\nx-x6\\show_lldp_neighbors_detail.txt."
+    ]
+   ],
+   "stderr": ""
+  },
+  "snapshot nx-x6a": {
+   "result": {
+    "neighbors": [
+     {
+      "chassis_id": "SW1(FOC12345678)",
+      "neighbor_name": "SW1",
+      "mgmt_address": "198.51.100.11",
+      "platform": "N9K-C93180YC-EX",
+      "neighbor_interface": "Ethernet1/1",
+      "local_interface": "Ethernet1/1",
+      "neighbor_description": "Cisco Nexus Operating System (NX-OS) Software, Version 9.3(8)",
+      "interface_ip": "192.0.2.11",
+      "capabilities": "Router Switch IGMP Filtering Supports-STP-Dispute"
+     }
+    ],
+    "interfaces": [
+     {
+      "vrf": "default",
+      "interface": "Vlan10",
+      "ip_address": "192.0.2.10",
+      "status": "admin-up",
+      "link": "link-up",
+      "proto": "protocol-up"
+     },
+     {
+      "vrf": "default",
+      "interface": "Vlan30",
+      "ip_address": "203.0.113.30",
+      "status": "admin-down",
+      "link": "link-down",
+      "proto": "protocol-down"
+     }
+    ]
+   },
+   "record": [
+    [
+     "nx-x6a",
+     "show ip route",
+     true,
+     ""
+    ],
+    [
+     "nx-x6a",
+     "show cdp neighbors detail",
+     true,
+     ""
+    ],
+    [
+     "nx-x6a",
+     "show ip interface brief",
+     true,
+     ""
+    ],
+    [
+     "nx-x6a",
+     "show running-config",
+     true,
+     ""
+    ]
+   ],
+   "stderr": ""
+  },
+  "neighbors nx-x6a": {
+   "raises": [
+    "RuntimeError",
+    "Replay mode has no saved output for 'show lldp neighbors detail'. The file needed is <ANSWERS>\\nx-x6a\\show_lldp_neighbors_detail.txt."
+   ],
+   "record": [
+    [
+     "nx-x6a",
+     "show cdp neighbors detail",
+     true,
+     ""
+    ],
+    [
+     "nx-x6a",
+     "show lldp neighbors detail",
+     false,
+     "Replay mode has no saved output for 'show lldp neighbors detail'. The file needed is <ANSWERS>\\nx-x6a\\show_lldp_neighbors_detail.txt."
+    ]
+   ],
+   "stderr": ""
+  },
+  "snapshot nx-x6b": {
+   "result": {
+    "neighbors": [
+     {
+      "chassis_id": "SW1(FOC12345678)",
+      "neighbor_name": "SW1",
+      "mgmt_address": "198.51.100.11",
+      "platform": "N9K-C93180YC-EX",
+      "neighbor_interface": "Ethernet1/1",
+      "local_interface": "Ethernet1/1",
+      "neighbor_description": "Cisco Nexus Operating System (NX-OS) Software, Version 9.3(8)",
+      "interface_ip": "192.0.2.11",
+      "capabilities": "Router Switch IGMP Filtering Supports-STP-Dispute"
+     }
+    ],
+    "interfaces": [
+     {
+      "vrf": "default",
+      "interface": "Vlan10",
+      "ip_address": "192.0.2.10",
+      "status": "admin-up",
+      "link": "link-up",
+      "proto": "protocol-up"
+     },
+     {
+      "vrf": "default",
+      "interface": "Vlan30",
+      "ip_address": "203.0.113.30",
+      "status": "admin-down",
+      "link": "link-down",
+      "proto": "protocol-down"
+     }
+    ]
+   },
+   "record": [
+    [
+     "nx-x6b",
+     "show ip route",
+     true,
+     ""
+    ],
+    [
+     "nx-x6b",
+     "show cdp neighbors detail",
+     true,
+     ""
+    ],
+    [
+     "nx-x6b",
+     "show ip interface brief",
+     true,
+     ""
+    ],
+    [
+     "nx-x6b",
+     "show running-config",
+     true,
+     ""
+    ]
+   ],
+   "stderr": ""
+  },
+  "neighbors nx-x6b": {
+   "raises": [
+    "RuntimeError",
+    "Replay mode has no saved output for 'show lldp neighbors detail'. The file needed is <ANSWERS>\\nx-x6b\\show_lldp_neighbors_detail.txt."
+   ],
+   "record": [
+    [
+     "nx-x6b",
+     "show cdp neighbors detail",
+     true,
+     ""
+    ],
+    [
+     "nx-x6b",
+     "show lldp neighbors detail",
+     false,
+     "Replay mode has no saved output for 'show lldp neighbors detail'. The file needed is <ANSWERS>\\nx-x6b\\show_lldp_neighbors_detail.txt."
+    ]
+   ],
+   "stderr": ""
+  },
+  "snapshot nx-x6c": {
+   "result": {
+    "neighbors": [
+     {
+      "chassis_id": "SW1(FOC12345678)",
+      "neighbor_name": "SW1",
+      "mgmt_address": "198.51.100.11",
+      "platform": "N9K-C93180YC-EX",
+      "neighbor_interface": "Ethernet1/1",
+      "local_interface": "Ethernet1/1",
+      "neighbor_description": "Cisco Nexus Operating System (NX-OS) Software, Version 9.3(8)",
+      "interface_ip": "192.0.2.11",
+      "capabilities": "Router Switch IGMP Filtering Supports-STP-Dispute"
+     }
+    ],
+    "interfaces": [
+     {
+      "vrf": "default",
+      "interface": "Vlan10",
+      "ip_address": "192.0.2.10",
+      "status": "admin-up",
+      "link": "link-up",
+      "proto": "protocol-up"
+     }
+    ]
+   },
+   "record": [
+    [
+     "nx-x6c",
+     "show ip route",
+     true,
+     ""
+    ],
+    [
+     "nx-x6c",
+     "show cdp neighbors detail",
+     true,
+     ""
+    ],
+    [
+     "nx-x6c",
+     "show ip interface brief",
+     true,
+     ""
+    ],
+    [
+     "nx-x6c",
+     "show running-config",
+     true,
+     ""
+    ]
+   ],
+   "stderr": ""
+  },
+  "neighbors nx-x6c": {
+   "raises": [
+    "RuntimeError",
+    "Replay mode has no saved output for 'show lldp neighbors detail'. The file needed is <ANSWERS>\\nx-x6c\\show_lldp_neighbors_detail.txt."
+   ],
+   "record": [
+    [
+     "nx-x6c",
+     "show cdp neighbors detail",
+     true,
+     ""
+    ],
+    [
+     "nx-x6c",
+     "show lldp neighbors detail",
+     false,
+     "Replay mode has no saved output for 'show lldp neighbors detail'. The file needed is <ANSWERS>\\nx-x6c\\show_lldp_neighbors_detail.txt."
+    ]
+   ],
+   "stderr": ""
+  },
+  "snapshot nx-x6d": {
+   "result": {
+    "neighbors": [
+     {
+      "chassis_id": "SW1(FOC12345678)",
+      "neighbor_name": "SW1",
+      "mgmt_address": "198.51.100.11",
+      "platform": "N9K-C93180YC-EX",
+      "neighbor_interface": "Ethernet1/1",
+      "local_interface": "Ethernet1/1",
+      "neighbor_description": "Cisco Nexus Operating System (NX-OS) Software, Version 9.3(8)",
+      "interface_ip": "192.0.2.11",
+      "capabilities": "Router Switch IGMP Filtering Supports-STP-Dispute"
+     }
+    ],
+    "interfaces": [
+     {
+      "vrf": "default",
+      "interface": "Vlan10",
+      "ip_address": "192.0.2.10",
+      "status": "admin-up",
+      "link": "link-up",
+      "proto": "protocol-up"
+     },
+     {
+      "vrf": "default",
+      "interface": "Vlan30",
+      "ip_address": "203.0.113.30",
+      "status": "admin-down",
+      "link": "link-down",
+      "proto": "protocol-down"
+     }
+    ]
+   },
+   "record": [
+    [
+     "nx-x6d",
+     "show ip route",
+     true,
+     ""
+    ],
+    [
+     "nx-x6d",
+     "show cdp neighbors detail",
+     true,
+     ""
+    ],
+    [
+     "nx-x6d",
+     "show ip interface brief",
+     true,
+     ""
+    ],
+    [
+     "nx-x6d",
+     "show running-config",
+     true,
+     ""
+    ]
+   ],
+   "stderr": ""
+  },
+  "neighbors nx-x6d": {
+   "raises": [
+    "RuntimeError",
+    "Replay mode has no saved output for 'show lldp neighbors detail'. The file needed is <ANSWERS>\\nx-x6d\\show_lldp_neighbors_detail.txt."
+   ],
+   "record": [
+    [
+     "nx-x6d",
+     "show cdp neighbors detail",
+     true,
+     ""
+    ],
+    [
+     "nx-x6d",
+     "show lldp neighbors detail",
+     false,
+     "Replay mode has no saved output for 'show lldp neighbors detail'. The file needed is <ANSWERS>\\nx-x6d\\show_lldp_neighbors_detail.txt."
+    ]
+   ],
+   "stderr": ""
+  },
+  "snapshot nx-x7": {
+   "raises": [
+    "ValueError",
+    "The known layout for 'show ip interface brief' on platform nxos cannot read this answer. .text and .lines hold the raw output."
+   ],
+   "record": [
+    [
+     "nx-x7",
+     "show ip route",
+     true,
+     ""
+    ],
+    [
+     "nx-x7",
+     "show cdp neighbors detail",
+     true,
+     ""
+    ],
+    [
+     "nx-x7",
+     "show ip interface brief",
+     true,
+     ""
+    ]
+   ],
+   "stderr": ""
+  },
+  "neighbors nx-x7": {
+   "raises": [
+    "RuntimeError",
+    "Replay mode has no saved output for 'show lldp neighbors detail'. The file needed is <ANSWERS>\\nx-x7\\show_lldp_neighbors_detail.txt."
+   ],
+   "record": [
+    [
+     "nx-x7",
+     "show cdp neighbors detail",
+     true,
+     ""
+    ],
+    [
+     "nx-x7",
+     "show lldp neighbors detail",
+     false,
+     "Replay mode has no saved output for 'show lldp neighbors detail'. The file needed is <ANSWERS>\\nx-x7\\show_lldp_neighbors_detail.txt."
+    ]
+   ],
+   "stderr": ""
+  },
+  "snapshot nx-empty": {
+   "result": {
+    "neighbors": [
+     {
+      "chassis_id": "SW1(FOC12345678)",
+      "neighbor_name": "SW1",
+      "mgmt_address": "198.51.100.11",
+      "platform": "N9K-C93180YC-EX",
+      "neighbor_interface": "Ethernet1/1",
+      "local_interface": "Ethernet1/1",
+      "neighbor_description": "Cisco Nexus Operating System (NX-OS) Software, Version 9.3(8)",
+      "interface_ip": "192.0.2.11",
+      "capabilities": "Router Switch IGMP Filtering Supports-STP-Dispute"
+     }
+    ],
+    "interfaces": []
+   },
+   "record": [
+    [
+     "nx-empty",
+     "show ip route",
+     true,
+     ""
+    ],
+    [
+     "nx-empty",
+     "show cdp neighbors detail",
+     true,
+     ""
+    ],
+    [
+     "nx-empty",
+     "show ip interface brief",
+     true,
+     ""
+    ],
+    [
+     "nx-empty",
+     "show running-config",
+     true,
+     ""
+    ]
+   ],
+   "stderr": ""
+  },
+  "neighbors nx-empty": {
+   "raises": [
+    "RuntimeError",
+    "Replay mode has no saved output for 'show lldp neighbors detail'. The file needed is <ANSWERS>\\nx-empty\\show_lldp_neighbors_detail.txt."
+   ],
+   "record": [
+    [
+     "nx-empty",
+     "show cdp neighbors detail",
+     true,
+     ""
+    ],
+    [
+     "nx-empty",
+     "show lldp neighbors detail",
+     false,
+     "Replay mode has no saved output for 'show lldp neighbors detail'. The file needed is <ANSWERS>\\nx-empty\\show_lldp_neighbors_detail.txt."
+    ]
+   ],
+   "stderr": ""
+  },
+  "snapshot fw-clean": {
+   "result": {
+    "neighbors": [],
+    "interfaces": [
+     {
+      "interface": "GigabitEthernet0/0",
+      "ip_address": "198.51.100.10",
+      "status": "up",
+      "proto": "up"
+     },
+     {
+      "interface": "GigabitEthernet0/1",
+      "ip_address": "192.0.2.1",
+      "status": "up",
+      "proto": "up"
+     },
+     {
+      "interface": "GigabitEthernet0/2",
+      "ip_address": "unassigned",
+      "status": "administratively down",
+      "proto": "down"
+     },
+     {
+      "interface": "Management0/0",
+      "ip_address": "unassigned",
+      "status": "down",
+      "proto": "down"
+     }
+    ]
+   },
+   "record": [
+    [
+     "fw-clean",
+     "show route",
+     true,
+     ""
+    ],
+    [
+     "fw-clean",
+     "show interface ip brief",
+     true,
+     ""
+    ],
+    [
+     "fw-clean",
+     "show running-config",
+     true,
+     ""
+    ]
+   ],
+   "stderr": ""
+  },
+  "snapshot fw-x7": {
+   "raises": [
+    "ValueError",
+    "The known layout for 'show interface ip brief' on platform asa cannot read this answer. .text and .lines hold the raw output."
+   ],
+   "record": [
+    [
+     "fw-x7",
+     "show route",
+     true,
+     ""
+    ],
+    [
+     "fw-x7",
+     "show interface ip brief",
+     true,
+     ""
+    ]
+   ],
+   "stderr": ""
+  },
+  "snapshot fw-empty": {
+   "result": {
+    "neighbors": [],
+    "interfaces": []
+   },
+   "record": [
+    [
+     "fw-empty",
+     "show route",
+     true,
+     ""
+    ],
+    [
+     "fw-empty",
+     "show interface ip brief",
+     true,
+     ""
+    ],
+    [
+     "fw-empty",
+     "show running-config",
+     true,
+     ""
+    ]
+   ],
+   "stderr": ""
+  },
+  "snapshot wlc-clean": {
+   "result": {
+    "neighbors": [
+     {
+      "chassis_id": "core-sw1.example.net",
+      "mgmt_address": "192.0.2.1",
+      "platform": "cisco WS-C3850-24P",
+      "neighbor_interface": "GigabitEthernet1/0/10",
+      "local_interface": "1",
+      "neighbor_description": "Cisco IOS Software, IOS-XE Software, Catalyst L3 Switch Software (CAT3K_CAA-UNIVERSALK9-M), Version 16.9.5",
+      "capabilities": "Router Switch IGMP "
+     }
+    ],
+    "interfaces": [
+     {
+      "int_count": "3",
+      "name": "management",
+      "port": "1",
+      "vlan_id": "10",
+      "ip_address": "192.0.2.20",
+      "type": "Static",
+      "ap_mgr": "Yes",
+      "guest": "No"
+     },
+     {
+      "int_count": "3",
+      "name": "service-port",
+      "port": "N/A",
+      "vlan_id": "N/A",
+      "ip_address": "198.51.100.20",
+      "type": "Static",
+      "ap_mgr": "No",
+      "guest": "No"
+     },
+     {
+      "int_count": "3",
+      "name": "virtual",
+      "port": "N/A",
+      "vlan_id": "N/A",
+      "ip_address": "203.0.113.1",
+      "type": "Static",
+      "ap_mgr": "No",
+      "guest": "No"
+     }
+    ]
+   },
+   "record": [
+    [
+     "wlc-clean",
+     "show cdp neighbors detail",
+     true,
+     ""
+    ],
+    [
+     "wlc-clean",
+     "show interface summary",
+     true,
+     ""
+    ],
+    [
+     "wlc-clean",
+     "show run-config commands",
+     true,
+     ""
+    ]
+   ],
+   "stderr": ""
+  },
+  "neighbors wlc-clean": {
+   "result": [
+    [
+     "wlc-clean",
+     "WlcPort1",
+     "core-sw1.example.net",
+     "GigabitEthernet1/0/10",
+     "cisco WS-C3850-24P",
+     "192.0.2.1",
+     "cdp"
+    ]
+   ],
+   "record": [
+    [
+     "wlc-clean",
+     "show cdp neighbors detail",
+     true,
+     ""
+    ]
+   ],
+   "stderr": ""
+  },
+  "snapshot wlc-x7": {
+   "raises": [
+    "ValueError",
+    "The known layout for 'show interface summary' on platform aireos cannot read this answer. .text and .lines hold the raw output."
+   ],
+   "record": [
+    [
+     "wlc-x7",
+     "show cdp neighbors detail",
+     true,
+     ""
+    ],
+    [
+     "wlc-x7",
+     "show interface summary",
+     true,
+     ""
+    ]
+   ],
+   "stderr": ""
+  },
+  "neighbors wlc-x7": {
+   "result": [
+    [
+     "wlc-x7",
+     "WlcPort1",
+     "core-sw1.example.net",
+     "GigabitEthernet1/0/10",
+     "cisco WS-C3850-24P",
+     "192.0.2.1",
+     "cdp"
+    ]
+   ],
+   "record": [
+    [
+     "wlc-x7",
+     "show cdp neighbors detail",
+     true,
+     ""
+    ]
+   ],
+   "stderr": ""
+  },
+  "snapshot cdp-x8": {
+   "result": {
+    "neighbors": [
+     {
+      "neighbor_name": "access-sw2.example.net",
+      "mgmt_address": "192.0.2.2",
+      "platform": "cisco C9300-48P",
+      "neighbor_interface": "GigabitEthernet1/0/49",
+      "local_interface": "GigabitEthernet1/0/1",
+      "neighbor_description": "Cisco IOS Software [Cupertino], Catalyst L3 Switch Software (CAT9K_IOSXE), Version 17.9.4a, RELEASE SOFTWARE (fc3)",
+      "capabilities": "Switch IGMP"
+     },
+     {
+      "neighbor_name": "edge-rt1",
+      "mgmt_address": "192.0.2.254",
+      "platform": "cisco C9300-48P",
+      "neighbor_interface": "GigabitEthernet0/0/0",
+      "local_interface": "GigabitEthernet1/0/48",
+      "neighbor_description": "Cisco IOS Software [Cupertino], Catalyst L3 Switch Software (CAT9K_IOSXE), Version 17.9.4a, RELEASE SOFTWARE (fc3)",
+      "capabilities": "Switch IGMP"
+     }
+    ],
+    "interfaces": [
+     {
+      "interface": "GigabitEthernet0/0/0",
+      "ip_address": "192.0.2.10",
+      "status": "up",
+      "proto": "up"
+     },
+     {
+      "interface": "GigabitEthernet0/0/1",
+      "ip_address": "198.51.100.1",
+      "status": "up",
+      "proto": "up"
+     },
+     {
+      "interface": "GigabitEthernet0/0/2",
+      "ip_address": "unassigned",
+      "status": "administratively down",
+      "proto": "down"
+     },
+     {
+      "interface": "Te1/0/1",
+      "ip_address": "unassigned",
+      "status": "down",
+      "proto": "down"
+     },
+     {
+      "interface": "Loopback0",
+      "ip_address": "203.0.113.1",
+      "status": "up",
+      "proto": "up"
+     }
+    ]
+   },
+   "record": [
+    [
+     "cdp-x8",
+     "show ip route",
+     true,
+     ""
+    ],
+    [
+     "cdp-x8",
+     "show cdp neighbors detail",
+     true,
+     ""
+    ],
+    [
+     "cdp-x8",
+     "show ip interface brief",
+     true,
+     ""
+    ],
+    [
+     "cdp-x8",
+     "show running-config",
+     true,
+     ""
+    ]
+   ],
+   "stderr": ""
+  },
+  "neighbors cdp-x8": {
+   "result": [
+    [
+     "cdp-x8",
+     "Gi1/0/1",
+     "access-sw2.example.net",
+     "GigabitEthernet1/0/49",
+     "cisco C9300-48P",
+     "192.0.2.2",
+     "cdp"
+    ],
+    [
+     "cdp-x8",
+     "Gi1/0/2",
+     "access-sw3",
+     "Gi1/0/50",
+     "",
+     "192.0.2.3",
+     "lldp"
+    ],
+    [
+     "cdp-x8",
+     "Gi1/0/48",
+     "edge-rt1",
+     "GigabitEthernet0/0/0",
+     "cisco C9300-48P",
+     "192.0.2.254",
+     "cdp+lldp"
+    ]
+   ],
+   "record": [
+    [
+     "cdp-x8",
+     "show cdp neighbors detail",
+     true,
+     ""
+    ],
+    [
+     "cdp-x8",
+     "show lldp neighbors detail",
+     true,
+     ""
+    ]
+   ],
+   "stderr": ""
+  },
+  "snapshot cdp-x9": {
+   "result": {
+    "neighbors": [
+     {
+      "neighbor_name": "edge-rt1",
+      "mgmt_address": "192.0.2.254",
+      "platform": "cisco C9300-48P",
+      "neighbor_interface": "GigabitEthernet0/0/0",
+      "local_interface": "GigabitEthernet1/0/48",
+      "neighbor_description": "Cisco IOS Software [Cupertino], Catalyst L3 Switch Software (CAT9K_IOSXE), Version 17.9.4a, RELEASE SOFTWARE (fc3)",
+      "capabilities": "Switch IGMP"
+     }
+    ],
+    "interfaces": [
+     {
+      "interface": "GigabitEthernet0/0/0",
+      "ip_address": "192.0.2.10",
+      "status": "up",
+      "proto": "up"
+     },
+     {
+      "interface": "GigabitEthernet0/0/1",
+      "ip_address": "198.51.100.1",
+      "status": "up",
+      "proto": "up"
+     },
+     {
+      "interface": "GigabitEthernet0/0/2",
+      "ip_address": "unassigned",
+      "status": "administratively down",
+      "proto": "down"
+     },
+     {
+      "interface": "Te1/0/1",
+      "ip_address": "unassigned",
+      "status": "down",
+      "proto": "down"
+     },
+     {
+      "interface": "Loopback0",
+      "ip_address": "203.0.113.1",
+      "status": "up",
+      "proto": "up"
+     }
+    ]
+   },
+   "record": [
+    [
+     "cdp-x9",
+     "show ip route",
+     true,
+     ""
+    ],
+    [
+     "cdp-x9",
+     "show cdp neighbors detail",
+     true,
+     ""
+    ],
+    [
+     "cdp-x9",
+     "show ip interface brief",
+     true,
+     ""
+    ],
+    [
+     "cdp-x9",
+     "show running-config",
+     true,
+     ""
+    ]
+   ],
+   "stderr": ""
+  },
+  "neighbors cdp-x9": {
+   "result": [
+    [
+     "cdp-x9",
+     "Gi1/0/2",
+     "access-sw3",
+     "Gi1/0/50",
+     "",
+     "192.0.2.3",
+     "lldp"
+    ],
+    [
+     "cdp-x9",
+     "Gi1/0/48",
+     "edge-rt1",
+     "GigabitEthernet0/0/0",
+     "cisco C9300-48P",
+     "192.0.2.254",
+     "cdp"
+    ]
+   ],
+   "record": [
+    [
+     "cdp-x9",
+     "show cdp neighbors detail",
+     true,
+     ""
+    ],
+    [
+     "cdp-x9",
+     "show lldp neighbors detail",
+     true,
+     ""
+    ]
+   ],
+   "stderr": ""
+  },
+  "snapshot cdp-x10": {
+   "result": {
+    "neighbors": [
+     {
+      "neighbor_name": "access-sw2.example.net",
+      "mgmt_address": "",
+      "platform": "cisco C9300-48P",
+      "neighbor_interface": "GigabitEthernet1/0/49",
+      "local_interface": "GigabitEthernet1/0/1",
+      "neighbor_description": "Cisco IOS Software [Cupertino], Catalyst L3 Switch Software (CAT9K_IOSXE), Version 17.9.4a, RELEASE SOFTWARE (fc3)",
+      "capabilities": "Switch IGMP"
+     },
+     {
+      "neighbor_name": "edge-rt1",
+      "mgmt_address": "192.0.2.254",
+      "platform": "cisco C9300-48P",
+      "neighbor_interface": "GigabitEthernet0/0/0",
+      "local_interface": "GigabitEthernet1/0/48",
+      "neighbor_description": "Cisco IOS Software [Cupertino], Catalyst L3 Switch Software (CAT9K_IOSXE), Version 17.9.4a, RELEASE SOFTWARE (fc3)",
+      "capabilities": "Switch IGMP"
+     }
+    ],
+    "interfaces": [
+     {
+      "interface": "GigabitEthernet0/0/0",
+      "ip_address": "192.0.2.10",
+      "status": "up",
+      "proto": "up"
+     },
+     {
+      "interface": "GigabitEthernet0/0/1",
+      "ip_address": "198.51.100.1",
+      "status": "up",
+      "proto": "up"
+     },
+     {
+      "interface": "GigabitEthernet0/0/2",
+      "ip_address": "unassigned",
+      "status": "administratively down",
+      "proto": "down"
+     },
+     {
+      "interface": "Te1/0/1",
+      "ip_address": "unassigned",
+      "status": "down",
+      "proto": "down"
+     },
+     {
+      "interface": "Loopback0",
+      "ip_address": "203.0.113.1",
+      "status": "up",
+      "proto": "up"
+     }
+    ]
+   },
+   "record": [
+    [
+     "cdp-x10",
+     "show ip route",
+     true,
+     ""
+    ],
+    [
+     "cdp-x10",
+     "show cdp neighbors detail",
+     true,
+     ""
+    ],
+    [
+     "cdp-x10",
+     "show ip interface brief",
+     true,
+     ""
+    ],
+    [
+     "cdp-x10",
+     "show running-config",
+     true,
+     ""
+    ]
+   ],
+   "stderr": ""
+  },
+  "neighbors cdp-x10": {
+   "result": [
+    [
+     "cdp-x10",
+     "Gi1/0/1",
+     "access-sw2.example.net",
+     "GigabitEthernet1/0/49",
+     "cisco C9300-48P",
+     null,
+     "cdp"
+    ],
+    [
+     "cdp-x10",
+     "Gi1/0/2",
+     "access-sw3",
+     "Gi1/0/50",
+     "",
+     "192.0.2.3",
+     "lldp"
+    ],
+    [
+     "cdp-x10",
+     "Gi1/0/48",
+     "edge-rt1",
+     "GigabitEthernet0/0/0",
+     "cisco C9300-48P",
+     "192.0.2.254",
+     "cdp"
+    ]
+   ],
+   "record": [
+    [
+     "cdp-x10",
+     "show cdp neighbors detail",
+     true,
+     ""
+    ],
+    [
+     "cdp-x10",
+     "show lldp neighbors detail",
+     true,
+     ""
+    ]
+   ],
+   "stderr": ""
+  },
+  "snapshot cdp-x11": {
+   "result": {
+    "neighbors": [
+     {
+      "neighbor_name": "access-sw2.example.net",
+      "mgmt_address": "192.0.2.2",
+      "platform": "cisco C9300-48P",
+      "neighbor_interface": "GigabitEthernet1/0/49",
+      "local_interface": "GigabitEthernet1/0/1",
+      "neighbor_description": "Cisco IOS Software [Cupertino], Catalyst L3 Switch Software (CAT9K_IOSXE), Version 17.9.4a, RELEASE SOFTWARE (fc3)",
+      "capabilities": "Switch IGMP"
+     },
+     {
+      "neighbor_name": "edge-rt1",
+      "mgmt_address": "192.0.2.254",
+      "platform": "cisco C9300-48P",
+      "neighbor_interface": "GigabitEthernet0/0/0",
+      "local_interface": "GigabitEthernet1/0/48",
+      "neighbor_description": "Cisco IOS Software [Cupertino], Catalyst L3 Switch Software (CAT9K_IOSXE), Version 17.9.4a, RELEASE SOFTWARE (fc3)",
+      "capabilities": "Switch IGMP"
+     }
+    ],
+    "interfaces": [
+     {
+      "interface": "GigabitEthernet0/0/0",
+      "ip_address": "192.0.2.10",
+      "status": "up",
+      "proto": "up"
+     },
+     {
+      "interface": "GigabitEthernet0/0/1",
+      "ip_address": "198.51.100.1",
+      "status": "up",
+      "proto": "up"
+     },
+     {
+      "interface": "GigabitEthernet0/0/2",
+      "ip_address": "unassigned",
+      "status": "administratively down",
+      "proto": "down"
+     },
+     {
+      "interface": "Te1/0/1",
+      "ip_address": "unassigned",
+      "status": "down",
+      "proto": "down"
+     },
+     {
+      "interface": "Loopback0",
+      "ip_address": "203.0.113.1",
+      "status": "up",
+      "proto": "up"
+     }
+    ]
+   },
+   "record": [
+    [
+     "cdp-x11",
+     "show ip route",
+     true,
+     ""
+    ],
+    [
+     "cdp-x11",
+     "show cdp neighbors detail",
+     true,
+     ""
+    ],
+    [
+     "cdp-x11",
+     "show ip interface brief",
+     true,
+     ""
+    ],
+    [
+     "cdp-x11",
+     "show running-config",
+     true,
+     ""
+    ]
+   ],
+   "stderr": ""
+  },
+  "neighbors cdp-x11": {
+   "result": [
+    [
+     "cdp-x11",
+     "Gi1/0/1",
+     "access-sw2.example.net",
+     "GigabitEthernet1/0/49",
+     "cisco C9300-48P",
+     "192.0.2.2",
+     "cdp"
+    ],
+    [
+     "cdp-x11",
+     "Gi1/0/2",
+     "access-sw3",
+     "Gi1/0/50",
+     "",
+     "192.0.2.3",
+     "lldp"
+    ],
+    [
+     "cdp-x11",
+     "Gi1/0/48",
+     "edge-rt1",
+     "GigabitEthernet0/0/0",
+     "cisco C9300-48P",
+     "192.0.2.254",
+     "cdp"
+    ]
+   ],
+   "record": [
+    [
+     "cdp-x11",
+     "show cdp neighbors detail",
+     true,
+     ""
+    ],
+    [
+     "cdp-x11",
+     "show lldp neighbors detail",
+     true,
+     ""
+    ]
+   ],
+   "stderr": ""
+  },
+  "snapshot cdp-noport": {
+   "result": {
+    "neighbors": [
+     {
+      "neighbor_name": "access-sw2.example.net",
+      "mgmt_address": "192.0.2.2",
+      "platform": "cisco C9300-48P",
+      "neighbor_interface": "",
+      "local_interface": "",
+      "neighbor_description": "Cisco IOS Software [Cupertino], Catalyst L3 Switch Software (CAT9K_IOSXE), Version 17.9.4a, RELEASE SOFTWARE (fc3)",
+      "capabilities": "Switch IGMP"
+     },
+     {
+      "neighbor_name": "edge-rt1",
+      "mgmt_address": "192.0.2.254",
+      "platform": "cisco C9300-48P",
+      "neighbor_interface": "GigabitEthernet0/0/0",
+      "local_interface": "GigabitEthernet1/0/48",
+      "neighbor_description": "Cisco IOS Software [Cupertino], Catalyst L3 Switch Software (CAT9K_IOSXE), Version 17.9.4a, RELEASE SOFTWARE (fc3)",
+      "capabilities": "Switch IGMP"
+     }
+    ],
+    "interfaces": [
+     {
+      "interface": "GigabitEthernet0/0/0",
+      "ip_address": "192.0.2.10",
+      "status": "up",
+      "proto": "up"
+     },
+     {
+      "interface": "GigabitEthernet0/0/1",
+      "ip_address": "198.51.100.1",
+      "status": "up",
+      "proto": "up"
+     },
+     {
+      "interface": "GigabitEthernet0/0/2",
+      "ip_address": "unassigned",
+      "status": "administratively down",
+      "proto": "down"
+     },
+     {
+      "interface": "Te1/0/1",
+      "ip_address": "unassigned",
+      "status": "down",
+      "proto": "down"
+     },
+     {
+      "interface": "Loopback0",
+      "ip_address": "203.0.113.1",
+      "status": "up",
+      "proto": "up"
+     }
+    ]
+   },
+   "record": [
+    [
+     "cdp-noport",
+     "show ip route",
+     true,
+     ""
+    ],
+    [
+     "cdp-noport",
+     "show cdp neighbors detail",
+     true,
+     ""
+    ],
+    [
+     "cdp-noport",
+     "show ip interface brief",
+     true,
+     ""
+    ],
+    [
+     "cdp-noport",
+     "show running-config",
+     true,
+     ""
+    ]
+   ],
+   "stderr": ""
+  },
+  "neighbors cdp-noport": {
+   "result": [
+    [
+     "cdp-noport",
+     "Gi1/0/2",
+     "access-sw3",
+     "Gi1/0/50",
+     "",
+     "192.0.2.3",
+     "lldp"
+    ],
+    [
+     "cdp-noport",
+     "Gi1/0/48",
+     "edge-rt1",
+     "GigabitEthernet0/0/0",
+     "cisco C9300-48P",
+     "192.0.2.254",
+     "cdp"
+    ]
+   ],
+   "record": [
+    [
+     "cdp-noport",
+     "show cdp neighbors detail",
+     true,
+     ""
+    ],
+    [
+     "cdp-noport",
+     "show lldp neighbors detail",
+     true,
+     ""
+    ]
+   ],
+   "stderr": ""
+  },
+  "snapshot cdp-v6after": {
+   "result": {
+    "neighbors": [
+     {
+      "neighbor_name": "access-sw2.example.net",
+      "mgmt_address": "192.0.2.2",
+      "platform": "cisco C9300-48P",
+      "neighbor_interface": "GigabitEthernet1/0/49",
+      "local_interface": "GigabitEthernet1/0/1",
+      "neighbor_description": "Cisco IOS Software [Cupertino], Catalyst L3 Switch Software (CAT9K_IOSXE), Version 17.9.4a, RELEASE SOFTWARE (fc3)",
+      "capabilities": "Switch IGMP"
+     }
+    ],
+    "interfaces": [
+     {
+      "interface": "GigabitEthernet0/0/0",
+      "ip_address": "192.0.2.10",
+      "status": "up",
+      "proto": "up"
+     },
+     {
+      "interface": "GigabitEthernet0/0/1",
+      "ip_address": "198.51.100.1",
+      "status": "up",
+      "proto": "up"
+     },
+     {
+      "interface": "GigabitEthernet0/0/2",
+      "ip_address": "unassigned",
+      "status": "administratively down",
+      "proto": "down"
+     },
+     {
+      "interface": "Te1/0/1",
+      "ip_address": "unassigned",
+      "status": "down",
+      "proto": "down"
+     },
+     {
+      "interface": "Loopback0",
+      "ip_address": "203.0.113.1",
+      "status": "up",
+      "proto": "up"
+     }
+    ]
+   },
+   "record": [
+    [
+     "cdp-v6after",
+     "show ip route",
+     true,
+     ""
+    ],
+    [
+     "cdp-v6after",
+     "show cdp neighbors detail",
+     true,
+     ""
+    ],
+    [
+     "cdp-v6after",
+     "show ip interface brief",
+     true,
+     ""
+    ],
+    [
+     "cdp-v6after",
+     "show running-config",
+     true,
+     ""
+    ]
+   ],
+   "stderr": ""
+  },
+  "neighbors cdp-v6after": {
+   "result": [
+    [
+     "cdp-v6after",
+     "Gi1/0/1",
+     "access-sw2.example.net",
+     "GigabitEthernet1/0/49",
+     "cisco C9300-48P",
+     "192.0.2.2",
+     "cdp"
+    ],
+    [
+     "cdp-v6after",
+     "Gi1/0/2",
+     "access-sw3",
+     "Gi1/0/50",
+     "",
+     "192.0.2.3",
+     "lldp"
+    ]
+   ],
+   "record": [
+    [
+     "cdp-v6after",
+     "show cdp neighbors detail",
+     true,
+     ""
+    ],
+    [
+     "cdp-v6after",
+     "show lldp neighbors detail",
+     true,
+     ""
+    ]
+   ],
+   "stderr": ""
+  },
+  "snapshot lldp-x12": {
+   "result": {
+    "neighbors": [],
+    "interfaces": [
+     {
+      "interface": "GigabitEthernet0/0/0",
+      "ip_address": "192.0.2.10",
+      "status": "up",
+      "proto": "up"
+     },
+     {
+      "interface": "GigabitEthernet0/0/1",
+      "ip_address": "198.51.100.1",
+      "status": "up",
+      "proto": "up"
+     },
+     {
+      "interface": "GigabitEthernet0/0/2",
+      "ip_address": "unassigned",
+      "status": "administratively down",
+      "proto": "down"
+     },
+     {
+      "interface": "Te1/0/1",
+      "ip_address": "unassigned",
+      "status": "down",
+      "proto": "down"
+     },
+     {
+      "interface": "Loopback0",
+      "ip_address": "203.0.113.1",
+      "status": "up",
+      "proto": "up"
+     }
+    ]
+   },
+   "record": [
+    [
+     "lldp-x12",
+     "show ip route",
+     true,
+     ""
+    ],
+    [
+     "lldp-x12",
+     "show cdp neighbors detail",
+     true,
+     ""
+    ],
+    [
+     "lldp-x12",
+     "show ip interface brief",
+     true,
+     ""
+    ],
+    [
+     "lldp-x12",
+     "show running-config",
+     true,
+     ""
+    ]
+   ],
+   "stderr": ""
+  },
+  "neighbors lldp-x12": {
+   "result": [
+    [
+     "lldp-x12",
+     "Gi1/0/2",
+     "access-sw3",
+     "Gi1/0/50",
+     "",
+     "192.0.2.3",
+     "lldp"
+    ],
+    [
+     "lldp-x12",
+     "Gi1/0/48",
+     "edge-rt1",
+     "Gi0/0/0",
+     "",
+     "192.0.2.254",
+     "lldp"
+    ]
+   ],
+   "record": [
+    [
+     "lldp-x12",
+     "show cdp neighbors detail",
+     true,
+     ""
+    ],
+    [
+     "lldp-x12",
+     "show lldp neighbors detail",
+     true,
+     ""
+    ]
+   ],
+   "stderr": ""
+  },
+  "snapshot lldp-lost": {
+   "result": {
+    "neighbors": [],
+    "interfaces": [
+     {
+      "interface": "GigabitEthernet0/0/0",
+      "ip_address": "192.0.2.10",
+      "status": "up",
+      "proto": "up"
+     },
+     {
+      "interface": "GigabitEthernet0/0/1",
+      "ip_address": "198.51.100.1",
+      "status": "up",
+      "proto": "up"
+     },
+     {
+      "interface": "GigabitEthernet0/0/2",
+      "ip_address": "unassigned",
+      "status": "administratively down",
+      "proto": "down"
+     },
+     {
+      "interface": "Te1/0/1",
+      "ip_address": "unassigned",
+      "status": "down",
+      "proto": "down"
+     },
+     {
+      "interface": "Loopback0",
+      "ip_address": "203.0.113.1",
+      "status": "up",
+      "proto": "up"
+     }
+    ]
+   },
+   "record": [
+    [
+     "lldp-lost",
+     "show ip route",
+     true,
+     ""
+    ],
+    [
+     "lldp-lost",
+     "show cdp neighbors detail",
+     true,
+     ""
+    ],
+    [
+     "lldp-lost",
+     "show ip interface brief",
+     true,
+     ""
+    ],
+    [
+     "lldp-lost",
+     "show running-config",
+     true,
+     ""
+    ]
+   ],
+   "stderr": ""
+  },
+  "neighbors lldp-lost": {
+   "result": [
+    [
+     "lldp-lost",
+     "Gi1/0/2",
+     "access-sw3",
+     "Gi1/0/50",
+     "",
+     "192.0.2.3",
+     "lldp"
+    ]
+   ],
+   "record": [
+    [
+     "lldp-lost",
+     "show cdp neighbors detail",
+     true,
+     ""
+    ],
+    [
+     "lldp-lost",
+     "show lldp neighbors detail",
+     true,
+     ""
+    ]
+   ],
+   "stderr": ""
+  },
+  "snapshot lldp-x18": {
+   "result": {
+    "neighbors": [],
+    "interfaces": [
+     {
+      "interface": "GigabitEthernet0/0/0",
+      "ip_address": "192.0.2.10",
+      "status": "up",
+      "proto": "up"
+     },
+     {
+      "interface": "GigabitEthernet0/0/1",
+      "ip_address": "198.51.100.1",
+      "status": "up",
+      "proto": "up"
+     },
+     {
+      "interface": "GigabitEthernet0/0/2",
+      "ip_address": "unassigned",
+      "status": "administratively down",
+      "proto": "down"
+     },
+     {
+      "interface": "Te1/0/1",
+      "ip_address": "unassigned",
+      "status": "down",
+      "proto": "down"
+     },
+     {
+      "interface": "Loopback0",
+      "ip_address": "203.0.113.1",
+      "status": "up",
+      "proto": "up"
+     }
+    ]
+   },
+   "record": [
+    [
+     "lldp-x18",
+     "show ip route",
+     true,
+     ""
+    ],
+    [
+     "lldp-x18",
+     "show cdp neighbors detail",
+     true,
+     ""
+    ],
+    [
+     "lldp-x18",
+     "show ip interface brief",
+     true,
+     ""
+    ],
+    [
+     "lldp-x18",
+     "show running-config",
+     true,
+     ""
+    ]
+   ],
+   "stderr": ""
+  },
+  "neighbors lldp-x18": {
+   "result": [
+    [
+     "lldp-x18",
+     "Gi1/0/48",
+     "edge-rt1",
+     "Gi0/0/0",
+     "",
+     "192.0.2.254",
+     "lldp"
+    ]
+   ],
+   "record": [
+    [
+     "lldp-x18",
+     "show cdp neighbors detail",
+     true,
+     ""
+    ],
+    [
+     "lldp-x18",
+     "show lldp neighbors detail",
+     true,
+     ""
+    ]
+   ],
+   "stderr": ""
+  },
+  "snapshot both-x14": {
+   "result": {
+    "neighbors": [
+     {
+      "neighbor_name": "edge-rt1",
+      "mgmt_address": "192.0.2.254",
+      "platform": "cisco C9300-48P",
+      "neighbor_interface": "GigabitEthernet0/0/0",
+      "local_interface": "GigabitEthernet1/0/48",
+      "neighbor_description": "Cisco IOS Software [Cupertino], Catalyst L3 Switch Software (CAT9K_IOSXE), Version 17.9.4a, RELEASE SOFTWARE (fc3)",
+      "capabilities": "Switch IGMP"
+     }
+    ],
+    "interfaces": [
+     {
+      "interface": "GigabitEthernet0/0/0",
+      "ip_address": "192.0.2.10",
+      "status": "up",
+      "proto": "up"
+     },
+     {
+      "interface": "GigabitEthernet0/0/1",
+      "ip_address": "198.51.100.1",
+      "status": "up",
+      "proto": "up"
+     },
+     {
+      "interface": "GigabitEthernet0/0/2",
+      "ip_address": "unassigned",
+      "status": "administratively down",
+      "proto": "down"
+     },
+     {
+      "interface": "Te1/0/1",
+      "ip_address": "unassigned",
+      "status": "down",
+      "proto": "down"
+     },
+     {
+      "interface": "Loopback0",
+      "ip_address": "203.0.113.1",
+      "status": "up",
+      "proto": "up"
+     }
+    ]
+   },
+   "record": [
+    [
+     "both-x14",
+     "show ip route",
+     true,
+     ""
+    ],
+    [
+     "both-x14",
+     "show cdp neighbors detail",
+     true,
+     ""
+    ],
+    [
+     "both-x14",
+     "show ip interface brief",
+     true,
+     ""
+    ],
+    [
+     "both-x14",
+     "show running-config",
+     true,
+     ""
+    ]
+   ],
+   "stderr": ""
+  },
+  "neighbors both-x14": {
+   "result": [
+    [
+     "both-x14",
+     "Gi1/0/2",
+     "access-sw3",
+     "Gi1/0/50",
+     "",
+     "192.0.2.3",
+     "lldp"
+    ],
+    [
+     "both-x14",
+     "Gi1/0/48",
+     "edge-rt1",
+     "GigabitEthernet0/0/0",
+     "cisco C9300-48P",
+     "192.0.2.254",
+     "cdp"
+    ]
+   ],
+   "record": [
+    [
+     "both-x14",
+     "show cdp neighbors detail",
+     true,
+     ""
+    ],
+    [
+     "both-x14",
+     "show lldp neighbors detail",
+     true,
+     ""
+    ]
+   ],
+   "stderr": ""
+  },
+  "snapshot good-x14": {
+   "result": {
+    "neighbors": [
+     {
+      "neighbor_name": "access-sw2.example.net",
+      "mgmt_address": "192.0.2.2",
+      "platform": "cisco C9300-48P",
+      "neighbor_interface": "GigabitEthernet1/0/49",
+      "local_interface": "GigabitEthernet1/0/1",
+      "neighbor_description": "Cisco IOS Software [Cupertino], Catalyst L3 Switch Software (CAT9K_IOSXE), Version 17.9.4a, RELEASE SOFTWARE (fc3)",
+      "capabilities": "Switch IGMP"
+     },
+     {
+      "neighbor_name": "edge-rt1",
+      "mgmt_address": "192.0.2.254",
+      "platform": "cisco C9300-48P",
+      "neighbor_interface": "GigabitEthernet0/0/0",
+      "local_interface": "GigabitEthernet1/0/48",
+      "neighbor_description": "Cisco IOS Software [Cupertino], Catalyst L3 Switch Software (CAT9K_IOSXE), Version 17.9.4a, RELEASE SOFTWARE (fc3)",
+      "capabilities": "Switch IGMP"
+     }
+    ],
+    "interfaces": [
+     {
+      "interface": "GigabitEthernet0/0/0",
+      "ip_address": "192.0.2.10",
+      "status": "up",
+      "proto": "up"
+     },
+     {
+      "interface": "GigabitEthernet0/0/1",
+      "ip_address": "198.51.100.1",
+      "status": "up",
+      "proto": "up"
+     },
+     {
+      "interface": "GigabitEthernet0/0/2",
+      "ip_address": "unassigned",
+      "status": "administratively down",
+      "proto": "down"
+     },
+     {
+      "interface": "Te1/0/1",
+      "ip_address": "unassigned",
+      "status": "down",
+      "proto": "down"
+     },
+     {
+      "interface": "Loopback0",
+      "ip_address": "203.0.113.1",
+      "status": "up",
+      "proto": "up"
+     }
+    ]
+   },
+   "record": [
+    [
+     "good-x14",
+     "show ip route",
+     true,
+     ""
+    ],
+    [
+     "good-x14",
+     "show cdp neighbors detail",
+     true,
+     ""
+    ],
+    [
+     "good-x14",
+     "show ip interface brief",
+     true,
+     ""
+    ],
+    [
+     "good-x14",
+     "show running-config",
+     true,
+     ""
+    ]
+   ],
+   "stderr": ""
+  },
+  "neighbors good-x14": {
+   "result": [
+    [
+     "good-x14",
+     "Gi1/0/1",
+     "access-sw2.example.net",
+     "GigabitEthernet1/0/49",
+     "cisco C9300-48P",
+     "192.0.2.2",
+     "cdp"
+    ],
+    [
+     "good-x14",
+     "Gi1/0/2",
+     "access-sw3",
+     "Gi1/0/50",
+     "",
+     "192.0.2.3",
+     "lldp"
+    ],
+    [
+     "good-x14",
+     "Gi1/0/48",
+     "edge-rt1",
+     "GigabitEthernet0/0/0",
+     "cisco C9300-48P",
+     "192.0.2.254",
+     "cdp+lldp"
+    ]
+   ],
+   "record": [
+    [
+     "good-x14",
+     "show cdp neighbors detail",
+     true,
+     ""
+    ],
+    [
+     "good-x14",
+     "show lldp neighbors detail",
+     true,
+     ""
+    ]
+   ],
+   "stderr": ""
+  },
+  "snapshot nxc-clean": {
+   "result": {
+    "neighbors": [
+     {
+      "chassis_id": "SW1(FOC12345678)",
+      "neighbor_name": "SW1",
+      "mgmt_address": "198.51.100.11",
+      "platform": "N9K-C93180YC-EX",
+      "neighbor_interface": "Ethernet1/1",
+      "local_interface": "Ethernet1/1",
+      "neighbor_description": "Cisco Nexus Operating System (NX-OS) Software, Version 9.3(8)",
+      "interface_ip": "192.0.2.11",
+      "capabilities": "Router Switch IGMP Filtering Supports-STP-Dispute"
+     }
+    ],
+    "interfaces": [
+     {
+      "vrf": "default",
+      "interface": "Vlan10",
+      "ip_address": "192.0.2.10",
+      "status": "admin-up",
+      "link": "link-up",
+      "proto": "protocol-up"
+     },
+     {
+      "vrf": "default",
+      "interface": "Eth1/49",
+      "ip_address": "198.51.100.10",
+      "status": "admin-up",
+      "link": "link-down",
+      "proto": "protocol-down"
+     },
+     {
+      "vrf": "blue",
+      "interface": "Vlan20",
+      "ip_address": "203.0.113.10",
+      "status": "admin-up",
+      "link": "link-up",
+      "proto": "protocol-up"
+     }
+    ]
+   },
+   "record": [
+    [
+     "nxc-clean",
+     "show ip route",
+     true,
+     ""
+    ],
+    [
+     "nxc-clean",
+     "show cdp neighbors detail",
+     true,
+     ""
+    ],
+    [
+     "nxc-clean",
+     "show ip interface brief",
+     true,
+     ""
+    ],
+    [
+     "nxc-clean",
+     "show running-config",
+     true,
+     ""
+    ]
+   ],
+   "stderr": ""
+  },
+  "neighbors nxc-clean": {
+   "result": [
+    [
+     "nxc-clean",
+     "Eth1/1",
+     "SW1",
+     "Ethernet1/1",
+     "N9K-C93180YC-EX",
+     "198.51.100.11",
+     "cdp"
+    ],
+    [
+     "nxc-clean",
+     "Eth1/1",
+     "SW2",
+     "Ethernet1/1",
+     "",
+     "192.0.2.12",
+     "lldp"
+    ],
+    [
+     "nxc-clean",
+     "Eth1/2",
+     "SW3",
+     "Ethernet1/2",
+     "",
+     "192.0.2.12",
+     "lldp"
+    ]
+   ],
+   "record": [
+    [
+     "nxc-clean",
+     "show cdp neighbors detail",
+     true,
+     ""
+    ],
+    [
+     "nxc-clean",
+     "show lldp neighbors detail",
+     true,
+     ""
+    ]
+   ],
+   "stderr": ""
+  },
+  "snapshot nxc-x19a": {
+   "result": {
+    "neighbors": [
+     {
+      "chassis_id": "SW1(FOC12345678)",
+      "neighbor_name": "SW1",
+      "mgmt_address": "198.51.100.11",
+      "platform": "N9K-C93180YC-EX",
+      "neighbor_interface": "Ethernet1/1",
+      "local_interface": "Ethernet1/1",
+      "neighbor_description": "Cisco Nexus Operating System (NX-OS) Software, Version 9.3(8)",
+      "interface_ip": "",
+      "capabilities": "Router Switch IGMP Filtering Supports-STP-Dispute"
+     }
+    ],
+    "interfaces": [
+     {
+      "vrf": "default",
+      "interface": "Vlan10",
+      "ip_address": "192.0.2.10",
+      "status": "admin-up",
+      "link": "link-up",
+      "proto": "protocol-up"
+     },
+     {
+      "vrf": "default",
+      "interface": "Eth1/49",
+      "ip_address": "198.51.100.10",
+      "status": "admin-up",
+      "link": "link-down",
+      "proto": "protocol-down"
+     },
+     {
+      "vrf": "blue",
+      "interface": "Vlan20",
+      "ip_address": "203.0.113.10",
+      "status": "admin-up",
+      "link": "link-up",
+      "proto": "protocol-up"
+     }
+    ]
+   },
+   "record": [
+    [
+     "nxc-x19a",
+     "show ip route",
+     true,
+     ""
+    ],
+    [
+     "nxc-x19a",
+     "show cdp neighbors detail",
+     true,
+     ""
+    ],
+    [
+     "nxc-x19a",
+     "show ip interface brief",
+     true,
+     ""
+    ],
+    [
+     "nxc-x19a",
+     "show running-config",
+     true,
+     ""
+    ]
+   ],
+   "stderr": ""
+  },
+  "neighbors nxc-x19a": {
+   "result": [
+    [
+     "nxc-x19a",
+     "Eth1/1",
+     "SW1",
+     "Ethernet1/1",
+     "N9K-C93180YC-EX",
+     "198.51.100.11",
+     "cdp"
+    ],
+    [
+     "nxc-x19a",
+     "Eth1/1",
+     "SW2",
+     "Ethernet1/1",
+     "",
+     "192.0.2.12",
+     "lldp"
+    ],
+    [
+     "nxc-x19a",
+     "Eth1/2",
+     "SW3",
+     "Ethernet1/2",
+     "",
+     "192.0.2.12",
+     "lldp"
+    ]
+   ],
+   "record": [
+    [
+     "nxc-x19a",
+     "show cdp neighbors detail",
+     true,
+     ""
+    ],
+    [
+     "nxc-x19a",
+     "show lldp neighbors detail",
+     true,
+     ""
+    ]
+   ],
+   "stderr": ""
+  },
+  "snapshot nxc-x19b": {
+   "result": {
+    "neighbors": [
+     {
+      "chassis_id": "SW1(FOC12345678)",
+      "neighbor_name": "SW1",
+      "mgmt_address": "2001:db8::11",
+      "platform": "N9K-C93180YC-EX",
+      "neighbor_interface": "Ethernet1/1",
+      "local_interface": "Ethernet1/1",
+      "neighbor_description": "Cisco Nexus Operating System (NX-OS) Software, Version 9.3(8)",
+      "interface_ip": "192.0.2.11",
+      "capabilities": "Router Switch IGMP Filtering Supports-STP-Dispute"
+     }
+    ],
+    "interfaces": [
+     {
+      "vrf": "default",
+      "interface": "Vlan10",
+      "ip_address": "192.0.2.10",
+      "status": "admin-up",
+      "link": "link-up",
+      "proto": "protocol-up"
+     },
+     {
+      "vrf": "default",
+      "interface": "Eth1/49",
+      "ip_address": "198.51.100.10",
+      "status": "admin-up",
+      "link": "link-down",
+      "proto": "protocol-down"
+     },
+     {
+      "vrf": "blue",
+      "interface": "Vlan20",
+      "ip_address": "203.0.113.10",
+      "status": "admin-up",
+      "link": "link-up",
+      "proto": "protocol-up"
+     }
+    ]
+   },
+   "record": [
+    [
+     "nxc-x19b",
+     "show ip route",
+     true,
+     ""
+    ],
+    [
+     "nxc-x19b",
+     "show cdp neighbors detail",
+     true,
+     ""
+    ],
+    [
+     "nxc-x19b",
+     "show ip interface brief",
+     true,
+     ""
+    ],
+    [
+     "nxc-x19b",
+     "show running-config",
+     true,
+     ""
+    ]
+   ],
+   "stderr": ""
+  },
+  "neighbors nxc-x19b": {
+   "result": [
+    [
+     "nxc-x19b",
+     "Eth1/1",
+     "SW1",
+     "Ethernet1/1",
+     "N9K-C93180YC-EX",
+     "2001:db8::11",
+     "cdp"
+    ],
+    [
+     "nxc-x19b",
+     "Eth1/1",
+     "SW2",
+     "Ethernet1/1",
+     "",
+     "192.0.2.12",
+     "lldp"
+    ],
+    [
+     "nxc-x19b",
+     "Eth1/2",
+     "SW3",
+     "Ethernet1/2",
+     "",
+     "192.0.2.12",
+     "lldp"
+    ]
+   ],
+   "record": [
+    [
+     "nxc-x19b",
+     "show cdp neighbors detail",
+     true,
+     ""
+    ],
+    [
+     "nxc-x19b",
+     "show lldp neighbors detail",
+     true,
+     ""
+    ]
+   ],
+   "stderr": ""
+  },
+  "snapshot nxl-x16": {
+   "result": {
+    "neighbors": [
+     {
+      "chassis_id": "SW1(FOC12345678)",
+      "neighbor_name": "SW1",
+      "mgmt_address": "198.51.100.11",
+      "platform": "N9K-C93180YC-EX",
+      "neighbor_interface": "Ethernet1/1",
+      "local_interface": "Ethernet1/1",
+      "neighbor_description": "Cisco Nexus Operating System (NX-OS) Software, Version 9.3(8)",
+      "interface_ip": "192.0.2.11",
+      "capabilities": "Router Switch IGMP Filtering Supports-STP-Dispute"
+     }
+    ],
+    "interfaces": [
+     {
+      "vrf": "default",
+      "interface": "Vlan10",
+      "ip_address": "192.0.2.10",
+      "status": "admin-up",
+      "link": "link-up",
+      "proto": "protocol-up"
+     },
+     {
+      "vrf": "default",
+      "interface": "Eth1/49",
+      "ip_address": "198.51.100.10",
+      "status": "admin-up",
+      "link": "link-down",
+      "proto": "protocol-down"
+     },
+     {
+      "vrf": "blue",
+      "interface": "Vlan20",
+      "ip_address": "203.0.113.10",
+      "status": "admin-up",
+      "link": "link-up",
+      "proto": "protocol-up"
+     }
+    ]
+   },
+   "record": [
+    [
+     "nxl-x16",
+     "show ip route",
+     true,
+     ""
+    ],
+    [
+     "nxl-x16",
+     "show cdp neighbors detail",
+     true,
+     ""
+    ],
+    [
+     "nxl-x16",
+     "show ip interface brief",
+     true,
+     ""
+    ],
+    [
+     "nxl-x16",
+     "show running-config",
+     true,
+     ""
+    ]
+   ],
+   "stderr": ""
+  },
+  "neighbors nxl-x16": {
+   "result": [
+    [
+     "nxl-x16",
+     "Eth1/1",
+     "SW1",
+     "Ethernet1/1",
+     "N9K-C93180YC-EX",
+     "198.51.100.11",
+     "cdp"
+    ],
+    [
+     "nxl-x16",
+     "Eth1/2",
+     "SW3",
+     "Ethernet1/2",
+     "",
+     "192.0.2.12",
+     "lldp"
+    ]
+   ],
+   "record": [
+    [
+     "nxl-x16",
+     "show cdp neighbors detail",
+     true,
+     ""
+    ],
+    [
+     "nxl-x16",
+     "show lldp neighbors detail",
+     true,
+     ""
+    ]
+   ],
+   "stderr": ""
+  },
+  "snapshot nxl-x17a": {
+   "result": {
+    "neighbors": [
+     {
+      "chassis_id": "SW1(FOC12345678)",
+      "neighbor_name": "SW1",
+      "mgmt_address": "198.51.100.11",
+      "platform": "N9K-C93180YC-EX",
+      "neighbor_interface": "Ethernet1/1",
+      "local_interface": "Ethernet1/1",
+      "neighbor_description": "Cisco Nexus Operating System (NX-OS) Software, Version 9.3(8)",
+      "interface_ip": "192.0.2.11",
+      "capabilities": "Router Switch IGMP Filtering Supports-STP-Dispute"
+     }
+    ],
+    "interfaces": [
+     {
+      "vrf": "default",
+      "interface": "Vlan10",
+      "ip_address": "192.0.2.10",
+      "status": "admin-up",
+      "link": "link-up",
+      "proto": "protocol-up"
+     },
+     {
+      "vrf": "default",
+      "interface": "Eth1/49",
+      "ip_address": "198.51.100.10",
+      "status": "admin-up",
+      "link": "link-down",
+      "proto": "protocol-down"
+     },
+     {
+      "vrf": "blue",
+      "interface": "Vlan20",
+      "ip_address": "203.0.113.10",
+      "status": "admin-up",
+      "link": "link-up",
+      "proto": "protocol-up"
+     }
+    ]
+   },
+   "record": [
+    [
+     "nxl-x17a",
+     "show ip route",
+     true,
+     ""
+    ],
+    [
+     "nxl-x17a",
+     "show cdp neighbors detail",
+     true,
+     ""
+    ],
+    [
+     "nxl-x17a",
+     "show ip interface brief",
+     true,
+     ""
+    ],
+    [
+     "nxl-x17a",
+     "show running-config",
+     true,
+     ""
+    ]
+   ],
+   "stderr": ""
+  },
+  "neighbors nxl-x17a": {
+   "result": [
+    [
+     "nxl-x17a",
+     "Eth1/1",
+     "SW1",
+     "Ethernet1/1",
+     "N9K-C93180YC-EX",
+     "198.51.100.11",
+     "cdp"
+    ],
+    [
+     "nxl-x17a",
+     "Eth1/1",
+     "SW2",
+     "Ethernet1/1",
+     "",
+     "192.0.2.12",
+     "lldp"
+    ]
+   ],
+   "record": [
+    [
+     "nxl-x17a",
+     "show cdp neighbors detail",
+     true,
+     ""
+    ],
+    [
+     "nxl-x17a",
+     "show lldp neighbors detail",
+     true,
+     ""
+    ]
+   ],
+   "stderr": ""
+  },
+  "snapshot nxl-x17b": {
+   "result": {
+    "neighbors": [
+     {
+      "chassis_id": "SW1(FOC12345678)",
+      "neighbor_name": "SW1",
+      "mgmt_address": "198.51.100.11",
+      "platform": "N9K-C93180YC-EX",
+      "neighbor_interface": "Ethernet1/1",
+      "local_interface": "Ethernet1/1",
+      "neighbor_description": "Cisco Nexus Operating System (NX-OS) Software, Version 9.3(8)",
+      "interface_ip": "192.0.2.11",
+      "capabilities": "Router Switch IGMP Filtering Supports-STP-Dispute"
+     }
+    ],
+    "interfaces": [
+     {
+      "vrf": "default",
+      "interface": "Vlan10",
+      "ip_address": "192.0.2.10",
+      "status": "admin-up",
+      "link": "link-up",
+      "proto": "protocol-up"
+     },
+     {
+      "vrf": "default",
+      "interface": "Eth1/49",
+      "ip_address": "198.51.100.10",
+      "status": "admin-up",
+      "link": "link-down",
+      "proto": "protocol-down"
+     },
+     {
+      "vrf": "blue",
+      "interface": "Vlan20",
+      "ip_address": "203.0.113.10",
+      "status": "admin-up",
+      "link": "link-up",
+      "proto": "protocol-up"
+     }
+    ]
+   },
+   "record": [
+    [
+     "nxl-x17b",
+     "show ip route",
+     true,
+     ""
+    ],
+    [
+     "nxl-x17b",
+     "show cdp neighbors detail",
+     true,
+     ""
+    ],
+    [
+     "nxl-x17b",
+     "show ip interface brief",
+     true,
+     ""
+    ],
+    [
+     "nxl-x17b",
+     "show running-config",
+     true,
+     ""
+    ]
+   ],
+   "stderr": ""
+  },
+  "neighbors nxl-x17b": {
+   "result": [
+    [
+     "nxl-x17b",
+     "Eth1/1",
+     "SW1",
+     "Ethernet1/1",
+     "N9K-C93180YC-EX",
+     "198.51.100.11",
+     "cdp"
+    ],
+    [
+     "nxl-x17b",
+     "Eth1/1",
+     "SW2",
+     "Ethernet1/1",
+     "",
+     "192.0.2.12",
+     "lldp"
+    ]
+   ],
+   "record": [
+    [
+     "nxl-x17b",
+     "show cdp neighbors detail",
+     true,
+     ""
+    ],
+    [
+     "nxl-x17b",
+     "show lldp neighbors detail",
+     true,
+     ""
+    ]
+   ],
+   "stderr": ""
+  },
+  "snapshot nxl-x17c": {
+   "result": {
+    "neighbors": [
+     {
+      "chassis_id": "SW1(FOC12345678)",
+      "neighbor_name": "SW1",
+      "mgmt_address": "198.51.100.11",
+      "platform": "N9K-C93180YC-EX",
+      "neighbor_interface": "Ethernet1/1",
+      "local_interface": "Ethernet1/1",
+      "neighbor_description": "Cisco Nexus Operating System (NX-OS) Software, Version 9.3(8)",
+      "interface_ip": "192.0.2.11",
+      "capabilities": "Router Switch IGMP Filtering Supports-STP-Dispute"
+     }
+    ],
+    "interfaces": [
+     {
+      "vrf": "default",
+      "interface": "Vlan10",
+      "ip_address": "192.0.2.10",
+      "status": "admin-up",
+      "link": "link-up",
+      "proto": "protocol-up"
+     },
+     {
+      "vrf": "default",
+      "interface": "Eth1/49",
+      "ip_address": "198.51.100.10",
+      "status": "admin-up",
+      "link": "link-down",
+      "proto": "protocol-down"
+     },
+     {
+      "vrf": "blue",
+      "interface": "Vlan20",
+      "ip_address": "203.0.113.10",
+      "status": "admin-up",
+      "link": "link-up",
+      "proto": "protocol-up"
+     }
+    ]
+   },
+   "record": [
+    [
+     "nxl-x17c",
+     "show ip route",
+     true,
+     ""
+    ],
+    [
+     "nxl-x17c",
+     "show cdp neighbors detail",
+     true,
+     ""
+    ],
+    [
+     "nxl-x17c",
+     "show ip interface brief",
+     true,
+     ""
+    ],
+    [
+     "nxl-x17c",
+     "show running-config",
+     true,
+     ""
+    ]
+   ],
+   "stderr": ""
+  },
+  "neighbors nxl-x17c": {
+   "result": [
+    [
+     "nxl-x17c",
+     "Eth1/1",
+     "SW1",
+     "Ethernet1/1",
+     "N9K-C93180YC-EX",
+     "198.51.100.11",
+     "cdp"
+    ],
+    [
+     "nxl-x17c",
+     "Eth1/1",
+     "SW2",
+     "Ethernet1/1",
+     "",
+     "192.0.2.12",
+     "lldp"
+    ]
+   ],
+   "record": [
+    [
+     "nxl-x17c",
+     "show cdp neighbors detail",
+     true,
+     ""
+    ],
+    [
+     "nxl-x17c",
+     "show lldp neighbors detail",
+     true,
+     ""
+    ]
+   ],
+   "stderr": ""
+  },
+  "snapshot nxl-case": {
+   "result": {
+    "neighbors": [
+     {
+      "chassis_id": "SW1(FOC12345678)",
+      "neighbor_name": "SW1",
+      "mgmt_address": "198.51.100.11",
+      "platform": "N9K-C93180YC-EX",
+      "neighbor_interface": "Ethernet1/1",
+      "local_interface": "Ethernet1/1",
+      "neighbor_description": "Cisco Nexus Operating System (NX-OS) Software, Version 9.3(8)",
+      "interface_ip": "192.0.2.11",
+      "capabilities": "Router Switch IGMP Filtering Supports-STP-Dispute"
+     }
+    ],
+    "interfaces": [
+     {
+      "vrf": "default",
+      "interface": "Vlan10",
+      "ip_address": "192.0.2.10",
+      "status": "admin-up",
+      "link": "link-up",
+      "proto": "protocol-up"
+     },
+     {
+      "vrf": "default",
+      "interface": "Eth1/49",
+      "ip_address": "198.51.100.10",
+      "status": "admin-up",
+      "link": "link-down",
+      "proto": "protocol-down"
+     },
+     {
+      "vrf": "blue",
+      "interface": "Vlan20",
+      "ip_address": "203.0.113.10",
+      "status": "admin-up",
+      "link": "link-up",
+      "proto": "protocol-up"
+     }
+    ]
+   },
+   "record": [
+    [
+     "nxl-case",
+     "show ip route",
+     true,
+     ""
+    ],
+    [
+     "nxl-case",
+     "show cdp neighbors detail",
+     true,
+     ""
+    ],
+    [
+     "nxl-case",
+     "show ip interface brief",
+     true,
+     ""
+    ],
+    [
+     "nxl-case",
+     "show running-config",
+     true,
+     ""
+    ]
+   ],
+   "stderr": ""
+  },
+  "neighbors nxl-case": {
+   "result": [
+    [
+     "nxl-case",
+     "Eth1/1",
+     "SW1",
+     "Ethernet1/1",
+     "N9K-C93180YC-EX",
+     "198.51.100.11",
+     "cdp"
+    ],
+    [
+     "nxl-case",
+     "Eth1/2",
+     "SW3",
+     "Ethernet1/2",
+     "",
+     "192.0.2.12",
+     "lldp"
+    ]
+   ],
+   "record": [
+    [
+     "nxl-case",
+     "show cdp neighbors detail",
+     true,
+     ""
+    ],
+    [
+     "nxl-case",
+     "show lldp neighbors detail",
+     true,
+     ""
+    ]
+   ],
+   "stderr": ""
+  },
+  "snapshot wlc-x20": {
+   "result": {
+    "neighbors": [
+     {
+      "chassis_id": "core-sw1.example.net",
+      "mgmt_address": "192.0.2.1",
+      "platform": "cisco WS-C3850-24P",
+      "neighbor_interface": "GigabitEthernet1/0/10",
+      "local_interface": "1",
+      "neighbor_description": "Cisco IOS Software, IOS-XE Software, Catalyst L3 Switch Software (CAT3K_CAA-UNIVERSALK9-M), Version 16.9.5",
+      "capabilities": "Router Switch IGMP "
+     }
+    ],
+    "interfaces": [
+     {
+      "int_count": "3",
+      "name": "management",
+      "port": "1",
+      "vlan_id": "10",
+      "ip_address": "192.0.2.20",
+      "type": "Static",
+      "ap_mgr": "Yes",
+      "guest": "No"
+     },
+     {
+      "int_count": "3",
+      "name": "service-port",
+      "port": "N/A",
+      "vlan_id": "N/A",
+      "ip_address": "198.51.100.20",
+      "type": "Static",
+      "ap_mgr": "No",
+      "guest": "No"
+     },
+     {
+      "int_count": "3",
+      "name": "virtual",
+      "port": "N/A",
+      "vlan_id": "N/A",
+      "ip_address": "203.0.113.1",
+      "type": "Static",
+      "ap_mgr": "No",
+      "guest": "No"
+     }
+    ]
+   },
+   "record": [
+    [
+     "wlc-x20",
+     "show cdp neighbors detail",
+     true,
+     ""
+    ],
+    [
+     "wlc-x20",
+     "show interface summary",
+     true,
+     ""
+    ],
+    [
+     "wlc-x20",
+     "show run-config commands",
+     true,
+     ""
+    ]
+   ],
+   "stderr": ""
+  },
+  "neighbors wlc-x20": {
+   "result": [
+    [
+     "wlc-x20",
+     "WlcPort1",
+     "core-sw1.example.net",
+     "GigabitEthernet1/0/10",
+     "cisco WS-C3850-24P",
+     "192.0.2.1",
+     "cdp"
+    ]
+   ],
+   "record": [
+    [
+     "wlc-x20",
+     "show cdp neighbors detail",
+     true,
+     ""
+    ]
+   ],
+   "stderr": ""
+  },
+  "snapshot wlc-x20b": {
+   "result": {
+    "neighbors": [
+     {
+      "chassis_id": "core-sw1.example.net",
+      "mgmt_address": "192.0.2.1",
+      "platform": "cisco WS-C3850-24P",
+      "neighbor_interface": "GigabitEthernet1/0/10",
+      "local_interface": "1",
+      "neighbor_description": "Cisco IOS Software, IOS-XE Software, Catalyst L3 Switch Software (CAT3K_CAA-UNIVERSALK9-M), Version 16.9.5",
+      "capabilities": "Router Switch IGMP "
+     }
+    ],
+    "interfaces": [
+     {
+      "int_count": "3",
+      "name": "management",
+      "port": "1",
+      "vlan_id": "10",
+      "ip_address": "192.0.2.20",
+      "type": "Static",
+      "ap_mgr": "Yes",
+      "guest": "No"
+     },
+     {
+      "int_count": "3",
+      "name": "service-port",
+      "port": "N/A",
+      "vlan_id": "N/A",
+      "ip_address": "198.51.100.20",
+      "type": "Static",
+      "ap_mgr": "No",
+      "guest": "No"
+     },
+     {
+      "int_count": "3",
+      "name": "virtual",
+      "port": "N/A",
+      "vlan_id": "N/A",
+      "ip_address": "203.0.113.1",
+      "type": "Static",
+      "ap_mgr": "No",
+      "guest": "No"
+     }
+    ]
+   },
+   "record": [
+    [
+     "wlc-x20b",
+     "show cdp neighbors detail",
+     true,
+     ""
+    ],
+    [
+     "wlc-x20b",
+     "show interface summary",
+     true,
+     ""
+    ],
+    [
+     "wlc-x20b",
+     "show run-config commands",
+     true,
+     ""
+    ]
+   ],
+   "stderr": ""
+  },
+  "neighbors wlc-x20b": {
+   "result": [
+    [
+     "wlc-x20b",
+     "WlcPort1",
+     "core-sw1.example.net",
+     "GigabitEthernet1/0/10",
+     "cisco WS-C3850-24P",
+     "192.0.2.1",
+     "cdp"
+    ]
+   ],
+   "record": [
+    [
+     "wlc-x20b",
+     "show cdp neighbors detail",
+     true,
+     ""
+    ]
+   ],
+   "stderr": ""
+  },
+  "snapshot j-clean": {
+   "result": {
+    "neighbors": [
+     {
+      "neighbor_name": "lab-sw2",
+      "local_interface": "ge-0/0/0",
+      "neighbor_interface": "ge-0/0/1",
+      "chassis_id": "00:00:5e:00:53:10",
+      "mgmt_address": "192.0.2.15",
+      "platform": "",
+      "local_port_number": "",
+      "neighbor_port_number": ""
+     }
+    ],
+    "interfaces": [
+     {
+      "interface": "ge-0/0/0",
+      "ip_address": "",
+      "status": "up",
+      "proto": "up"
+     },
+     {
+      "interface": "ge-0/0/0.0",
+      "ip_address": "",
+      "status": "up",
+      "proto": "up"
+     },
+     {
+      "interface": "lc-0/0/0",
+      "ip_address": "",
+      "status": "up",
+      "proto": "up"
+     },
+     {
+      "interface": "lc-0/0/0.32769",
+      "ip_address": "",
+      "status": "up",
+      "proto": "up"
+     },
+     {
+      "interface": "pfe-0/0/0",
+      "ip_address": "",
+      "status": "up",
+      "proto": "up"
+     },
+     {
+      "interface": "pfe-0/0/0.16383",
+      "ip_address": "",
+      "status": "up",
+      "proto": "up"
+     },
+     {
+      "interface": "pfh-0/0/0",
+      "ip_address": "",
+      "status": "up",
+      "proto": "up"
+     },
+     {
+      "interface": "pfh-0/0/0.16383",
+      "ip_address": "",
+      "status": "up",
+      "proto": "up"
+     },
+     {
+      "interface": "pfh-0/0/0.16384",
+      "ip_address": "",
+      "status": "up",
+      "proto": "up"
+     },
+     {
+      "interface": "ge-0/0/1",
+      "ip_address": "",
+      "status": "up",
+      "proto": "up"
+     },
+     {
+      "interface": "ge-0/0/1.0",
+      "ip_address": "",
+      "status": "up",
+      "proto": "up"
+     },
+     {
+      "interface": "ge-0/0/2",
+      "ip_address": "",
+      "status": "down",
+      "proto": "down"
+     },
+     {
+      "interface": "ge-0/0/2.0",
+      "ip_address": "192.0.2.1/30",
+      "status": "up",
+      "proto": "down"
+     },
+     {
+      "interface": "ge-0/0/3",
+      "ip_address": "",
+      "status": "up",
+      "proto": "down"
+     },
+     {
+      "interface": "ge-0/0/3.0",
+      "ip_address": "",
+      "status": "up",
+      "proto": "down"
+     },
+     {
+      "interface": "ge-0/0/4",
+      "ip_address": "",
+      "status": "up",
+      "proto": "down"
+     },
+     {
+      "interface": "ge-0/0/4.0",
+      "ip_address": "",
+      "status": "up",
+      "proto": "down"
+     },
+     {
+      "interface": "ge-0/0/5",
+      "ip_address": "",
+      "status": "up",
+      "proto": "down"
+     },
+     {
+      "interface": "ge-0/0/5.16386",
+      "ip_address": "",
+      "status": "up",
+      "proto": "down"
+     },
+     {
+      "interface": "ge-0/0/6",
+      "ip_address": "",
+      "status": "up",
+      "proto": "down"
+     },
+     {
+      "interface": "ge-0/0/6.16386",
+      "ip_address": "",
+      "status": "up",
+      "proto": "down"
+     },
+     {
+      "interface": "ge-0/0/7",
+      "ip_address": "",
+      "status": "up",
+      "proto": "down"
+     },
+     {
+      "interface": "ge-0/0/7.16386",
+      "ip_address": "",
+      "status": "up",
+      "proto": "down"
+     },
+     {
+      "interface": "ge-0/0/8",
+      "ip_address": "",
+      "status": "up",
+      "proto": "down"
+     },
+     {
+      "interface": "ge-0/0/8.16386",
+      "ip_address": "",
+      "status": "up",
+      "proto": "down"
+     },
+     {
+      "interface": "ge-0/0/9",
+      "ip_address": "",
+      "status": "up",
+      "proto": "down"
+     },
+     {
+      "interface": "ge-0/0/9.16386",
+      "ip_address": "",
+      "status": "up",
+      "proto": "down"
+     },
+     {
+      "interface": "cbp0",
+      "ip_address": "",
+      "status": "up",
+      "proto": "up"
+     },
+     {
+      "interface": "demux0",
+      "ip_address": "",
+      "status": "up",
+      "proto": "up"
+     },
+     {
+      "interface": "demux1",
+      "ip_address": "",
+      "status": "up",
+      "proto": "up"
+     },
+     {
+      "interface": "dsc",
+      "ip_address": "",
+      "status": "up",
+      "proto": "up"
+     },
+     {
+      "interface": "em1",
+      "ip_address": "",
+      "status": "up",
+      "proto": "up"
+     },
+     {
+      "interface": "em1.0",
+      "ip_address": "10.0.0.4/8",
+      "status": "up",
+      "proto": "up"
+     },
+     {
+      "interface": "esi",
+      "ip_address": "",
+      "status": "up",
+      "proto": "up"
+     },
+     {
+      "interface": "fti0",
+      "ip_address": "",
+      "status": "up",
+      "proto": "up"
+     },
+     {
+      "interface": "fxp0",
+      "ip_address": "",
+      "status": "up",
+      "proto": "up"
+     },
+     {
+      "interface": "fxp0.0",
+      "ip_address": "192.0.2.14/24",
+      "status": "up",
+      "proto": "up"
+     },
+     {
+      "interface": "gre",
+      "ip_address": "",
+      "status": "up",
+      "proto": "up"
+     },
+     {
+      "interface": "ipip",
+      "ip_address": "",
+      "status": "up",
+      "proto": "up"
+     },
+     {
+      "interface": "irb",
+      "ip_address": "",
+      "status": "up",
+      "proto": "up"
+     },
+     {
+      "interface": "irb.10",
+      "ip_address": "198.51.100.1/24",
+      "status": "up",
+      "proto": "up"
+     },
+     {
+      "interface": "jsrv",
+      "ip_address": "",
+      "status": "up",
+      "proto": "up"
+     },
+     {
+      "interface": "jsrv.1",
+      "ip_address": "128.0.0.127/2",
+      "status": "up",
+      "proto": "up"
+     },
+     {
+      "interface": "lo0",
+      "ip_address": "",
+      "status": "up",
+      "proto": "up"
+     },
+     {
+      "interface": "lo0.16384",
+      "ip_address": "127.0.0.1",
+      "status": "up",
+      "proto": "up"
+     },
+     {
+      "interface": "lo0.16385",
+      "ip_address": "",
+      "status": "up",
+      "proto": "up"
+     },
+     {
+      "interface": "lsi",
+      "ip_address": "",
+      "status": "up",
+      "proto": "up"
+     },
+     {
+      "interface": "mif",
+      "ip_address": "",
+      "status": "up",
+      "proto": "up"
+     },
+     {
+      "interface": "mtun",
+      "ip_address": "",
+      "status": "up",
+      "proto": "up"
+     },
+     {
+      "interface": "pimd",
+      "ip_address": "",
+      "status": "up",
+      "proto": "up"
+     },
+     {
+      "interface": "pime",
+      "ip_address": "",
+      "status": "up",
+      "proto": "up"
+     },
+     {
+      "interface": "pip0",
+      "ip_address": "",
+      "status": "up",
+      "proto": "up"
+     },
+     {
+      "interface": "pp0",
+      "ip_address": "",
+      "status": "up",
+      "proto": "up"
+     },
+     {
+      "interface": "rbeb",
+      "ip_address": "",
+      "status": "up",
+      "proto": "up"
+     },
+     {
+      "interface": "tap",
+      "ip_address": "",
+      "status": "up",
+      "proto": "up"
+     },
+     {
+      "interface": "vtep",
+      "ip_address": "",
+      "status": "up",
+      "proto": "up"
+     }
+    ]
+   },
+   "record": [
+    [
+     "j-clean",
+     "show route active-path | display xml",
+     true,
+     ""
+    ],
+    [
+     "j-clean",
+     "show lldp neighbors detail | display xml",
+     true,
+     ""
+    ],
+    [
+     "j-clean",
+     "show interfaces terse | display xml",
+     true,
+     ""
+    ],
+    [
+     "j-clean",
+     "show configuration",
+     true,
+     ""
+    ]
+   ],
+   "stderr": ""
+  },
+  "neighbors j-clean": {
+   "result": [
+    [
+     "j-clean",
+     "ge-0/0/0",
+     "lab-sw2",
+     "ge-0/0/1",
+     "",
+     "192.0.2.15",
+     "lldp"
+    ]
+   ],
+   "record": [
+    [
+     "j-clean",
+     "show lldp neighbors detail | display xml",
+     true,
+     ""
+    ]
+   ],
+   "stderr": ""
+  },
+  "snapshot j-x15": {
+   "result": {
+    "neighbors": [
+     {
+      "neighbor_name": "lab-sw2",
+      "local_interface": "ge-0/0/0",
+      "neighbor_interface": "ge-0/0/1",
+      "chassis_id": "00:00:5e:00:53:10",
+      "mgmt_address": "192.0.2.15",
+      "platform": "",
+      "local_port_number": "",
+      "neighbor_port_number": ""
+     },
+     {
+      "neighbor_name": "",
+      "local_interface": "ge-0/0/1",
+      "neighbor_interface": "ge-0/0/2",
+      "chassis_id": "",
+      "mgmt_address": "192.0.2.16",
+      "platform": "",
+      "local_port_number": "",
+      "neighbor_port_number": ""
+     }
+    ],
+    "interfaces": [
+     {
+      "interface": "ge-0/0/0",
+      "ip_address": "",
+      "status": "up",
+      "proto": "up"
+     },
+     {
+      "interface": "ge-0/0/0.0",
+      "ip_address": "",
+      "status": "up",
+      "proto": "up"
+     },
+     {
+      "interface": "lc-0/0/0",
+      "ip_address": "",
+      "status": "up",
+      "proto": "up"
+     },
+     {
+      "interface": "lc-0/0/0.32769",
+      "ip_address": "",
+      "status": "up",
+      "proto": "up"
+     },
+     {
+      "interface": "pfe-0/0/0",
+      "ip_address": "",
+      "status": "up",
+      "proto": "up"
+     },
+     {
+      "interface": "pfe-0/0/0.16383",
+      "ip_address": "",
+      "status": "up",
+      "proto": "up"
+     },
+     {
+      "interface": "pfh-0/0/0",
+      "ip_address": "",
+      "status": "up",
+      "proto": "up"
+     },
+     {
+      "interface": "pfh-0/0/0.16383",
+      "ip_address": "",
+      "status": "up",
+      "proto": "up"
+     },
+     {
+      "interface": "pfh-0/0/0.16384",
+      "ip_address": "",
+      "status": "up",
+      "proto": "up"
+     },
+     {
+      "interface": "ge-0/0/1",
+      "ip_address": "",
+      "status": "up",
+      "proto": "up"
+     },
+     {
+      "interface": "ge-0/0/1.0",
+      "ip_address": "",
+      "status": "up",
+      "proto": "up"
+     },
+     {
+      "interface": "ge-0/0/2",
+      "ip_address": "",
+      "status": "down",
+      "proto": "down"
+     },
+     {
+      "interface": "ge-0/0/2.0",
+      "ip_address": "192.0.2.1/30",
+      "status": "up",
+      "proto": "down"
+     },
+     {
+      "interface": "ge-0/0/3",
+      "ip_address": "",
+      "status": "up",
+      "proto": "down"
+     },
+     {
+      "interface": "ge-0/0/3.0",
+      "ip_address": "",
+      "status": "up",
+      "proto": "down"
+     },
+     {
+      "interface": "ge-0/0/4",
+      "ip_address": "",
+      "status": "up",
+      "proto": "down"
+     },
+     {
+      "interface": "ge-0/0/4.0",
+      "ip_address": "",
+      "status": "up",
+      "proto": "down"
+     },
+     {
+      "interface": "ge-0/0/5",
+      "ip_address": "",
+      "status": "up",
+      "proto": "down"
+     },
+     {
+      "interface": "ge-0/0/5.16386",
+      "ip_address": "",
+      "status": "up",
+      "proto": "down"
+     },
+     {
+      "interface": "ge-0/0/6",
+      "ip_address": "",
+      "status": "up",
+      "proto": "down"
+     },
+     {
+      "interface": "ge-0/0/6.16386",
+      "ip_address": "",
+      "status": "up",
+      "proto": "down"
+     },
+     {
+      "interface": "ge-0/0/7",
+      "ip_address": "",
+      "status": "up",
+      "proto": "down"
+     },
+     {
+      "interface": "ge-0/0/7.16386",
+      "ip_address": "",
+      "status": "up",
+      "proto": "down"
+     },
+     {
+      "interface": "ge-0/0/8",
+      "ip_address": "",
+      "status": "up",
+      "proto": "down"
+     },
+     {
+      "interface": "ge-0/0/8.16386",
+      "ip_address": "",
+      "status": "up",
+      "proto": "down"
+     },
+     {
+      "interface": "ge-0/0/9",
+      "ip_address": "",
+      "status": "up",
+      "proto": "down"
+     },
+     {
+      "interface": "ge-0/0/9.16386",
+      "ip_address": "",
+      "status": "up",
+      "proto": "down"
+     },
+     {
+      "interface": "cbp0",
+      "ip_address": "",
+      "status": "up",
+      "proto": "up"
+     },
+     {
+      "interface": "demux0",
+      "ip_address": "",
+      "status": "up",
+      "proto": "up"
+     },
+     {
+      "interface": "demux1",
+      "ip_address": "",
+      "status": "up",
+      "proto": "up"
+     },
+     {
+      "interface": "dsc",
+      "ip_address": "",
+      "status": "up",
+      "proto": "up"
+     },
+     {
+      "interface": "em1",
+      "ip_address": "",
+      "status": "up",
+      "proto": "up"
+     },
+     {
+      "interface": "em1.0",
+      "ip_address": "10.0.0.4/8",
+      "status": "up",
+      "proto": "up"
+     },
+     {
+      "interface": "esi",
+      "ip_address": "",
+      "status": "up",
+      "proto": "up"
+     },
+     {
+      "interface": "fti0",
+      "ip_address": "",
+      "status": "up",
+      "proto": "up"
+     },
+     {
+      "interface": "fxp0",
+      "ip_address": "",
+      "status": "up",
+      "proto": "up"
+     },
+     {
+      "interface": "fxp0.0",
+      "ip_address": "192.0.2.14/24",
+      "status": "up",
+      "proto": "up"
+     },
+     {
+      "interface": "gre",
+      "ip_address": "",
+      "status": "up",
+      "proto": "up"
+     },
+     {
+      "interface": "ipip",
+      "ip_address": "",
+      "status": "up",
+      "proto": "up"
+     },
+     {
+      "interface": "irb",
+      "ip_address": "",
+      "status": "up",
+      "proto": "up"
+     },
+     {
+      "interface": "irb.10",
+      "ip_address": "198.51.100.1/24",
+      "status": "up",
+      "proto": "up"
+     },
+     {
+      "interface": "jsrv",
+      "ip_address": "",
+      "status": "up",
+      "proto": "up"
+     },
+     {
+      "interface": "jsrv.1",
+      "ip_address": "128.0.0.127/2",
+      "status": "up",
+      "proto": "up"
+     },
+     {
+      "interface": "lo0",
+      "ip_address": "",
+      "status": "up",
+      "proto": "up"
+     },
+     {
+      "interface": "lo0.16384",
+      "ip_address": "127.0.0.1",
+      "status": "up",
+      "proto": "up"
+     },
+     {
+      "interface": "lo0.16385",
+      "ip_address": "",
+      "status": "up",
+      "proto": "up"
+     },
+     {
+      "interface": "lsi",
+      "ip_address": "",
+      "status": "up",
+      "proto": "up"
+     },
+     {
+      "interface": "mif",
+      "ip_address": "",
+      "status": "up",
+      "proto": "up"
+     },
+     {
+      "interface": "mtun",
+      "ip_address": "",
+      "status": "up",
+      "proto": "up"
+     },
+     {
+      "interface": "pimd",
+      "ip_address": "",
+      "status": "up",
+      "proto": "up"
+     },
+     {
+      "interface": "pime",
+      "ip_address": "",
+      "status": "up",
+      "proto": "up"
+     },
+     {
+      "interface": "pip0",
+      "ip_address": "",
+      "status": "up",
+      "proto": "up"
+     },
+     {
+      "interface": "pp0",
+      "ip_address": "",
+      "status": "up",
+      "proto": "up"
+     },
+     {
+      "interface": "rbeb",
+      "ip_address": "",
+      "status": "up",
+      "proto": "up"
+     },
+     {
+      "interface": "tap",
+      "ip_address": "",
+      "status": "up",
+      "proto": "up"
+     },
+     {
+      "interface": "vtep",
+      "ip_address": "",
+      "status": "up",
+      "proto": "up"
+     }
+    ]
+   },
+   "record": [
+    [
+     "j-x15",
+     "show route active-path | display xml",
+     true,
+     ""
+    ],
+    [
+     "j-x15",
+     "show lldp neighbors detail | display xml",
+     true,
+     ""
+    ],
+    [
+     "j-x15",
+     "show interfaces terse | display xml",
+     true,
+     ""
+    ],
+    [
+     "j-x15",
+     "show configuration",
+     true,
+     ""
+    ]
+   ],
+   "stderr": ""
+  },
+  "neighbors j-x15": {
+   "result": [
+    [
+     "j-x15",
+     "ge-0/0/0",
+     "lab-sw2",
+     "ge-0/0/1",
+     "",
+     "192.0.2.15",
+     "lldp"
+    ]
+   ],
+   "record": [
+    [
+     "j-x15",
+     "show lldp neighbors detail | display xml",
+     true,
+     ""
+    ]
+   ],
+   "stderr": ""
+  },
+  "snapshot j-chassis": {
+   "result": {
+    "neighbors": [
+     {
+      "neighbor_name": "lab-sw2",
+      "local_interface": "ge-0/0/0",
+      "neighbor_interface": "ge-0/0/1",
+      "chassis_id": "00:00:5e:00:53:10",
+      "mgmt_address": "192.0.2.15",
+      "platform": "",
+      "local_port_number": "",
+      "neighbor_port_number": ""
+     },
+     {
+      "neighbor_name": "",
+      "local_interface": "ge-0/0/1",
+      "neighbor_interface": "ge-0/0/2",
+      "chassis_id": "00:00:5e:00:53:11",
+      "mgmt_address": "192.0.2.16",
+      "platform": "",
+      "local_port_number": "",
+      "neighbor_port_number": ""
+     }
+    ],
+    "interfaces": [
+     {
+      "interface": "ge-0/0/0",
+      "ip_address": "",
+      "status": "up",
+      "proto": "up"
+     },
+     {
+      "interface": "ge-0/0/0.0",
+      "ip_address": "",
+      "status": "up",
+      "proto": "up"
+     },
+     {
+      "interface": "lc-0/0/0",
+      "ip_address": "",
+      "status": "up",
+      "proto": "up"
+     },
+     {
+      "interface": "lc-0/0/0.32769",
+      "ip_address": "",
+      "status": "up",
+      "proto": "up"
+     },
+     {
+      "interface": "pfe-0/0/0",
+      "ip_address": "",
+      "status": "up",
+      "proto": "up"
+     },
+     {
+      "interface": "pfe-0/0/0.16383",
+      "ip_address": "",
+      "status": "up",
+      "proto": "up"
+     },
+     {
+      "interface": "pfh-0/0/0",
+      "ip_address": "",
+      "status": "up",
+      "proto": "up"
+     },
+     {
+      "interface": "pfh-0/0/0.16383",
+      "ip_address": "",
+      "status": "up",
+      "proto": "up"
+     },
+     {
+      "interface": "pfh-0/0/0.16384",
+      "ip_address": "",
+      "status": "up",
+      "proto": "up"
+     },
+     {
+      "interface": "ge-0/0/1",
+      "ip_address": "",
+      "status": "up",
+      "proto": "up"
+     },
+     {
+      "interface": "ge-0/0/1.0",
+      "ip_address": "",
+      "status": "up",
+      "proto": "up"
+     },
+     {
+      "interface": "ge-0/0/2",
+      "ip_address": "",
+      "status": "down",
+      "proto": "down"
+     },
+     {
+      "interface": "ge-0/0/2.0",
+      "ip_address": "192.0.2.1/30",
+      "status": "up",
+      "proto": "down"
+     },
+     {
+      "interface": "ge-0/0/3",
+      "ip_address": "",
+      "status": "up",
+      "proto": "down"
+     },
+     {
+      "interface": "ge-0/0/3.0",
+      "ip_address": "",
+      "status": "up",
+      "proto": "down"
+     },
+     {
+      "interface": "ge-0/0/4",
+      "ip_address": "",
+      "status": "up",
+      "proto": "down"
+     },
+     {
+      "interface": "ge-0/0/4.0",
+      "ip_address": "",
+      "status": "up",
+      "proto": "down"
+     },
+     {
+      "interface": "ge-0/0/5",
+      "ip_address": "",
+      "status": "up",
+      "proto": "down"
+     },
+     {
+      "interface": "ge-0/0/5.16386",
+      "ip_address": "",
+      "status": "up",
+      "proto": "down"
+     },
+     {
+      "interface": "ge-0/0/6",
+      "ip_address": "",
+      "status": "up",
+      "proto": "down"
+     },
+     {
+      "interface": "ge-0/0/6.16386",
+      "ip_address": "",
+      "status": "up",
+      "proto": "down"
+     },
+     {
+      "interface": "ge-0/0/7",
+      "ip_address": "",
+      "status": "up",
+      "proto": "down"
+     },
+     {
+      "interface": "ge-0/0/7.16386",
+      "ip_address": "",
+      "status": "up",
+      "proto": "down"
+     },
+     {
+      "interface": "ge-0/0/8",
+      "ip_address": "",
+      "status": "up",
+      "proto": "down"
+     },
+     {
+      "interface": "ge-0/0/8.16386",
+      "ip_address": "",
+      "status": "up",
+      "proto": "down"
+     },
+     {
+      "interface": "ge-0/0/9",
+      "ip_address": "",
+      "status": "up",
+      "proto": "down"
+     },
+     {
+      "interface": "ge-0/0/9.16386",
+      "ip_address": "",
+      "status": "up",
+      "proto": "down"
+     },
+     {
+      "interface": "cbp0",
+      "ip_address": "",
+      "status": "up",
+      "proto": "up"
+     },
+     {
+      "interface": "demux0",
+      "ip_address": "",
+      "status": "up",
+      "proto": "up"
+     },
+     {
+      "interface": "demux1",
+      "ip_address": "",
+      "status": "up",
+      "proto": "up"
+     },
+     {
+      "interface": "dsc",
+      "ip_address": "",
+      "status": "up",
+      "proto": "up"
+     },
+     {
+      "interface": "em1",
+      "ip_address": "",
+      "status": "up",
+      "proto": "up"
+     },
+     {
+      "interface": "em1.0",
+      "ip_address": "10.0.0.4/8",
+      "status": "up",
+      "proto": "up"
+     },
+     {
+      "interface": "esi",
+      "ip_address": "",
+      "status": "up",
+      "proto": "up"
+     },
+     {
+      "interface": "fti0",
+      "ip_address": "",
+      "status": "up",
+      "proto": "up"
+     },
+     {
+      "interface": "fxp0",
+      "ip_address": "",
+      "status": "up",
+      "proto": "up"
+     },
+     {
+      "interface": "fxp0.0",
+      "ip_address": "192.0.2.14/24",
+      "status": "up",
+      "proto": "up"
+     },
+     {
+      "interface": "gre",
+      "ip_address": "",
+      "status": "up",
+      "proto": "up"
+     },
+     {
+      "interface": "ipip",
+      "ip_address": "",
+      "status": "up",
+      "proto": "up"
+     },
+     {
+      "interface": "irb",
+      "ip_address": "",
+      "status": "up",
+      "proto": "up"
+     },
+     {
+      "interface": "irb.10",
+      "ip_address": "198.51.100.1/24",
+      "status": "up",
+      "proto": "up"
+     },
+     {
+      "interface": "jsrv",
+      "ip_address": "",
+      "status": "up",
+      "proto": "up"
+     },
+     {
+      "interface": "jsrv.1",
+      "ip_address": "128.0.0.127/2",
+      "status": "up",
+      "proto": "up"
+     },
+     {
+      "interface": "lo0",
+      "ip_address": "",
+      "status": "up",
+      "proto": "up"
+     },
+     {
+      "interface": "lo0.16384",
+      "ip_address": "127.0.0.1",
+      "status": "up",
+      "proto": "up"
+     },
+     {
+      "interface": "lo0.16385",
+      "ip_address": "",
+      "status": "up",
+      "proto": "up"
+     },
+     {
+      "interface": "lsi",
+      "ip_address": "",
+      "status": "up",
+      "proto": "up"
+     },
+     {
+      "interface": "mif",
+      "ip_address": "",
+      "status": "up",
+      "proto": "up"
+     },
+     {
+      "interface": "mtun",
+      "ip_address": "",
+      "status": "up",
+      "proto": "up"
+     },
+     {
+      "interface": "pimd",
+      "ip_address": "",
+      "status": "up",
+      "proto": "up"
+     },
+     {
+      "interface": "pime",
+      "ip_address": "",
+      "status": "up",
+      "proto": "up"
+     },
+     {
+      "interface": "pip0",
+      "ip_address": "",
+      "status": "up",
+      "proto": "up"
+     },
+     {
+      "interface": "pp0",
+      "ip_address": "",
+      "status": "up",
+      "proto": "up"
+     },
+     {
+      "interface": "rbeb",
+      "ip_address": "",
+      "status": "up",
+      "proto": "up"
+     },
+     {
+      "interface": "tap",
+      "ip_address": "",
+      "status": "up",
+      "proto": "up"
+     },
+     {
+      "interface": "vtep",
+      "ip_address": "",
+      "status": "up",
+      "proto": "up"
+     }
+    ]
+   },
+   "record": [
+    [
+     "j-chassis",
+     "show route active-path | display xml",
+     true,
+     ""
+    ],
+    [
+     "j-chassis",
+     "show lldp neighbors detail | display xml",
+     true,
+     ""
+    ],
+    [
+     "j-chassis",
+     "show interfaces terse | display xml",
+     true,
+     ""
+    ],
+    [
+     "j-chassis",
+     "show configuration",
+     true,
+     ""
+    ]
+   ],
+   "stderr": ""
+  },
+  "neighbors j-chassis": {
+   "result": [
+    [
+     "j-chassis",
+     "ge-0/0/0",
+     "lab-sw2",
+     "ge-0/0/1",
+     "",
+     "192.0.2.15",
+     "lldp"
+    ]
+   ],
+   "record": [
+    [
+     "j-chassis",
+     "show lldp neighbors detail | display xml",
+     true,
+     ""
+    ]
+   ],
+   "stderr": ""
+  },
+  "snapshot j-ifname": {
+   "result": {
+    "neighbors": [
+     {
+      "neighbor_name": "lab-sw2",
+      "local_interface": "ge-0/0/0",
+      "neighbor_interface": "ge-0/0/1",
+      "chassis_id": "00:00:5e:00:53:10",
+      "mgmt_address": "192.0.2.15",
+      "platform": "",
+      "local_port_number": "",
+      "neighbor_port_number": ""
+     }
+    ],
+    "interfaces": [
+     {
+      "interface": "ge-0/0/0",
+      "ip_address": "",
+      "status": "up",
+      "proto": "up"
+     },
+     {
+      "interface": "ge-0/0/0.0",
+      "ip_address": "",
+      "status": "up",
+      "proto": "up"
+     },
+     {
+      "interface": "",
+      "ip_address": "",
+      "status": "up",
+      "proto": "up"
+     },
+     {
+      "interface": "lc-0/0/0.32769",
+      "ip_address": "",
+      "status": "up",
+      "proto": "up"
+     },
+     {
+      "interface": "pfe-0/0/0",
+      "ip_address": "",
+      "status": "up",
+      "proto": "up"
+     },
+     {
+      "interface": "pfe-0/0/0.16383",
+      "ip_address": "",
+      "status": "up",
+      "proto": "up"
+     },
+     {
+      "interface": "pfh-0/0/0",
+      "ip_address": "",
+      "status": "up",
+      "proto": "up"
+     },
+     {
+      "interface": "pfh-0/0/0.16383",
+      "ip_address": "",
+      "status": "up",
+      "proto": "up"
+     },
+     {
+      "interface": "pfh-0/0/0.16384",
+      "ip_address": "",
+      "status": "up",
+      "proto": "up"
+     },
+     {
+      "interface": "ge-0/0/1",
+      "ip_address": "",
+      "status": "up",
+      "proto": "up"
+     },
+     {
+      "interface": "ge-0/0/1.0",
+      "ip_address": "",
+      "status": "up",
+      "proto": "up"
+     },
+     {
+      "interface": "ge-0/0/2",
+      "ip_address": "",
+      "status": "down",
+      "proto": "down"
+     },
+     {
+      "interface": "ge-0/0/2.0",
+      "ip_address": "192.0.2.1/30",
+      "status": "up",
+      "proto": "down"
+     },
+     {
+      "interface": "ge-0/0/3",
+      "ip_address": "",
+      "status": "up",
+      "proto": "down"
+     },
+     {
+      "interface": "ge-0/0/3.0",
+      "ip_address": "",
+      "status": "up",
+      "proto": "down"
+     },
+     {
+      "interface": "ge-0/0/4",
+      "ip_address": "",
+      "status": "up",
+      "proto": "down"
+     },
+     {
+      "interface": "ge-0/0/4.0",
+      "ip_address": "",
+      "status": "up",
+      "proto": "down"
+     },
+     {
+      "interface": "ge-0/0/5",
+      "ip_address": "",
+      "status": "up",
+      "proto": "down"
+     },
+     {
+      "interface": "ge-0/0/5.16386",
+      "ip_address": "",
+      "status": "up",
+      "proto": "down"
+     },
+     {
+      "interface": "ge-0/0/6",
+      "ip_address": "",
+      "status": "up",
+      "proto": "down"
+     },
+     {
+      "interface": "ge-0/0/6.16386",
+      "ip_address": "",
+      "status": "up",
+      "proto": "down"
+     },
+     {
+      "interface": "ge-0/0/7",
+      "ip_address": "",
+      "status": "up",
+      "proto": "down"
+     },
+     {
+      "interface": "ge-0/0/7.16386",
+      "ip_address": "",
+      "status": "up",
+      "proto": "down"
+     },
+     {
+      "interface": "ge-0/0/8",
+      "ip_address": "",
+      "status": "up",
+      "proto": "down"
+     },
+     {
+      "interface": "ge-0/0/8.16386",
+      "ip_address": "",
+      "status": "up",
+      "proto": "down"
+     },
+     {
+      "interface": "ge-0/0/9",
+      "ip_address": "",
+      "status": "up",
+      "proto": "down"
+     },
+     {
+      "interface": "ge-0/0/9.16386",
+      "ip_address": "",
+      "status": "up",
+      "proto": "down"
+     },
+     {
+      "interface": "cbp0",
+      "ip_address": "",
+      "status": "up",
+      "proto": "up"
+     },
+     {
+      "interface": "demux0",
+      "ip_address": "",
+      "status": "up",
+      "proto": "up"
+     },
+     {
+      "interface": "demux1",
+      "ip_address": "",
+      "status": "up",
+      "proto": "up"
+     },
+     {
+      "interface": "dsc",
+      "ip_address": "",
+      "status": "up",
+      "proto": "up"
+     },
+     {
+      "interface": "em1",
+      "ip_address": "",
+      "status": "up",
+      "proto": "up"
+     },
+     {
+      "interface": "em1.0",
+      "ip_address": "10.0.0.4/8",
+      "status": "up",
+      "proto": "up"
+     },
+     {
+      "interface": "esi",
+      "ip_address": "",
+      "status": "up",
+      "proto": "up"
+     },
+     {
+      "interface": "fti0",
+      "ip_address": "",
+      "status": "up",
+      "proto": "up"
+     },
+     {
+      "interface": "fxp0",
+      "ip_address": "",
+      "status": "up",
+      "proto": "up"
+     },
+     {
+      "interface": "fxp0.0",
+      "ip_address": "192.0.2.14/24",
+      "status": "up",
+      "proto": "up"
+     },
+     {
+      "interface": "gre",
+      "ip_address": "",
+      "status": "up",
+      "proto": "up"
+     },
+     {
+      "interface": "ipip",
+      "ip_address": "",
+      "status": "up",
+      "proto": "up"
+     },
+     {
+      "interface": "irb",
+      "ip_address": "",
+      "status": "up",
+      "proto": "up"
+     },
+     {
+      "interface": "irb.10",
+      "ip_address": "198.51.100.1/24",
+      "status": "up",
+      "proto": "up"
+     },
+     {
+      "interface": "jsrv",
+      "ip_address": "",
+      "status": "up",
+      "proto": "up"
+     },
+     {
+      "interface": "jsrv.1",
+      "ip_address": "128.0.0.127/2",
+      "status": "up",
+      "proto": "up"
+     },
+     {
+      "interface": "lo0",
+      "ip_address": "",
+      "status": "up",
+      "proto": "up"
+     },
+     {
+      "interface": "lo0.16384",
+      "ip_address": "127.0.0.1",
+      "status": "up",
+      "proto": "up"
+     },
+     {
+      "interface": "lo0.16385",
+      "ip_address": "",
+      "status": "up",
+      "proto": "up"
+     },
+     {
+      "interface": "lsi",
+      "ip_address": "",
+      "status": "up",
+      "proto": "up"
+     },
+     {
+      "interface": "mif",
+      "ip_address": "",
+      "status": "up",
+      "proto": "up"
+     },
+     {
+      "interface": "mtun",
+      "ip_address": "",
+      "status": "up",
+      "proto": "up"
+     },
+     {
+      "interface": "pimd",
+      "ip_address": "",
+      "status": "up",
+      "proto": "up"
+     },
+     {
+      "interface": "pime",
+      "ip_address": "",
+      "status": "up",
+      "proto": "up"
+     },
+     {
+      "interface": "pip0",
+      "ip_address": "",
+      "status": "up",
+      "proto": "up"
+     },
+     {
+      "interface": "pp0",
+      "ip_address": "",
+      "status": "up",
+      "proto": "up"
+     },
+     {
+      "interface": "rbeb",
+      "ip_address": "",
+      "status": "up",
+      "proto": "up"
+     },
+     {
+      "interface": "tap",
+      "ip_address": "",
+      "status": "up",
+      "proto": "up"
+     },
+     {
+      "interface": "vtep",
+      "ip_address": "",
+      "status": "up",
+      "proto": "up"
+     }
+    ]
+   },
+   "record": [
+    [
+     "j-ifname",
+     "show route active-path | display xml",
+     true,
+     ""
+    ],
+    [
+     "j-ifname",
+     "show lldp neighbors detail | display xml",
+     true,
+     ""
+    ],
+    [
+     "j-ifname",
+     "show interfaces terse | display xml",
+     true,
+     ""
+    ],
+    [
+     "j-ifname",
+     "show configuration",
+     true,
+     ""
+    ]
+   ],
+   "stderr": ""
+  },
+  "neighbors j-ifname": {
+   "result": [
+    [
+     "j-ifname",
+     "ge-0/0/0",
+     "lab-sw2",
+     "ge-0/0/1",
+     "",
+     "192.0.2.15",
+     "lldp"
+    ]
+   ],
+   "record": [
+    [
+     "j-ifname",
+     "show lldp neighbors detail | display xml",
+     true,
+     ""
+    ]
+   ],
+   "stderr": ""
+  },
+  "topology both-x14 good-x14": {
+   "result": {
+    "nodes": [
+     "access-sw2.example.net",
+     "access-sw3",
+     "both-x14",
+     "edge-rt1",
+     "good-x14"
+    ],
+    "links": [
+     [
+      "access-sw2.example.net",
+      "Gi1/0/49",
+      "good-x14",
+      "Gi1/0/1"
+     ],
+     [
+      "access-sw3",
+      "Gi1/0/50",
+      "both-x14",
+      "Gi1/0/2"
+     ],
+     [
+      "access-sw3",
+      "Gi1/0/50",
+      "good-x14",
+      "Gi1/0/2"
+     ],
+     [
+      "both-x14",
+      "Gi1/0/48",
+      "edge-rt1",
+      "Gi0/0/0"
+     ],
+     [
+      "edge-rt1",
+      "Gi0/0/0",
+      "good-x14",
+      "Gi1/0/48"
+     ]
+    ],
+    "failed": []
+   },
+   "record": [
+    [
+     "both-x14",
+     "show cdp neighbors detail",
+     true,
+     ""
+    ],
+    [
+     "both-x14",
+     "show lldp neighbors detail",
+     true,
+     ""
+    ],
+    [
+     "good-x14",
+     "show cdp neighbors detail",
+     true,
+     ""
+    ],
+    [
+     "good-x14",
+     "show lldp neighbors detail",
+     true,
+     ""
+    ]
+   ],
+   "stderr": ""
+  },
+  "topology cdp-x9": {
+   "result": {
+    "nodes": [
+     "access-sw3",
+     "cdp-x9",
+     "edge-rt1"
+    ],
+    "links": [
+     [
+      "access-sw3",
+      "Gi1/0/50",
+      "cdp-x9",
+      "Gi1/0/2"
+     ],
+     [
+      "cdp-x9",
+      "Gi1/0/48",
+      "edge-rt1",
+      "Gi0/0/0"
+     ]
+    ],
+    "failed": []
+   },
+   "record": [
+    [
+     "cdp-x9",
+     "show cdp neighbors detail",
+     true,
+     ""
+    ],
+    [
+     "cdp-x9",
+     "show lldp neighbors detail",
+     true,
+     ""
+    ]
+   ],
+   "stderr": ""
+  },
+  "table if-x1 show ip interface brief": {
+   "result": [
+    {
+     "interface": "GigabitEthernet0/0/0",
+     "ip_address": "192.0.2.10",
+     "status": "up",
+     "proto": "up"
+    },
+    {
+     "interface": "GigabitEthernet0/0/1",
+     "ip_address": "198.51.100.1",
+     "status": "up",
+     "proto": "up"
+    },
+    {
+     "interface": "GigabitEthernet0/0/2",
+     "ip_address": "unassigned",
+     "status": "administratively down",
+     "proto": "down"
+    },
+    {
+     "interface": "Te1/0/1",
+     "ip_address": "unassigned",
+     "status": "down",
+     "proto": "down"
+    },
+    {
+     "interface": "Loopback0",
+     "ip_address": "203.0.113.1",
+     "status": "up",
+     "proto": "up"
+    }
+   ],
+   "record": [
+    [
+     "if-x1",
+     "show ip interface brief",
+     true,
+     ""
+    ]
+   ],
+   "stderr": ""
+  },
+  "table if-x2 show ip interface brief": {
+   "result": [
+    {
+     "interface": "GigabitEthernet0/0/0",
+     "ip_address": "192.0.2.10",
+     "status": "up",
+     "proto": "up"
+    },
+    {
+     "interface": "GigabitEthernet0/0/1",
+     "ip_address": "198.51.100.1",
+     "status": "up",
+     "proto": "up"
+    },
+    {
+     "interface": "GigabitEthernet0/0/2",
+     "ip_address": "unassigned",
+     "status": "administratively down",
+     "proto": "down"
+    },
+    {
+     "interface": "Te1/0/1",
+     "ip_address": "unassigned",
+     "status": "down",
+     "proto": "down"
+    },
+    {
+     "interface": "Loopback0",
+     "ip_address": "203.0.113.1",
+     "status": "up",
+     "proto": "up"
+    }
+   ],
+   "record": [
+    [
+     "if-x2",
+     "show ip interface brief",
+     true,
+     ""
+    ]
+   ],
+   "stderr": ""
+  },
+  "table nx-x6 show ip interface brief": {
+   "result": [
+    {
+     "vrf": "default",
+     "interface": "Vlan10",
+     "ip_address": "192.0.2.10",
+     "status": "admin-up",
+     "link": "link-up",
+     "proto": "protocol-up"
+    },
+    {
+     "vrf": "blue",
+     "interface": "Vlan20",
+     "ip_address": "203.0.113.10",
+     "status": "admin-up",
+     "link": "link-up",
+     "proto": "protocol-up"
+    },
+    {
+     "vrf": "blue",
+     "interface": "Vlan30",
+     "ip_address": "203.0.113.30",
+     "status": "admin-down",
+     "link": "link-down",
+     "proto": "protocol-down"
+    }
+   ],
+   "record": [
+    [
+     "nx-x6",
+     "show ip interface brief",
+     true,
+     ""
+    ]
+   ],
+   "stderr": ""
+  },
+  "table nx-x7 show ip interface brief": {
+   "raises": [
+    "ValueError",
+    "The known layout for 'show ip interface brief' on platform nxos cannot read this answer. .text and .lines hold the raw output."
+   ],
+   "record": [
+    [
+     "nx-x7",
+     "show ip interface brief",
+     true,
+     ""
+    ]
+   ],
+   "stderr": ""
+  },
+  "table fw-x7 show interface ip brief": {
+   "raises": [
+    "ValueError",
+    "The known layout for 'show interface ip brief' on platform asa cannot read this answer. .text and .lines hold the raw output."
+   ],
+   "record": [
+    [
+     "fw-x7",
+     "show interface ip brief",
+     true,
+     ""
+    ]
+   ],
+   "stderr": ""
+  },
+  "table wlc-x7 show interface summary": {
+   "raises": [
+    "ValueError",
+    "The known layout for 'show interface summary' on platform aireos cannot read this answer. .text and .lines hold the raw output."
+   ],
+   "record": [
+    [
+     "wlc-x7",
+     "show interface summary",
+     true,
+     ""
+    ]
+   ],
+   "stderr": ""
+  },
+  "table cdp-x9 show cdp neighbors detail": {
+   "result": [
+    {
+     "neighbor_name": "edge-rt1",
+     "mgmt_address": "192.0.2.254",
+     "platform": "cisco C9300-48P",
+     "neighbor_interface": "GigabitEthernet0/0/0",
+     "local_interface": "GigabitEthernet1/0/48",
+     "neighbor_description": "Cisco IOS Software [Cupertino], Catalyst L3 Switch Software (CAT9K_IOSXE), Version 17.9.4a, RELEASE SOFTWARE (fc3)",
+     "capabilities": "Switch IGMP"
+    }
+   ],
+   "record": [
+    [
+     "cdp-x9",
+     "show cdp neighbors detail",
+     true,
+     ""
+    ]
+   ],
+   "stderr": ""
+  },
+  "table cdp-x10 show cdp neighbors detail": {
+   "result": [
+    {
+     "neighbor_name": "access-sw2.example.net",
+     "mgmt_address": "",
+     "platform": "cisco C9300-48P",
+     "neighbor_interface": "GigabitEthernet1/0/49",
+     "local_interface": "GigabitEthernet1/0/1",
+     "neighbor_description": "Cisco IOS Software [Cupertino], Catalyst L3 Switch Software (CAT9K_IOSXE), Version 17.9.4a, RELEASE SOFTWARE (fc3)",
+     "capabilities": "Switch IGMP"
+    },
+    {
+     "neighbor_name": "edge-rt1",
+     "mgmt_address": "192.0.2.254",
+     "platform": "cisco C9300-48P",
+     "neighbor_interface": "GigabitEthernet0/0/0",
+     "local_interface": "GigabitEthernet1/0/48",
+     "neighbor_description": "Cisco IOS Software [Cupertino], Catalyst L3 Switch Software (CAT9K_IOSXE), Version 17.9.4a, RELEASE SOFTWARE (fc3)",
+     "capabilities": "Switch IGMP"
+    }
+   ],
+   "record": [
+    [
+     "cdp-x10",
+     "show cdp neighbors detail",
+     true,
+     ""
+    ]
+   ],
+   "stderr": ""
+  },
+  "table nxc-x19b show cdp neighbors detail": {
+   "result": [
+    {
+     "chassis_id": "SW1(FOC12345678)",
+     "neighbor_name": "SW1",
+     "mgmt_address": "2001:db8::11",
+     "platform": "N9K-C93180YC-EX",
+     "neighbor_interface": "Ethernet1/1",
+     "local_interface": "Ethernet1/1",
+     "neighbor_description": "Cisco Nexus Operating System (NX-OS) Software, Version 9.3(8)",
+     "interface_ip": "192.0.2.11",
+     "capabilities": "Router Switch IGMP Filtering Supports-STP-Dispute"
+    }
+   ],
+   "record": [
+    [
+     "nxc-x19b",
+     "show cdp neighbors detail",
+     true,
+     ""
+    ]
+   ],
+   "stderr": ""
+  },
+  "table nxl-x17a show lldp neighbors detail": {
+   "result": [
+    {
+     "neighbor_name": "SW2",
+     "local_interface": "Eth1/1",
+     "neighbor_interface": "Ethernet1/1",
+     "chassis_id": "0050.5600.0011",
+     "mgmt_address": "192.0.2.12",
+     "neighbor_description": "Cisco Nexus Operating System (NX-OS) Software 9.3(8)",
+     "capabilities": "B, R",
+     "vlan_id": "1"
+    }
+   ],
+   "record": [
+    [
+     "nxl-x17a",
+     "show lldp neighbors detail",
+     true,
+     ""
+    ]
+   ],
+   "stderr": ""
+  }
+ }
+}

@@ -203,7 +203,6 @@ V3_START = bytes.fromhex("303e020103301102042f0c8a63020300ffe3040104020103")
     (b"", "empty"),
     (b"\x00" * 70000, "larger than any UDP packet"),
     (b"hello, this is not SNMP at all", "not SNMP"),
-    (V3_START, "version 3"),
     (V2C_LINKDOWN[:40], "damaged"),
     (V2C_LINKDOWN[:-1], "damaged"),
     (V2C_LINKDOWN + b"\x05\x00", "not SNMP|bytes after the end"),  # pysnmp's version reader refuses it first
@@ -218,6 +217,15 @@ def test_not_a_trap(data: bytes, words: str) -> None:
     assert COMMUNITY not in str(e.value) and chr(0x2014) not in str(e.value)
     assert type(e.value) is ValueError and e.value.__cause__ is None
     assert e.value.__context__ is None or e.value.__suppress_context__  # no pyasn1 error shown behind it
+
+
+def test_v3_without_a_login_is_not_verified() -> None:
+    """Changed on purpose in step 3c (DESIGN.md 91.20): before it, a version 3 packet was refused as "not read in
+    this version" and counted unreadable. Now one from a sender with no stored version 3 login is NotVerified,
+    which the listener counts in .not_from (P3-C2). tests/test_traps_v3.py tests the rest."""
+    from bogolang.traps import NotVerified
+    with pytest.raises(NotVerified, match="no stored version 3 login"):
+        decode(V3_START, SRC, WHEN)
 
 
 def test_random_and_cut_packets_give_value_error_only() -> None:
@@ -271,3 +279,35 @@ def test_load_damaged(change: dict[str, object]) -> None:
     del d["oid"]
     with pytest.raises(ValueError, match="saved trap is damaged"):
         load(d)
+
+
+def test_v2c_inform_over_ipv6_is_answered_to_the_sender(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Step 3a (DESIGN.md 91.20): a listener with no address hears ::1, and its answer to an inform goes back over
+    IPv6 to the port the inform came from. A live socket on ::1 only; skips on a machine with no ::1."""
+    import socket
+    import time
+
+    from bogolang import listen
+    from test_listen import v6_free_port
+    port = v6_free_port()
+    monkeypatch.delenv("BOGO_REPLAY", raising=False)
+    monkeypatch.delenv("BOGO_SAVE_REPLAY", raising=False)
+    listen._reset()
+    got: list[Trap] = []
+    listen._open("trap", port, [IP("::1")], None, got.append)
+    try:
+        with socket.socket(socket.AF_INET6, socket.SOCK_DGRAM) as s:
+            s.bind(("::1", 0))
+            s.settimeout(5.0)
+            s.sendto(_msg(v2c, _v2_pdu(v2c.InformRequestPDU, V2_BINDS[:2])), ("::1", port))
+            reply, frm = s.recvfrom(65535)
+        end = time.monotonic() + 10
+        while not got and time.monotonic() < end:
+            time.sleep(0.02)
+    finally:
+        listen._close()
+    assert frm[0] == "::1" and frm[1] == port
+    msg, rest = decoder.decode(reply, asn1Spec=v2c.Message())
+    pdu = v2c.apiMessage.get_pdu(msg)
+    assert rest == b"" and pdu.tagSet == v2c.ResponsePDU.tagSet and int(v2c.apiPDU.get_request_id(pdu)) == 4242
+    assert [(str(t.source), t.oid) for t in got] == [("::1", "1.3.6.1.6.3.1.1.5.3")]

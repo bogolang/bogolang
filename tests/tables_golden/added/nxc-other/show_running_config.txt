@@ -1,0 +1,4 @@
+!
+hostname nxc-clean
+!
+end

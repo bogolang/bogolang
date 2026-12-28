@@ -1,5 +1,10 @@
 # Changes
 
+## 0.4.0
+
+- Colours: the word `tcp` of `on syslog tcp port N` is marked.
+- The extension now has the version number of the Bogolang that carries it. There was no version 0.3.0 of the extension: Bogolang 0.3.0 carried 0.2.0. It still works with Bogolang 0.2.0 or later.
+
 ## 0.2.0
 
 - The extension starts the Bogolang language server, `bogo lsp`, once for the window. The mistakes now come from it. It also shows the type of a name under the mouse, completes names (also after a dot), and goes to the definition of a name. It needs Bogolang 0.2.0 or later.

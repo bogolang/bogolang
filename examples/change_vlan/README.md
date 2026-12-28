@@ -3,7 +3,8 @@
 Adds VLAN 30 to each switch in `devices.csv` and allows it on the uplink trunk named in the
 `trunk` column. It reads `show vlan brief` first and leaves alone a switch that has the VLAN
 already. The change is a `change` block: its `rollback` lines are sent if a `verify` line is
-false, if the device refuses a line, or if the program is stopped. When it is stopped, the
+false, if the device refuses a line, or if the program is stopped after an `apply` line was
+sent. When it is stopped, the
 sentence that says whether the rollback went in is written on the error output, and the stop
 goes on. A change block with no rollback is refused before the program runs.
 

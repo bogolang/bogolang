@@ -3,7 +3,7 @@ proof B). Its rule: for every copied sign p, place(forward(p)) gives p back, and
 holds the same sign there. A sign inside a written piece goes to the first sign of a piece that
 holds it; a sign written as nothing goes to the start of its line.
 
-Light on memory: the 13 examples and every 4th file of the conformance set, parsed only. The full
+Light on memory: the 14 examples and every 4th file of the conformance set, parsed only. The full
 proof of part 1 ran on 462 files."""
 from __future__ import annotations
 

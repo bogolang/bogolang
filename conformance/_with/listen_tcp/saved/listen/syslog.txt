@@ -1,0 +1,1 @@
+{"from": "192.0.2.21", "event": {"raw": "<14>Jan 15 08:00:03 lab-sw over udp", "source": "192.0.2.21", "received": "2027-01-15T08:00:00+00:00", "device": ""}}

@@ -1,0 +1,68 @@
+-------------------------
+Device ID: R2.lab.example
+Entry address(es): 
+  IP address: 192.0.2.2
+  IPv6 address: 2001:DB8:0:A::2  (global unicast)
+  IPv6 address: FE80::A8BB:CCFF:FE00:210  (link-local)
+Platform: Linux Unix,  Capabilities: Router 
+Interface: Ethernet0/1,  Port ID (outgoing port): Ethernet0/1
+Holdtime : 139 sec
+
+Version :
+Cisco IOS Software [IOSXE], Linux Software (X86_64BI_LINUX-ADVENTERPRISEK9-M), Version 26.02.1, RELEASE SOFTWARE (fc3)
+Technical Support: http://www.cisco.com/techsupport
+Copyright (c) 1986-2026 by Cisco Systems, Inc.
+Compiled Tue 22-Sep-26 19:49 by mcpre
+
+advertisement version: 2
+Peer Source MAC: aabb.cc00.0210
+Duplex: full
+Management address(es): 
+  IP address: 192.0.2.2
+
+-------------------------
+Device ID: R2.lab.example
+Entry address(es): 
+  IP address: 192.0.2.6
+  IPv6 address: 2001:DB8:0:B::2  (global unicast)
+  IPv6 address: FE80::2  (link-local)
+Platform: Linux Unix,  Capabilities: Router 
+Interface: Ethernet0/2,  Port ID (outgoing port): Ethernet0/2
+Holdtime : 136 sec
+
+Version :
+Cisco IOS Software [IOSXE], Linux Software (X86_64BI_LINUX-ADVENTERPRISEK9-M), Version 26.02.1, RELEASE SOFTWARE (fc3)
+Technical Support: http://www.cisco.com/techsupport
+Copyright (c) 1986-2026 by Cisco Systems, Inc.
+Compiled Tue 22-Sep-26 19:49 by mcpre
+
+advertisement version: 2
+Peer Source MAC: aabb.cc00.0220
+Duplex: full
+Management address(es): 
+  IP address: 192.0.2.6
+
+-------------------------
+Device ID: R2.lab.example
+Entry address(es): 
+  IP address: 198.51.100.2
+  IPv6 address: 2001:DB8:0:100::2  (global unicast)
+  IPv6 address: FE80::A8BB:CCFF:FE00:230  (link-local)
+Platform: Linux Unix,  Capabilities: Router 
+Interface: Ethernet0/3,  Port ID (outgoing port): Ethernet0/3
+Holdtime : 138 sec
+
+Version :
+Cisco IOS Software [IOSXE], Linux Software (X86_64BI_LINUX-ADVENTERPRISEK9-M), Version 26.02.1, RELEASE SOFTWARE (fc3)
+Technical Support: http://www.cisco.com/techsupport
+Copyright (c) 1986-2026 by Cisco Systems, Inc.
+Compiled Tue 22-Sep-26 19:49 by mcpre
+
+advertisement version: 2
+Peer Source MAC: aabb.cc00.0230
+Duplex: full
+Management address(es): 
+  IP address: 198.51.100.2
+
+
+Total cdp entries displayed : 3

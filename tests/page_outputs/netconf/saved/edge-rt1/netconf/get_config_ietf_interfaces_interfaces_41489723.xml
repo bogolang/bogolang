@@ -1,0 +1,18 @@
+<rpc-reply xmlns="urn:ietf:params:xml:ns:netconf:base:1.0">
+<data>
+<interfaces xmlns="urn:ietf:params:xml:ns:yang:ietf-interfaces">
+ <interface>
+  <name>GigabitEthernet1</name>
+  <description>To the provider</description>
+  <enabled>true</enabled>
+  <ipv4 xmlns="urn:ietf:params:xml:ns:yang:ietf-ip"><address><ip>192.0.2.254</ip><netmask>255.255.255.0</netmask></address></ipv4>
+  <ipv6 xmlns="urn:ietf:params:xml:ns:yang:ietf-ip"><address><ip>2001:db8::254</ip><prefix-length>64</prefix-length></address></ipv6>
+ </interface>
+ <interface>
+  <name>GigabitEthernet2</name>
+  <description>Spare</description>
+  <enabled>false</enabled>
+ </interface>
+</interfaces>
+</data>
+</rpc-reply>

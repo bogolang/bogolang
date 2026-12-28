@@ -1,0 +1,4 @@
+!
+hostname nxc-x19a
+!
+end

@@ -1,0 +1,1164 @@
+{
+ "commit": "2e904ce",
+ "calls": {
+  "R1 global": {
+   "result": {
+    "routes": [
+     [
+      "0.0.0.0/0",
+      "S",
+      "192.0.2.2",
+      "",
+      1,
+      0,
+      "S 0.0.0.0/0 via 192.0.2.2"
+     ],
+     [
+      "192.0.2.0/30",
+      "C",
+      null,
+      "Ethernet0/1",
+      0,
+      0,
+      "C 192.0.2.0/30 is directly connected, Ethernet0/1"
+     ],
+     [
+      "192.0.2.1/32",
+      "L",
+      null,
+      "Ethernet0/1",
+      0,
+      0,
+      "L 192.0.2.1/32 is directly connected, Ethernet0/1"
+     ],
+     [
+      "192.0.2.4/30",
+      "C",
+      null,
+      "Ethernet0/2",
+      0,
+      0,
+      "C 192.0.2.4/30 is directly connected, Ethernet0/2"
+     ],
+     [
+      "192.0.2.5/32",
+      "L",
+      null,
+      "Ethernet0/2",
+      0,
+      0,
+      "L 192.0.2.5/32 is directly connected, Ethernet0/2"
+     ],
+     [
+      "192.0.2.101/32",
+      "C",
+      null,
+      "Loopback0",
+      0,
+      0,
+      "C 192.0.2.101/32 is directly connected, Loopback0"
+     ],
+     [
+      "192.0.2.102/32",
+      "O",
+      "192.0.2.6",
+      "Ethernet0/2",
+      110,
+      10,
+      "O 192.0.2.102/32 via 192.0.2.6, Ethernet0/2"
+     ],
+     [
+      "192.0.2.102/32",
+      "O",
+      "192.0.2.2",
+      "Ethernet0/1",
+      110,
+      10,
+      "O 192.0.2.102/32 via 192.0.2.2, Ethernet0/1"
+     ],
+     [
+      "198.51.100.0/25",
+      "C",
+      null,
+      "Ethernet0/3",
+      0,
+      0,
+      "C 198.51.100.0/25 is directly connected, Ethernet0/3"
+     ],
+     [
+      "198.51.100.1/32",
+      "L",
+      null,
+      "Ethernet0/3",
+      0,
+      0,
+      "L 198.51.100.1/32 is directly connected, Ethernet0/3"
+     ],
+     [
+      "198.51.100.129/32",
+      "O IA",
+      "192.0.2.6",
+      "Ethernet0/2",
+      110,
+      10,
+      "O IA 198.51.100.129/32 via 192.0.2.6, Ethernet0/2"
+     ],
+     [
+      "198.51.100.129/32",
+      "O IA",
+      "192.0.2.2",
+      "Ethernet0/1",
+      110,
+      10,
+      "O IA 198.51.100.129/32 via 192.0.2.2, Ethernet0/1"
+     ],
+     [
+      "198.51.100.160/27",
+      "O E1",
+      "192.0.2.6",
+      "Ethernet0/2",
+      110,
+      30,
+      "O E1 198.51.100.160/27 via 192.0.2.6, Ethernet0/2"
+     ],
+     [
+      "198.51.100.160/27",
+      "O E1",
+      "192.0.2.2",
+      "Ethernet0/1",
+      110,
+      30,
+      "O E1 198.51.100.160/27 via 192.0.2.2, Ethernet0/1"
+     ],
+     [
+      "203.0.113.0/28",
+      "S",
+      "192.0.2.2",
+      "",
+      1,
+      0,
+      "S 203.0.113.0/28 via 192.0.2.2"
+     ],
+     [
+      "203.0.113.16/28",
+      "S",
+      null,
+      "Ethernet0/1",
+      1,
+      0,
+      "S 203.0.113.16/28 is directly connected, Ethernet0/1"
+     ],
+     [
+      "203.0.113.32/28",
+      "S",
+      "192.0.2.6",
+      "",
+      1,
+      0,
+      "S 203.0.113.32/28 via 192.0.2.6"
+     ],
+     [
+      "203.0.113.32/28",
+      "S",
+      "192.0.2.2",
+      "",
+      1,
+      0,
+      "S 203.0.113.32/28 via 192.0.2.2"
+     ],
+     [
+      "203.0.113.48/28",
+      "S",
+      null,
+      "Null0",
+      1,
+      0,
+      "S 203.0.113.48/28 discards the traffic, Null0"
+     ],
+     [
+      "203.0.113.128/25",
+      "O E2",
+      "192.0.2.6",
+      "Ethernet0/2",
+      110,
+      20,
+      "O E2 203.0.113.128/25 via 192.0.2.6, Ethernet0/2"
+     ],
+     [
+      "203.0.113.128/25",
+      "O E2",
+      "192.0.2.2",
+      "Ethernet0/1",
+      110,
+      20,
+      "O E2 203.0.113.128/25 via 192.0.2.2, Ethernet0/1"
+     ]
+    ],
+    "len": 21,
+    "repr": "RouteTable(21 routes)"
+   },
+   "record": [
+    [
+     "R1",
+     "show ip route",
+     true,
+     ""
+    ]
+   ],
+   "err": ""
+  },
+  "R2 global": {
+   "result": {
+    "routes": [
+     [
+      "0.0.0.0/0",
+      "S",
+      "192.0.2.2",
+      "",
+      1,
+      0,
+      "S 0.0.0.0/0 via 192.0.2.2"
+     ],
+     [
+      "192.0.2.0/30",
+      "C",
+      null,
+      "Ethernet0/1",
+      0,
+      0,
+      "C 192.0.2.0/30 is directly connected, Ethernet0/1"
+     ],
+     [
+      "192.0.2.1/32",
+      "L",
+      null,
+      "Ethernet0/1",
+      0,
+      0,
+      "L 192.0.2.1/32 is directly connected, Ethernet0/1"
+     ],
+     [
+      "192.0.2.4/30",
+      "C",
+      null,
+      "Ethernet0/2",
+      0,
+      0,
+      "C 192.0.2.4/30 is directly connected, Ethernet0/2"
+     ],
+     [
+      "192.0.2.5/32",
+      "L",
+      null,
+      "Ethernet0/2",
+      0,
+      0,
+      "L 192.0.2.5/32 is directly connected, Ethernet0/2"
+     ],
+     [
+      "192.0.2.101/32",
+      "C",
+      null,
+      "Loopback0",
+      0,
+      0,
+      "C 192.0.2.101/32 is directly connected, Loopback0"
+     ],
+     [
+      "192.0.2.102/32",
+      "O",
+      "192.0.2.6",
+      "Ethernet0/2",
+      110,
+      10,
+      "O 192.0.2.102/32 via 192.0.2.6, Ethernet0/2"
+     ],
+     [
+      "192.0.2.102/32",
+      "O",
+      "192.0.2.2",
+      "Ethernet0/1",
+      110,
+      10,
+      "O 192.0.2.102/32 via 192.0.2.2, Ethernet0/1"
+     ],
+     [
+      "198.51.100.0/25",
+      "C",
+      null,
+      "Ethernet0/3",
+      0,
+      0,
+      "C 198.51.100.0/25 is directly connected, Ethernet0/3"
+     ],
+     [
+      "198.51.100.1/32",
+      "L",
+      null,
+      "Ethernet0/3",
+      0,
+      0,
+      "L 198.51.100.1/32 is directly connected, Ethernet0/3"
+     ],
+     [
+      "198.51.100.129/32",
+      "O IA",
+      "192.0.2.6",
+      "Ethernet0/2",
+      110,
+      10,
+      "O IA 198.51.100.129/32 via 192.0.2.6, Ethernet0/2"
+     ],
+     [
+      "198.51.100.129/32",
+      "O IA",
+      "192.0.2.2",
+      "Ethernet0/1",
+      110,
+      10,
+      "O IA 198.51.100.129/32 via 192.0.2.2, Ethernet0/1"
+     ],
+     [
+      "198.51.100.160/27",
+      "O E1",
+      "192.0.2.6",
+      "Ethernet0/2",
+      110,
+      30,
+      "O E1 198.51.100.160/27 via 192.0.2.6, Ethernet0/2"
+     ],
+     [
+      "198.51.100.160/27",
+      "O E1",
+      "192.0.2.2",
+      "Ethernet0/1",
+      110,
+      30,
+      "O E1 198.51.100.160/27 via 192.0.2.2, Ethernet0/1"
+     ],
+     [
+      "203.0.113.0/28",
+      "S",
+      "192.0.2.2",
+      "",
+      1,
+      0,
+      "S 203.0.113.0/28 via 192.0.2.2"
+     ],
+     [
+      "203.0.113.16/28",
+      "S",
+      null,
+      "Ethernet0/1",
+      1,
+      0,
+      "S 203.0.113.16/28 is directly connected, Ethernet0/1"
+     ],
+     [
+      "203.0.113.32/28",
+      "S",
+      "192.0.2.6",
+      "",
+      1,
+      0,
+      "S 203.0.113.32/28 via 192.0.2.6"
+     ],
+     [
+      "203.0.113.32/28",
+      "S",
+      "192.0.2.2",
+      "",
+      1,
+      0,
+      "S 203.0.113.32/28 via 192.0.2.2"
+     ],
+     [
+      "203.0.113.48/28",
+      "S",
+      null,
+      "Null0",
+      1,
+      0,
+      "S 203.0.113.48/28 discards the traffic, Null0"
+     ],
+     [
+      "203.0.113.128/25",
+      "O E2",
+      "192.0.2.6",
+      "Ethernet0/2",
+      110,
+      20,
+      "O E2 203.0.113.128/25 via 192.0.2.6, Ethernet0/2"
+     ],
+     [
+      "203.0.113.128/25",
+      "O E2",
+      "192.0.2.2",
+      "Ethernet0/1",
+      110,
+      20,
+      "O E2 203.0.113.128/25 via 192.0.2.2, Ethernet0/1"
+     ]
+    ],
+    "len": 21,
+    "repr": "RouteTable(21 routes)"
+   },
+   "record": [
+    [
+     "R2",
+     "show ip route",
+     true,
+     ""
+    ]
+   ],
+   "err": ""
+  },
+  "R1 vrf BLUE": {
+   "result": {
+    "routes": [
+     [
+      "192.0.2.8/30",
+      "C",
+      null,
+      "Ethernet0/1.100",
+      0,
+      0,
+      "C 192.0.2.8/30 is directly connected, Ethernet0/1.100"
+     ],
+     [
+      "192.0.2.9/32",
+      "L",
+      null,
+      "Ethernet0/1.100",
+      0,
+      0,
+      "L 192.0.2.9/32 is directly connected, Ethernet0/1.100"
+     ],
+     [
+      "203.0.113.64/27",
+      "S",
+      "192.0.2.10",
+      "",
+      1,
+      0,
+      "S 203.0.113.64/27 via 192.0.2.10"
+     ],
+     [
+      "203.0.113.96/27",
+      "S",
+      null,
+      "Null0",
+      1,
+      0,
+      "S 203.0.113.96/27 discards the traffic, Null0"
+     ]
+    ],
+    "len": 4,
+    "repr": "RouteTable(4 routes)"
+   },
+   "record": [
+    [
+     "R1",
+     "show ip route vrf BLUE",
+     true,
+     ""
+    ]
+   ],
+   "err": ""
+  },
+  "R1 vrf Mgmt-vrf": {
+   "result": {
+    "routes": [
+     [
+      "192.0.2.8/30",
+      "C",
+      null,
+      "Ethernet0/1.100",
+      0,
+      0,
+      "C 192.0.2.8/30 is directly connected, Ethernet0/1.100"
+     ],
+     [
+      "192.0.2.9/32",
+      "L",
+      null,
+      "Ethernet0/1.100",
+      0,
+      0,
+      "L 192.0.2.9/32 is directly connected, Ethernet0/1.100"
+     ],
+     [
+      "203.0.113.64/27",
+      "S",
+      "192.0.2.10",
+      "",
+      1,
+      0,
+      "S 203.0.113.64/27 via 192.0.2.10"
+     ],
+     [
+      "203.0.113.96/27",
+      "S",
+      null,
+      "Null0",
+      1,
+      0,
+      "S 203.0.113.96/27 discards the traffic, Null0"
+     ]
+    ],
+    "len": 4,
+    "repr": "RouteTable(4 routes)"
+   },
+   "record": [
+    [
+     "R1",
+     "show ip route vrf Mgmt-vrf",
+     true,
+     ""
+    ]
+   ],
+   "err": ""
+  },
+  "R1 vrf VRF1": {
+   "result": {
+    "routes": [
+     [
+      "192.0.2.8/30",
+      "C",
+      null,
+      "Ethernet0/1.100",
+      0,
+      0,
+      "C 192.0.2.8/30 is directly connected, Ethernet0/1.100"
+     ],
+     [
+      "192.0.2.9/32",
+      "L",
+      null,
+      "Ethernet0/1.100",
+      0,
+      0,
+      "L 192.0.2.9/32 is directly connected, Ethernet0/1.100"
+     ],
+     [
+      "203.0.113.64/27",
+      "S",
+      "192.0.2.10",
+      "",
+      1,
+      0,
+      "S 203.0.113.64/27 via 192.0.2.10"
+     ],
+     [
+      "203.0.113.96/27",
+      "S",
+      null,
+      "Null0",
+      1,
+      0,
+      "S 203.0.113.96/27 discards the traffic, Null0"
+     ]
+    ],
+    "len": 4,
+    "repr": "RouteTable(4 routes)"
+   },
+   "record": [
+    [
+     "R1",
+     "show ip route vrf VRF1",
+     true,
+     ""
+    ]
+   ],
+   "err": ""
+  },
+  "R1 vrf NOSUCH": {
+   "error": [
+    "VrfError",
+    "R1 has no vrf 'NOSUCH', or did not answer 'show ip route vrf NOSUCH' with its table: the answer holds no line 'Routing Table: NOSUCH'. It said: '% IP routing table vrf NOSUCH does not exist'. vrfs(d) lists the vrfs of a device that have an IPv4 table; a vrf name is case-sensitive. Under --replay this answer is the saved file <ANSWERS>/R1/show_ip_route_vrf_nosuch.txt."
+   ],
+   "record": [
+    [
+     "R1",
+     "show ip route vrf NOSUCH",
+     true,
+     ""
+    ]
+   ],
+   "err": ""
+  },
+  "R1 X66": {
+   "error": [
+    "ValueError",
+    "R1 answered 'show ip route' with a line the known layout cannot read, line 40: 'this is not a route line'. A table read without it could lack routes, so no table is given. This version of Bogolang does not read this form of line. The whole answer is the .text of s.show(\"show ip route\") on a session from ssh(d). Under --replay this answer is the saved file <ANSWERS>/R1/show_ip_route.txt."
+   ],
+   "record": [
+    [
+     "R1",
+     "show ip route",
+     true,
+     ""
+    ]
+   ],
+   "err": ""
+  },
+  "R1 X67": {
+   "error": [
+    "ValueError",
+    "R1 answered 'show ip route' with a route line the known layout reads only in part, line 40: 'B        198.51.100.0/24 [20/0] via 2001:DB8::1, 1d00h'. Its end '[20/0] via 2001:DB8::1, 1d00h' is not read. A table read without it could lack routes, so no table is given. This version of Bogolang does not read this form of line. The whole answer is the .text of s.show(\"show ip route\") on a session from ssh(d). Under --replay this answer is the saved file <ANSWERS>/R1/show_ip_route.txt."
+   ],
+   "record": [
+    [
+     "R1",
+     "show ip route",
+     true,
+     ""
+    ]
+   ],
+   "err": ""
+  },
+  "R1 no ipv4 file": {
+   "error": [
+    "RuntimeError",
+    "Replay mode has no saved output for 'show ip route'. The file needed is <ANSWERS>/R1/show_ip_route.txt."
+   ],
+   "record": [
+    [
+     "R1",
+     "show ip route",
+     false,
+     "Replay mode has no saved output for 'show ip route'. The file needed is <ANSWERS>/R1/show_ip_route.txt."
+    ]
+   ],
+   "err": ""
+  },
+  "table X37": {
+   "result": [
+    {
+     "protocol": "C",
+     "network": "2001:DB8:1::/64",
+     "distance": "0",
+     "metric": "0",
+     "nexthop_ip": "",
+     "nexthop_if": "GigabitEthernet0/0"
+    },
+    {
+     "protocol": "O",
+     "network": "2001:DB8:2::/64",
+     "distance": "110",
+     "metric": "2",
+     "nexthop_ip": "FE80::2",
+     "nexthop_if": "Port"
+    },
+    {
+     "protocol": "L",
+     "network": "FF00::/8",
+     "distance": "0",
+     "metric": "0",
+     "nexthop_ip": "",
+     "nexthop_if": "Null0"
+    }
+   ],
+   "record": [
+    [
+     "R1",
+     "show ipv6 route",
+     true,
+     ""
+    ]
+   ],
+   "err": ""
+  },
+  "table lab": {
+   "result": [
+    {
+     "protocol": "S",
+     "network": "::/0",
+     "distance": "1",
+     "metric": "0",
+     "nexthop_ip": "2001:DB8:0:A::2",
+     "nexthop_if": ""
+    },
+    {
+     "protocol": "C",
+     "network": "2001:DB8:0:A::/64",
+     "distance": "0",
+     "metric": "0",
+     "nexthop_ip": "",
+     "nexthop_if": "Ethernet0/1"
+    },
+    {
+     "protocol": "L",
+     "network": "2001:DB8:0:A::1/128",
+     "distance": "0",
+     "metric": "0",
+     "nexthop_ip": "",
+     "nexthop_if": "Ethernet0/1"
+    },
+    {
+     "protocol": "C",
+     "network": "2001:DB8:0:B::/64",
+     "distance": "0",
+     "metric": "0",
+     "nexthop_ip": "",
+     "nexthop_if": "Ethernet0/2"
+    },
+    {
+     "protocol": "L",
+     "network": "2001:DB8:0:B::1/128",
+     "distance": "0",
+     "metric": "0",
+     "nexthop_ip": "",
+     "nexthop_if": "Ethernet0/2"
+    },
+    {
+     "protocol": "OI",
+     "network": "2001:DB8:0:F2::1/128",
+     "distance": "110",
+     "metric": "10",
+     "nexthop_ip": "FE80::2",
+     "nexthop_if": "Ethernet0/2"
+    },
+    {
+     "protocol": "OI",
+     "network": "2001:DB8:0:F2::1/128",
+     "distance": "110",
+     "metric": "10",
+     "nexthop_ip": "FE80::A8BB:CCFF:FE00:210",
+     "nexthop_if": "Ethernet0/1"
+    },
+    {
+     "protocol": "LC",
+     "network": "2001:DB8:0:FE::1/128",
+     "distance": "0",
+     "metric": "0",
+     "nexthop_ip": "",
+     "nexthop_if": "Loopback0"
+    },
+    {
+     "protocol": "LC",
+     "network": "2001:DB8:0:FF::1/128",
+     "distance": "0",
+     "metric": "0",
+     "nexthop_ip": "",
+     "nexthop_if": "Loopback0"
+    },
+    {
+     "protocol": "O",
+     "network": "2001:DB8:0:FF::2/128",
+     "distance": "110",
+     "metric": "10",
+     "nexthop_ip": "FE80::2",
+     "nexthop_if": "Ethernet0/2"
+    },
+    {
+     "protocol": "O",
+     "network": "2001:DB8:0:FF::2/128",
+     "distance": "110",
+     "metric": "10",
+     "nexthop_ip": "FE80::A8BB:CCFF:FE00:210",
+     "nexthop_if": "Ethernet0/1"
+    },
+    {
+     "protocol": "C",
+     "network": "2001:DB8:0:100::/64",
+     "distance": "0",
+     "metric": "0",
+     "nexthop_ip": "",
+     "nexthop_if": "Ethernet0/3"
+    },
+    {
+     "protocol": "L",
+     "network": "2001:DB8:0:100:A8BB:CCFF:FE00:130/128",
+     "distance": "0",
+     "metric": "0",
+     "nexthop_ip": "",
+     "nexthop_if": "Ethernet0/3"
+    },
+    {
+     "protocol": "OE1",
+     "network": "2001:DB8:E1::/64",
+     "distance": "110",
+     "metric": "30",
+     "nexthop_ip": "FE80::2",
+     "nexthop_if": "Ethernet0/2"
+    },
+    {
+     "protocol": "OE1",
+     "network": "2001:DB8:E1::/64",
+     "distance": "110",
+     "metric": "30",
+     "nexthop_ip": "FE80::A8BB:CCFF:FE00:210",
+     "nexthop_if": "Ethernet0/1"
+    },
+    {
+     "protocol": "OE2",
+     "network": "2001:DB8:EE::/48",
+     "distance": "110",
+     "metric": "20",
+     "nexthop_ip": "FE80::2",
+     "nexthop_if": "Ethernet0/2"
+    },
+    {
+     "protocol": "OE2",
+     "network": "2001:DB8:EE::/48",
+     "distance": "110",
+     "metric": "20",
+     "nexthop_ip": "FE80::A8BB:CCFF:FE00:210",
+     "nexthop_if": "Ethernet0/1"
+    },
+    {
+     "protocol": "S",
+     "network": "2001:DB8:F1::/48",
+     "distance": "1",
+     "metric": "0",
+     "nexthop_ip": "2001:DB8:0:A::2",
+     "nexthop_if": ""
+    },
+    {
+     "protocol": "S",
+     "network": "2001:DB8:F2::/48",
+     "distance": "1",
+     "metric": "0",
+     "nexthop_ip": "",
+     "nexthop_if": "Ethernet0/1"
+    },
+    {
+     "protocol": "S",
+     "network": "2001:DB8:F3::/48",
+     "distance": "1",
+     "metric": "0",
+     "nexthop_ip": "FE80::2",
+     "nexthop_if": "Ethernet0/2"
+    },
+    {
+     "protocol": "S",
+     "network": "2001:DB8:F4::/48",
+     "distance": "1",
+     "metric": "0",
+     "nexthop_ip": "2001:DB8:0:A::2",
+     "nexthop_if": ""
+    },
+    {
+     "protocol": "S",
+     "network": "2001:DB8:F4::/48",
+     "distance": "1",
+     "metric": "0",
+     "nexthop_ip": "2001:DB8:0:B::2",
+     "nexthop_if": ""
+    },
+    {
+     "protocol": "",
+     "network": "",
+     "distance": "",
+     "metric": "",
+     "nexthop_ip": "",
+     "nexthop_if": "Null0"
+    },
+    {
+     "protocol": "S",
+     "network": "2001:DB8:F7::/48",
+     "distance": "1",
+     "metric": "0",
+     "nexthop_ip": "",
+     "nexthop_if": "Null0"
+    },
+    {
+     "protocol": "S",
+     "network": "2001:DB8:DEAD::/48",
+     "distance": "1",
+     "metric": "0",
+     "nexthop_ip": "",
+     "nexthop_if": "Null0"
+    },
+    {
+     "protocol": "L",
+     "network": "FF00::/8",
+     "distance": "0",
+     "metric": "0",
+     "nexthop_ip": "",
+     "nexthop_if": "Null0"
+    }
+   ],
+   "record": [
+    [
+     "R1",
+     "show ipv6 route",
+     true,
+     ""
+    ]
+   ],
+   "err": ""
+  },
+  "snapshot R1": {
+   "result": [
+    {
+     "routes": [
+      [
+       "0.0.0.0/0",
+       "S",
+       "192.0.2.1",
+       "",
+       1,
+       0,
+       "S 0.0.0.0/0 via 192.0.2.1"
+      ],
+      [
+       "10.20.30.0/24",
+       "C",
+       null,
+       "GigabitEthernet0/0/1",
+       0,
+       0,
+       "C 10.20.30.0/24 is directly connected, GigabitEthernet0/0/1"
+      ],
+      [
+       "10.20.30.1/32",
+       "L",
+       null,
+       "GigabitEthernet0/0/1",
+       0,
+       0,
+       "L 10.20.30.1/32 is directly connected, GigabitEthernet0/0/1"
+      ],
+      [
+       "10.20.30.254/32",
+       "C",
+       null,
+       "Loopback0",
+       0,
+       0,
+       "C 10.20.30.254/32 is directly connected, Loopback0"
+      ],
+      [
+       "10.40.0.0/16",
+       "O",
+       "10.20.30.2",
+       "GigabitEthernet0/0/1",
+       110,
+       2,
+       "O 10.40.0.0/16 via 10.20.30.2, GigabitEthernet0/0/1"
+      ],
+      [
+       "10.50.0.0/16",
+       "B",
+       "192.0.2.1",
+       "",
+       20,
+       0,
+       "B 10.50.0.0/16 via 192.0.2.1"
+      ],
+      [
+       "192.0.2.0/24",
+       "C",
+       null,
+       "GigabitEthernet0/0/0",
+       0,
+       0,
+       "C 192.0.2.0/24 is directly connected, GigabitEthernet0/0/0"
+      ],
+      [
+       "192.0.2.10/32",
+       "L",
+       null,
+       "GigabitEthernet0/0/0",
+       0,
+       0,
+       "L 192.0.2.10/32 is directly connected, GigabitEthernet0/0/0"
+      ]
+     ],
+     "len": 8,
+     "repr": "RouteTable(8 routes)"
+    }
+   ],
+   "record": [
+    [
+     "R1",
+     "show ip route",
+     true,
+     ""
+    ],
+    [
+     "R1",
+     "show cdp neighbors detail",
+     true,
+     ""
+    ],
+    [
+     "R1",
+     "show ip interface brief",
+     true,
+     ""
+    ],
+    [
+     "R1",
+     "show running-config",
+     true,
+     ""
+    ]
+   ],
+   "err": ""
+  },
+  "snapshot R1 BLUE": {
+   "result": [
+    {
+     "routes": [
+      [
+       "10.30.1.0/24",
+       "C",
+       null,
+       "GigabitEthernet0/0/2.10",
+       0,
+       0,
+       "C 10.30.1.0/24 is directly connected, GigabitEthernet0/0/2.10"
+      ],
+      [
+       "10.30.1.1/32",
+       "L",
+       null,
+       "GigabitEthernet0/0/2.10",
+       0,
+       0,
+       "L 10.30.1.1/32 is directly connected, GigabitEthernet0/0/2.10"
+      ],
+      [
+       "10.31.0.0/16",
+       "S",
+       "10.30.1.2",
+       "",
+       1,
+       0,
+       "S 10.31.0.0/16 via 10.30.1.2"
+      ]
+     ],
+     "len": 3,
+     "repr": "RouteTable(3 routes)"
+    }
+   ],
+   "record": [
+    [
+     "R1",
+     "show ip route",
+     true,
+     ""
+    ],
+    [
+     "R1",
+     "show ip route vrf BLUE",
+     true,
+     ""
+    ],
+    [
+     "R1",
+     "show cdp neighbors detail",
+     true,
+     ""
+    ],
+    [
+     "R1",
+     "show ip interface brief",
+     true,
+     ""
+    ],
+    [
+     "R1",
+     "show running-config",
+     true,
+     ""
+    ]
+   ],
+   "err": ""
+  },
+  "junos sw1": {
+   "result": {
+    "routes": [
+     [
+      "0.0.0.0/0",
+      "Static",
+      "192.0.2.1",
+      "fxp0.0",
+      5,
+      0,
+      "Static 0.0.0.0/0 via 192.0.2.1, fxp0.0"
+     ],
+     [
+      "192.0.2.0/24",
+      "Direct",
+      null,
+      "fxp0.0",
+      0,
+      0,
+      "Direct 192.0.2.0/24 is directly connected, fxp0.0"
+     ],
+     [
+      "192.0.2.14/32",
+      "Local",
+      null,
+      "fxp0.0",
+      0,
+      0,
+      "Local 192.0.2.14/32 is directly connected, fxp0.0"
+     ],
+     [
+      "192.0.2.1/32",
+      "Local",
+      null,
+      "",
+      0,
+      0,
+      "Local 192.0.2.1/32 rejects the traffic: the sender is told it cannot be reached"
+     ],
+     [
+      "198.51.100.0/24",
+      "Direct",
+      null,
+      "irb.10",
+      0,
+      0,
+      "Direct 198.51.100.0/24 is directly connected, irb.10"
+     ],
+     [
+      "198.51.100.1/32",
+      "Local",
+      null,
+      "irb.10",
+      0,
+      0,
+      "Local 198.51.100.1/32 is directly connected, irb.10"
+     ],
+     [
+      "203.0.113.0/24",
+      "Static",
+      null,
+      "",
+      5,
+      0,
+      "Static 203.0.113.0/24 discards the traffic"
+     ]
+    ],
+    "len": 7,
+    "repr": "RouteTable(7 routes)"
+   },
+   "record": [
+    [
+     "sw1",
+     "show route active-path | display xml",
+     true,
+     ""
+    ]
+   ],
+   "err": ""
+  }
+ },
+ "pickle": {
+  "base64": "gAWVaAIAAAAAAACMD2JvZ29sYW5nLnJvdXRlc5SMClJvdXRlVGFibGWUk5QpgZR9lCiMBnJvdXRlc5RdlChoAIwFUm91dGWUk5QpgZROfZQojANuZXSUjAxib2dvbGFuZy5uZXSUjANOZXSUk5QpgZROfZSMAl9ulIwJaXBhZGRyZXNzlIwLSVB2NE5ldHdvcmuUk5SMDDE5Mi4wLjIuMC8yNJSFlFKUc4aUYowIcHJvdG9jb2yUjAFDlIwIbmV4dF9ob3CUTowJaW50ZXJmYWNllIwSR2lnYWJpdEV0aGVybmV0MC8wlIwIZGlzdGFuY2WUSwCMBm1ldHJpY5RLAIwFX2Ryb3CUjACUdYaUYmgIKYGUTn2UKGgLaA4pgZROfZRoEWgSjAtJUHY2TmV0d29ya5STlIwPMjAwMTpkYjg6MTo6LzQ4lIWUUpRzhpRiaBmMAVOUaBtoDIwCSVCUk5QpgZROfZSMAl9hlGgSjAtJUHY2QWRkcmVzc5STlIwLMjAwMTpkYjg6OjKUhZRSlHOGlGJoHGghaB5LAWgfSwBoIGghdYaUYmgIKYGUTn2UKGgLaA4pgZROfZRoEWgojA8yMDAxOmRiODoyOjovNDiUhZRSlHOGlGJoGWgtaBtOaByMBU51bGwwlGgeSwFoH0sAaCCMB2Rpc2NhcmSUdYaUYmWMBl9pbmRleJR9lChLBEsYhpR9lIoFAAIAwABdlGgJYXNLBkswhpR9lCiKEAAAAAAAAAAAAAABALgNASBdlGgjYYoQAAAAAAAAAAAAAAIAuA0BIF2UaDphdXWMCF9sZW5ndGhzlF2UKGhKaEdldWIu",
+  "lookup 2001:db8:1::5": "S 2001:db8:1::/48 via 2001:db8::2",
+  "lookup 2001:db8:9::5": "None",
+  "lookup_all 2001:db8:2::5": [
+   "S 2001:db8:2::/48 discards the traffic, Null0"
+  ],
+  "lookup 192.0.2.7": "C 192.0.2.0/24 is directly connected, GigabitEthernet0/0",
+  "repr": "RouteTable(3 routes)",
+  "len": 3
+ }
+}

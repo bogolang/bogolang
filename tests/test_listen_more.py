@@ -1,10 +1,11 @@
 """Listeners: on syslog|trap|netflow, listen(), stop_listening() (DESIGN.md 29.1, 29.5 to 29.8, 29.11).
 
-Written from the contract, not the code. Every packet goes to 127.0.0.1 on a high port picked free
-by the test; the sender is the program under test itself, so every source is 127.0.0.1.
-Two tests hold a port on the wildcard address without sending anything: on Windows a socket on
-127.0.0.1 does not stop another program from binding 0.0.0.0, so it is the only portable way to
-make a port "held by another program".
+Written from the contract, not the code. Every packet goes to 127.0.0.1 or ::1 on a high port picked
+free by the test; the sender is the program under test itself, so every source is 127.0.0.1 or ::1.
+A test that needs ::1 skips, with its reason, on a machine that has none (DESIGN.md 91.20, P3-G1).
+Some tests hold a port without sending anything. Since step 3a a listener with no `address` refuses a
+port held on 0.0.0.0, 127.0.0.1, :: or ::1 alike ("another program already holds it"). Observed on
+Windows, where it needs SO_EXCLUSIVEADDRUSE; inferred on Linux until its suite runs (91.20, S3a-11).
 """
 from __future__ import annotations
 
@@ -461,3 +462,345 @@ def test_an_event_that_comes_before_the_block_exists_waits_for_it(tmp_path: Path
         listen._reset()
     assert got == ["hello"] and counts[0].handled == 1 and listen.at_end() == 0
     assert threading.active_count() >= 1
+
+
+# --- step 3a of 0.4.0: IPv6 (DESIGN.md 91.20) ----------------------------------------------------
+# In the test process, with real sockets on 127.0.0.1 and ::1 only. A test that needs ::1 skips, with
+# the reason, on a machine that has none.
+
+def _collect(monkeypatch: pytest.MonkeyPatch, sources: Any, kind: str = "syslog") -> tuple[Any, list[Any]]:
+    """A listener whose events are kept in a list in place of the queue of the blocks."""
+    from bogolang import listen
+    got: list[Any] = []
+    lis = listen._Listener(kind, 5514, sources, None, got.append)
+    monkeypatch.setattr(lis, "event", lambda e, wait: got.append(e))
+    return lis, got
+
+
+def _live(monkeypatch: pytest.MonkeyPatch, port: int, sources: Any, address: Any = None) -> list[Any]:
+    from bogolang import listen
+    monkeypatch.delenv("BOGO_REPLAY", raising=False)
+    monkeypatch.delenv("BOGO_SAVE_REPLAY", raising=False)
+    listen._reset()
+    got: list[Any] = []
+    listen._open("syslog", port, sources, None, got.append, address)
+    return got
+
+
+def _wait_for(got: list[Any], n: int) -> None:
+    import time
+    end = time.monotonic() + 10
+    while len(got) < n and time.monotonic() < end:
+        time.sleep(0.02)
+
+
+def _send(family: socket.AddressFamily, to: str, port: int, data: bytes) -> None:
+    with socket.socket(family, socket.SOCK_DGRAM) as s:
+        s.sendto(data, (to, port))
+
+
+def test_3a_no_address_hears_ipv4_and_ipv6_on_one_socket(monkeypatch: pytest.MonkeyPatch,
+                                                         capsys: pytest.CaptureFixture[str]) -> None:
+    from bogolang import listen
+    from bogolang.net import IP
+    from test_listen import v6_free_port
+    port = v6_free_port()
+    got = _live(monkeypatch, port, [IP("127.0.0.1"), IP("::1")])
+    try:
+        _send(socket.AF_INET, "127.0.0.1", port, updown(4))
+        _send(socket.AF_INET6, "::1", port, updown(6))
+        _wait_for(got, 2)
+    finally:
+        counts = listen._close()
+    assert sorted(str(e.source) for e in got) == ["127.0.0.1", "::1"]
+    assert (counts[0].received, counts[0].not_from, counts[0].unreadable) == (2, 0, 0)
+    assert f"bogo: listening for syslog on UDP port {port}, IPv4 and IPv6." in capsys.readouterr().err
+
+
+def test_3a_a_0_3_0_script_on_ipv4_sees_source_and_saves_as_before(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    # the IPv4 sender arrives on the socket of both families as ::ffff:127.0.0.1; .source, the device and the
+    # saved file are those of 0.3.0 (3a-5)
+    from bogolang import listen
+    from bogolang.device import Device
+    from bogolang.net import IP
+    port = free_port()
+    got = _live(monkeypatch, port, [Device(name="r1", ip=IP("127.0.0.1"))])
+    monkeypatch.setenv("BOGO_SAVE_REPLAY", str(tmp_path))
+    try:
+        _send(socket.AF_INET, "127.0.0.1", port, updown(1))
+        _wait_for(got, 1)
+    finally:
+        listen._close()
+    (e,) = got
+    assert (e.source, str(e.source), e.device) == (IP("127.0.0.1"), "127.0.0.1", "r1")
+    (saved,) = (tmp_path / "listen" / "syslog.txt").read_text(encoding="utf-8").splitlines()
+    assert json.loads(saved)["from"] == "127.0.0.1" and json.loads(saved)["event"]["source"] == "127.0.0.1"
+
+
+def test_3a_address_ipv6_hears_ipv6_alone(monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]) -> None:
+    from bogolang import listen
+    from bogolang.net import IP
+    from test_listen import v6_free_port
+    port = v6_free_port()
+    got = _live(monkeypatch, port, [IP("::1")], IP("::1"))
+    try:
+        _send(socket.AF_INET6, "::1", port, updown(6))
+        _wait_for(got, 1)
+    finally:
+        listen._close()
+    assert [str(e.source) for e in got] == ["::1"]
+    assert f"on UDP port {port}, IPv6 only." in capsys.readouterr().err
+
+
+@pytest.mark.parametrize("address, family, v6only, families", [
+    (None, socket.AF_INET6, 0, "IPv4 and IPv6"), ("127.0.0.1", socket.AF_INET, None, "IPv4 only"),
+    ("0.0.0.0", socket.AF_INET, None, "IPv4 only"), ("::1", socket.AF_INET6, 1, "IPv6 only"),
+])
+def test_3a_the_bind_rule(address: str | None, family: socket.AddressFamily, v6only: int | None, families: str) -> None:
+    from bogolang import listen
+    from bogolang.net import IP
+    if family == socket.AF_INET6:
+        from test_listen import v6_free_port
+        v6_free_port()  # skips on a machine with no ::1
+    s, said = listen._bind("syslog", 0, None if address is None else IP(address))
+    try:
+        assert (s.family, said) == (family, families)
+        if v6only is not None:
+            assert s.getsockopt(socket.IPPROTO_IPV6, socket.IPV6_V6ONLY) == v6only
+    finally:
+        s.close()
+
+
+@pytest.mark.parametrize("holder", ["0.0.0.0", "127.0.0.1", "::", "::1"])
+def test_3a_a_port_held_by_another_program_on_either_family_is_said(holder: str) -> None:
+    # found on Windows: the socket of both families was bound over a port held on 0.0.0.0, and heard nothing
+    from bogolang import listen
+    from test_listen import v6_free_port
+    port = v6_free_port()
+    h = socket.socket(socket.AF_INET6 if ":" in holder else socket.AF_INET, socket.SOCK_DGRAM)
+    try:
+        h.bind((holder, port))
+        with pytest.raises(RuntimeError) as e:
+            listen._bind("syslog", port)
+    finally:
+        h.close()
+    assert str(e.value) == (f"on syslog: UDP port {port} cannot be opened: another program already holds it. Stop that "
+                            f"program, or use another port, for example: on syslog port {port + 5000} ....")
+
+
+@pytest.mark.parametrize("from_v6", [True, False])
+def test_3a_no_ipv6_on_this_computer_falls_back_to_ipv4(monkeypatch: pytest.MonkeyPatch,
+                                                        capsys: pytest.CaptureFixture[str], from_v6: bool) -> None:
+    # 3a-2: the computer is made to look as one with IPv6 switched off; the line is said only when from names IPv6
+    from bogolang import listen
+    from bogolang.device import Device
+    from bogolang.net import IP
+    monkeypatch.setattr(socket, "has_ipv6", False)
+    port = free_port()
+    sources = [Device(name="c6", ip=IP("2001:db8::6")), IP("127.0.0.1")] if from_v6 else [IP("127.0.0.1")]
+    got = _live(monkeypatch, port, sources)
+    try:
+        _send(socket.AF_INET, "127.0.0.1", port, updown(1))
+        _wait_for(got, 1)
+    finally:
+        listen._close()
+    err = capsys.readouterr().err
+    assert [str(e.source) for e in got] == ["127.0.0.1"]
+    assert f"on UDP port {port}, IPv4 only." in err
+    line = "bogo: on syslog: IPv6 is not available on this computer, so nothing from c6 (2001:db8::6) can arrive."
+    assert (line in err.splitlines()) is from_v6, err
+
+
+def test_3a_a_zone_in_from_or_on_a_device_is_refused_at_the_start() -> None:
+    from bogolang import listen
+    from bogolang.device import Device
+    from bogolang.net import IP
+    with pytest.raises(ValueError) as e:
+        listen._Listener("trap", 162, [IP("192.0.2.1"), IP("fe80::db8:1%eth0")], None, print)
+    assert str(e.value) == ("on trap: fe80::db8:1%eth0 in from, which carries a zone (%eth0). A listener does not tell "
+                            "one link from another: write the address without its zone, fe80::db8:1.")
+    with pytest.raises(ValueError, match=r"^on syslog: the device c6 has the address fe80::1%12, which carries a zone"):
+        listen._Listener("syslog", 514, Device(name="c6", ip=IP("fe80::1%12")), None, print)
+
+
+@pytest.mark.parametrize("replay", [False, True])
+def test_3a_a_link_local_address_to_listen_on_is_refused(tmp_path: Path, monkeypatch: pytest.MonkeyPatch,
+                                                         replay: bool) -> None:
+    from bogolang import listen
+    from bogolang.net import IP
+    listen._reset()
+    if replay:
+        (tmp_path / "listen").mkdir()
+        (tmp_path / "listen" / "syslog.txt").write_text("", encoding="utf-8")
+        monkeypatch.setenv("BOGO_REPLAY", str(tmp_path))
+    else:
+        monkeypatch.delenv("BOGO_REPLAY", raising=False)
+    with pytest.raises(ValueError) as e:
+        listen._open("syslog", 45514, [IP("2001:db8::5")], None, print, IP("fe80::1"))
+    assert str(e.value) == ("on syslog: address fe80::1 is a link-local address. A listener does not take one in this "
+                            "version: give a global address of this computer, or no address to hear every one.")
+    assert listen._close() == []  # nothing was opened
+
+
+def test_3a_everybody_is_written_per_family(monkeypatch: pytest.MonkeyPatch) -> None:
+    # 3a-6: 0.0.0.0/0 stays IPv4 only, ::/0 is every IPv6 sender
+    from bogolang.net import IP, Net
+    v4, _ = _collect(monkeypatch, Net("0.0.0.0/0"))
+    both, _ = _collect(monkeypatch, [Net("0.0.0.0/0"), Net("::/0")])
+    assert v4.accepts(IP("192.0.2.1")) and not v4.accepts(IP("2001:db8::1"))
+    assert both.accepts(IP("192.0.2.1")) and both.accepts(IP("2001:db8::1")) and both.accepts(IP("fe80::1"))
+
+
+def test_3a_a_mapped_from_entry_is_its_ipv4_address(monkeypatch: pytest.MonkeyPatch) -> None:
+    from bogolang.net import IP
+    lis, got = _collect(monkeypatch, [IP("::ffff:192.0.2.14")])
+    lis.packet(updown(1), ("::ffff:192.0.2.14", 514, 0, 0))
+    lis.packet(updown(2), ("192.0.2.14", 514))
+    assert [str(e.source) for e in got] == ["192.0.2.14", "192.0.2.14"]
+
+
+def _real(name: str) -> list[tuple[str, str, str, int, bytes]]:
+    from test_real_packets import lines
+    return lines(name)
+
+
+@pytest.mark.parametrize("name", ["syslog-udp-ipv6-rfc3164.hex.txt", "syslog-udp-ipv6-rfc5424.hex.txt",
+                                  "trap-udp-ipv6-v2c.hex.txt"])
+@pytest.mark.parametrize("zone", ["eth0", "12"])
+def test_3a_real_ipv6_packets_from_a_link_local_sender_with_a_zone(monkeypatch: pytest.MonkeyPatch, name: str,
+                                                                   zone: str) -> None:
+    # 3a-3: the zone a live socket gives (Linux by name, Windows by number) is dropped; from names the bare address
+    from bogolang.net import IP
+    rows = _real(name)
+    sender = rows[0][2]
+    assert IP(sender).to_python().is_link_local and "%" not in sender
+    lis, got = _collect(monkeypatch, [IP(sender)], "trap" if name.startswith("trap") else "syslog")
+    for _, _, who, port, data in rows:
+        lis.packet(data, (f"{who}%{zone}", port, 0, 2))
+    c = lis.count
+    assert (c.received, c.not_from, c.unreadable) == (len(rows), 0, 0)
+    assert len(got) == len(rows) and {str(e.source) for e in got} == {sender}
+
+
+@pytest.mark.parametrize("name", ["syslog-udp-ipv4-rfc3164.hex.txt", "syslog-udp-ipv4-rfc5424.hex.txt",
+                                  "trap-udp-ipv4-v2c.hex.txt"])
+def test_3a_real_ipv4_packets_mapped_read_as_plain_ipv4(monkeypatch: pytest.MonkeyPatch, name: str) -> None:
+    # 3a-5: the same packets given as a socket of both families gives them, and as an IPv4 socket gives them
+    from bogolang.net import IP
+    rows = _real(name)
+    kind = "trap" if name.startswith("trap") else "syslog"
+    lis, got = _collect(monkeypatch, [IP(rows[0][2])], kind)
+    plain, before = _collect(monkeypatch, [IP(rows[0][2])], kind)
+    for _, _, who, port, data in rows:
+        lis.packet(data, (f"::ffff:{who}", port, 0, 0))
+        plain.packet(data, (who, port))
+    assert (lis.count.received, lis.count.not_from, lis.count.unreadable) == (len(rows), 0, 0)
+    assert [(str(e.source), repr(e)) for e in got] == [(str(e.source), repr(e)) for e in before]
+    assert {str(e.source) for e in got} == {rows[0][2]}
+
+
+# --- the fix round of step 3a (DESIGN.md 91.20, R1 to R13) ------------------------------------------------------
+
+def test_3a_a_device_written_in_the_mapped_form_gets_its_name(monkeypatch: pytest.MonkeyPatch) -> None:
+    # S3a-2 (planted fault F15): the device is found by its IPv4 address
+    from bogolang.device import Device
+    from bogolang.net import IP
+    lis, got = _collect(monkeypatch, [Device(name="m4", ip=IP("::ffff:192.0.2.14"))])
+    lis.packet(updown(1), ("::ffff:192.0.2.14", 514, 0, 0))
+    lis.packet(updown(2), ("192.0.2.14", 514))
+    assert [(str(e.source), e.device) for e in got] == [("192.0.2.14", "m4"), ("192.0.2.14", "m4")]
+
+
+@pytest.mark.parametrize("address", [("not an address", 1), ("", 1), ()])
+def test_3a_a_sender_that_is_no_address_is_not_from(monkeypatch: pytest.MonkeyPatch, address: tuple[Any, ...]) -> None:
+    # planted fault F24, and R10: counted in .not_from, never .unreadable; an empty tuple is a ValueError too
+    from bogolang import listen
+    from bogolang.net import Net
+    with pytest.raises(ValueError):
+        listen._sender(address)
+    lis, got = _collect(monkeypatch, [Net("0.0.0.0/0"), Net("::/0")])
+    lis.packet(updown(1), address)
+    assert (lis.count.received, lis.count.not_from, lis.count.unreadable, got) == (1, 1, 0, [])
+
+
+@pytest.mark.parametrize("address, said", [
+    ("2001:db8::1%eth0", "on syslog: address 2001:db8::1%eth0 carries a zone (%eth0). A listener does not take a "
+                         "zone: write the address without it, 2001:db8::1."),
+    ("::1%1", "on syslog: address ::1%1 carries a zone (%1). A listener does not take a zone: write the address "
+              "without it, ::1."),
+    ("fe80::1%eth0", "on syslog: address fe80::1%eth0 is a link-local address and carries a zone (%eth0). A listener "
+                     "takes neither in this version: give a global address of this computer, or no address to hear "
+                     "every one."),
+])
+@pytest.mark.parametrize("replay", [False, True])
+def test_3a_an_address_with_a_zone_is_refused_at_the_start(tmp_path: Path, monkeypatch: pytest.MonkeyPatch,
+                                                           address: str, said: str, replay: bool) -> None:
+    # R1
+    from bogolang import listen
+    from bogolang.net import IP
+    listen._reset()
+    if replay:
+        (tmp_path / "listen").mkdir()
+        (tmp_path / "listen" / "syslog.txt").write_text("", encoding="utf-8")
+        monkeypatch.setenv("BOGO_REPLAY", str(tmp_path))
+    else:
+        monkeypatch.delenv("BOGO_REPLAY", raising=False)
+    with pytest.raises(ValueError) as e:
+        listen._open("syslog", 45514, [IP("2001:db8::5")], None, print, IP(address))
+    assert str(e.value) == said
+    assert listen._close() == []
+
+
+@pytest.mark.parametrize("port, low", [(514, True), (45514, False)])
+def test_3a_access_denied_speaks_of_1024_only_below_it(monkeypatch: pytest.MonkeyPatch, port: int, low: bool) -> None:
+    # R2: the bind is made to answer "access denied", as Windows does for a port held with the exclusive option
+    from bogolang import listen
+
+    class Denied(socket.socket):
+        def bind(self, where: Any) -> None:
+            raise PermissionError(13, "Permission denied")
+
+    monkeypatch.setattr(listen.socket, "socket", Denied)
+    with pytest.raises(RuntimeError) as e:
+        listen._bind("syslog", port)
+    said = str(e.value)
+    assert said.startswith(f"on syslog: UDP port {port} cannot be opened: ")
+    if low:
+        assert "only an administrator open a port below 1024" in said
+    else:
+        assert "below 1024" not in said and "another program already holds it, or the system keeps it for itself" in said
+
+
+def test_3a_an_ipv6_address_on_a_computer_with_no_ipv6_gives_a_sentence(monkeypatch: pytest.MonkeyPatch) -> None:
+    # R7
+    from bogolang import listen
+    from bogolang.net import IP
+    real = socket.socket
+
+    class NoSix(real):  # type: ignore[misc, valid-type]
+        def __init__(self, family: int = -1, *a: Any, **k: Any) -> None:
+            if family == socket.AF_INET6:
+                raise OSError(97, "Address family not supported by protocol")
+            super().__init__(family, *a, **k)
+
+    monkeypatch.setattr(listen.socket, "socket", NoSix)
+    with pytest.raises(RuntimeError) as e:
+        listen._bind("syslog", 45514, IP("2001:db8::1"))
+    assert str(e.value) == ("on syslog: UDP port 45514 cannot be opened: IPv6 is not available on this computer, so it "
+                            "cannot listen on 2001:db8::1. Give an IPv4 address, or no address.")
+
+
+def test_3a_a_mapped_address_binds_as_its_ipv4_address(monkeypatch: pytest.MonkeyPatch) -> None:
+    # R8
+    from bogolang import listen
+    from bogolang.net import IP
+    port = free_port()
+    got = _live(monkeypatch, port, [IP("127.0.0.1")], IP("::ffff:127.0.0.1"))
+    try:
+        assert listen._LISTENERS[0].sock is not None and listen._LISTENERS[0].sock.family == socket.AF_INET
+        _send(socket.AF_INET, "127.0.0.1", port, updown(1))
+        _wait_for(got, 1)
+    finally:
+        listen._close()
+    assert [str(e.source) for e in got] == ["127.0.0.1"]
+

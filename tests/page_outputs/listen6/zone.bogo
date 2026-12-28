@@ -1,0 +1,12 @@
+edition 2027
+
+
+class Zone:
+    """watch-listen.md: a from entry with a zone stops the program before main."""
+
+    on syslog from [ip"fe80::db8:1%eth0", ip"192.0.2.1"] as e:
+        print("got", e.message)
+
+    @staticmethod
+    def main(args: list[str]) -> None:
+        listen()

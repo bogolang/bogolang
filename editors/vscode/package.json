@@ -2,7 +2,7 @@
   "name": "bogolang",
   "displayName": "Bogolang",
   "description": "Bogolang, a programming language for network and telecommunications engineers, built on Python: colours, mistakes under the line, types under the mouse, completion, go to the definition, format, run. It starts the Bogolang language server, bogo lsp.",
-  "version": "0.2.0",
+  "version": "0.4.0",
   "publisher": "bogolang",
   "license": "MIT",
   "engines": {

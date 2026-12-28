@@ -1,0 +1,678 @@
+{
+ "IX11 False": [
+  [
+   "KeyboardInterrupt",
+   "not made",
+   "none",
+   false,
+   "KeyboardInterrupt",
+   "The change on edge1 was not made: the program was stopped (KeyboardInterrupt). Nothing was applied. If the device still holds the draft and the lock, it frees them when it ends the session.",
+   "The change on edge1 was not made: the program was stopped (KeyboardInterrupt). Nothing was applied. If the device still holds the draft and the lock, it frees them when it ends the session.\n",
+   [
+    [
+     "step",
+     "exit configuration-mode"
+    ],
+    [
+     "close"
+    ]
+   ]
+  ],
+  [
+   "KeyboardInterrupt",
+   "not made",
+   "none",
+   false,
+   "KeyboardInterrupt",
+   "The change on edge1 was not made: the program was stopped (KeyboardInterrupt) while Bogolang ended the change. Nothing was applied. If the device still holds the draft and the lock, it frees them when it ends the session.",
+   "The change on edge1 was not made: the program was stopped (KeyboardInterrupt) while Bogolang ended the change. Nothing was applied. If the device still holds the draft and the lock, it frees them when it ends the session.\n",
+   [
+    [
+     "step",
+     "exit configuration-mode"
+    ],
+    [
+     "close"
+    ]
+   ]
+  ],
+  [
+   "KeyboardInterrupt",
+   "not made",
+   "none",
+   false,
+   "KeyboardInterrupt",
+   "The change on edge1 was not made: the program was stopped (KeyboardInterrupt) while Bogolang ended the change. Nothing was applied. If the device still holds the draft and the lock, it frees them when it ends the session.",
+   "The change on edge1 was not made: the program was stopped (KeyboardInterrupt) while Bogolang ended the change. Nothing was applied. If the device still holds the draft and the lock, it frees them when it ends the session.\n",
+   [
+    [
+     "close"
+    ]
+   ]
+  ],
+  [
+   "KeyboardInterrupt",
+   "not made",
+   "none",
+   false,
+   "KeyboardInterrupt",
+   "The change on edge1 was not made: the device did not open its configuration (error: configuration database locked by another user). Nothing was sent.",
+   "The change on edge1 was not made: the device did not open its configuration (error: configuration database locked by another user). Nothing was sent.\n",
+   [
+    [
+     "close"
+    ]
+   ]
+  ],
+  [
+   "KeyboardInterrupt",
+   "not made",
+   "none",
+   false,
+   "KeyboardInterrupt",
+   "The change on edge1 was not made: the program was stopped (KeyboardInterrupt) while Bogolang ended the change. Nothing was applied. If the device still holds the draft and the lock, it frees them when it ends the session.",
+   "The change on edge1 was not made: the program was stopped (KeyboardInterrupt) while Bogolang ended the change. Nothing was applied. If the device still holds the draft and the lock, it frees them when it ends the session.\n",
+   [
+    [
+     "close"
+    ]
+   ]
+  ],
+  [
+   "KeyboardInterrupt",
+   "not made",
+   "none",
+   false,
+   "KeyboardInterrupt",
+   "The change on edge1 was not made: the device did not open its configuration (error: configuration database locked by another user). Nothing was sent.",
+   "The change on edge1 was not made: the device did not open its configuration (error: configuration database locked by another user). Nothing was sent.\n",
+   [
+    [
+     "close"
+    ]
+   ]
+  ],
+  [
+   "KeyboardInterrupt",
+   "not made",
+   "none",
+   false,
+   "",
+   "The change on edge1 was not made: the device did not open its configuration (error: configuration database locked by another user). Nothing was sent.",
+   "",
+   []
+  ],
+  [
+   "KeyboardInterrupt",
+   "not made",
+   "none",
+   false,
+   "KeyboardInterrupt",
+   "The change on edge1 was not made: the device did not open its configuration (error: configuration database locked by another user). Nothing was sent.",
+   "The change on edge1 was not made: the device did not open its configuration (error: configuration database locked by another user). Nothing was sent.\n",
+   [
+    [
+     "close"
+    ]
+   ]
+  ],
+  [
+   "KeyboardInterrupt",
+   "not made",
+   "none",
+   false,
+   "KeyboardInterrupt",
+   "The change on edge1 was not made: the device did not open its configuration (error: configuration database locked by another user). Nothing was sent.",
+   "The change on edge1 was not made: the device did not open its configuration (error: configuration database locked by another user). Nothing was sent.\n",
+   []
+  ],
+  [
+   "KeyboardInterrupt",
+   "not made",
+   "none",
+   false,
+   "",
+   "The change on edge1 was not made: the device did not open its configuration (error: configuration database locked by another user). Nothing was sent.",
+   "",
+   []
+  ]
+ ],
+ "IX11 True": [
+  [
+   "KeyboardInterrupt",
+   "not made",
+   "none",
+   false,
+   "KeyboardInterrupt",
+   "The change on edge1 was not made: the program was stopped (KeyboardInterrupt). Nothing was applied. If the device still holds the draft and the lock, it frees them when it ends the session.",
+   "The change on edge1 was not made: the program was stopped (KeyboardInterrupt). Nothing was applied. If the device still holds the draft and the lock, it frees them when it ends the session.\n",
+   [
+    [
+     "step",
+     "exit configuration-mode"
+    ],
+    [
+     "close"
+    ]
+   ]
+  ],
+  [
+   "KeyboardInterrupt",
+   "not made",
+   "none",
+   false,
+   "KeyboardInterrupt",
+   "The change on edge1 was not made: the program was stopped (KeyboardInterrupt) while Bogolang ended the change. Nothing was applied. If the device still holds the draft and the lock, it frees them when it ends the session.",
+   "The change on edge1 was not made: the program was stopped (KeyboardInterrupt) while Bogolang ended the change. Nothing was applied. If the device still holds the draft and the lock, it frees them when it ends the session.\n",
+   [
+    [
+     "step",
+     "exit configuration-mode"
+    ],
+    [
+     "close"
+    ]
+   ]
+  ],
+  [
+   "KeyboardInterrupt",
+   "not made",
+   "none",
+   false,
+   "KeyboardInterrupt",
+   "The change on edge1 was not made: the program was stopped (KeyboardInterrupt) while Bogolang ended the change. Nothing was applied. If the device still holds the draft and the lock, it frees them when it ends the session.",
+   "The change on edge1 was not made: the program was stopped (KeyboardInterrupt) while Bogolang ended the change. Nothing was applied. If the device still holds the draft and the lock, it frees them when it ends the session.\n",
+   [
+    [
+     "close"
+    ]
+   ]
+  ],
+  [
+   "KeyboardInterrupt",
+   "not made",
+   "none",
+   false,
+   "KeyboardInterrupt",
+   "The change on edge1 was not made: the device did not open its configuration (error: configuration database locked by another user). Nothing was sent.",
+   "The change on edge1 was not made: the device did not open its configuration (error: configuration database locked by another user). Nothing was sent.\n",
+   [
+    [
+     "close"
+    ]
+   ]
+  ],
+  [
+   "KeyboardInterrupt",
+   "not made",
+   "none",
+   false,
+   "KeyboardInterrupt",
+   "The change on edge1 was not made: the program was stopped (KeyboardInterrupt) while Bogolang ended the change. Nothing was applied. If the device still holds the draft and the lock, it frees them when it ends the session.",
+   "The change on edge1 was not made: the program was stopped (KeyboardInterrupt) while Bogolang ended the change. Nothing was applied. If the device still holds the draft and the lock, it frees them when it ends the session.\n",
+   [
+    [
+     "close"
+    ]
+   ]
+  ],
+  [
+   "KeyboardInterrupt",
+   "not made",
+   "none",
+   false,
+   "KeyboardInterrupt",
+   "The change on edge1 was not made: the device did not open its configuration (error: configuration database locked by another user). Nothing was sent.",
+   "The change on edge1 was not made: the device did not open its configuration (error: configuration database locked by another user). Nothing was sent.\n",
+   [
+    [
+     "close"
+    ]
+   ]
+  ],
+  [
+   "KeyboardInterrupt",
+   "not made",
+   "none",
+   false,
+   "",
+   "The change on edge1 was not made: the device did not open its configuration (error: configuration database locked by another user). Nothing was sent.",
+   "",
+   []
+  ],
+  [
+   "KeyboardInterrupt",
+   "not made",
+   "none",
+   false,
+   "KeyboardInterrupt",
+   "The change on edge1 was not made: the device did not open its configuration (error: configuration database locked by another user). Nothing was sent.",
+   "The change on edge1 was not made: the device did not open its configuration (error: configuration database locked by another user). Nothing was sent.\n",
+   [
+    [
+     "close"
+    ]
+   ]
+  ],
+  [
+   "KeyboardInterrupt",
+   "not made",
+   "none",
+   false,
+   "KeyboardInterrupt",
+   "The change on edge1 was not made: the device did not open its configuration (error: configuration database locked by another user). Nothing was sent.",
+   "The change on edge1 was not made: the device did not open its configuration (error: configuration database locked by another user). Nothing was sent.\n",
+   []
+  ],
+  [
+   "KeyboardInterrupt",
+   "not made",
+   "none",
+   false,
+   "",
+   "The change on edge1 was not made: the device did not open its configuration (error: configuration database locked by another user). Nothing was sent.",
+   "",
+   []
+  ]
+ ],
+ "IX23 False": [
+  [
+   "KeyboardInterrupt",
+   "in doubt",
+   "unsure",
+   false,
+   "KeyboardInterrupt",
+   "The change on edge1 is not confirmed: the program was stopped (KeyboardInterrupt) while Bogolang ended the change. The device may hold the change. If it does, its own timer of 10 minute(s) takes the change back by itself. The change may still be active until then: commit nothing on this device until 09:12:00 UTC+01:00. Check the device.",
+   "warning: edge1 answered to 'configure exclusive': warning: uncommitted changes will be discarded on exit / Entering configuration mode\nJunos edge1 will change:\n+    server 192.0.2.123;\nThe change on edge1 is not confirmed: the program was stopped (KeyboardInterrupt) while Bogolang ended the change. The device may hold the change. If it does, its own timer of 10 minute(s) takes the change back by itself. The change may still be active until then: commit nothing on this device until 09:12:00 UTC+01:00. Check the device.\n",
+   [
+    [
+     "step",
+     "rollback 0"
+    ],
+    [
+     "step",
+     "exit configuration-mode"
+    ],
+    [
+     "close"
+    ]
+   ]
+  ],
+  [
+   "KeyboardInterrupt",
+   "not confirmed",
+   "runs",
+   false,
+   "KeyboardInterrupt",
+   "The change on edge1 was not confirmed: a read before it got no answer, so the answers of the device can no longer be told apart. The device's own timer of 10 minute(s) takes the change back by itself. The change may still be active until then: commit nothing on this device until 09:12:00 UTC+01:00. Check the device.",
+   "warning: edge1 answered to 'configure exclusive': warning: uncommitted changes will be discarded on exit / Entering configuration mode\nJunos edge1 will change:\n+    server 192.0.2.123;\nThe change on edge1 was not confirmed: a read before it got no answer, so the answers of the device can no longer be told apart. The device's own timer of 10 minute(s) takes the change back by itself. The change may still be active until then: commit nothing on this device until 09:12:00 UTC+01:00. Check the device.\n",
+   [
+    [
+     "step",
+     "rollback 0"
+    ],
+    [
+     "step",
+     "exit configuration-mode"
+    ],
+    [
+     "close"
+    ]
+   ]
+  ],
+  [
+   "KeyboardInterrupt",
+   "in doubt",
+   "unsure",
+   false,
+   "KeyboardInterrupt",
+   "The change on edge1 is not confirmed: the program was stopped (KeyboardInterrupt) while Bogolang ended the change. The device may hold the change. If it does, its own timer of 10 minute(s) takes the change back by itself. The change may still be active until then: commit nothing on this device until 09:12:00 UTC+01:00. Check the device.",
+   "warning: edge1 answered to 'configure exclusive': warning: uncommitted changes will be discarded on exit / Entering configuration mode\nJunos edge1 will change:\n+    server 192.0.2.123;\nThe change on edge1 is not confirmed: the program was stopped (KeyboardInterrupt) while Bogolang ended the change. The device may hold the change. If it does, its own timer of 10 minute(s) takes the change back by itself. The change may still be active until then: commit nothing on this device until 09:12:00 UTC+01:00. Check the device.\n",
+   [
+    [
+     "step",
+     "rollback 0"
+    ],
+    [
+     "step",
+     "exit configuration-mode"
+    ],
+    [
+     "close"
+    ]
+   ]
+  ],
+  [
+   "KeyboardInterrupt",
+   "in doubt",
+   "unsure",
+   false,
+   "KeyboardInterrupt",
+   "The change on edge1 may be confirmed: the program was stopped (KeyboardInterrupt) while Bogolang ended the change. The device may have made the commit. If it did not, its own timer of 10 minute(s) takes the change back by itself: commit nothing on this device until 09:12:00 UTC+01:00. Check the device.",
+   "warning: edge1 answered to 'configure exclusive': warning: uncommitted changes will be discarded on exit / Entering configuration mode\nJunos edge1 will change:\n+    server 192.0.2.123;\nThe change on edge1 may be confirmed: the program was stopped (KeyboardInterrupt) while Bogolang ended the change. The device may have made the commit. If it did not, its own timer of 10 minute(s) takes the change back by itself: commit nothing on this device until 09:12:00 UTC+01:00. Check the device.\n",
+   [
+    [
+     "step",
+     "rollback 0"
+    ],
+    [
+     "step",
+     "exit configuration-mode"
+    ],
+    [
+     "close"
+    ]
+   ]
+  ],
+  [
+   "KeyboardInterrupt",
+   "in doubt",
+   "unsure",
+   false,
+   "KeyboardInterrupt",
+   "The change on edge1 was sent, but the program was stopped at the confirming `commit` (KeyboardInterrupt). The device may have made the commit. If it did not, its own timer of 10 minute(s) takes the change back by itself: commit nothing on this device until 09:12:00 UTC+01:00. Check the device.",
+   "warning: edge1 answered to 'configure exclusive': warning: uncommitted changes will be discarded on exit / Entering configuration mode\nJunos edge1 will change:\n+    server 192.0.2.123;\nThe change on edge1 was sent, but the program was stopped at the confirming `commit` (KeyboardInterrupt). The device may have made the commit. If it did not, its own timer of 10 minute(s) takes the change back by itself: commit nothing on this device until 09:12:00 UTC+01:00. Check the device.\n",
+   [
+    [
+     "step",
+     "rollback 0"
+    ],
+    [
+     "step",
+     "exit configuration-mode"
+    ],
+    [
+     "close"
+    ]
+   ]
+  ]
+ ],
+ "IX23 True": [
+  [
+   "KeyboardInterrupt",
+   "in doubt",
+   "unsure",
+   false,
+   "KeyboardInterrupt",
+   "The change on edge1 is not confirmed: the program was stopped (KeyboardInterrupt) while Bogolang ended the change. The device may hold the change. If it does, its own timer of 10 minute(s) takes the change back by itself. The change may still be active until then: commit nothing on this device until 09:12:00 UTC+01:00. Check the device.",
+   "warning: edge1 answered to 'configure exclusive': warning: uncommitted changes will be discarded on exit / Entering configuration mode\nJunos edge1 will change:\n+    server 192.0.2.123;\nThe change on edge1 is not confirmed: the program was stopped (KeyboardInterrupt) while Bogolang ended the change. The device may hold the change. If it does, its own timer of 10 minute(s) takes the change back by itself. The change may still be active until then: commit nothing on this device until 09:12:00 UTC+01:00. Check the device.\n",
+   [
+    [
+     "step",
+     "rollback 0"
+    ],
+    [
+     "step",
+     "exit configuration-mode"
+    ],
+    [
+     "close"
+    ]
+   ]
+  ],
+  [
+   "KeyboardInterrupt",
+   "not confirmed",
+   "runs",
+   false,
+   "KeyboardInterrupt",
+   "The change on edge1 was not confirmed: a read before it got no answer, so the answers of the device can no longer be told apart. The device's own timer of 10 minute(s) takes the change back by itself. The change may still be active until then: commit nothing on this device until 09:12:00 UTC+01:00. Check the device.",
+   "warning: edge1 answered to 'configure exclusive': warning: uncommitted changes will be discarded on exit / Entering configuration mode\nJunos edge1 will change:\n+    server 192.0.2.123;\nThe change on edge1 was not confirmed: a read before it got no answer, so the answers of the device can no longer be told apart. The device's own timer of 10 minute(s) takes the change back by itself. The change may still be active until then: commit nothing on this device until 09:12:00 UTC+01:00. Check the device.\n",
+   [
+    [
+     "step",
+     "rollback 0"
+    ],
+    [
+     "step",
+     "exit configuration-mode"
+    ],
+    [
+     "close"
+    ]
+   ]
+  ],
+  [
+   "KeyboardInterrupt",
+   "in doubt",
+   "unsure",
+   false,
+   "KeyboardInterrupt",
+   "The change on edge1 is not confirmed: the program was stopped (KeyboardInterrupt) while Bogolang ended the change. The device may hold the change. If it does, its own timer of 10 minute(s) takes the change back by itself. The change may still be active until then: commit nothing on this device until 09:12:00 UTC+01:00. Check the device.",
+   "warning: edge1 answered to 'configure exclusive': warning: uncommitted changes will be discarded on exit / Entering configuration mode\nJunos edge1 will change:\n+    server 192.0.2.123;\nThe change on edge1 is not confirmed: the program was stopped (KeyboardInterrupt) while Bogolang ended the change. The device may hold the change. If it does, its own timer of 10 minute(s) takes the change back by itself. The change may still be active until then: commit nothing on this device until 09:12:00 UTC+01:00. Check the device.\n",
+   [
+    [
+     "step",
+     "rollback 0"
+    ],
+    [
+     "step",
+     "exit configuration-mode"
+    ],
+    [
+     "close"
+    ]
+   ]
+  ],
+  [
+   "KeyboardInterrupt",
+   "in doubt",
+   "unsure",
+   false,
+   "KeyboardInterrupt",
+   "The change on edge1 may be confirmed: the program was stopped (KeyboardInterrupt) while Bogolang ended the change. The device may have made the commit. If it did not, its own timer of 10 minute(s) takes the change back by itself: commit nothing on this device until 09:12:00 UTC+01:00. Check the device.",
+   "warning: edge1 answered to 'configure exclusive': warning: uncommitted changes will be discarded on exit / Entering configuration mode\nJunos edge1 will change:\n+    server 192.0.2.123;\nThe change on edge1 may be confirmed: the program was stopped (KeyboardInterrupt) while Bogolang ended the change. The device may have made the commit. If it did not, its own timer of 10 minute(s) takes the change back by itself: commit nothing on this device until 09:12:00 UTC+01:00. Check the device.\n",
+   [
+    [
+     "step",
+     "rollback 0"
+    ],
+    [
+     "step",
+     "exit configuration-mode"
+    ],
+    [
+     "close"
+    ]
+   ]
+  ],
+  [
+   "KeyboardInterrupt",
+   "in doubt",
+   "unsure",
+   false,
+   "KeyboardInterrupt",
+   "The change on edge1 was sent, but the program was stopped at the confirming `commit` (KeyboardInterrupt). The device may have made the commit. If it did not, its own timer of 10 minute(s) takes the change back by itself: commit nothing on this device until 09:12:00 UTC+01:00. Check the device.",
+   "warning: edge1 answered to 'configure exclusive': warning: uncommitted changes will be discarded on exit / Entering configuration mode\nJunos edge1 will change:\n+    server 192.0.2.123;\nThe change on edge1 was sent, but the program was stopped at the confirming `commit` (KeyboardInterrupt). The device may have made the commit. If it did not, its own timer of 10 minute(s) takes the change back by itself: commit nothing on this device until 09:12:00 UTC+01:00. Check the device.\n",
+   [
+    [
+     "step",
+     "rollback 0"
+    ],
+    [
+     "step",
+     "exit configuration-mode"
+    ],
+    [
+     "close"
+    ]
+   ]
+  ]
+ ],
+ "IX36 False": [
+  [
+   "KeyboardInterrupt",
+   "rolled back",
+   "confirmed",
+   true,
+   "KeyboardInterrupt",
+   "The change on edge1 failed: the program was stopped (KeyboardInterrupt). The rollback lines were sent.",
+   "warning: edge1 answered to 'configure exclusive': warning: uncommitted changes will be discarded on exit / Entering configuration mode\nJunos edge1 will change:\n+    server 192.0.2.123;\nThe change on edge1 failed: the program was stopped (KeyboardInterrupt). The rollback lines were sent.\n",
+   [
+    [
+     "step",
+     "rollback 1"
+    ],
+    [
+     "step",
+     "show | compare"
+    ],
+    [
+     "step",
+     "commit"
+    ],
+    [
+     "step",
+     "exit configuration-mode"
+    ],
+    [
+     "close"
+    ]
+   ]
+  ],
+  [
+   "KeyboardInterrupt",
+   "in doubt",
+   "unsure",
+   false,
+   "KeyboardInterrupt",
+   "The change on edge1 is not confirmed: the program was stopped (KeyboardInterrupt) while Bogolang ended the change. The device may hold the change. If it does, its own timer of 10 minute(s) takes the change back by itself. The change may still be active until then: commit nothing on this device until 09:12:00 UTC+01:00. Check the device.",
+   "warning: edge1 answered to 'configure exclusive': warning: uncommitted changes will be discarded on exit / Entering configuration mode\nJunos edge1 will change:\n+    server 192.0.2.123;\nThe change on edge1 is not confirmed: the program was stopped (KeyboardInterrupt) while Bogolang ended the change. The device may hold the change. If it does, its own timer of 10 minute(s) takes the change back by itself. The change may still be active until then: commit nothing on this device until 09:12:00 UTC+01:00. Check the device.\n",
+   [
+    [
+     "step",
+     "rollback 0"
+    ],
+    [
+     "step",
+     "exit configuration-mode"
+    ],
+    [
+     "close"
+    ]
+   ]
+  ],
+  [
+   "KeyboardInterrupt",
+   "not rolled back",
+   "runs",
+   false,
+   "KeyboardInterrupt",
+   "The change on edge1 failed: the verify line `the test` is false. THE ROLLBACK WAS STOPPED (KeyboardInterrupt) before its commit: Bogolang empties the draft and commits nothing. The device's own timer of 10 minute(s) takes the change back by itself. The change may still be active until then: commit nothing on this device until 09:12:00 UTC+01:00. Check the device.",
+   "warning: edge1 answered to 'configure exclusive': warning: uncommitted changes will be discarded on exit / Entering configuration mode\nJunos edge1 will change:\n+    server 192.0.2.123;\nThe change on edge1 failed: the verify line `the test` is false. THE ROLLBACK WAS STOPPED (KeyboardInterrupt) before its commit: Bogolang empties the draft and commits nothing. The device's own timer of 10 minute(s) takes the change back by itself. The change may still be active until then: commit nothing on this device until 09:12:00 UTC+01:00. Check the device.\n",
+   [
+    [
+     "step",
+     "rollback 0"
+    ],
+    [
+     "step",
+     "exit configuration-mode"
+    ],
+    [
+     "close"
+    ]
+   ]
+  ]
+ ],
+ "IX36 True": [
+  [
+   "KeyboardInterrupt",
+   "rolled back",
+   "confirmed",
+   true,
+   "KeyboardInterrupt",
+   "The change on edge1 failed: the program was stopped (KeyboardInterrupt). The rollback lines were sent.",
+   "warning: edge1 answered to 'configure exclusive': warning: uncommitted changes will be discarded on exit / Entering configuration mode\nJunos edge1 will change:\n+    server 192.0.2.123;\nThe change on edge1 failed: the program was stopped (KeyboardInterrupt). The rollback lines were sent.\n",
+   [
+    [
+     "step",
+     "rollback 1"
+    ],
+    [
+     "step",
+     "show | compare"
+    ],
+    [
+     "step",
+     "commit"
+    ],
+    [
+     "step",
+     "exit configuration-mode"
+    ],
+    [
+     "close"
+    ]
+   ]
+  ],
+  [
+   "KeyboardInterrupt",
+   "in doubt",
+   "unsure",
+   false,
+   "KeyboardInterrupt",
+   "The change on edge1 is not confirmed: the program was stopped (KeyboardInterrupt) while Bogolang ended the change. The device may hold the change. If it does, its own timer of 10 minute(s) takes the change back by itself. The change may still be active until then: commit nothing on this device until 09:12:00 UTC+01:00. Check the device.",
+   "warning: edge1 answered to 'configure exclusive': warning: uncommitted changes will be discarded on exit / Entering configuration mode\nJunos edge1 will change:\n+    server 192.0.2.123;\nThe change on edge1 is not confirmed: the program was stopped (KeyboardInterrupt) while Bogolang ended the change. The device may hold the change. If it does, its own timer of 10 minute(s) takes the change back by itself. The change may still be active until then: commit nothing on this device until 09:12:00 UTC+01:00. Check the device.\n",
+   [
+    [
+     "step",
+     "rollback 0"
+    ],
+    [
+     "step",
+     "exit configuration-mode"
+    ],
+    [
+     "close"
+    ]
+   ]
+  ],
+  [
+   "KeyboardInterrupt",
+   "not rolled back",
+   "runs",
+   false,
+   "KeyboardInterrupt",
+   "The change on edge1 failed: the verify line `the test` is false. THE ROLLBACK WAS STOPPED (KeyboardInterrupt) before its commit: Bogolang empties the draft and commits nothing. The device's own timer of 10 minute(s) takes the change back by itself. The change may still be active until then: commit nothing on this device until 09:12:00 UTC+01:00. Check the device.",
+   "warning: edge1 answered to 'configure exclusive': warning: uncommitted changes will be discarded on exit / Entering configuration mode\nJunos edge1 will change:\n+    server 192.0.2.123;\nThe change on edge1 failed: the verify line `the test` is false. THE ROLLBACK WAS STOPPED (KeyboardInterrupt) before its commit: Bogolang empties the draft and commits nothing. The device's own timer of 10 minute(s) takes the change back by itself. The change may still be active until then: commit nothing on this device until 09:12:00 UTC+01:00. Check the device.\n",
+   [
+    [
+     "step",
+     "rollback 0"
+    ],
+    [
+     "step",
+     "exit configuration-mode"
+    ],
+    [
+     "close"
+    ]
+   ]
+  ]
+ ],
+ "IX77 False": [
+  [
+   "KeyboardInterrupt",
+   "applied",
+   "none",
+   false,
+   "",
+   "",
+   "warning: edge1 answered to 'configure exclusive': warning: uncommitted changes will be discarded on exit / Entering configuration mode\nJunos edge1 will change:\n+    server 192.0.2.123;\n",
+   []
+  ]
+ ],
+ "IX77 True": [
+  [
+   "KeyboardInterrupt",
+   "applied",
+   "none",
+   false,
+   "",
+   "",
+   "warning: edge1 answered to 'configure exclusive': warning: uncommitted changes will be discarded on exit / Entering configuration mode\nJunos edge1 will change:\n+    server 192.0.2.123;\n",
+   []
+  ]
+ ]
+}

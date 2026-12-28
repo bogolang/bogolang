@@ -1,0 +1,4 @@
+!
+hostname cdp-v6after
+!
+end

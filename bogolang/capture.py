@@ -190,7 +190,8 @@ def _mac(raw: bytes) -> MAC:
     return MAC(raw.hex(":"))
 
 
-def _decode(dpkt: Any, p: Packet, link: int, data: bytes) -> None:
+def _decode(dpkt: Any, p: Packet, link: int, data: bytes) -> Any:
+    """Fills `p` from one frame. Gives the IPv4 or IPv6 header object of dpkt, or None for any other frame."""
     if link == _ETHERNET:
         eth = dpkt.ethernet.Ethernet(data)
         p.src_mac, p.dst_mac = _mac(eth.src), _mac(eth.dst)
@@ -206,12 +207,12 @@ def _decode(dpkt: Any, p: Packet, link: int, data: bytes) -> None:
     elif link in _RAW and data:
         net = (dpkt.ip6.IP6 if data[0] >> 4 == 6 else dpkt.ip.IP)(data)
     else:
-        return
+        return None
     if isinstance(net, dpkt.arp.ARP):
         p.protocol = "arp"
         if net.pln == 4:
             p.src, p.dst = _ip(net.spa), _ip(net.tpa)
-        return
+        return None
     if isinstance(net, dpkt.ip.IP):
         inside: int | None = net.len - net.hl * 4 if net.len else None
         p.dscp, p.ttl = net.tos >> 2, net.ttl
@@ -220,7 +221,7 @@ def _decode(dpkt: Any, p: Packet, link: int, data: bytes) -> None:
         inside = net.plen - extra if net.plen else None
         p.dscp, p.ttl = (net.fc >> 2) & 0x3F, net.hlim
     else:
-        return
+        return None
     p.src, p.dst = _ip(net.src), _ip(net.dst)
     p.protocol = _NAMES.get(net.p, str(net.p))
     l4 = net.data
@@ -233,3 +234,4 @@ def _decode(dpkt: Any, p: Packet, link: int, data: bytes) -> None:
     else:  # another protocol, a later fragment, or a TCP or UDP header the capture cut off
         size = inside if inside is not None else len(l4) if isinstance(l4, bytes) else len(bytes(l4))
     p.payload_size = Size(max(size, 0), "B")
+    return net

@@ -19,7 +19,8 @@ STAMP = "2026-11-18T08:00:00Z"  # BOGO_NOW below is 09:00 WAT
 COMMIT = f'commit confirmed 10 comment "bogolang {STAMP}"'
 WHY = "session closed by the device"
 HEAD = "The change on edge1 is not confirmed: the session failed while the commit was sent ("
-MIDDLE = "). The device may have made the commit. It was not confirmed, so the device takes it back by itself within 10 minute"
+MIDDLE = ("). The device may have made the commit. If it did, its own timer of 10 minute(s) takes the change back by "
+          "itself. The change may still be active until then: commit nothing on this device until ")
 TAIL = "Check the device."
 NOTHING = "nothing was applied"  # compared in lower case
 
@@ -215,8 +216,9 @@ def test_answer_without_commit_complete_is_not_this_case(lab: Lab) -> None:
     with pytest.raises(ChangeError) as e:
         _change()
     msg = str(e.value)
-    assert "did not complete the commit" in msg.lower(), msg
-    assert "may have made the commit" not in msg
+    # neither a refusal nor `commit complete`: not clear, so a commit may wait (DESIGN.md 91.22, 5b-26)
+    assert "is not confirmed: the answer was not clear while the commit was sent (commit confirmed will be " in msg, msg
+    assert MIDDLE in msg and "nothing was applied" not in msg.lower()
     assert "session failed while the commit was sent" not in msg
 
 

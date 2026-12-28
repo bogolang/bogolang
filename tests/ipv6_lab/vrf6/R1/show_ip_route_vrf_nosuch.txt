@@ -1,0 +1,1 @@
+% IP routing table vrf NOSUCH does not exist

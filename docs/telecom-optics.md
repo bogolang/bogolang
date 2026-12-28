@@ -251,6 +251,16 @@ Te1/1/4: high, rx 2.6dBm
 Te1/1/10: unknown, rx -5dBm
 ```
 
+A device reached at an IPv6 address is read the same way; the readings do not depend on the
+family of the session. A session over IPv6 has not met a device yet
+([not-proven.md](not-proven.md#devices-and-sessions)).
+
+```bogo
+sw6: Device = Device(name="core-sw6", ip=ip"2001:db8::6", platform="iosxe")
+for r in optics(sw6):
+    print(r.port, r.rx, r.status)
+```
+
 **`optics` has never read a real device.** Its readers were written from the documented forms of
 the two commands. Another release may word its table headers differently, and would then give
 no readings. See [not proven](not-proven.md).

@@ -1,9 +1,8 @@
 # Roadmap
 
-This page says what versions 0.1.1, 0.1.2, 0.2.0 and 0.3.0 changed, and what is planned after them, in which version,
-and about when. The dates are estimates, not promises: Bogolang is built at about five project
-days a week since 26 November 2026. A version is released when it has passed its checks,
-not when its date comes.
+This page says what versions 0.1.1, 0.1.2, 0.2.0, 0.3.0 and 0.4.0 changed, and what is planned
+after them, in which version. No date is given: a version is released when it has passed its
+checks.
 
 ## What a version number means
 
@@ -26,9 +25,9 @@ edition.
 | 0.1.2 | The check made exact | Released |
 | 0.2.0 | The editor and the release | Released |
 | 0.3.0 | Devices, first part | Released |
-| 0.4.0 | Devices, second part | March 2027 |
-| 0.5.0 | More systems | May 2027 |
-| 1.0.0 | Proven on real equipment | June 2027 |
+| 0.4.0 | IPv4 and IPv6 on devices, the listeners, and NETCONF | Released |
+| 0.5.0 | More systems | After 0.4.0 |
+| 1.0.0 | Proven on real equipment | After 0.5.0 |
 
 ## 0.1.1: the parser (released)
 
@@ -120,7 +119,7 @@ written from that tree. Bogolang stays built on Python. Version 0.1.1 holds:
   what became of its rollback. On Junos a session lost while the commit is sent says the
   device may have made the commit ([Changes](changes.md)).
 - `bogo shell` drops a byte-order mark at the start of its input, such as the one a pipe of
-  Windows PowerShell writes ([The tools](tools.md)). The starter, not yet published, refuses a
+  Windows PowerShell writes ([The tools](tools.md)). The starter refuses a
   machine that is not 64-bit x86 before any download ([Install](install.md)).
 - Independent tests of `bogo pack` and of the code that keeps Bogolang on its own resources,
   written from the pages before the code was read.
@@ -286,7 +285,8 @@ each is applied. Version 0.3.0 holds:
 - `routes(d, vrf="NAME")` on IOS, IOS-XE and NX-OS gives a table only when the answer proves it
   is the table of that VRF (the line `Routing Table: NAME`, or `IP Route Table for VRF "NAME"`);
   else `VrfError`, a `ValueError`, never an empty table. A new built-in `vrfs(d)` lists the VRFs
-  of a device that have an IPv4 table ([Planning, routes and lists](planning-routes-acl.md#route-lookup)).
+  of a device that have an IPv4 table (from 0.4.0, an IPv4 or an IPv6 table) ([Planning, routes and
+  lists](planning-routes-acl.md#route-lookup)).
 - An unknown VRF on IOS and IOS-XE is now `VrfError`. This differs from 0.2.0: before, it gave
   an empty table, which reads as "this network is not routed", a false fact on a live network.
   A saved answer of 0.2.0 for a VRF with no `Routing Table:` line now fails in the same way. On
@@ -341,15 +341,395 @@ each is applied. Version 0.3.0 holds:
   in place of the system's error text. The help of `--yes` changed. No exit code moves. The
   first upgrade with no question is the one from 0.3.0 ([The tools](tools.md#bogo-upgrade)).
 
-## 0.4.0: devices, second part
+## 0.4.0: IPv4 and IPv6 on devices, the listeners, and NETCONF (released)
 
-- NETCONF.
+Version 0.4.0 reads devices on both families, IPv4 and IPv6. The listeners hear IPv6 and more
+kinds of messages. Junos and IOS-XE can be read over NETCONF, and Junos changed over it. A
+topology can be drawn, written as a text and compared, and a mail can be left as a draft.
+Version 0.4.0 holds:
+
+- Routes, interfaces, neighbours, VRFs, a snapshot and `compare` read on both families, IPv4 and
+  IPv6, on IOS, IOS-XE and Junos. Each table is read whole or not at all. An IPv6 part that
+  cannot be read whole is left out, and the table says so.
+- On NX-OS and ASA an IPv6 question gets a clear refusal, never a silent empty answer.
+- The small IPv6 corrections: SNMP to an IPv6 agent, a host name with addresses of both
+  families, the check of a listener's `from` list, and clearer messages.
 - The listeners take IPv6, syslog over TCP, version 3 traps and sFlow.
+- NETCONF: read-only on Junos and IOS-XE, and in the `change` block on Junos.
 - A finished drawing of the topology.
+- A topology written as a text tree, read back, and compared with the live network.
 - A mail left as a draft for the engineer to read and send.
+- Two devices are no longer taken for one because their names are equal up to the first dot.
+- After a Ctrl+C at the end of a `change` block, the result and one sentence say what the device
+  may hold.
+
+What changes for a program written for 0.3.0. Rule 12.2 of the
+[language reference](language-reference.md) holds the main points; the others are told here only.
+
+Routes:
+
+- `routes(d)` and `routes(d, vrf=...)` on IOS and IOS-XE give one table of both families, the
+  IPv6 routes after the IPv4 ones. The call sends one command more, `show ipv6 route` (or
+  `show ipv6 route vrf NAME`). Every IOS-XE device, even one with no IPv6 configured, has at
+  least one IPv6 route, `L ff00::/8 receives the traffic itself, Null0`: `len()` is one more and a
+  loop prints one more line. A route whose via line says `receive` prints
+  `receives the traffic itself`; its interface stays `Null0` where the device says so.
+- A program that gives all the route subnets of `routes(d)` to `summarize`, `next_free` or
+  `free_nets` gets a `ValueError` (two families), and one that sorts the next hops gets a
+  `TypeError`, on every IOS-XE device. Write `routes(d).ipv4`: it gives the rows of 0.3.0.
+- An IPv6 `lookup` or `lookup_all` on a table not read for IPv6 is now a `ValueError`; it answered
+  `None` and `[]` in 0.3.0. That is so for the table of an NX-OS or ASA device, which still holds
+  the IPv4 routes only, and for the table of a snapshot that did not read IPv6. A program that asks
+  such a table about IPv6 addresses uses `t.families` first. A table built by hand, and one saved
+  with `pickle` before, answer as before.
+- When the IPv6 answer of an IOS or IOS-XE device cannot be read whole, the IPv4 table is given as
+  before, with one warning line, and a refusal by the device makes the run-record row of that
+  command `ok` false.
+- A `--replay` folder saved by 0.3.0 for an IOS or IOS-XE device holds no answer to
+  `show ipv6 route`. It gives the same IPv4 table, with one warning line, and an IPv6 lookup on it
+  is an error. `bogo test` then passes where a live run on 0.4.0 can meet the IPv6 rows and the
+  mixed families: save the answers again with `--save-replay` ([Route lookup](planning-routes-acl.md#route-lookup)).
+- `routes(d)` of a Junos device holds the routes of `inet6.0` after the IPv4 ones, from the same
+  answer: at least two more rows, even with no IPv6 configured, with the cost of mixed families
+  above. `routes(d).ipv4` gives the rows of 0.3.0. An IPv6 lookup that was an error now answers,
+  and a `--replay` folder saved by 0.3.0 gives the IPv6 rows too. `routes(d, vrf=...)` sends one
+  more command, `show route active-path table NAME.inet6.0 | display xml`; a `--replay` folder
+  saved by 0.3.0 has no answer for it and gives the IPv4 table with one warning line. A routing
+  instance with no IPv6 table gives its IPv4 rows and no warning. Under `--save-replay`, two
+  instance names that share their saved files give two warning lines where 0.3.0 gave one.
+- On Junos too, when the IPv6 part of `routes(d)` or `routes(d, vrf=...)` cannot be read, the IPv4
+  table is given as before, with one warning line.
+- On NX-OS and ASA, a routing table with a network line that no via line follows is an error that
+  names the line; 0.3.0 lost that route in silence, so a table that 0.3.0 gave with a route missing
+  is now refused.
+
+VRFs:
+
+- A VRF with IPv6 only (IOS, IOS-XE) or a routing instance with IPv6 only (Junos) is now read: its
+  table holds IPv6 rows only, where 0.3.0 raised `VrfError`, and `vrfs(d)` lists it, so the list
+  can be longer. When its IPv6 table cannot be read whole, `routes(d, vrf=X)` gives an empty table,
+  with `families` `(4,)` and one warning line. The `VrfError` of a VRF that is not there has new words: its hint says `vrfs(d)`
+  lists the VRFs (or routing instances) "that have an IPv4 or an IPv6 table", and a last sentence
+  says what the IPv6 answer was. NX-OS keeps its words.
+- On IOS and IOS-XE, when the device answers `% IP routing table vrf NAME does not exist`, a VRF
+  that does not exist, has no address family, or is written in other letters now costs a second
+  command, `show ipv6 route vrf NAME`, and a second run-record row before the `VrfError`, and one
+  more saved file under `--save-replay`, where the warning on shared saved files can now be printed
+  for that file too. The names `default`, `global` and `all` do not. On Junos
+  the same holds after the answer with no table and no error (never for `master`, `default` or
+  `global`); a missing instance, which answers with an error, costs nothing more.
+- A `--replay` folder saved by 0.3.0 of a device that holds a VRF
+  with IPv6 only can now fail: `snapshot(d, vrfs=vrfs(d))`, and a loop of `routes(d, vrf=name)`
+  over `vrfs(d)`, now meet that VRF, which 0.3.0 did not list. In the usual such folder there is
+  no answer for it, and the run stops with `Replay mode has no saved output for '...'. The file
+  needed is ...` (a `RuntimeError`, not a `VrfError`); when its IPv4 answer was saved, it is a
+  `VrfError` that names the missing IPv6 file. Save the answers of that device again with
+  `--save-replay`, or name the VRFs to read in `snapshot(d, vrfs=[...])` or in the loop instead of
+  `vrfs(d)`.
+- Under `--save-replay`, a snapshot on IOS or IOS-XE of two VRF names that share their saved files
+  (names that differ only by case or by signs) gives two warning lines where 0.3.0 gave one: one for
+  the file of the IPv4 table and one for the file of the IPv6 table.
+
+Interfaces and neighbours:
+
+- The list of interfaces and the list of neighbours of a snapshot are read whole or not at all: a
+  line Bogolang cannot read is a `ValueError` that names it, not a snapshot that lacks an
+  interface or a neighbour. On NX-OS, ASA and AireOS an empty interface answer is an error (it was
+  an empty list), and a log message inside the answer is taken out with a warning (it was an
+  error). On AireOS an answer whose own count (`Number of Interfaces`) differs from the rows read is
+  an error.
+- On NX-OS an unnumbered interface, printed on two lines with its lender in brackets under it, is
+  now a row with an empty address and the lender in a new column `unnumbered`, so a snapshot of
+  such a switch no longer leaves it out; an `unnumbered` line in any other form fails the snapshot.
+  The column is only in a list that holds such a row.
+- The interface rows of a snapshot keep the columns of 0.3.0, in their order. A new column comes
+  after them: `unnumbered` above, and `ipv6_address` (below).
+- `neighbors(d)` gives no neighbour from an answer it reads only in part, with one line on
+  standard error. A CDP neighbour that lists an IPv6 address before its IPv4 one now has its IPv4
+  address; on NX-OS the address of a CDP neighbour is the first IPv4 address of
+  `Mgmt address(es)`. On Junos an LLDP entry that names neither a system name nor a chassis id is
+  an error, where it gave no neighbour in silence; `topology` puts the device in `.failed`.
+- `Neighbor` has one more field, `addresses`, the last one: `==`, `dataclasses.fields`, `astuple`
+  and `asdict` see eight fields, not seven. A `Neighbor` built with seven arguments, or saved with
+  `pickle` before, has `addresses` `()`. No `Neighbor.ip` that was an IPv4 address changes; one that
+  was `None` can now be a global IPv6 address, when the neighbour announces no IPv4 address at
+  all. On Junos an entry that gives an IPv6 management address first now has its IPv4 one as
+  `ip`, and one with link-local addresses only has `None`.
+- On IOS and IOS-XE an LLDP answer with a line `Age: N seconds` (seen on IOS-XE 26.02.1) is now
+  read: the line is passed over and the answer gives its neighbours. 0.3.0 could not read that
+  answer: it printed one line on standard error and gave the CDP neighbours only.
+- A `--replay` file that holds `\r\r\n` or `\n\r` is read with the line ends a live session gives,
+  so the blank lines those made are gone, and a line number in a message can move.
+- `InterfaceConfig` has three more fields, `ipv6_addresses`, `ipv6_link_local` and `ipv6_other`,
+  and its `mode` is `routed` for an interface whose only address lines are IPv6 ones, where it was
+  empty: `ipv6 enable`, or an `ipv6 address` line with a value that is not an IPv4 address (also a
+  Junos unit whose `family inet6 address` holds an IPv6 address). A table of them has one more
+  column, `ipv6_link_local`, after the columns of 0.3.0, which keep their order. An
+  `InterfaceConfig` saved with `pickle` before 0.4.0 has `[]`, `None` and `[]` in the three new fields.
+
+Snapshots and compare:
+
+- `snapshot(d)` on IOS, IOS-XE and Junos holds both families: the IPv6 routes after the IPv4 ones,
+  a last column `ipv6_address` on the interface rows and `mgmt_addresses` on the neighbour rows.
+  On IOS and IOS-XE it sends two commands more, and one more per VRF (on Junos, one more per VRF
+  only). NX-OS, ASA and AireOS snapshots are as in 0.3.0.
+- A snapshot from a `--replay` folder saved by 0.3.0 for IOS or IOS-XE has no IPv6 answer: it holds
+  the IPv4 routes and interfaces of 0.3.0, with one warning line, `families` `(4,)` and the reason
+  in `ipv6_unread`; its neighbour rows still get `mgmt_addresses`, with IPv4 addresses only. A
+  Junos snapshot with no VRF reads IPv6 from the answers it already read, also from a folder saved
+  by 0.3.0; one with VRFs gives the warning line.
+- A device with an interface in a state not yet seen in `show ipv6 interface brief` keeps no IPv6
+  side in its snapshot, with the warning line. Bogolang reads `[up/up]`, `[up/down]`,
+  `[down/down]` and `[administratively down/down]`.
+- Every snapshot with `families` set is saved as a file of version 3. Bogolang 0.3.0 cannot load
+  it: it stops with `PATH is a snapshot of version 3; this Bogolang reads versions 1 and 2.` (a
+  `ValueError`). Keep 0.3.0 and 0.4.0 apart for the same files. Files of 0.3.0 still load, with
+  `families` `None`, and saved again give the same bytes.
+- `Snapshot` has two more attributes, `families` and `ipv6_unread`. A program that builds a
+  `Snapshot` itself may give them by keyword; a wrong value is a `ValueError` that says what is
+  wrong: `families` other than `None`, `(4,)` or `(4, 6)`; an `ipv6_unread` that is not a text
+  (`Snapshot: ipv6_unread is a text, the reason the IPv6 part is not there, not int.`);
+  `families=(4,)` with no reason; a reason with other `families`. A `Snapshot` built with the
+  arguments of 0.3.0, or saved with `pickle` before, has `families` `None` and `ipv6_unread` `""`.
+- When the IPv6 side of `snapshot(d)` or `routes(d)` was not read and closing the session then fails,
+  that error is added to the reason and is not raised, where 0.3.0 raised it. After a good read, an
+  error when closing the session is raised as before.
+- `routes(s)` gives the families of the snapshot: an IPv6 lookup answers when it read IPv6; else
+  the error gives `s.ipv6_unread`, or, for a 0.3.0 file, says the snapshot holds no IPv6 part.
+- `compare` of a 0.3.0 file with a 0.4.0 snapshot that read IPv6 is true, with a section `IPv6`
+  that says the IPv6 side was not read before. When both read IPv6, the IPv6 routes are compared,
+  and a new form of the `~` line names the IPv6 addresses after each state
+  (`~ Gi1: 192.0.2.1 up/up ipv6 FE80::1, now 192.0.2.1 up/up ipv6 none`); the `+` and `-` lines do
+  not change. `SnapshotDiff` has two more attributes, `ipv6_not_read_before` and
+  `ipv6_not_read_after`. Two files of 0.3.0 compare as before.
+
+Reach, SNMP, the check:
+
+- `tcping` of a host name tries each of its addresses in turn: more lines in the run record, and
+  one timeout per address when the host is down. `trace` is still a `list[Hop]` for the check, so
+  every program passes as before; when it runs, the list is a `Trace`, whose address is read with
+  `Trace.of(t).host`. `Trace` is a new built-in name; a name of your own wins (rule 9.2).
+- `ping` and `ping_all` with a `source` of the other family than a host are refused. SNMP works
+  to an IPv6 agent; an address with a zone is refused.
+- `ping(name, source=...)` pings the first address of the name of the source's family. A
+  `--replay` folder saved by 0.3.0 holds the answer of the first address of the name only; when that
+  address is of the other family, the run finds no saved answer. Save the answers again with
+  `--save-replay`.
+- A bare IPv6 address in a program, as `x = 2001:db8::1`, gets a message that says to write it as
+  `ip"..."`, also where the check said before that a letter is not a known unit
+  (`x = 2001:db8:1a::1`).
+
+Access lists:
+
+- On Junos, a term of a `family inet` filter with `protocol 0`, or `protocol hop-by-hop` (the name
+  of number 0), stops the access-list test with `AclError` when its addresses match the question.
+  0.3.0 read it as another protocol and passed it over for a `tcp`, `udp` or `icmp` question, so a
+  term that discards could be skipped.
+
+Changes:
+
+- On Junos, when a `verify` line fails and less than 30 seconds of the device's own timer are
+  left, or none, the `rollback` lines are no longer committed. The device takes the change back by
+  itself, and the `ChangeError` says so, with `rolled_back` false. In 0.3.0 they were sent.
+  `rollback 1` could then load the change again and keep it, while the error said that the
+  rollback lines were sent.
+- The price: the time counts from the sending of `commit confirmed`. So in the last 30 seconds of
+  the timer, and for as long before them as the commit took, a rollback that would have worked is
+  not sent. The change then stays active until the timer ends. Commit nothing on the device before
+  that.
+- On Junos, a change whose commit is slow and whose `revert_after` is short was confirmed in 0.3.0
+  and is now not confirmed: with `revert_after 1min`, the commit and the `verify` lines have 30
+  seconds together. Give a longer time. The error no longer says "the verify lines took too long":
+  it names the timer.
+- On Junos, a sleep of the computer counts: a change is no longer confirmed after the device has
+  gone back. When the confirming commit is answered after the timer's time, the program gets a
+  `ChangeError` that says the change may be confirmed, where 0.3.0 said nothing.
+- On Junos, the line `rollback 0` under `rollback` is refused before anything is sent, also under
+  `--dry` and `--replay`, and also when other lines follow it. After the commit it is the
+  configuration with the change in it. Write `rollback 1`. A number is written with the digits 0
+  to 9 only.
+- On Junos, a rollback that changes nothing is an error, and is not committed. Each rollback sends
+  `show | compare` before its `commit`, and the run record has one line more, `[compare]`.
+- On Junos, after a read in `verify` that got no answer, or was cut by Ctrl+C, Bogolang first
+  reads that answer, for up to 30 seconds. When it does not come, nothing more is committed and
+  the device's timer takes the change back. In 0.3.0 the next lines were sent at once, and what
+  the error said of the rollback could be wrong.
+- On Junos, after a change that failed and that waits on the device's own timer, the next change
+  of the same program on the same device is a `ChangeError` until the timer and two minutes more
+  have passed, counted from the moment the failed change left the device. No `apply` line is sent.
+  In 0.3.0 it went in, and its commit could keep the change that had failed. A script that tries
+  again at once must wait: the error says how long.
+- On Junos, the errors no longer say that the device goes back "within N minute(s)". They say that
+  its own timer takes the change back, and until what time to commit nothing on the device. A
+  script that compares the text of these errors must be changed. `state`, `timer` and
+  `rolled_back` are the same.
+- On Junos, when an answer is lost, or the program is stopped, before the first `apply` line,
+  Bogolang leaves configuration mode and no longer sends `rollback 0`: the draft may be
+  somebody else's. In 0.3.0 it could empty that draft. The error says that the draft was
+  emptied only when the device took `rollback 0`.
+- On Junos, when a change was not made and `rollback 0` was stopped, was refused or got no answer,
+  the error no longer ends with "Nothing was applied: the draft was emptied." It ends with
+  "Nothing was applied. If the device still holds the draft and the lock, it frees them when it
+  ends the session." After a Ctrl+C the sentence of the stop follows it, as before. `state`,
+  `timer` and `rolled_back` are the same.
+- On Junos, when the confirming `commit` gets an answer that is empty or not known, the error
+  says "The change on NAME may be confirmed", `state` is `in doubt` and `timer` is `unsure`.
+  In 0.3.0 the error said that the device takes the change back. That was not known: the
+  device may have made the commit. An answer that holds a refusal gives the same error as
+  before.
+- On Junos, when the answer to `commit confirmed` holds neither `commit complete` nor a clear refusal,
+  the error says "The change on NAME is not confirmed", `state` is `in doubt` and `timer` is `unsure`,
+  and the time to wait above holds. In 0.3.0 the error said that nothing was applied. That was not
+  known.
+- On Junos, after a Ctrl+C that comes while a `change` block ends, one sentence on the error
+  output says what the device may hold. A stop in a few instructions of the program can still
+  miss it. In 0.3.0 the result could say `not made` or `applied` while the device's timer ran.
+  It now says `in doubt`, with `timer` `unsure`.
+- On `ios`, `iosxe`, `nxos` and `asa`, a Ctrl+C that comes while a `change` block ends leaves a
+  result that says how it ended. When the change was not made whole, one sentence on the error
+  output says what the device may hold. In 0.3.0 the result could stay `applied` or `new`, with no
+  sentence. A program that reads `state` after a stop can now see `not made`, `done`, `not
+  confirmed`, `in doubt`, `rolled back` or `not rolled back` there. After `done`, `stopped` and
+  `why` are no longer empty when a stop came: test `state` or `done`, not `why`. A stop in a few
+  instructions can still miss the sentence. After a stop before the first `apply` line, a timer
+  that was set runs on: change nothing on the device until the time in the sentence. A program that
+  reads the CSV file of `--record-file` no longer finds the same line twice after such a Ctrl+C.
+- On the same four platforms, a Ctrl+C before the first `apply` line was sent sends no `rollback`
+  line. In 0.3.0 it could send them. A block with no `verify` section that is stopped once an
+  `apply` line was sent sends its `rollback` lines, as a block with one does. In 0.3.0 the change
+  could stay on the device with no word. A Ctrl+C after the last line was checked, with no
+  `revert_after`, leaves the change made, and `state` is `done`. In 0.3.0 the `rollback` lines
+  could be sent.
+- On the same four platforms, the rollback after a Ctrl+C sends `end` first when the device is still
+  in configuration mode, then opens it again. After a Ctrl+C the close of the session writes
+  nothing, no `end` and no `exit`. A session that your program opened itself stays open, and can be
+  left in configuration mode: the sentence says so. Close it.
+- On Junos over SSH, a Ctrl+C just after the session was opened now closes it. A Ctrl+C at the
+  instant when the row of a line is made can lose that row in the run record. In 0.3.0 the row could
+  stand there twice.
+
+Listeners:
+
+- A listener with no `address` hears IPv4 and IPv6 on one socket. An IPv4 sender is seen as in
+  0.3.0: the same `.source`, the same match with `from`, the same saved files. A device that sends
+  over IPv6 is now heard, where nothing from it arrived before, so the counts can change. An IPv6
+  `address` is now taken (it was refused); `address 0.0.0.0` keeps a listener on IPv4 alone. The
+  line said when a listener opens names the families (`IPv4 and IPv6`).
+- A `from` entry, a device address or an `address` with a zone (`fe80::1%eth0`), and a link-local
+  `address`, now stop the program before `main` with a `ValueError`. Write the address with no zone. The zone
+  of a link-local sender is dropped.
+- `from 0.0.0.0/0` is still every IPv4 sender only. For every sender of both families write
+  `from [0.0.0.0/0, ip"::/0"]`.
+- On a computer where IPv6 is switched off, a listener with no `address` hears IPv4 as in 0.3.0,
+  and says so in one line when its `from` names an IPv6 entry.
+- A listener with no `address` no longer shares its port with a program that holds it on one
+  address only (`127.0.0.1`, `::1` or `::`): it stops with "another program already holds it". On
+  Windows, a program that opens the port after a Bogolang listener is refused.
+- Syslog over TCP is new: `on syslog tcp port N ...`, with its own saved file `listen/syslog-tcp.txt`.
+  A program written before does not change. The word `tcp` is special only right after `syslog`.
+- A syslog message of the RFC 5424 form with no Cisco code now has its message id (such as
+  `UI_COMMIT`) in `.code` and `.mnemonic`, over UDP and TCP, and in a replay of a file saved before.
+  Both were empty. A program that tested `e.code == ""` to find such messages, or that counts events
+  by `.code`, sees new values. A message id of `-`, or one with a character that is not printable
+  ASCII, still leaves them empty.
+- A fault of the released versions is fixed: an `on` block could run before its class was made, under
+  `--replay` or when a packet came very early, so a block that read a field of its class failed with
+  `NameError` and its event was lost. A block now waits until the class body has ended. Lines a block
+  prints may come later than before, after what the class body prints below the `on` line.
+- Version 3 traps are now read. The version 3 traps of a device of `from` with a stored version 3
+  login (SHA-1, with AES-128 or no privacy) now reach the block once they verify, where they were
+  counted in `.unreadable`, so `.handled` and the block's output can grow. The other version 3 traps were
+  counted in `.unreadable` and now count in `.not_from`: those of an `IP` or `Net` entry, of a device
+  with no version 3 login or a login of another kind, and, from a device with a stored version 3
+  login, those that do not verify. From such a device, a version 3 inform, a damaged packet and one
+  that verifies but does not decrypt still count in `.unreadable`.
+  Nothing changes for version 1 and version 2c traps.
+- `on netflow` now reads sFlow version 5 on the same port: each flow sample of an IPv4 or IPv6 frame is
+  a `Flow`. Such datagrams counted as unreadable before; now their samples reach the block, so the
+  counts and the events change for a listener that receives sFlow. Counter samples are skipped. A
+  `Flow` from sFlow is one sampled packet: to estimate the traffic, multiply `.bytes` and `.packets`
+  by `.sampling_rate`. Bogolang does not.
+- A `Flow` has one more field, `.sampling_rate`, the last one: N for one packet in N, 0 when not said.
+  It is filled by sFlow and by the header of NetFlow version 5. A table of flows (`table()`,
+  `export()`, a report) shows one more column, at the end. A `Flow` built with the arguments of 0.3.0
+  has 0. A saved replay file gets the key only for a flow that has a rate, so a file saved by 0.3.0 is
+  read as before, with 0.
+
+NETCONF:
+
+- Three names are new in every program: `netconf`, `NetconfSession` and `XmlReply`. A file that
+  gives one of them a meaning of its own keeps it (rule 9.2).
+- In a project with `strict_host_keys = true`, `netconf` looks for the key of the device under
+  `[ADDRESS]:830` in `known_hosts`. The line made by `ssh` on port 22 counts only for
+  `netconf(..., port=22)`.
+- On Junos a `change` block also takes an open session of `netconf`. A change on a `Device` or on a
+  session of `ssh` goes over SSH as before. The time to wait after a failed change on Junos (above) is
+  one for both ways: a change over SSH is also refused while one that failed over NETCONF may wait.
+
+Mail:
+
+- One name is new in every program: `mail_draft`. A file that gives it a meaning of its own keeps
+  it (rule 9.2).
+- `mail` now attaches a file whose type starts with `message/` or `multipart/`, such as a `.eml`, a
+  `.mht` or a `.nws`, as a plain file, `application/octet-stream`. Before, it was written in a form
+  that the mail standard does not allow, and a reader could lose its content. A file whose type on
+  the computer is not a valid one, that is two plain words with one `/`, is attached the same way;
+  `mail` could stop on it. The type of a file whose type is long, such as a `.docx`, a `.xlsx` or a
+  `.pptx`, is now written whole on one line. Before, a part of it was written in an encoded form that
+  the mail standard does not allow there. A type longer than 984 characters becomes
+  `application/octet-stream`. Nothing else in the mail changes.
+
+Topology:
+
+- `topology` and `neighbors` no longer take two devices for one because their names are equal up to the
+  first dot. Neighbours named `192.0.2.5` and `192.0.2.6`, `sw1.site-a.example.com` and
+  `sw1.site-b.example.com`, or `AP001a.2b3c.4d5e` and `AP001a.2b99.0001` were one device; they are two
+  now. So a topology can hold more devices, `neighbors` can give two entries on one port, and `path` can
+  give `[]` where it gave a way that does not exist. `sw1` and `SW1.example.net` are one device as before.
+- A device can now stand twice where it stood once. A device that your list names with another domain
+  than its neighbours do, such as `sw1.mgmt.example.net` and `sw1.example.net`, is found by its address;
+  when no neighbour announces that address, it is two devices, and a line on the error output says that
+  they may be one. There is no line when your list and your neighbours use both domains.
+- The same, with no line: a device that gives one domain by CDP and another by LLDP; a name that a
+  device cuts short; a short name outside your list that fits two full names; and a device that hears
+  itself, unless it sees the loop cable from both ports. When such a name announces the address of your
+  list, the line comes.
+- Two entries of your list with a short and a full name, such as `sw1` and `sw1.example.net`, and two
+  different addresses are two devices now, unless a neighbour announces for one of them the address of
+  the other. The same when both have an address that says nothing, such as `0.0.0.0`. If they are one,
+  keep one of them in the list.
+- A short name of your list that fits two full names, such as `sw1` when `sw1.site-a.example.com` and
+  `sw1.site-b.example.com` are announced, was one device with the cables of all. Now it stands beside
+  them, unless one of them announces its address. Its cable can stand twice, and the line comes.
+- A device and a longer name that it hears itself, such as `core` and `core.site-b.example.com`, are
+  two devices now, but for a loop cable seen from both ports.
+- The line starts with `topology():`. It is no error, and a right topology can get it.
+
+Drawing:
+
+- `Topology` has one more field, `addresses`, the last one: for each device, the addresses that are
+  known, IPv4 and IPv6. A `Topology` built with three arguments, or saved with `pickle` before, has
+  `{}`. A class of your own made from `Topology` with a method, a value or a property `addresses` should
+  give it another name: the field can take its place, or the object cannot be made. A value that your
+  class sets after the constructor of `Topology` stays. An object of a class of your own that never calls
+  the constructor of `Topology` gets `addresses` `{}` when it is copied or loaded from a pickle, unless
+  its class has a member of that name.
+- `Topology` has a new method, `draw`. A class of your own made from `Topology` that has a `draw` keeps
+  it when it takes and gives the same types. A `draw` of another form is refused by `bogo check`: give it
+  another name.
+- `Topology` has two new methods, `tree` and `read`. A class of your own made from `Topology` that has a
+  `tree` or a `read` of another form is refused by `bogo check`: give it another name.
+- `compare` takes two topologies too, and gives a `TopologyDiff`, a new built-in name. A name of your own
+  wins. For a wrong argument of `compare`, `bogo check` says `compare() cannot take ...` where it said
+  `compare() wants a Snapshot ...`.
+- An `.svg` picture in a Word or PDF report was an error of python-docx, `UnrecognizedImageError`. It
+  is now a `ValueError` that says what to do. The ending of the name decides: a PNG file wrongly named
+  `.svg`, which worked in a Word report, gives this error too. Name it `.png`.
 
 ## 0.5.0: more systems
 
+- The counter samples of sFlow (the interface counters a switch sends), skipped by the listener of
+  0.4.0.
 - The Windows installer and the packed files signed.
 - ARM processors, on Linux then on Windows.
 - macOS.
@@ -366,8 +746,13 @@ stated limits. Each line of that page is tried on real equipment, in its turn:
 | Proof | Planned before |
 |---|---|
 | `watch` on a real terminal, Ctrl+C at a real keyboard | 0.2.0: done on 28 November 2026, in Windows Terminal and in the classic Windows console |
-| A device sending syslog, traps and NetFlow to a listener | 0.4.0 |
-| `optics` on a real transceiver, an Ethernet switch on NX-OS, Junos on hardware and other platforms, SNMP version 2c, RESTCONF, the serial console, mail, a PDF report, a webhook, the service checks, a real capture file | 1.0.0 |
+| A device sending syslog over UDP and version 2c traps to a listener | 0.4.0: done over IPv4, with one virtual Junos switch |
+| A device sending NetFlow or IPFIX, sFlow, syslog over TCP, a version 3 trap, or anything over IPv6 to a listener | Not done. No version is promised ([Not proven](not-proven.md#logs-listeners-and-watching)) |
+| `optics` on a real transceiver, an Ethernet switch on NX-OS, Junos on hardware and other platforms, SNMP version 2c, RESTCONF, NETCONF on IOS-XE and on Junos hardware, the serial console, mail, a PDF report, a webhook, the service checks, a real capture file | 1.0.0 |
+
+The same virtual switch also sent syslog over TCP, sFlow, and syslog and version 2c traps over
+IPv6 to a capture program. The tests read those real packets; they did not come to a listener
+from the switch itself.
 
 A program against real devices, the jump host, a parallel loop over several devices and the
 device timer of a change were planned before 0.3.0. They were tried in the real use of 0.1.1.

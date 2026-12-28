@@ -132,7 +132,11 @@ def test_longest_match(replay: Path) -> None:
     assert _hop(t, "10.20.30.1").startswith("L 10.20.30.1/32")
     assert _hop(t, "10.70.1.1") == "S 10.70.0.0/16 discards the traffic, Null0"
     assert _hop(t, "203.0.113.9") == "S 0.0.0.0/0 via 192.0.2.1"  # the default matches everything
-    assert t.lookup(IP("2001:db8::1")) is None and t.lookup_all(IP("2001:db8::1")) == []
+    # DESIGN.md 91.2 section 10, item 4: an IPv6 lookup on a table not read for IPv6 is an error (it was None)
+    with pytest.raises(ValueError, match=r"^The routing table of R1 was not read for IPv6: .* lookup\(2001:db8::1\) "):
+        t.lookup(IP("2001:db8::1"))
+    with pytest.raises(ValueError, match=r"^The routing table of R1 was not read for IPv6: .* lookup_all\(2001:db8::1\) "):
+        t.lookup_all(IP("2001:db8::1"))
 
 
 def test_equal_cost(replay: Path) -> None:
@@ -186,7 +190,9 @@ def test_ios_platform(replay: Path) -> None:
 
 
 def test_from_snapshot(replay: Path, monkeypatch: pytest.MonkeyPatch) -> None:
-    for cmd, text in (("show cdp neighbors detail", ""), ("show ip interface brief", ""),
+    for cmd, text in (("show cdp neighbors detail", ""),
+                      ("show ip interface brief",
+                       "Interface              IP-Address      OK? Method Status                Protocol\n"),
                       ("show running-config", "hostname R1\n")):
         _write(replay, "R1", cmd, text)
     s = snapshot(R1)

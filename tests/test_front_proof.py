@@ -217,11 +217,28 @@ _AS_ENTRIES: dict[tuple[str, str, int], str] = {
        for n in ("f118_change_as_brackets_device_error", "f120_change_as_backslash_device_error")
        for line in range(13, 20)},
     **{("fmt", n, line): _AS_FMT_WHY for n, line in _AS_FIRST.items()},
-    ("front", "changes.md:697", 5): _AS_WHY,  # the block of the result of a change in docs/changes.md
-    ("fmt", "changes.md:697", 5): _AS_FMT_WHY,
+    ("front", "changes.md:717", 5): _AS_WHY,  # the block of the result of a change in docs/changes.md (it opened at line 697 until step 1i of 0.4.0, DESIGN.md 91.18)
+    ("fmt", "changes.md:717", 5): _AS_FMT_WHY,
+}
+# DESIGN.md 91.20, P3-B1 and P3-B2: on syslog tcp (0.4.0, step 3b). 0.1.0 refused every on header with the
+# word tcp ("on needs what to listen to, from whom, and a block"); the new front writes the form with "tcp", or
+# refuses the header with words of its own.
+_TCP_WHY = "91.20 P3-B1: on syslog tcp port N is a new form; 0.1.0 refused every on header with the word tcp"
+_TCP_REFUSED_WHY = ("91.20 P3-B1 and P3-B2: a header with tcp and no port, or tcp after trap or netflow, is refused "
+                    "with words of its own; 0.1.0 said on needs what to listen to")
+_TCP_FMT_WHY = ("91.20 P3-B1: a header with tcp is now read, so fmt tidies the program or refuses it with the words "
+                "of the check; 0.1.0 refused it with the words of on")
+_TCP_FIRST = {_S8 + n + ".bogo": line for n, line in (
+    ("f130_on_syslog_tcp", 15), ("f131_on_syslog_tcp_no_port", 9), ("f132_on_trap_netflow_tcp", 10),
+    ("f133_on_udp_and_tcp_one_port", 14))}
+_TCP_ENTRIES: dict[tuple[str, str, int], str] = {
+    **{("front", n, line): _TCP_WHY if "f130" in n or "f133" in n else _TCP_REFUSED_WHY for n, line in _TCP_FIRST.items()},
+    ("front", _S8 + "f132_on_trap_netflow_tcp.bogo", 13): _TCP_REFUSED_WHY,
+    **{("fmt", n, line): _TCP_FMT_WHY for n, line in _TCP_FIRST.items()},
 }
 ALLOWED: dict[tuple[str, str, int], str] = {
     **_AS_ENTRIES,
+    **_TCP_ENTRIES,
     # DESIGN.md 90.42 point 11: the warnings of the indentation of a change (0.3.0)
     ("front", "conformance/08_statements/f101_rollback_tab_warning.bogo", 17): "90.42 point 11: the warnings of the indentation of a change, new in 0.3.0; 0.1.0 had none",
     ("front", "conformance/08_statements/f102_rollback_uneven_warning.bogo", 18): "90.42 point 11: the warnings of the indentation of a change, new in 0.3.0; 0.1.0 had none",
@@ -992,9 +1009,10 @@ def test_every_entry_of_the_table_quotes_its_section() -> None:
         # the parser (76), or a difference ruled after it (78.1, 79.1)
         assert key[0] in ("front", "columns", "places", "fmt", "shell"), key
         # 90.42: only the three warnings of the indentation of a change (0.3.0) cite it; 90.44: only the
-        # headers with as of piece 2c-2 (B13)
+        # headers with as of piece 2c-2 (B13); 91.20: only the headers with tcp of step 3b of 0.4.0
         cites = (("76.", "78.1", "79.1", "90.42") if key in _NEW_WARNINGS else
-                 ("76.", "78.1", "79.1", "90.44") if key in _AS_ENTRIES else ("76.", "78.1", "79.1"))
+                 ("76.", "78.1", "79.1", "90.44") if key in _AS_ENTRIES else
+                 ("76.", "78.1", "79.1", "91.20") if key in _TCP_ENTRIES else ("76.", "78.1", "79.1"))
         assert any(s in reason for s in cites), key
         page = re.fullmatch(r"([^/:]+\.md):\d+", key[1])
         if page:  # DESIGN.md 87.18: the page exists and a checked bogo block opens at that line of it

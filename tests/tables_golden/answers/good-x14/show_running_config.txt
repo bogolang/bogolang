@@ -1,0 +1,4 @@
+!
+hostname good-x14
+!
+end

@@ -1,0 +1,30 @@
+<rpc-reply xmlns:junos="http://xml.juniper.net/junos/26.2R1.7/junos">
+    <lldp-neighbors-information xmlns="http://xml.juniper.net/junos/26.2R0/lldp-mtx" junos:style="detail">
+        <lldp-neighbor-information>
+            <lldp-local-interface>ge-0/0/0</lldp-local-interface>
+            <lldp-index>1</lldp-index>
+            <lldp-remote-chassis-id>00:00:5e:00:53:10</lldp-remote-chassis-id>
+            <lldp-remote-port-id-subtype>Interface name</lldp-remote-port-id-subtype>
+            <lldp-remote-port-id>ge-0/0/1</lldp-remote-port-id>
+            <lldp-remote-system-name>lab-sw2</lldp-remote-system-name>
+            <lldp-remote-management-address-info>
+                <lldp-remote-management-address>192.0.2.15</lldp-remote-management-address>
+                <lldp-remote-management-address-type>IPv4(1)</lldp-remote-management-address-type>
+            </lldp-remote-management-address-info>
+        </lldp-neighbor-information>
+        <lldp-neighbor-information>
+            <lldp-local-interface>ge-0/0/1</lldp-local-interface>
+            <lldp-index>1</lldp-index>
+            <lldp-remote-chassis-id>00:00:5e:00:53:11</lldp-remote-chassis-id>
+            <lldp-remote-port-id-subtype>Interface name</lldp-remote-port-id-subtype>
+            <lldp-remote-port-id>ge-0/0/2</lldp-remote-port-id>
+            <lldp-remote-management-address-info>
+                <lldp-remote-management-address>192.0.2.16</lldp-remote-management-address>
+                <lldp-remote-management-address-type>IPv4(1)</lldp-remote-management-address-type>
+            </lldp-remote-management-address-info>
+        </lldp-neighbor-information>
+    </lldp-neighbors-information>
+    <cli>
+        <banner></banner>
+    </cli>
+</rpc-reply>

@@ -6,7 +6,7 @@ them, or on the machine itself (127.0.0.1). A test proves the code does what its
 expected; only a trial proves that a device answers as expected. Read this page before you
 trust a command on a network that matters.
 
-Version 0.3.0 is an early version for trial.
+Version 0.4.0 is an early version for trial.
 
 ## What was tried on real equipment
 
@@ -107,6 +107,24 @@ So that the lists below read in proportion, this is what has met the real thing:
   `vrfs=["master"]` was refused before any read, and a list with an unknown name stopped at
   that name. With `--save-replay`, two names that differ only by case gave the warning that
   they share one saved file; under `--replay` the true name was still read from that file.
+- Version 0.4.0, on 23 December 2026, read only, NETCONF on one virtual switch that names itself
+  ex9214, on Junos 26.2, from Windows over IPv4. The session opened in 3.0 seconds. The hello held 15
+  capabilities: base 1.0 only, no YANG library, and no `ietf-interfaces`. The switch took a path that
+  starts with `configuration`, sent with no namespace. `.text`, `.rows`, `.value` and `.values` agreed
+  with the configuration on the command line. The whole configuration, 11 889 bytes, came in 0.11
+  seconds. Two switched-off statements came as `inactive="inactive"`: they were in `.text` and not in
+  `.rows`. Empty places came as `<disable/>`, or as an element that holds only a line feed and
+  spaces. The one group of the configuration came as a group, and what it gives was not written under
+  `system`. A name the switch does not have was refused with a real `rpc-error`, and the session went
+  on. XML comments that the switch writes before its hello were read past. A path with the module
+  `ietf-interfaces` was a `LookupError`, and nothing was sent. In a project with
+  `strict_host_keys = true`, a key that was not known was refused, an Ed25519 key known for port 830
+  was accepted, and the same key known for port 22 only was refused. The switch did not close a
+  session that was idle for 30 minutes. A replay of the saved answers printed the same text, byte for
+  byte. Ctrl+C, sent by a program during a read, ended 5 runs of 5 with one line and code 130, within
+  0.4 seconds.
+- Version 0.4.0, on 26 December 2026, the `change` block on one virtual Junos switch (26.2R1.7), over SSH
+  and over NETCONF, from Windows over IPv4: what was seen is under [Changes](#changes).
 - `ping`, `trace` and "do not fragment" to a public address, from Windows and from Linux,
   with routers on the way answering; DSCP marks checked on arrival.
 
@@ -120,6 +138,13 @@ So that the lists below read in proportion, this is what has met the real thing:
   the device writes its stanza twice, and does not read `switchport description`). Their
   outputs in the tests were written by hand.
 - **Not tried on a device:** `.table()` on commands other than those listed above.
+- **A device reached at an IPv6 address** (`Device(..., ip=ip"2001:db8::11")`): an SSH session and a
+  change over IPv6 to a device were never tried (SNMP over IPv6: below). The session was tried only to this
+  computer's own address `::1`, where nothing listened: it tried that address on port 22 and
+  failed with its usual sentence. An inventory row with an IPv6 address is read in the tests.
+  IOS-XE writes the IPv6 addresses of its interfaces in capitals in its configuration: seen on one
+  virtual release. Its other lines (as `ntp server`, used by a page) are expected to be the same
+  and were not seen.
 - **Since that trial, tried in the tests only:** the warning and the failed line for a read
   the device refuses, Bogolang's own errors for a session that cannot open, a neighbour port
   named `Port 1`, the timer lines in a dry run, the backup of AireOS without its empty
@@ -128,32 +153,67 @@ So that the lists below read in proportion, this is what has met the real thing:
 - **The refusal of `>`** on NX-OS and on the `netmiko:NAME` platforms ([devices.md](devices.md))
   is written from the makers' documents. It was never tried on a device.
 - **The jump host** (`ssh(d, via=jump)`) met one Linux server, with one switch behind it.
-- **Strict host keys** (`ssh(d, strict=True)`, [devices.md](devices.md#host-keys)) were tried on
-  one real device, an IOS-XE switch (release 17.03.05) with one RSA host key, read only, from
-  Windows. Four cases went as written: an address with no line in `known_hosts` was refused as
-  `unknown`, with no line in the device log; once its key was in the file, the session opened;
-  another RSA key in the file was refused as `changed`, with the fingerprint of the key the
-  device offered; a file with only an Ed25519 key was refused as `other type`, and the device logged
-  that the client offered only Ed25519 types, so only the known types went on the wire. The
-  device logged no login for the three refusals. That the refusals stopped before the login is
-  inferred: the device logs nothing for such a stop. The file was kept by the OpenSSH of
-  Windows, plain lines, and the key line was made by its `ssh-keyscan`. The rest was tried in
-  the tests only, on small SSH servers made with paramiko on this machine. Not proven: the cases
-  `revoked`, `two keys` and `no key` on a device; a hashed line (`ssh-keyscan -H`, the same
-  format as on Linux, inferred); a line written by a first interactive `ssh`; ECDSA or Ed25519
-  host keys on a device; other platforms (IOS, ASA, NX-OS, Junos, AireOS) and other releases,
-  above all an old device known by `ssh-rsa`; what a real OpenSSH server (8.8 and later) chooses
-  when only the known key types are offered, shown only on a paramiko server set up to behave
-  as OpenSSH does; the advice `ssh -o HostKeyAlgorithms=+ssh-rsa` for an older device (from
+- **Strict host keys** (`ssh(d, strict=True)`, [devices.md](devices.md#host-keys)) were tried on one
+  real device, an IOS-XE switch (release 17.03.05) with one RSA host key, read only, from Windows.
+  Four cases went as written: an address with no line in `known_hosts` was refused as `unknown`,
+  with no line in the device log; once its key was in the file, the session opened; another RSA key
+  in the file was refused as `changed`, with the fingerprint of the key the device offered; a file
+  with only an Ed25519 key was refused as `other type`, and the device logged that the client
+  offered only Ed25519 types, so only the known types went on the wire. The device logged no login
+  for the three refusals. That the refusals stopped before the login is inferred: the device logs
+  nothing for such a stop. The file was kept by the OpenSSH of Windows, plain lines, and the key
+  line was made by its `ssh-keyscan`. The rest was tried in the tests only, on small SSH servers
+  made with paramiko on this machine. Not proven for `ssh` (`netconf` met one Ed25519 key on Junos,
+  above): the cases `revoked`, `two keys` and `no key` on a device; a hashed line (`ssh-keyscan -H`,
+  the same format as on Linux, inferred); a line written by a first interactive `ssh`; ECDSA or
+  Ed25519 host keys on a device; other platforms (IOS, ASA, NX-OS, Junos, AireOS) and other
+  releases, above all an old device known by `ssh-rsa`; what a real OpenSSH server (8.8 and later)
+  chooses when only the known key types are offered, shown only on a paramiko server set up to
+  behave as OpenSSH does; the advice `ssh -o HostKeyAlgorithms=+ssh-rsa` for an older device (from
   OpenSSH's release notes; check it against `ssh -V`); the jump host with strict keys on a real
-  Linux server; and that a device behind a jump host offers the same key when OpenSSH made it
-  known with `ssh -J` (inferred). The rule of a project, `strict_host_keys = true` in
-  `bogo.toml`, was tried in the tests only: the check, `bogo run` and `bogo shell` with a false
-  session, and the start of a packed program with the packing tool replaced. A real packed file of a project with the rule was made and run on
-  Windows and on Linux, against test servers on this machine only. It was not copied to
-  another computer, and not run against a real device.
+  Linux server; and that a device behind a jump host offers the same key when OpenSSH made it known
+  with `ssh -J` (inferred). The rule of a project, `strict_host_keys = true` in `bogo.toml`, was
+  tried in the tests only: the check, `bogo run` and `bogo shell` with a false session, and the
+  start of a packed program with the packing tool replaced. A real packed file of a project with the
+  rule was made and run on Windows and on Linux, against test servers on this machine only. It was
+  not copied to another computer, and not run against a real device.
 - **The serial console** has not met a real console port.
-- **RESTCONF** has not met a real device. NETCONF is not built.
+- **RESTCONF** has not met a real device.
+- **NETCONF** (`netconf`, version 0.4.0) has met one virtual Junos switch of one release: reads (above),
+  and the `change` block (under [Changes](#changes)). All the rest was tried against test
+  servers on this machine only, over `127.0.0.1` and `::1`.
+  - Not proven: IOS-XE, which is built from the standards and the maker's pages; Junos on hardware;
+    every other maker. NX-OS is refused in this version.
+  - Not seen on a device: the newer framing (base 1.1) and its chunks; the YANG library; an answer to
+    a path with a module; the comments of a configuration; a large answer; a session that the device
+    closes while it is idle.
+  - A session over IPv6: the switch had a link-local address only, and Bogolang refuses an address
+    with a zone.
+  - The jump host: Bogolang logs in to a jump host with a password, and the lab machine takes keys
+    only. OpenSSH was tried through that machine in its place. It reached port 830 of the switch, and
+    for a closed port it said `connect failed: Connection refused`. Bogolang itself was not tried
+    through it. What a jump host says for a port that is filtered was not seen.
+  - Ctrl+C: a program sent the stop, in 20 cases, 40 times each on Windows and on Linux. In the last
+    trial all 800 runs on each system ended with one line, code 130 and no traceback. In the trial
+    before it, one stop on Windows took 7.7 seconds; it was not seen again and is not explained. Not
+    proven: Ctrl+C by a person at a keyboard, two key presses, an installed Bogolang, a stop of a
+    packed program, and a stop on Linux during a session with a device.
+  - After Ctrl+C a device may keep the ended session for some minutes: seen on the Junos switch.
+  - After a normal close the same switch often kept the session too, for some minutes. Bogolang now
+    waits, within the 5 seconds of the close, until the device ends its side. On that switch, from
+    Windows, this cut the kept sessions from 25 of 30 to 4 of 30. It did not end them all. Since
+    then Bogolang also waits for the device to close the channel: on the same switch, from Windows,
+    0 of 60 sessions were kept. Not tried: Linux, IPv6, another device.
+  - On Windows, the first `bogo run` of a program ends slowly after a stop: 1.6 to 2.4 seconds for the
+    whole command, and 1.6 to 1.8 seconds with no NETCONF. The program itself had ended
+    within 0.2 seconds in the last trial. There the next runs of the same program ended within 0.6
+    seconds. In other stops, late in the reading of 64 MiB, the program took up to 0.9 seconds.
+  - On Windows, that `ssh` and the other commands that connect take Ctrl+C only when their attempt to
+    connect ends is inferred from a trial of Python's own call. It was not tried on each of them.
+  - A packed program that uses `netconf` ran once on Windows and once on Linux, on saved answers and
+    against the test server.
+  - The limit of 64 MiB is for one answer. It does not limit what a server sends without being
+    asked: one that ignores the SSH window can fill the memory of the PC.
 - **`optics`** has not read a real transceiver, on IOS or on Junos. Its reader was written
   from the known form of the command; another release may word its table differently and
   give no readings.
@@ -172,7 +232,12 @@ So that the lists below read in proportion, this is what has met the real thing:
   that refuses a table engineers use today; that a later textfsm keeps the two methods the reader
   hooks (it refuses loudly if not). A table cut after some of its routes cannot be seen: no
   platform prints an end mark. On NX-OS and ASA a line that a rule of the layout matches only in
-  part is read as before, and no real NX-OS or ASA route answer was read for this check.
+  part is read as before, and no real NX-OS or ASA route answer was read for this check. On NX-OS a
+  network line must be followed by a via line that makes a route; that every real NX-OS table
+  passes this check is inferred from the saved answers of the repository only, never from a
+  device of the Ethernet family. On ASA the same check holds for a network and mask alone on their
+  line; that form comes from the layout only: no saved answer of the repository holds it, and it
+  was never met on a device.
 - **A route on an interface with no mask, no `via` and no time** (`S  198.51.100.158 [0/0],
   TLS-VIF0` under an `is subnetted` line). Read from saved answers of two devices only. It was
   never checked on a device with `show ip route NETWORK`, and the meaning of the interface name is
@@ -180,6 +245,49 @@ So that the lists below read in proportion, this is what has met the real thing:
 - **The answer of a switch with no default gateway set** (`Default gateway is not set`, with its
   redirect cache) is read as an empty table. This form was seen once, in one saved answer. It
   was never checked on a device.
+- **The IPv6 addresses of a neighbour** (`Neighbor.addresses` and `ip`, version 0.4.0). The CDP
+  line `IPv6 address: X  (global unicast)` and the IOS LLDP line `IPV6:` with a global address
+  were seen on one virtual router image of one release only (IOS XE 26.02.1, in a lab). The known
+  layout refuses the LLDP answer of that release at its line `Age: N seconds`; Bogolang passes over
+  exactly that line form before the layout, so the answer reads (two answers of that one release).
+  Not seen anywhere: an NX-OS neighbour with an IPv6 address
+  (CDP or LLDP; NX-OS LLDP IPv6 is not read); a Junos LLDP neighbour with an IPv6 management
+  address, or with several of them; two `IP:` lines in one IOS LLDP entry; a zone after a
+  neighbour's IPv6 address (cut off if met); a CDP entry whose IPv4 address is only under
+  `Management address(es)` (kept in `addresses`, never `ip`, and `ip` is `None` even when a global
+  IPv6 address is listed). The IPv6 lines of AireOS CDP are
+  inferred to be those of IOS.
+- **The lists of interfaces and neighbours read whole or not at all** (`snapshot(d)`,
+  `neighbors(d)`, `topology`). Checked on saved answers of one fleet only. Not seen on a device: the
+  NX-OS CDP lines `IPv4 Address:` and `IPv6 Address:`, and the count after `Interface
+  address(es):`; the IPv6 lines of CDP on AireOS; how NX-OS words an LLDP entry with no system
+  name. The NX-OS unnumbered interface is read in one form only, two lines, from a public sample
+  of the ntc-templates project (a multicast tunnel, in a file whose addresses were edited by hand).
+  It was never seen on a device nor on a maker's page. Other kinds of interface and other
+  releases may print it otherwise; such a line is refused. The IOS LLDP address line `Other:` was
+  seen in one saved answer only, followed by bytes in hexadecimal. That it is a management address
+  that is not an IP address is inferred, not read on a maker's page. A list cut exactly between
+  two interfaces or two neighbour entries cannot be seen: no platform prints an end mark. The one
+  exception is an AireOS list of interfaces that holds its line `Number of Interfaces`: the count
+  is checked against the rows. That this count equals the rows of a whole answer is inferred from
+  the few saved answers seen; it was not matched by hand. A prompt line or an echo of the command inside a replay file made by hand is a
+  line that cannot be read; a session cleans both from a real answer.
+- **The IPv6 routing table of IOS and IOS-XE** (`routes(d)`, `routes(d, vrf=...)`). The table of a
+  device with no IPv6 configured (`L FF00::/8` via `Null0, receive`) was read on three IOS-XE
+  releases (16.6, 16.9, 17.3), global and in a VRF. Every other form was seen on one virtual router
+  image of one release only (IOS XE 26.02.1, in a lab, two routers): the codes `C`, `L`, `LC`, `S`,
+  `O`, `OI`, `OE1`, `OE2` and `ND`, the four via forms, a header count above 1, a legend of eleven
+  lines. Never on hardware, never on another release that routes IPv6. The codes `ON1` and `ON2`,
+  and a route line or a via line that wraps, were never seen. The tag after a route line was seen
+  on a static route only; it is read and not kept. That the header count is the number of route
+  lines, not of paths, is from the maker's pages and that one release. The answer of a VRF with
+  IPv4 only (`% IPv6 routing table NAME does not exist`) was seen on 16.6 and on 26.02.1; on 16.9
+  and 17.3 the same words for an existing VRF are inferred. Classic IOS is not read at all: its
+  header has no table name, so `routes(d)` there always gives the IPv4 table with the warning.
+  An answer cut short with no error from the session: the header count catches a cut between
+  routes, but not a cut inside the last route of the answer, when a route other than `FF00::/8` is
+  last (a path lost, or an interface name cut to a shorter valid one). `FF00::/8` was last in
+  every answer seen, which closes the gap there; no rule is made of that order.
 - **The folder of layouts that the route reader opens** (`NTC_TEMPLATES_DIR`, else the folder of
   the ntc-templates package) is found the way that package finds it today, and is not checked
   while running. A later ntc-templates that finds it another way could make `routes(d)` read
@@ -191,11 +299,30 @@ So that the lists below read in proportion, this is what has met the real thing:
   tables around a real change, and a snapshot that fails in the middle of its VRF reads, were
   tried on saved answers written by hand only. A VRF whose state is Down on NX-OS may block
   `snapshot(d, vrfs=vrfs(d))` there (below).
+- **A snapshot and `compare` on both families** (version 0.4.0, IOS, IOS-XE and Junos). Tried on
+  saved answers only: of two virtual IOS-XE routers of one release (26.02.1) and of one virtual
+  Junos switch of one release, and on answers written by hand. Never two snapshots around a real
+  change. `compare` of a file of 0.3.0 with a snapshot of 0.4.0 was tried on hand-made snapshots.
+- **The list of IPv6 interfaces of IOS and IOS-XE** (`show ipv6 interface brief`, read by
+  `snapshot(d)`, version 0.4.0). Read with addresses on one virtual release only (26.02.1), and in
+  device looks outside the repository. Four states are read, each seen in a saved answer:
+  `[up/up]`, `[up/down]`, `[down/down]` and `[administratively down/down]` (`[down/down]` since
+  2026-12-15, seen on one virtual router of 26.02.1, with addresses and with `unassigned`). Every
+  other state is refused: a device with an interface in such a state keeps no IPv6 side in its
+  snapshot and prints the warning line. The form with a vrf, `show ipv6 interface brief vrf X`, is
+  not used: on 26.02.1 it was refused (`% Invalid input detected at '^' marker.`) on two virtual
+  routers. Not seen: an interface name of 23 characters or more (read as written, the
+  state after one space or more), an `anycast` or `eui-64` mark in the list, and an address with
+  words after it (`, subnet is ...` in the maker's pages, `[TEN]` or `[DUP]`), which is refused as a
+  line Bogolang does not read, so the IPv6 side is not read.
+- **The IPv6 addresses of a Junos interface** (`ipv6_address` in a snapshot, version 0.4.0): seen
+  on one virtual switch of one release (Junos 26.2), link-local and site-local `fec0::` addresses
+  of logical units only. An `inet6` value that is not an IPv6 address makes the IPv6 side not read.
 - **A VRF on a device** (`routes(d, vrf=...)`, `vrfs(d)`, `snapshot(d, vrfs=...)`) is proven
   read only on IOS-XE 16.6, 16.9 and 17.3 (above): the list, the proof line, the empty VRF,
   the unknown name, a name in other letters (16.6 only), and a snapshot with VRFs and its file.
-  Not proven: IOS (not IOS-XE); a VRF with IPv6 only, or `<not set>` in the protocols column
-  of `show vrf`; what IOS and IOS-XE `show vrf` print on a device with no VRF (nothing, or the
+  Not proven: IOS (not IOS-XE); a VRF with IPv6 only beyond the virtual lab of 0.4.0 (the IPv6 part below), or `<not set>`
+  in the protocols column of `show vrf`; what IOS and IOS-XE `show vrf` print on a device with no VRF (nothing, or the
   header only, both read as `[]`, from memory); a VRF that is down; a snapshot that fails in
   the middle of its VRF reads; `compare` of VRF tables around a real change. The only NX-OS
   device met is a Fibre Channel switch, which refuses `show vrf` and `show ip route vrf NAME`:
@@ -217,6 +344,15 @@ So that the lists below read in proportion, this is what has met the real thing:
   that opens with a refusal line and then holds a table is not read: the `ValueError` of a layout
   that cannot read the answer. On ios and iosxe the table is given, with the warning line. No
   device was seen to answer so.
+- **The IPv6 routes of Junos** (`routes(d)`, `routes(d, vrf=...)`, version 0.4.0). The table
+  `inet6.0` was seen in the global answer of one virtual switch of one release (Junos 26.2), holding
+  two routes of the device's own: a link-local `/128` of kind `Local` and `ff02::2/128` of kind
+  `MultiRecv`. No other IPv6 route kind was seen, and no global answer without `inet6.0`: such an
+  answer is read as "IPv6 not read". The `table NAME.inet6.0` forms are seen on one virtual
+  release: a readable table, the answer with no table and no error of an instance that has no IPv6
+  table (read as no IPv6 row), and the error of an instance that does not exist. Every other answer
+  (another table, an error for an instance the IPv4 table proved, an answer that is not XML) gives
+  "IPv6 not read".
 - **A VRF on Junos** (a routing instance) is proven read only on one virtual switch,
   vJunos-switch on Junos 26.2 (above): the list, the proof of the table, the errors, a snapshot
   with instances and its file, and the `--save-replay` warning. No Junos hardware, no other
@@ -230,8 +366,8 @@ So that the lists below read in proportion, this is what has met the real thing:
   unknown name answered with `<xnm:error>` on another release (there the error stays the
   `RuntimeError` of 0.2.0, which `except RuntimeError` catches and `except VrfError` does not);
   an instance of type `vrf` with a route distinguisher and route targets (only `virtual-router`
-  and the `forwarding` instances Junos makes itself); an instance with IPv6 only (`vrfs(d)`
-  leaves it out by its rule); an instance whose table holds no route at all (an interface with
+  and the `forwarding` instances Junos makes itself); an instance with IPv6 only beyond the
+  virtual lab of 0.4.0 (the IPv6 part below); an instance whose table holds no route at all (an interface with
   no link kept its Local route): if Junos then drops the table, `routes` says the instance may
   hold no route now, and `vrfs(d)` stops listing it, so a snapshot taken with `vrfs=vrfs(d)`
   after such a loss shows the instance as read before only; `mgmt_junos` with
@@ -239,6 +375,11 @@ So that the lists below read in proportion, this is what has met the real thing:
   tried: a login that lands in one may list its master instance under another name, and
   `vrfs(d)` then says "Read it again" each time (the safe side).
 - **SNMP version 2c** has not been tried on a device.
+- **SNMP over IPv6** has not met a real agent. Only the choice of the IPv6 transport was checked,
+  with no packet sent.
+- **A host name with addresses of both families** was tried with made-up answers of the system
+  only: `tcping` of such a name was never run on Linux, nor to a real host, and the refusal of
+  `ping(source=...)` of the other family was run on Windows only, by the tests.
 - **The configuration object and the audit rules:** the object read 86 real backup files with
   no error, and five audit rules ran over the 78 IOS and IOS-XE devices among them. The other
   tests use configurations written for them. Watch for a banner whose text holds its own end
@@ -360,6 +501,14 @@ So that the lists below read in proportion, this is what has met the real thing:
   name). A run over 82 real copies of two platforms counted the uses by form, place, head and
   direction, and found the forms an earlier count of the copies had found: it proves that the
   reader runs on whole real files, not that a device applies what it finds.
+- **The IPv6 lines of the configuration object** (`InterfaceConfig.ipv6_addresses`,
+  `ipv6_link_local`, `ipv6_other`, version 0.4.0). Seen on one virtual router image of one release
+  (IOS XE 26.02.1): `ipv6 address A/L`, `ipv6 address A link-local`, `ipv6 address P/L eui-64` and
+  `ipv6 enable`. The forms `anycast`, `autoconfig`, `dhcp`, a general prefix and an ASA `standby`
+  were never seen and are kept as text in `ipv6_other`. The NX-OS and ASA IPv6 forms but `ipv6
+  address A/L`, and the NX-OS `ipv6 link-local` line, are not known. On Junos no `family inet6
+  address` line was seen in a configuration; only `family inet6 dhcpv6-client` lines, which are
+  not kept.
 - **IPv6 filters on Junos** (version 0.3.0, `firewall family inet6`). No packet was ever sent
   through an inet6 filter on a device to check an answer. One small test filter was written on
   one virtual switch, vJunos-switch on Junos 26.2R1.7, on no interface: it shows what the device
@@ -383,8 +532,17 @@ So that the lists below read in proportion, this is what has met the real thing:
   the saved answer and on the saved files (one expected sentence, worked out on a configuration
   with no IPv4 filter, held for that kind of configuration only; the test was right). So the forms the device stores are the forms the test
   reads and accepts. No packet was judged: the filter was on no interface, then removed.
-- **The thirteen examples** ran on saved answers written by hand, or contact nothing. Programs
-  in the class form have run against devices in the trial of 0.1.1 above.
+- **`protocol 0` in a Junos filter of family inet** (version 0.4.0), and `protocol hop-by-hop`,
+  the name of number 0. What the device makes of them is not known: no maker's page read for it,
+  no device. The test stops with `AclError` when such a term is reached and its addresses match
+  the question; before 0.4.0 it read them as another protocol. Other ways of writing a number
+  (`00`, `000`, `06`, `256`, a digit of another script) are still read as another protocol, as in
+  0.3.0. A text written by hand could hold them; one lab release refused `protocol 06` at `set`.
+- **The fourteen examples** run on saved answers, or contact nothing. Five contact nothing.
+  Eight have saved answers written by hand. The fourteenth, `dual_stack`, has the answers of a
+  virtual IOS-XE router and a virtual Junos switch, one release each, with one IPv6 route taken out
+  by hand for the second snapshot; it never ran against a device. Programs in the class form have
+  run against devices in the trial of 0.1.1 above.
 
 ## Changes
 
@@ -407,7 +565,7 @@ So that the lists below read in proportion, this is what has met the real thing:
 - **A line that leaves configuration mode** (version 0.3.0), such as `end` or `exit` at the top,
   among the `apply` or `rollback` lines: Bogolang reads the prompt after each line and stops that
   part there. Tried in the tests only, on a false device. A prompt with a part in brackets counts
-  as inside configuration mode, so the places whose prompt has no `config` in it
+  as inside configuration mode, so the places where the prompt does not hold the word `config`
   (`R1(dhcp-config)#`, `R1(ca-trustpoint)#`, `R1(cfg-crypto-trans)#`, `R1(cfg-call-home)#`,
   `R1(conf-ssh-pubkey)#`, on NX-OS `switch(config-vsan-db)#`, on an ASA `fw1(config-pmap-c)#`) do
   not stop a change. These forms come from the makers' guides; none was read on a device.
@@ -473,6 +631,27 @@ So that the lists below read in proportion, this is what has met the real thing:
   package's own close, after a change that failed, writes the sentence of the failure first, then
   the stop goes on, and the connection is closed. Tried in the tests only, through the SSH
   package's own close, on a false device.
+- A stop while a change ends on `ios`, `iosxe`, `nxos` and `asa` was tried on false devices
+  only. What a device does with configuration mode when the connection drops in it was not seen.
+  Over a console port the device may stay in configuration mode: type `end` there.
+- A Ctrl+C in the first instructions of the end of a `change` block gives no sentence, and sends
+  no rollback. Without `as NAME` nothing says so. It is not safe in every case: with no timer
+  the lines stay. A second Ctrl+C in the few instructions that handle such a first one is lost
+  the same way. A Ctrl+C at the instant when the error of a failed change leaves the block can
+  take its sentence away: the lines and the state are right, and `why` holds the sentence for a
+  program that wrote `as NAME`.
+- When a line was refused or a `verify` line was not true, and a Ctrl+C then lands on the first
+  instruction of the end of the block, no sentence is written and the session stays open, also with
+  `as NAME`. The state is right. Two Ctrl+C in these instructions after an error of the program can leave
+  `applied` with no word, in a few places also with `as NAME`. An `exit` that Bogolang sent can miss in
+  the run record after a Ctrl+C. When the program put an object of its own in place of the error output,
+  a Ctrl+C can write the sentence twice (inferred).
+- Bogolang does not remember a device's timer that still runs on `ios` and `iosxe`, as it does
+  on `junos`. A new change made before that timer ends may be taken back by it.
+- How late a device goes back after its own timer was not measured on `ios` and `iosxe`. The
+  time in the sentence holds 120 seconds of spare for it, which is a choice.
+- A session to a device at an IPv6 address has never met a device. On `nxos` and `asa` the stops
+  were not tried one by one over IPv6.
 - **The answer of a line begins at its echo** (version 0.3.0). A log message and the prompt drawn
   again between two lines (IOS with `logging synchronous`) do not end the wait for the next line.
   A line the device draws again after a log message is part of the echo, not an answer. The wait
@@ -546,6 +725,75 @@ So that the lists below read in proportion, this is what has met the real thing:
   first word.
 - On Junos: one release, on a virtual switch only. The 30 second guard, a lost session and
   Ctrl+C were tried in the tests only.
+- The guard of a Junos change against the device's timer (version 0.4.0) was tried in the tests
+  only, with false clocks. No device was seen going back by its timer while a change of
+  Bogolang was still running. Not known, or inferred only:
+  - that the device goes back while a live session holds `configure exclusive`, as Bogolang
+    does during `verify`, over SSH; over NETCONF it was seen once (below);
+  - what `rollback 0` and a `commit` do after a confirmed commit;
+  - what the device does when its timer ends while a `commit` is on its way, the confirming one
+    or that of the rollback. A rollback whose `commit` is answered after the timer's time is
+    still called rolled back;
+  - what becomes of the draft when the device refuses to empty it. On a session the program
+    opened, the device may ask about uncommitted changes, and keep the lock;
+  - whether the device asks about uncommitted changes when Bogolang leaves a plain `configure`
+    and the draft is that of somebody else. In one trial with another login, on a virtual switch,
+    the change ended as it must, so no question came (inferred). Bogolang answers no question;
+  - a second change on the device while the timer of a failed one runs: by the maker's page its
+    commit confirms the first. This was seen over NETCONF, not over SSH.
+- Seen on one virtual Junos switch of one release, with changes sent over NETCONF and not by a
+  `change` block:
+  - The switch took the change back by its own timer, five times, 4 to 17 seconds after the time,
+    and never when the session ended. Another device may go back sooner or later than that.
+  - One of the five times a live session held the lock. The switch took the lock away and went back
+    6 seconds after the time. That it does so while an ended session, which the device still
+    keeps, holds the lock was not seen. Bogolang counts the time it names from the moment the
+    failed change left the device. When the device keeps an ended session longer than that, the
+    change can stay active after the time that the error gives, and a new change made after that
+    session ended can keep it. So look at the device.
+  - `rollback 1` then held the change that had failed. A commit that changed nothing kept a change
+    that waited.
+- **The `change` block of version 0.4.0 on Junos** was tried on 26 December 2026 on one virtual switch
+  (26.2R1.7), over SSH and over NETCONF, from Windows over IPv4, with a login of class `super-user`: one
+  description on an unused port, `revert_after 2min`, each case once. Seen on both ways: a good change
+  confirmed, and a second one that took it away; a false `verify` line, rolled back; a refused line,
+  with nothing left on the device and no entry in its list of commits. A rollback line that the device
+  refused (over NETCONF) and rollback lines that changed nothing (over SSH, their `commit` not sent)
+  left the change to the device's timer: it went back by itself after 130 and 131 seconds. While each
+  of the two waited, a new change of the same program was refused, over SSH and over NETCONF, with no
+  line sent. The configuration was the same before and after.
+  - Not seen on a device: IPv6, over SSH or NETCONF; Junos on hardware; another release; two routing
+    engines; a jump host; a login with fewer rights; Ctrl+C or a lost session during a change; an
+    answer that never comes; a change that is late against its timer; a large configuration, a slow
+    commit, a change of many lines; a new change let through once the time to wait is over; `rollback 0`
+    refused with a real device (it was refused under `--replay` only).
+  - Not seen over NETCONF: base 1.1; the lock or the draft of another engineer met by a `change` block;
+    a check or a commit that the device refuses to a `change` block; a change that finds nothing to
+    do, or that only moves things in a list; `insert` on two terms of a filter; a device that asks for
+    a comment on each commit. In a draft, outside a `change` block, the switch refused `insert A
+    before B` on two interfaces.
+  - Over NETCONF the switch refused one check and one commit, each sent outside a `change` block, for
+    one reason: a filter that does not exist. The refused commit had changed nothing. Other refusals
+    can have another form. An answer that is not clearly good is never called done, and never called
+    rolled back.
+  - When its timer ended under the lock of a session, the switch took the lock away and told the session
+    nothing. No `change` block has met this. What the device does then with the lines of a change, when
+    the timer belongs to somebody else's change, is not known.
+  - Whether a check over NETCONF confirms a change that waits, as `commit check` does by the maker's
+    page, was not seen. Bogolang sends none while its own timer runs.
+  - A change over NETCONF that finds nothing to do is called done. When the connection is lost just
+    after that, Bogolang cannot tell whether the lock was still its own. It warns that the device did
+    not release its configuration.
+  - A rollback can change the order of a list. After an earlier trial on that switch the members of
+    one VLAN list stood in another order. That the rollback sorted them is inferred.
+- The two minutes that Bogolang adds to the time to wait after a failed change on Junos are a choice, not
+  a measure. A commit line that still waits in a cut connection can reach the device later than that.
+- The margin of 30 seconds is a choice, not a measure. No clock can see everything: where the
+  steady clock stops during a sleep and the wall clock is then set back, the time of the sleep
+  is hidden.
+- The wait for an answer that a read of `verify` did not get was tried in the tests only. A
+  prompt that the device draws again by itself, or a long pause inside the answer, can end it
+  too early. What the error then says of the confirm or of the rollback can be wrong.
 - Three behaviours of 2026-11-23 were tried in the tests only: a Junos session lost while
   `commit confirmed` is sent, the line of `neighbors` for an answer that cannot be read (with
   the `.failed` entry of `topology`), and the line of `inventory_api` for an unknown platform
@@ -586,10 +834,11 @@ So that the lists below read in proportion, this is what has met the real thing:
   confirming line was never seen on a device.
 
 - **The result of a change (version 0.3.0).** `change on ... as NAME`, `Change`,
-  `ChangeLine` and `ChangeError.change` are proven on false devices and saved answers only. They
-  add nothing on the wire: every line, read and wait is that of the change without `as`, so no
-  trial on a device was made for them. The `prompt` of each row was never printed at a trial; the
-  next trial of a change can print it at no risk.
+  `ChangeLine` and `ChangeError.change` are proven on false devices and saved answers, and on one
+  virtual Junos switch in the trial of 26 December 2026 (above), for the states `done`, `rolled back`,
+  `not rolled back` and `not made`. No other platform was tried. They add nothing on the wire: every
+  line, read and wait is that of the change without `as`. The `prompt` of each row was never printed at
+  a trial; the next trial of a change can print it at no risk.
 
 ### The answers of a device to a change
 
@@ -644,7 +893,7 @@ answered `Rollback Confirmed Change: Backing up current running config to` a fil
 answered nothing. Refused lines were answered `% Invalid input detected at '^' marker.` there and
 `% Invalid command at '^' marker.` on NX-OS 6.2. Not found in any page, and so not proven until a
 device is read: those words on other releases; the words of Junos at a commit
-that warns and completes; a line of an ASA taken under `ERROR:`. The ASA of the trial of 0.1.1
+that warns and completes; a line that an ASA accepts while it prints `ERROR:`. The ASA of the trial of 0.1.1
 answered `% Invalid input` to a refused line; its whole answer was not kept. That mark is a
 refusal on an ASA, as it was in 0.2.0. With version 0.3.0 an ASA 9.12 answered a refused line
 `ERROR: % Invalid input detected at '^' marker.`, which holds three refusal marks of the table. On Junos every step is read, the steps around the lines of
@@ -669,10 +918,46 @@ Not proven, since each needs a real path:
 
 ## Logs, listeners and watching
 
-- No device has sent a syslog message, a trap or a NetFlow record to Bogolang. The packets
-  of the tests follow the published forms; real makers bend them.
+- One device only has sent syslog messages and version 2c traps to a listener of Bogolang: one
+  virtual Junos switch of one release, over IPv4, in a lab. The readers of this version were also
+  run on its saved packets of both families (`tests/real_packets`). No device has sent a NetFlow
+  or IPFIX record or an sFlow datagram to a listener of Bogolang. The other packets of the tests follow the published forms; real makers
+  bend them.
+- No device has sent a packet to a listener of Bogolang over IPv6. The same virtual Junos switch
+  sent syslog and version 2c traps over IPv6 from its link-local address, to a capture program;
+  the tests feed those saved packets to the listener with a zone added by hand (`%eth0`, `%12`).
+  The form of the zone a live socket gives is from the documentation of the systems, not seen
+  here. The socket that hears both families was tried on this computer only, at `127.0.0.1` and
+  `::1`. A computer with IPv6 switched off was imitated in a test, never tried.
 - No program has listened on port 514 or 162; the tests use high ports.
+- Syslog over TCP: the same virtual Junos switch sent 2 509 messages over TCP, on both families, to a
+  capture program, all framed by octet counting. The tests send its saved streams to a listener of
+  Bogolang chunk by chunk, over a connection on `127.0.0.1` and `::1`; no device has sent a TCP stream
+  to a listener of Bogolang over a real network. Framing by line end is built from RFC 6587 only, with
+  no device packet behind it. The limits were tried on this computer only: 65 535 bytes at its real
+  size; the limit of 500 connections and the 30 seconds for a message that has started only with
+  values shortened in the tests, never at their real size. Syslog over TLS is not in 0.4.0.
+- Version 3 traps: the same virtual Junos switch sent 54 version 3 traps, SHA-1 with AES-128, over IPv4
+  and IPv6, to a capture program. In a private trial kept out of the repository, because a real packet
+  could help to find its keys, the reader of Bogolang read those 54 packets: 54 of 54 verified and
+  decrypted, and the 26 that have a version 2c twin gave the same `Trap` as the twin. The trial called
+  the reader, not a listening socket: no device has sent a version 3 trap to a listener of Bogolang. The
+  tests send traps built with the SNMP package to a listener on `127.0.0.1` and `::1`, and check the
+  test vector of RFC 3414. No inform, no other kind of authentication or privacy, no second engine and
+  no engine discovery was seen.
 - The speed of NetFlow under a busy exporter is not measured.
+- sFlow version 5: the same virtual Junos switch sent sFlow over IPv4 to a capture program. Its saved
+  datagrams are read by the tests: 15 flow samples of unicast frames and 7 of broadcast frames give
+  22 flows; one sampled ARP frame and the counter samples give none. They hold flow samples (0,1)
+  with the records (0,1) and (0,1001), and counter samples (0,2), only. Every sampled frame entered
+  the sampled port, and was addressed to the switch itself or broadcast. Seen in them: the input
+  interface in format 0 (521), the output word 0 for unicast frames and in format 2 with the value
+  0 for broadcast frames. Not proven: frames that pass through a switch to another host, samples
+  taken as a frame leaves a port, sFlow over IPv6 (the switch never sent it), any other maker, and
+  the speed under a busy switch. The expanded flow sample (0,3), the raw IPv4 and IPv6 header
+  protocols (11 and 12), an interface word of format 1, the value `0x3FFFFFFF`, a length of 0 in the
+  sampled IP header and the agent address of type 2 are read from the sFlow version 5 text only,
+  with datagrams built by hand. Counter samples are skipped.
 - `watch` drew on Windows Terminal, and Ctrl+C was pressed there at a real keyboard, on 27
   November 2026, with Bogolang 0.2.0 before the stop by Ctrl+C was made quiet: it printed two
   tracebacks, which is how the fault was found. The quiet end (one line, exit code 130) is
@@ -691,7 +976,7 @@ Not proven, since each needs a real path:
   A packed file stopped while it is still unpacking ends at once, with no line. And on Linux
   a packed file is started by a small program of the packing tool, which removes its unpack
   folder when the program has ended: a second Ctrl+C in that moment ends it by the signal,
-  which a shell shows as 130, and can leave that folder, about 120 MB, in the temporary folder.
+  which a shell shows as 130, and can leave that folder, about 165 MB, in the temporary folder.
 - Log events, route lookups and topology have read a few Cisco devices only (above). Other
   makers and releases may show forms the tests do not have, above all the time stamps of logs
   and the port names that neighbours announce.
@@ -701,7 +986,30 @@ Not proven, since each needs a real path:
 ## Mail, reports and other services
 
 - `mail` has not talked to a real mail server.
+- Drafts of `mail_draft` (version 0.4.0) were opened in two mail programs only, on one Windows PC:
+  Outlook classic and the new Outlook. Both open them as a mail to write, with an empty From. Not
+  tried: saving into the Drafts folder, Thunderbird, any other mail program, any other system, and
+  sending one.
 - No PDF report has been made. The conversion needs Microsoft Word or LibreOffice.
+- The drawing of a topology (version 0.4.0) was made of made-up networks only. No drawing of a real
+  network was looked at. No `.svg` of it was opened in a browser or in an editor, and none was printed.
+- The text of a topology (`tree`, `Topology.read` and `compare` of two topologies, version 0.4.0) was
+  made of made-up networks and of a few saved answers only. No text was made from a network as it runs,
+  and no engineer has written a plan by hand yet.
+- The match of device names in `topology` (version 0.4.0) was tried on made-up answers only. No device
+  that announces an address as its name, no unnamed access point, and no two devices with one name in
+  two domains were seen. How often devices announce their address, or two forms of their name, is not
+  known.
+- A stop such as Ctrl+C that lands in the instant when a drawing or a chart begins can keep the lock
+  that the two share. The next drawing or chart of the same program then waits, until Ctrl+C is
+  pressed again. It was seen only in a trial that made such stops on purpose and did nothing but
+  take and give the lock, in 880 of 7 696 stops, and never in 41 stops of a real drawing.
+- A Ctrl+C during a drawing can be lost inside matplotlib, the package that draws. It then raises an
+  error of its own, `ValueError: Invalid affine transformation matrix`, in place of the stop: a program
+  that does not catch it ends with that error and code 1, not with the line of a stop and code 130.
+  Seen in 4 of 220 stops made by a program. In all 220 the older file was whole and the next drawing
+  could start. Once, in another trial, the stop was ignored and the drawing was made to its end: press
+  Ctrl+C again. `chart` uses the same package, so it probably has the same limit; that was not tried.
 - No webhook has been posted to a real service.
 - The service checks (`dns_check`, `ntp_check`, `http_check`, `cert_check`, `sip_check`) have
   not met a real server, a real certificate store or a real SIP device.
@@ -720,7 +1028,8 @@ Not proven, since each needs a real path:
   thirteen examples checked, ran on their saved answers and passed their tests; a new project
   ran; `bogo test` and `bogo pack` worked; a second install replaced the first; `bogo
   uninstall` worked. The same was done again with the 0.1.1 installer, and `bogo upgrade` from
-  0.1.0 to 0.1.1 (below). Not proven: a Red Hat kernel (a container has the kernel of its
+  0.1.0 to 0.1.1 (below). The 0.3.0 installer was run in the same container over an installed
+  0.2.0, and the thirteen examples, a new project, `bogo pack` and the removal worked. Not proven: a Red Hat kernel (a container has the kernel of its
   host, so the ping setting on a Red Hat system is not proven), packages from a repository
   rather than from files, and a real desktop.
 - **A Linux older than the test systems.** The carried `objdump` and `objcopy` need nothing
@@ -728,8 +1037,11 @@ Not proven, since each needs a real path:
 - **The menu entry of the Linux installer on a real desktop.** The Linux installer was tried
   in containers with no network.
 - **These pages inside a built installer.** The build carries them; nobody has opened them in
-  an installed copy. The thirteen carried examples ran on their saved answers from an
-  installed copy on Linux (above). No such run from an installed copy on Windows is recorded.
+  an installed copy. The thirteen examples of 0.3.0 were checked, run on their saved answers
+  and tested from an installed copy, on Linux and on Windows. The fourteenth, `dual_stack`, has
+  not run from an installed copy.
+- **An installer downloaded from the real site.** The sums that the site serves were checked.
+  No installation from a file downloaded there is recorded.
 - **`bogo shell` at a real keyboard.** It was tried with lines fed to it: line editing and
   Ctrl+C on a running line are not proven.
 - **A process pool in a `.bogo` program.** A program started with `bogo run` cannot use a
@@ -747,7 +1059,8 @@ Not proven, since each needs a real path:
   them compiled, was packed from the installed 0.1.2 on Windows and in a Red Hat family
   container. The file ran in another folder with no Python and no Bogolang on its PATH: its
   table, its HTML report, its PNG chart and its syslog listener (five saved events, then one
-  live packet to 127.0.0.1) all gave what was expected. Not proven: a PC with no Python at all
+  live packet to 127.0.0.1) all gave what was expected. At the release of 0.3.0 a small program
+  was packed from the installed 0.3.0 on both systems, and each file ran with its arguments. Not proven: a PC with no Python at all
   (on Windows Python was hidden, and the container holds the Python of its system); a packed
   program that opens a real session; `--login` typed at a keyboard inside a packed file;
   `watch` in a packed file; antivirus products other than the one of Windows. The tests
@@ -768,11 +1081,13 @@ Not proven, since each needs a real path:
   with no window: only the files of 0.1.1 were left, and the pages, the examples and the
   extension file of 0.1.0 were gone. Not tried: the pages of the Windows installer followed by
   a person during an upgrade, and the real address of the releases. The same was done from
-  0.1.2 to 0.2.0 on Linux and on Windows, with the release served from the same machine.
+  0.1.2 to 0.2.0 on Linux and on Windows, with the release served from the same machine. From
+  0.2.0 to the signed 0.3.0 it was done on Linux only; on Windows the 0.3.0 installer was run
+  directly over 0.2.0, with no window.
   The silent install of `bogo upgrade --yes` on Windows (since 0.3.0) and the closing of the
   programs that hold its files were tried on a dummy installer of the same Inno Setup, on one
   PC, not on Bogolang's own installer. `/SILENT` has never run on Bogolang's installer. Not
-  tried: an upgrade from 0.3.0 with `--yes` (no later version exists yet); the language server
+  tried: an upgrade from 0.3.0 with `--yes`; the language server
   under an editor; a program of a scheduled task or of another account; a file held by
   something the installer cannot see; `bogo.exe` as the program that starts the installer;
   another Windows release, antivirus or Inno Setup; two upgrades at once; the PowerShell way to
@@ -788,8 +1103,9 @@ Not proven, since each needs a real path:
   and the jump, on 26 November 2026. The set-ups for Neovim and Emacs in
   [editors.md](editors.md) were tried the same day on Windows, in portable copies of Neovim
   0.12.6 and Emacs 31.1 driven by a script: the marks, the type, the definition and the
-  completion came back in both. The server of an installed 0.2.0 was tried with a small test
-  client on Windows and on Linux at the release of 0.2.0 (one file with a mistake, one hover). Not
+  completion came back in both. The server of an installed 0.2.0, then of an installed 0.3.0, was
+  tried with a small test client on Windows and on Linux at each release (one file with a mistake,
+  one hover). Not
   proven: an editor on the server of an installed Bogolang; VS Code on Linux; a large project, many open files, and the
   very first check on a PC; the replacement of the worker for its memory or after 60 seconds
   with no answer, which no test drives; another person at the keyboard of an editor; Linux and
@@ -815,16 +1131,15 @@ Not proven, since each needs a real path:
   of one huge expression can hold the editor for one or two seconds when you jump into it; no
   such file was seen among the files of Python and of the packages Bogolang carries.
 - **The signed release.** The signature and each of its refusals were tried on Windows and on
-  Linux with keys made for the tests and a release served from 127.0.0.1. The release of 0.2.0
-  was signed with the owner's real key, at his keyboard, and each signature was verified against
-  the key Bogolang carries; the installed 0.2.0 verified that signed release, served from
-  127.0.0.1. The real site serves the `.sig` files, and their sums were checked. Not proven: an
-  upgrade that fetches a signed release from the real site and verifies it (the first is the
-  upgrade from 0.2.0 to 0.3.0).
-- **The size of the installation** was measured on 26 November 2026 ([install.md](install.md)):
-  the files take 362 MB on Linux and 245 MB on Windows. The Linux layout of 0.1.2 is that of
-  0.1.1 but for about 10 kB; the larger figures said before counted three links twice, or the blocks
-  on the disk. Not measured: an installed Linux folder on that day. A smaller Linux layout,
+  Linux with keys made for the tests and a release served from 127.0.0.1. The releases of 0.2.0
+  and 0.3.0 were signed with the owner's real key, and each signature was verified against the
+  key Bogolang carries. An installed 0.2.0 on Linux upgraded itself to the signed 0.3.0, served
+  from 127.0.0.1. It refused a wrong signature, and an installer with one byte changed. The real
+  site serves the `.sig` files, and their sums were checked. Not proven: an upgrade that fetches a
+  signed release from the real site and verifies it.
+- **The size of the installation** ([install.md](install.md)) was measured for 0.4.0: about 364 MB on
+  Linux, in the installed folder, and about 245 MB on Windows, on the files that the installer
+  carries. The installed folder on Windows was not measured. A smaller Linux layout,
   without the debugging data of the compiled files, was tried on copies of eight files only.
 - **Python 3.15:** the syntax that Bogolang accepts was compared in full with the syntax of
   Python 3.15, form by form, and a test keeps the comparison true. Not proven: a Python newer
@@ -838,7 +1153,44 @@ These are not gaps in the trials; they are how Bogolang works today:
   applies a list, in the forms of the maker's pages only, and `.other_uses` shows the other lines
   that name it without saying what they do; no chain is followed. On an ASA it does not know NAT, the security levels,
   inspection or the state table, and it is not asked with IPv6 addresses.
-- The listeners take IPv4 and UDP only, no version 3 trap, no sFlow.
+- The listeners take syslog over UDP and TCP, traps, NetFlow and sFlow over UDP; no syslog over TLS, no
+  sFlow counters ([watch-listen.md](watch-listen.md)). Version 3 traps are read with SHA-1, with AES-128 or no
+  privacy, only from a device of `from` with a stored version 3 login; a version 3 inform is not
+  answered. A copy of a version 3 trap sent again within 150 seconds, or after the program started
+  again, still passes, as RFC 3414 allows. An engine ID is trusted on first use, for the device it first
+  came from. A forged version 2c trap with the address of a device is still read as from the device. Bogolang does not remove copies: a
+  device that sends over UDP and TCP, or over two connections, can give the same event twice.
+  They hear IPv4 and IPv6. A link-local `address` to listen on is refused, and the zone of a
+  link-local sender is dropped: two devices on two links with the same link-local address are one
+  sender.
+- A Ctrl+C during `tcping`, `ping`, `ping_all`, `trace`, `resolve` or `scan` leaves a line marked
+  `ok` in the run record, with no reason, though the command did not end.
+- On Windows a program packed inside a project carries one library of numpy, OpenBLAS, twice. The
+  file is about 6.5 MB larger than it needs to be, and it runs correctly.
+- Four readers of a device read IPv6 in part or not at all in this version
+  ([planning-routes-acl.md](planning-routes-acl.md#route-lookup),
+  [devices.md](devices.md#snapshot-and-compare), [logs-topology.md](logs-topology.md#neighbours)):
+  - `routes` reads both families on `ios`, `iosxe` and `junos` only; on `nxos` and `asa` the table
+    holds the IPv4 routes only.
+  - `snapshot` holds both families on `ios`, `iosxe` and `junos` only; on `nxos`, `asa` and
+    `aireos` it holds the IPv4 routes and the IPv4 interface addresses only.
+  - `compare` does not see a change that touches only IPv6 routes or IPv6 addresses when one of the
+    two snapshots did not read IPv6; it then says so in a section `IPv6`, or, when neither read it,
+    not at all.
+  - A VRF or routing instance with IPv6 only is read from forms seen on one virtual IOS-XE router
+    (26.02.1) and one virtual Junos switch (26.2R1.7), in one sitting; no hardware, no other
+    release. Not seen: such a VRF or instance with no interface, or with no route (what it answers
+    to the IPv6 command; it may be listed by `vrfs(d)` and still be a `VrfError`); on IOS-XE an
+    IPv4 sentence with other words on another release, and an IPv6 header naming the VRF in other
+    letters; on Junos the error form for `NAME.inet6.0` of an instance that exists, and an
+    instance that answers with no table and no error for both families (both read as a
+    `VrfError`); whether that Junos answer means "no table" or "a table with no active route
+    now". A VRF with no address family is a `VrfError`: that it exists is not said. The answers
+    of IOS-XE to `vrf default`, `global` and `all`, and of Junos to `default.inet.0` and
+    `global.inet.0`, are not seen; these names never get the IPv6 proof.
+  - `neighbors` reads the IPv6 management addresses of a neighbour into `addresses`, and gives an
+    IPv6 address as `ip` only when it announces no IPv4 address at all. On NX-OS LLDP the IPv6 address is not
+    read at all: its form is not known.
 - Strict host keys find a host by its address only: no host name, no pattern, no certificate,
   no zone, and a hashed IPv6 name written in another form is not found. A line that cannot be
   read is skipped; a `@revoked` line that cannot be read revokes nothing. Two different keys of

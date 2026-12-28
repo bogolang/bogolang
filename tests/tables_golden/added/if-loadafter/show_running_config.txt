@@ -1,0 +1,4 @@
+!
+hostname if-x1
+!
+end

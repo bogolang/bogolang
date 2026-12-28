@@ -41,7 +41,8 @@ class LogEvent:
     facility: LINK in %LINK-3-UPDOWN; on Junos the program that wrote the line, such as rpd
     severity: 0 (emergency) to 7 (debug); None when the line does not say, never a guess
     mnemonic: UPDOWN in %LINK-3-UPDOWN; empty when there is none
-    code: the code as written, such as LINK-3-UPDOWN, or UI_COMMIT on Junos
+    code: the code as written, such as LINK-3-UPDOWN, or UI_COMMIT on Junos. A syslog message of the
+        RFC 5424 form with no such code has its message id in code and in mnemonic
     message: the text after the code
     raw: the whole line as read"""
 
@@ -249,7 +250,7 @@ def packet_event(data: bytes, source: IP, received: datetime, device: str = "") 
     host = facility = mnemonic = code_text = ""
     v1 = _RFC5424.fullmatch(body)
     if v1 is not None:
-        stamp, name, app, _, _, _, message = v1.groups()
+        stamp, name, app, _, msgid, _, message = v1.groups()
         message = (message or "").lstrip("\ufeff")
         host = "" if name == "-" else name
         facility = "" if app == "-" else app
@@ -263,6 +264,9 @@ def packet_event(data: bytes, source: IP, received: datetime, device: str = "") 
         if code is not None:
             facility, _, mnemonic = code.groups()
             code_text, message = "-".join(code.groups()), message[code.end():]
+        elif msgid != "-" and all("!" <= ch <= "~" for ch in msgid):  # printable ASCII, any length (91.20, R9)
+            # the message id, as the Junos reader keeps UI_COMMIT; the structured data stays in raw
+            mnemonic = code_text = msgid  # (DESIGN.md 91.20, P3-B9)
     elif (code := _CODE.search(body)) is not None:
         head = body[:code.start()].strip()
         stamp_match = _STAMP.fullmatch(head)

@@ -1,0 +1,14 @@
+edition 2027
+
+
+class JunosZero:
+    """planning-routes-acl.md: a term with protocol 0 stops a question whose addresses match."""
+
+    @staticmethod
+    def main(args: list[str]) -> None:
+        cfg: Config = load_config("edge-j1.conf", platform="junos")
+        rules: Acl = acl(cfg, "MGMT-IN")
+        try:
+            print(rules.permits(198.51.100.7, 192.0.2.1, port=53, protocol="udp"))
+        except AclError as e:
+            print(f"AclError: {e}")

@@ -1,0 +1,45 @@
+interface Loopback0
+ ip address 192.0.2.102 255.255.255.255
+ ipv6 address 2001:DB8:0:FF::2/128
+ ospfv3 1 ipv4 area 0
+ ospfv3 1 ipv6 area 0
+interface Loopback1
+ ip address 198.51.100.129 255.255.255.255
+ ipv6 address 2001:DB8:0:F2::1/128
+ ospfv3 1 ipv4 area 2
+ ospfv3 1 ipv6 area 2
+interface Loopback5
+ description redistributed as connected, metric type 1
+ ip address 198.51.100.161 255.255.255.224
+ ipv6 address 2001:DB8:E1::1/64
+interface Loopback20
+ vrf forwarding RED
+ ip address 198.51.100.241 255.255.255.240
+interface Ethernet0/0
+ description not connected
+ no ip address
+ shutdown
+interface Ethernet0/1
+ ip address 192.0.2.2 255.255.255.252
+ ipv6 address 2001:DB8:0:A::2/64
+ ospfv3 network point-to-point
+ ospfv3 1 ipv4 area 0
+ ospfv3 1 ipv6 area 0
+interface Ethernet0/1.100
+ encapsulation dot1Q 100
+ vrf forwarding BLUE
+ ip address 192.0.2.10 255.255.255.252
+ ipv6 address FE80::AAAA:BBBB:CCCC:2 link-local
+ ipv6 address 2001:DB8:0:B100::2/64
+interface Ethernet0/2
+ ip address 192.0.2.6 255.255.255.252
+ ipv6 address FE80::2 link-local
+ ipv6 address 2001:DB8:0:B::2/64
+ ospfv3 network point-to-point
+ ospfv3 1 ipv4 area 0
+ ospfv3 1 ipv6 area 0
+interface Ethernet0/3
+ ip address 198.51.100.2 255.255.255.128
+ ipv6 address 2001:DB8:0:100::2/64
+ ospfv3 1 ipv4 area 1
+ ospfv3 1 ipv6 area 1

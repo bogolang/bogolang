@@ -1,0 +1,10 @@
+IP Interface Status for VRF "default"(1)
+Interface            IP Address      Interface Status
+Vlan10               192.0.2.10      protocol-up/link-up/admin-up
+
+IP Interface Status for VRF "blue"(3)
+Interface            IP Address      Interface Status
+Vlan20               203.0.113.10    protocol-up/link-up/admin-up
+mti6                 unnumbered      protocol-up/link-up/admin-up
+                     (loop back0)
+Vlan30               203.0.113.30    protocol-down/link-down/admin-down

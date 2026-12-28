@@ -1,0 +1,89 @@
+edition 2027
+"""Routes of both families on two devices, and an IPv6 route lost between two snapshots."""
+
+from pathlib import Path
+
+
+class DualStack:
+    """Run with the word "before" ahead of the work: it saves a snapshot of the router in the
+    folder before. Run with no word after the work: it looks up one IPv4 and one IPv6 address on
+    each device, then compares a new snapshot of the router with the saved one."""
+
+    folder: str = "before"
+
+    @staticmethod
+    def file_of(d: Device) -> str:
+        return f"{DualStack.folder}/{d.name}.json"
+
+    @staticmethod
+    def lookups(name: str, t: RouteTable, addresses: list[IP]) -> None:
+        """One line per address: the route that carries it, or none."""
+        print(f"== {name}: families {t.families}, {len(t.ipv4)} IPv4 and {len(t.ipv6)} IPv6 routes")
+        for a in addresses:
+            best: Route | None = t.lookup(a)
+            print(f"{a} -> {best if best is not None else 'no route'}")
+
+    @staticmethod
+    def lost_ipv6(c: SnapshotDiff) -> list[str]:
+        """The IPv6 networks that the second snapshot no longer holds, each once."""
+        lost: list[str] = []
+        for r in c.routes_removed:
+            net: str = f"{r['network']}/{r['prefix_length']}"
+            if ":" in net and net not in lost:  # an equal-cost route is one row per next hop
+                lost.append(net)
+        return lost
+
+    @staticmethod
+    def main(args: list[str]) -> None:
+        rt: Device = Device(name="edge-rt1", ip=ip"2001:db8:0:a::1", platform="iosxe")
+        sw: Device = Device(name="core-sw2", ip=192.0.2.14, platform="junos")
+        if args == ["before"]:
+            Path(DualStack.folder).mkdir(exist_ok=True)
+            s: Snapshot = snapshot(rt)
+            s.save(DualStack.file_of(rt))
+            print(f"saved {DualStack.file_of(rt)}, families {s.families}")
+            return
+
+        DualStack.lookups(rt.name, routes(rt), [203.0.113.40, ip"2001:db8:f1::9"])
+        DualStack.lookups(
+            f"{sw.name}, routing instance BOTH46",
+            routes(sw, vrf="BOTH46"),
+            [192.0.2.162, ip"2001:db8:62::1"],
+        )
+
+        before: Snapshot = load_snapshot(DualStack.file_of(rt))
+        change: SnapshotDiff = compare(before, snapshot(rt))
+        print(f"== {rt.name}, against the snapshot in {DualStack.file_of(rt)}")
+        print(change)
+        print("IPv6 routes lost:", ", ".join(DualStack.lost_ipv6(change)) or "none")
+
+
+class TestDualStack:
+    def snap(self, routes: list[Row]) -> Snapshot:
+        d: Device = Device(name="r1", ip=ip"2001:db8::1", platform="iosxe")
+        return Snapshot(
+            "r1", "iosxe", now(), routes, [], [], Config(d, "hostname r1\n", ""), families=(4, 6)
+        )
+
+    def route(self, network: str, length: str) -> Row:
+        return Row(
+            {
+                "protocol": "S",
+                "network": network,
+                "prefix_length": length,
+                "nexthop_ip": "",
+                "nexthop_if": "Null0",
+            }
+        )
+
+    def test_a_lost_ipv6_route_is_named(self) -> None:
+        a: Snapshot = self.snap([self.route("192.0.2.0", "26"), self.route("2001:db8:e1::", "64")])
+        b: Snapshot = self.snap([self.route("192.0.2.0", "26")])
+        c: SnapshotDiff = compare(a, b)
+        assert DualStack.lost_ipv6(c) == ["2001:db8:e1::/64"]
+        assert c
+
+    def test_an_ipv4_route_lost_is_not_an_ipv6_one(self) -> None:
+        a: Snapshot = self.snap([self.route("192.0.2.0", "26")])
+        c: SnapshotDiff = compare(a, self.snap([]))
+        assert DualStack.lost_ipv6(c) == []

@@ -1,0 +1,10 @@
+Interface              IP-Address      OK? Method Status                Protocol
+Ethernet0/0            unassigned      YES unset  administratively down down    
+Ethernet0/1            192.0.2.2       YES TFTP   up                    up      
+Ethernet0/1.100        192.0.2.10      YES TFTP   up                    up      
+Ethernet0/2            192.0.2.6       YES TFTP   up                    up      
+Ethernet0/3            198.51.100.2    YES TFTP   up                    up      
+Loopback0              192.0.2.102     YES TFTP   up                    up      
+Loopback1              198.51.100.129  YES TFTP   up                    up      
+Loopback5              198.51.100.161  YES TFTP   up                    up      
+Loopback20             198.51.100.241  YES TFTP   up                    up      

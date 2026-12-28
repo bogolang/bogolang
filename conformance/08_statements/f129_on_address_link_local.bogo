@@ -1,0 +1,15 @@
+# rule: 8.10.5
+# says: a link-local address to listen on stops the program before main, with a ValueError
+# with: listen
+# expect: raises ValueError
+# expect: not prints "main"
+edition 2027
+
+
+class F129OnAddressLinkLocal:
+    on syslog port 5514 address ip"fe80::1" from [ip"2001:db8::5", 192.0.2.21] as e:
+        print(e.message)
+
+    @staticmethod
+    def main(args: list[str]) -> None:
+        print("main")

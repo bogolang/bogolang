@@ -25,7 +25,7 @@ import test_change_record_independent as rec  # the fakes of 2a, not edited
 import test_junos_change_independent as jx  # the Junos fakes, not edited
 
 from bogolang import device, flow
-from bogolang.change import ChangeError
+from bogolang.change import ChangeError, _forget_all
 from bogolang.device import Device, Session
 from bogolang.net import IP
 from bogolang.units import Duration
@@ -440,9 +440,8 @@ def test_a1_3_j4c_junos_session_raised_at_the_confirming_commit_may_be_confirmed
     shop.j.queue["commit"] = [ConnectionError(LOST)]
     with pytest.raises(ChangeError) as e:
         jx._change(EDGE, [jx.NTP_OK])
-    assert str(e.value) == (f"The change on edge1 may be confirmed: the session failed while the confirming `commit` "
-                            f"was sent ({LOST}). The device may have made the commit, or it takes the change back by "
-                            "itself within 10 minute(s). Check the device.")
+    assert jx.until(str(e.value)) == ("The change on edge1 may be confirmed: the session failed while the confirming "
+                                      f"`commit` was sent ({LOST}). The device may have made the commit. {jx.TIMER4}")
     assert e.value.rolled_back is False
     got = [r for r in jrows() if r[0] == "[confirm] commit"]
     assert len(got) == 1 and got[0][1] is False
@@ -461,16 +460,17 @@ def test_a1_guard_j4a_junos_verify_too_long_keeps_its_words(shop: Shop, monkeypa
     now = jx._fake_clock(monkeypatch)
     with pytest.raises(ChangeError) as e:
         jx._change(EDGE, [jx._slow(now, 31)], revert=Duration(1, "min"))
-    assert "too long" in str(e.value).lower() and "may be confirmed" not in str(e.value)
+    assert "by the clock of this computer, the device's own timer of 1 minute(s) is over or near its end" in str(e.value)
+    assert "may be confirmed" not in str(e.value)
 
 
 def test_a1_4_j7b_junos_session_raised_at_the_rollback_commit_may_not_have_gone_in(shop: Shop) -> None:
     shop.j.queue["commit"] = [ConnectionError(LOST)]  # with a false verify, the first `commit` is the rollback's
     with pytest.raises(ChangeError) as e:
         jx._change(EDGE, [jx.FALSE])
-    assert str(e.value) == (f"{JVERIFY} THE ROLLBACK MAY NOT HAVE GONE IN (the session failed while its `commit` was "
-                            f"sent ({LOST})): the device may have made that commit, or its own timer takes the change "
-                            "back within 10 minute(s). Check the device now.")
+    assert jx.until(str(e.value)) == (f"{JVERIFY} THE ROLLBACK MAY NOT HAVE GONE IN (the session failed while its "
+                                      f"`commit` was sent ({LOST})). The device may have made that commit. "
+                                      f"{jx.TIMER4_NOW}")
     assert e.value.rolled_back is False
 
 
@@ -488,9 +488,8 @@ def test_a1_guard_j6_junos_a_refused_rollback_line_keeps_its_words(shop: Shop) -
     shop.j.queue["rollback 1"] = ["\nsyntax error."]
     with pytest.raises(ChangeError) as e:
         jx._change(EDGE, [jx.FALSE])
-    assert str(e.value) == (f"{JVERIFY} THE ROLLBACK WAS NOT COMMITTED (the device refused the rollback line "
-                            "`rollback 1`): Bogolang emptied the draft and committed nothing. The device's own timer is "
-                            "set: it goes back to its configuration of before the change within 10 minute(s).")
+    assert jx.until(str(e.value)) == (f"{JVERIFY} THE ROLLBACK WAS NOT COMMITTED (the device refused the rollback line "
+                                      f"`rollback 1`): Bogolang emptied the draft and committed nothing. {jx.TIMER3}")
 
 
 def test_a1_guard_j3_junos_session_lost_at_commit_confirmed_keeps_its_words(shop: Shop) -> None:
@@ -499,8 +498,9 @@ def test_a1_guard_j3_junos_session_lost_at_commit_confirmed_keeps_its_words(shop
         jx._change(EDGE, [jx.NTP_OK])
     msg = flat(str(e.value))
     assert msg.startswith(f"The change on edge1 is not confirmed: the session failed while the commit was sent ({LOST})"
-                          ". The device may have made the commit. It was not confirmed, so the device takes it back by "
-                          "itself within 10 minute"), msg
+                          ". The device may have made the commit. If it did, its own timer of 10 minute(s) takes the "
+                          "change back by itself. The change may still be active until then: commit nothing on this "
+                          "device until "), msg
     assert msg.endswith("Check the device.")
 
 
@@ -515,9 +515,8 @@ def test_a2_6_junos_a_stop_at_the_confirming_commit_is_said(shop: Shop, capsys: 
     assert e.value is shop.j.stop
     err = capsys.readouterr().err
     want = ("The change on edge1 was sent, but the program was stopped at the confirming `commit` (KeyboardInterrupt). "
-            "The device may have made the commit, or it takes the change back by itself within 10 minute(s). Check "
-            "the device.")
-    assert flat(err).count(want) == 1, err
+            f"The device may have made the commit. {jx.TIMER4}")
+    assert jx.until(flat(err)).count(want) == 1, err
     assert jx._steps(shop.j)[-1] == "exit configuration-mode"  # the finally of today still leaves
 
 
@@ -528,9 +527,8 @@ def test_a2_7_junos_a_stop_at_a_rollback_line_is_said(shop: Shop, capsys: pytest
     assert e.value is shop.j.stop
     err = capsys.readouterr().err
     want = (f"{JVERIFY} THE ROLLBACK WAS STOPPED (KeyboardInterrupt) before its commit: Bogolang empties the draft and "
-            "commits nothing. The device's own timer is set: it goes back to its configuration of before the change "
-            "within 10 minute(s).")
-    assert flat(err).count(want) == 1, err
+            f"commits nothing. {jx.TIMER3}")
+    assert jx.until(flat(err)).count(want) == 1, err
     steps = jx._steps(shop.j)
     assert "commit" not in steps[steps.index("rollback 1"):]
 
@@ -542,9 +540,8 @@ def test_a2_8_junos_a_stop_at_the_rollback_commit_is_said(shop: Shop, capsys: py
     assert e.value is shop.j.stop
     err = capsys.readouterr().err
     want = (f"{JVERIFY} THE ROLLBACK MAY NOT HAVE GONE IN (the program was stopped while its `commit` was sent, "
-            "KeyboardInterrupt): the device may have made that commit, or its own timer takes the change back within "
-            "10 minute(s). Check the device now.")
-    assert flat(err).count(want) == 1, err
+            f"KeyboardInterrupt). The device may have made that commit. {jx.TIMER4_NOW}")
+    assert jx.until(flat(err)).count(want) == 1, err
 
 
 def test_a5_guard_j3_a_stop_at_commit_confirmed_keeps_its_words_and_one_row(
@@ -633,7 +630,11 @@ def test_a2_9_a_junos_stop_in_a_leave_step_prints_the_ending_once_then_goes_on(
     assert isinstance(first, ChangeError), (ending, first)
     if cmd not in steps or (cmd == "exit configuration-mode" and steps.count(cmd) < 2):
         pytest.skip(f"{ending} sends no `{cmd}` after its ending")
+    _forget_all()  # two runs to compare with each other: the second one must not be refused (DESIGN.md 91.22)
     sentence = str(first)  # the sentence of the ending, word for word as it would have been raised
+    if ending == "J2" and cmd == "rollback 0":  # stopped: not known to be emptied (DESIGN.md 91.22, 5b-48 and 22)
+        sentence = sentence.replace(": the draft was emptied.", ". If the device still holds the draft and the lock, it frees "
+                                    "them when it ends the session.")
     capsys.readouterr()
     got, _ = _jgo(shop, monkeypatch, setup, (cmd, _last_leave(steps, cmd)))
     assert got is shop.j.stop, got  # the stop is the one that leaves
@@ -975,6 +976,7 @@ def test_a5_guard_a_junos_false_verify_is_as_today(shop: Shop) -> None:
     with pytest.raises(ChangeError) as e:
         jx._change(EDGE, [jx.FALSE])
     assert e.value.rolled_back is True
-    assert jx._steps(shop.j)[-3:] == ["rollback 1", "commit", "exit configuration-mode"]
-    assert [e.command for e in device.record()][-3:] == ["[rollback] rollback 1", "[rollback] commit",
+    assert jx._steps(shop.j)[-4:] == ["rollback 1", "show | compare", "commit", "exit configuration-mode"]
+    assert [e.command for e in device.record()][-4:] == ["[rollback] rollback 1", "[compare] show | compare",
+                                                         "[rollback] commit",
                                                          "[leave] exit configuration-mode"]

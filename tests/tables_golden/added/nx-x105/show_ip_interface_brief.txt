@@ -1,0 +1,9 @@
+IP Interface Status for VRF "default"(1)
+Interface            IP Address      Interface Status
+Vlan10               192.0.2.10      protocol-up/link-up/admin-up
+%LINK-3-UPDOWN: Interface Ethernet1/2, changed state to down
+Eth1/49              198.51.100.10   protocol-down/link-down/admin-up
+
+IP Interface Status for VRF "blue"(3)
+Interface            IP Address      Interface Status
+Vlan20               203.0.113.10    protocol-up/link-up/admin-up

@@ -14,7 +14,7 @@
 </p>
 
 <p align="center">
-  <a href="https://bogolang.org/downloads/"><img src="https://img.shields.io/badge/version-0.3.0-1F3864" alt="Version 0.3.0"></a>
+  <a href="https://bogolang.org/downloads/"><img src="https://img.shields.io/badge/version-0.4.0-1F3864" alt="Version 0.4.0"></a>
   <img src="https://img.shields.io/badge/Windows%20%7C%20Linux-64--bit%20x86-1F3864" alt="Windows and Linux, 64-bit x86">
   <img src="https://img.shields.io/badge/built%20on-Python%203.15-1F3864" alt="Built on Python 3.15">
   <a href="LICENSE"><img src="https://img.shields.io/badge/licence-MIT-FFC247" alt="MIT licence"></a>
@@ -29,7 +29,7 @@ Addresses, subnets, interfaces and units are real types. Reaching hosts, reading
 access list or planning a radio link are built-in commands. A change to a device
 is refused when it has no rollback.
 
-Version 0.3.0 is an early version, for trial.
+Version 0.4.0 is an early version, for trial.
 
 ## One program
 
@@ -72,9 +72,10 @@ The file is checked, then run, each time.
 | Configurations | The configuration as an object, audit rules, differences, templates |
 | Planning | Free subnets, overlaps, route lookup, an access-list test that never guesses |
 | Telecom | Radio link budgets, rain, fibre loss, Erlang, voice quality, optical readings |
-| Output | Tables, Excel, charts, Word and HTML reports, mail |
-| Watching | `watch`, `alert when`, and listeners for syslog, SNMP traps and NetFlow |
-| Other systems | Web APIs, Meraki, RESTCONF, the serial console |
+| Topology | From CDP and LLDP: a drawing, a text to read and keep, and a comparison with your plan |
+| Output | Tables, Excel, charts, Word and HTML reports, mail and mail drafts |
+| Watching | `watch`, `alert when`, and listeners for syslog, SNMP traps, NetFlow and sFlow |
+| Other systems | Web APIs, Meraki, RESTCONF, NETCONF, the serial console |
 | Trying safely | `--replay` runs a program on saved answers and connects to nothing |
 
 Device sessions are read-only unless a `change` block says otherwise. Logins are kept in
@@ -97,7 +98,7 @@ See [docs/install.md](docs/install.md).
   built-in name. In a terminal, `bogo doc NAME` prints one entry.
 - [docs/vscode.md](docs/vscode.md): the extension for VS Code. It shows the mistakes while
   you write.
-- [examples](examples): thirteen programs. The eight that would use the network carry saved
+- [examples](examples): fourteen programs. The nine that would use the network carry saved
   answers; the other five contact nothing. So each one runs on any PC with no device and no
   network.
 - [docs/not-proven.md](docs/not-proven.md): what was tried on real equipment and what was

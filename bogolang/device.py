@@ -9,6 +9,7 @@ import bisect
 import csv
 import getpass
 import importlib.util
+import ipaddress
 import json
 import logging
 import os
@@ -25,10 +26,10 @@ from contextlib import contextmanager
 from datetime import datetime
 from pathlib import Path
 from types import TracebackType
-from typing import TYPE_CHECKING, Protocol
+from typing import TYPE_CHECKING, Any, Protocol
 
 from bogolang import clock, diag, hostkeys, platforms
-from bogolang.net import IP
+from bogolang.net import IP, Intf, Net
 from bogolang.secret import Secret
 
 if TYPE_CHECKING:
@@ -251,6 +252,8 @@ LINE_WAIT = 120
 # seconds of quiet after the prompt that ends the wait for a line or a read of a change: half the
 # package's own blind wait (read_channel_timing, last_read=2.0), since a prompt has already come (DESIGN.md 90.33)
 QUIET = 1.0
+# seconds: how long a Junos change waits for the answer that a read of its verify part did not get (DESIGN.md 91.22)
+CATCH_UP = 30
 
 
 class _Transport(Protocol):
@@ -268,6 +271,7 @@ class _Transport(Protocol):
     # one line of a change on Cisco (change.py), `configure confirm` included (DESIGN.md 90.31)
     def config_line(self, line: str) -> str: ...
     def step(self, command: str) -> str: ...  # one line of a Junos change block, in whatever mode the device is
+    def catch_up(self) -> None: ...  # read the answer a cut-short `step` still owes; write nothing (DESIGN.md 91.22)
     def close(self) -> None: ...
 
 
@@ -300,11 +304,15 @@ class _Replay:
             return "configuration check succeeds"
         return "commit complete" if command.split()[:1] == ["commit"] else ""
 
+    def catch_up(self) -> None:
+        pass  # a replay owes no answer
+
     def send(self, command: str, change: bool = False) -> str:
         f = self._dir / f"{_slug(command)}.txt"
         if not f.is_file():
             raise RuntimeError(f"Replay mode has no saved output for '{command}'. The file needed is {f}.")
-        return f.read_text(encoding="utf-8")
+        with open(f, encoding="utf-8", newline="") as h:  # the line ends of a live session (DESIGN.md 91.5 R8)
+            return _one_end(h.read())
 
     def close(self) -> None:
         pass
@@ -333,10 +341,7 @@ class _Live:
             from netmiko import ConnectHandler
         except ImportError:
             raise _missing("netmiko") from None
-        global _QUIET
-        if not _QUIET:  # the package's own lines of a failed opening do not reach the screen (90.45 5.6)
-            logging.getLogger("paramiko").addHandler(logging.NullHandler())
-            _QUIET = True
+        _quiet()
         jk, dk = _from_file(d, via) if strict else (None, None)
         user, password, enable = _login(d, ask=port is None)
         self._jump: _Closable | None = None
@@ -434,6 +439,22 @@ class _Live:
         # back as it was sent, and waiting for that echo would end in a timeout (seen on Junos 26.2)
         return str(self._conn.send_command(command, expect_string=JUNOS_PROMPT, strip_prompt=False,
                                            strip_command=True, read_timeout=LINE_WAIT, cmd_verify=False))
+
+    def catch_up(self) -> None:
+        """Read the answer that a cut-short `step` left on its way, up to its prompt and a quiet behind it,
+        and throw it away. It writes nothing and touches no mark of the session (DESIGN.md 91.22)."""
+        text, t0 = "", time.monotonic()
+        came = t0
+        while True:
+            more = str(self._conn.read_channel())
+            now = time.monotonic()
+            if more:
+                text, came = text + more, now
+            if now - came >= QUIET and re.search(JUNOS_PROMPT, text):
+                return
+            if now - t0 >= CATCH_UP:
+                raise TimeoutError("the device did not finish its answer")
+            time.sleep(0.1)
 
     def config_line(self, line: str) -> str:
         """Send one line of a change on Cisco and wait for the prompt that follows it. Gives all the
@@ -552,9 +573,16 @@ class _Closable(Protocol):
     def close(self) -> None: ...
 
 
-def _tunnel(via: Device, d: Device, known: hostkeys.Known | None = None) -> tuple[_Closable, object]:
+class _NoWay(Exception):
+    """The jump host is reached, and it could not reach the port of the device (DESIGN.md 91.21, 4-43)."""
+
+
+def _tunnel(via: Device, d: Device, known: hostkeys.Known | None = None, port: int | None = None,
+            sock: object = None) -> tuple[_Closable, object]:
     """Log in to the jump host and open a path from it to port 22 of the device. known: the known keys
-    of the jump host, when the session checks host keys (DESIGN.md 90.45 9.3)."""
+    of the jump host, when the session checks host keys (DESIGN.md 90.45 9.3). port: another port of the
+    device; then _NoWay tells a port that the jump host cannot reach. sock: the open connection to the
+    jump host, when the caller made it (DESIGN.md 91.21, 4-42)."""
     import paramiko  # type: ignore[import-untyped]  # netmiko is built on it, so it is always there
 
     user, password, _ = _login(via)
@@ -568,18 +596,29 @@ def _tunnel(via: Device, d: Device, known: hostkeys.Known | None = None) -> tupl
         for key, _ in known.keys:
             jump.get_host_keys().add(_key_name(via), key.get_name(), key)
         more["disabled_algorithms"] = known.disabled()
+    if sock is not None:
+        more["sock"] = sock
+    transport: Any = None
     try:
         jump.connect(str(via.ip), port=_SSH_PORT, username=user, password=password.reveal(), look_for_keys=False,
                      allow_agent=False, timeout=15, **more)
         transport = jump.get_transport()
         assert transport is not None
-        return jump, transport.open_channel("direct-tcpip", (str(d.ip), _SSH_PORT), ("127.0.0.1", 0), timeout=15)
-    except paramiko.ChannelException:
+        return jump, transport.open_channel("direct-tcpip", (str(d.ip), _SSH_PORT if port is None else port),
+                                            ("127.0.0.1", 0), timeout=15)
+    except paramiko.ChannelException as e:
         jump.close()
+        if port is not None and e.code == 2:  # "connect failed"
+            raise _NoWay from None
         raise RuntimeError(f"{via.name} refused to open a path to {d.name}. A jump host must be an SSH server "
                            "that allows forwarding. A Linux server does. A Cisco device does not.") from None
-    except BaseException:
+    except BaseException as e:
+        # transport is set after the login: with the session alive, the channel was not opened in time
+        late = (port is not None and transport is not None and transport.is_active()
+                and isinstance(e, paramiko.SSHException))
         jump.close()
+        if late:
+            raise _NoWay from None
         raise
 
 
@@ -607,6 +646,14 @@ def _not_opened(e: Exception, d: Device, step: str, seconds: float) -> Exception
 _QUIET = False  # the NullHandler of the logger paramiko is set (DESIGN.md 90.45 5.6)
 
 
+def _quiet() -> None:
+    """The package's own lines of a failed opening do not reach the screen (90.45 5.6, 91.21 4-45)."""
+    global _QUIET
+    if not _QUIET:
+        logging.getLogger("paramiko").addHandler(logging.NullHandler())
+        _QUIET = True
+
+
 def _no_key(d: Device) -> bool:
     """The driver runs over Telnet or a serial line: there is no host key (DESIGN.md 90.45 section 8)."""
     kind = _device_type(d.platform)
@@ -618,32 +665,36 @@ def _key_name(d: Device) -> str:
     return str(d.ip) if _SSH_PORT == 22 else f"[{d.ip}]:{_SSH_PORT}"
 
 
-def _where(d: Device, via: Device | None, is_jump: bool) -> hostkeys.Where:
+def _where(d: Device, via: Device | None, is_jump: bool, port: int | None = None) -> hostkeys.Where:
+    """port: the port of the device, _SSH_PORT when None. The jump host is always reached on _SSH_PORT."""
     if is_jump:
         return hostkeys.Where(d.name, d.ip, _SSH_PORT, is_jump=True)
-    return hostkeys.Where(d.name, d.ip, _SSH_PORT, (via.name, via.ip) if via else None)
+    return hostkeys.Where(d.name, d.ip, _SSH_PORT if port is None else port, (via.name, via.ip) if via else None,
+                          jump_port=_SSH_PORT)
 
 
-def _from_file(d: Device, via: Device | None) -> tuple[hostkeys.Known | None, hostkeys.Known]:
+def _from_file(d: Device, via: Device | None, port: int | None = None,
+               command: str = "ssh") -> tuple[hostkeys.Known | None, hostkeys.Known]:
     """The cases decided from the file alone, the jump host first, before any connection and before any
-    login is read (DESIGN.md 90.45 3.3). Raises HostKeyError, with its row in the run record."""
+    login is read (DESIGN.md 90.45 3.3). Raises HostKeyError, with its row, `command`, in the run record.
+    port: the port of the device, _SSH_PORT when None."""
     start, t0 = clock.now_utc(), time.monotonic()
     data, why = hostkeys.read_file()
 
     def decide(host: Device, is_jump: bool) -> hostkeys.Known:
-        k = hostkeys.known(data, host.ip, _SSH_PORT, why)
-        w = _where(host, via, is_jump)
+        k = hostkeys.known(data, host.ip, _SSH_PORT if is_jump or port is None else port, why)
+        w = _where(host, via, is_jump, port)
         case, text = (("unknown", hostkeys.unknown(w, k)) if not k.keys else
                       ("two keys", hostkeys.two_keys(w, k)) if k.two else ("", ""))
         if case:
-            _failed(d, "ssh", start, time.monotonic() - t0, text)
+            _failed(d, command, start, time.monotonic() - t0, text)
             raise HostKeyError(text, host.name, host.ip, case)
         return k
 
     jk = decide(via, True) if via is not None else None
     if _no_key(d):
         text = hostkeys.no_key(d.name, d.ip, d.platform)
-        _failed(d, "ssh", start, time.monotonic() - t0, text)
+        _failed(d, command, start, time.monotonic() - t0, text)
         raise HostKeyError(text, d.name, d.ip, "no key")
     return jk, decide(d, False)
 
@@ -667,12 +718,13 @@ def _known_file(d: Device, known: hostkeys.Known | None) -> Iterator[dict[str, o
 
 
 def _key_refused(e: Exception, host: Device, via: Device | None, is_jump: bool,
-                 known: hostkeys.Known) -> HostKeyError | None:
+                 known: hostkeys.Known, port: int | None = None) -> HostKeyError | None:
     """The refusal of the key of `host` after the key exchange, told by the error received, never
-    guessed (DESIGN.md 90.45 5.4). None for any other failure: it keeps today's error."""
+    guessed (DESIGN.md 90.45 5.4). None for any other failure: it keeps today's error. port: the port of
+    the device, _SSH_PORT when None."""
     import paramiko
 
-    w = _where(host, via, is_jump)
+    w = _where(host, via, is_jump, port)
     inner = e.__context__ if "NetmikoTimeoutException" in {c.__name__ for c in type(e).__mro__} else e
     if isinstance(inner, paramiko.BadHostKeyException):
         offered = inner.key
@@ -948,6 +1000,7 @@ class Session:
 
     def __init__(self, device: Device, transport: _Transport) -> None:
         self.device = device
+        self._ip = device.ip  # the address it was opened on: the program can set device.ip later (DESIGN.md 91.22)
         self._t = transport
 
     def __enter__(self) -> Session:
@@ -1175,6 +1228,12 @@ def _cut(text: str, size: int) -> str:
     return text if len(text) <= size else text[:size] + "..."
 
 
+def _m9(d: Device, c: str, n: int, line: str) -> None:
+    """M9 of 90.61 2.5: a log message taken out of an answer, line n."""
+    print(f"warning: {d.name} printed a log message inside its answer to '{c}', line {n}; it is not part of "
+          f"the table: '{_cut(line.rstrip(), 120)}'", file=sys.stderr)
+
+
 def _kind(rule: object, m: re.Match[str]) -> str:
     """What a rule hit does (P3): told by its record operation and the names it captures, never by its number."""
     names, row = m.re.groupindex, getattr(rule, "record_op", "") == "Record"
@@ -1185,9 +1244,37 @@ def _kind(rule: object, m: re.Match[str]) -> str:
     return "header" if "PREFIX_LENGTH" in names or "NETMASK" in names else ""
 
 
-def _route_rows(out: Output, snap: bool = False) -> list[Row]:
-    """The rows of a routing table for routes() and snapshot() on ios, iosxe, nxos and asa, read whole or not at all
-    (DESIGN.md 90.61). The rows are those of .table(); ValueError names the first line that is not read."""
+def _tfail(out: Output, sentence: str, snap: bool, kind: type[Exception] = ValueError) -> Exception:
+    """The error of a table not read whole, with the suffixes of DESIGN.md 90.61 2.5 (91.2 G6)."""
+    replay = os.environ.get("BOGO_REPLAY")
+    if replay:
+        sentence += (f" Under --replay this answer is the saved file "
+                     f"{Path(replay) / out.device.name / (_slug(out.command) + '.txt')}.")
+    return kind(sentence + (" snapshot() returned nothing." if snap else ""))
+
+
+class _Read:
+    """What the traced reader saw of one answer (DESIGN.md 90.61 P1 to P6, 91.2 D3).
+
+    lines: the answer as received; kept, numbers: the lines handed to the layout and their numbers in the
+    answer; seen: per kept line its hits and its rows before and after; vals: per kept line the values after
+    it; rows: the layout's rows; header: their column names; stop: the kept line where an Error rule of the
+    layout stopped the read, else -1; values: the layout's Value objects."""
+
+    def __init__(self, lines: list[str], kept: list[str], numbers: list[int], seen: _Seen,
+                 vals: list[dict[str, object]], rows: list[Row], header: list[str], stop: int,
+                 values: list[Any]) -> None:
+        self.lines, self.kept, self.numbers, self.seen, self.vals = lines, kept, numbers, seen, vals
+        self.rows, self.header, self.stop, self.values = rows, header, stop, values
+
+
+_WHAT = {"routes": ("a routing table", "table"), "interfaces": ("a list of interfaces", "list")}  # M12
+
+
+def _traced(out: Output, snap: bool, what: str = "routes", aside: frozenset[int] = frozenset()) -> _Read:
+    """Read an answer with its layout, line by line, and keep what each line did (90.61 P1 to P5). Log
+    lines are taken out first with a warning each (M9); the lines numbered in aside are taken out with no
+    word (the NX-OS unnumbered lines, 91.2 1a-2). M10 is the caller's: stop says where."""
     d, c = out.device, out.command
     platform = _device_type(d.platform)
     try:
@@ -1196,13 +1283,9 @@ def _route_rows(out: Output, snap: bool = False) -> list[Row]:
         from textfsm import clitable
     except ImportError:
         raise _missing("ntc_templates") from None
-    from bogolang.routes import _route  # routes.py imports this module
 
     def fail(sentence: str, kind: type[Exception] = ValueError) -> Exception:
-        replay = os.environ.get("BOGO_REPLAY")
-        if replay:
-            sentence += f" Under --replay this answer is the saved file {Path(replay) / d.name / (_slug(c) + '.txt')}."
-        return kind(sentence + (" snapshot() returned nothing." if snap else ""))
+        return _tfail(out, sentence, snap, kind)
 
     # P2: the folder and the file that parse_output reads
     folder = os.environ.get("NTC_TEMPLATES_DIR")
@@ -1217,8 +1300,9 @@ def _route_rows(out: Output, snap: bool = False) -> list[Row]:
                          "raw output.")
     names = index.index[at]["Template"].split(":")
     if len(names) != 1:
+        one, given = _WHAT[what]
         raise fail(f"{d.name}: the layouts folder {folder} names {len(names)} layouts for '{c}' on platform "
-                   f"{d.platform}. Bogolang reads a routing table with one layout only, so no table is given.",
+                   f"{d.platform}. Bogolang reads {one} with one layout only, so no {given} is given.",
                    RuntimeError)
 
     class Traced(textfsm.TextFSM):  # type: ignore[misc]  # P1: a subclass, never textfsm.TextFSM itself
@@ -1247,9 +1331,10 @@ def _route_rows(out: Output, snap: bool = False) -> list[Row]:
     lines = out.text.splitlines()
     numbers: list[int] = []  # P4: the log lines out first; the line numbers stay those of the answer
     for n, x in enumerate(lines, 1):
+        if n in aside:
+            continue
         if re.match(platforms.LOG_MESSAGE, x):
-            print(f"warning: {d.name} printed a log message inside its answer to '{c}', line {n}; it is not part of "
-                  f"the table: '{_cut(x.rstrip(), 120)}'", file=sys.stderr)
+            _m9(d, c, n, x)
         else:
             numbers.append(n)
     kept = [lines[n - 1] for n in numbers]
@@ -1281,18 +1366,41 @@ def _route_rows(out: Output, snap: bool = False) -> list[Row]:
         if fsm.tried != len(kept) or len(fsm.seen) != len(kept) or any(r[1] > r[0] and not h for h, r in fsm.seen):
             raise m11(fsm.tried)
     header = [h.lower() for h in fsm.header]
-    rows = [Row(dict(zip(header, r))) for r in result]
+    return _Read(lines, kept, numbers, fsm.seen, fsm.vals, [Row(dict(zip(header, r))) for r in result], header, stop,
+                 list(fsm.values))
+
+
+def _m10(out: Output, r: _Read, snap: bool) -> Exception:
+    """M10 of 90.61: the line where the layout's own Error rule stopped the read."""
+    return _tfail(out, f"The known layout for '{out.command}' on platform {out.device.platform} cannot read this "
+                       f"answer, line {r.numbers[r.stop]}: '{_cut(r.kept[r.stop].rstrip(), 120)}'. .text and .lines "
+                       "hold the raw output.", snap)
+
+
+def _route_rows(out: Output, snap: bool = False) -> list[Row]:
+    """The rows of a routing table for routes() and snapshot() on ios, iosxe, nxos and asa, read whole or not at all
+    (DESIGN.md 90.61). The rows are those of .table(); ValueError names the first line that is not read."""
+    d, c = out.device, out.command
+    from bogolang.routes import _route  # routes.py imports this module
+
+    def fail(sentence: str, kind: type[Exception] = ValueError) -> Exception:
+        return _tfail(out, sentence, snap, kind)
+
+    t = _traced(out, snap)
+    lines, kept, numbers, stop, rows, header = t.lines, t.kept, t.numbers, t.stop, t.rows, t.header
     fails: dict[int, tuple[str, str]] = {}  # line number -> (message, the end not read); C1 to C5 before C7
     try:  # Q13: the patterns of the layout's own Value lines, named as textfsm names them; else no such line
-        own = {v.name: re.sub(r"^\(", f"(?P<{v.name}>", v.regex, count=1) for v in fsm.values}
+        own = {v.name: re.sub(r"^\(", f"(?P<{v.name}>", v.regex, count=1) for v in t.values}
         ionly: re.Pattern[str] | None = re.compile(string.Template(_IONLY).substitute(own))
     except (KeyError, ValueError, re.error):
         ionly = None
     extra: list[tuple[int, int, dict[str, str | None]]] = []  # Q13: (line, row position, groups)
-    said = (_whole(out, kept, numbers, fsm.seen, fails, ionly, extra)
+    said = (_whole(out, kept, numbers, t.seen, fails, ionly, extra)
             if stop < 0 and d.platform in ("ios", "iosxe") else None)
-    for j, (_, (start, end)) in enumerate(fsm.seen[:stop] if stop >= 0 else fsm.seen):
-        if j == len(fsm.seen) - 1 and stop < 0:
+    if d.platform in ("nxos", "asa"):  # C3 there too (DESIGN.md 91.2 1g-3, 91.8 G8); C2, C4, C5 still do not hold
+        _alone(kept, numbers, t.seen, stop, fails, rows)
+    for j, (_, (start, end)) in enumerate(t.seen[:stop] if stop >= 0 else t.seen):
+        if j == len(t.seen) - 1 and stop < 0:
             end = len(rows)  # a row made at the end of the answer counts on its last line
         for r in rows[start:end]:  # C7: the line whose rule made the row (Q5)
             if _route(r) is None and not (d.platform == "nxos" and _NOT_FOUND.match(kept[j])):
@@ -1302,7 +1410,7 @@ def _route_rows(out: Output, snap: bool = False) -> list[Row]:
         row.update({k.lower(): g.get(k) or "" for k in _IONLY_GROUPS if k.lower() in row})
         for k in ("VRF", "PREFIX_LENGTH"):  # the fill-down at that line; C5 makes it the header's
             if k.lower() in row:
-                row[k.lower()] = str(fsm.vals[j].get(k) or "")
+                row[k.lower()] = str(t.vals[j].get(k) or "")
         rows.insert(at, Row(row))
         if _route(rows[at]) is None:  # C7
             fails.setdefault(numbers[j], ("M7", ""))
@@ -1312,8 +1420,7 @@ def _route_rows(out: Output, snap: bool = False) -> list[Row]:
                    + (f"It said: '{said}'." if said else "It said nothing.")
                    + " A table read from it could lack routes, so no table is given. Read it again.")
     if stop >= 0 and (not fails or min(fails) > numbers[stop]):
-        raise fail(f"The known layout for '{c}' on platform {d.platform} cannot read this answer, line "
-                   f"{numbers[stop]}: '{_cut(kept[stop].rstrip(), 120)}'. .text and .lines hold the raw output.")
+        raise _m10(out, t, snap)
     if fails:
         n = min(fails)
         kind, rest = fails[n]
@@ -1322,6 +1429,360 @@ def _route_rows(out: Output, snap: bool = False) -> list[Row]:
         raise fail(f"{d.name} answered '{c}' with {_FAILS[kind]}, line {n}: '{_cut(lines[n - 1].rstrip(), 120)}'"
                    f"{more}.{tail}" + _TAIL.format(c))
     return rows
+
+
+# --- the IPv6 routing table of ios and iosxe: read whole, or "not read" with a reason (DESIGN.md 91.2 step 1b) -----
+
+# Every V pattern is ASCII (91.7 ruling B10): \d is 0 to 9 and \s no no-break space, so int() reads ASCII digits only
+_V6_HEAD = re.compile(r"^IPv6 Routing Table - (\S+) - (\d+) entries\s*$", re.ASCII)  # V3
+# V5 as amended by 91.4 T1: the tag is read and not kept
+_V6_ROUTE = re.compile(r"^(?P<code>[A-Za-z]{1,3}[0-9]?)\s+(?P<net>[0-9A-Fa-f:]+/\d{1,3})\s+\[(?P<d>\d+)/(?P<m>\d+)\]"
+                       r"(?:, tag (?P<tag>\d+))?\s*$", re.ASCII)
+_V6_VIA = re.compile(r"^\s+via\s+(.*?)\s*$", re.ASCII)  # V6
+_V6_GONE = re.compile(r"% IPv6 routing table (\S+) does not exist", re.ASCII)  # V15
+_V6_LOG = re.compile(platforms.LOG_MESSAGE, re.ASCII)  # V7
+_V6_LEGEND = re.compile(r"^\s{2,}\S{1,3}\s+-\s+\S", re.ASCII)  # V4, the legend line of _LEGEND
+_V6_BEFORE = re.compile(r"^(?:Load\s+for\s|Time\s+source\s+is)", re.ASCII)  # V2, the lines of _IF_BEFORE
+_V6_NOT_HOP = tuple(Net(n) for n in ("::/96", "::ffff:0:0/96", "ff00::/8"))  # IPv4-compatible (with :: and ::1), mapped, multicast
+_V6_WORDS = {"U1": "a line Bogolang does not read in an IPv6 routing table", "U2": "an IPv6 route that no via line follows",
+             "U3": "a via line under no IPv6 route"}
+
+
+def _v6_hop(text: str, alone: bool = False) -> bool:
+    """ADDR of V6 (D47); alone: V6a, where no interface follows, so not link-local either."""
+    if re.fullmatch(r"[0-9A-Fa-f:]+", text) is None:  # so no %, no dot, no space
+        return False
+    try:
+        a = IP(text)
+    except ValueError:
+        return False
+    return a.version == 6 and not any(a in n for n in _V6_NOT_HOP) and not (alone and a in Net("fe80::/10"))
+
+
+def _v6_if(text: str) -> bool:
+    """IF of V6 (D47): ASCII, starts with a letter, holds a digit, no space, comma or %, not hex digits only, and not
+    an IPv6 address (91.7 ruling B9: FF02::1 and FE80::1%Vlan1 are not interfaces; a colon alone is, Serial0/0/0:0)."""
+    try:
+        ipaddress.IPv6Address(text)
+        return False
+    except ValueError:
+        pass
+    return (text.isascii() and re.fullmatch(r"[A-Za-z][^\s,%]*", text) is not None
+            and re.search(r"[0-9]", text) is not None and re.fullmatch(r"[0-9A-Fa-f]+", text) is None)
+
+
+def _v6_via(text: str) -> tuple[str, str, str] | None:
+    """V6a to V6d: (next hop, interface, nexthop_type), or None for any other via text. The comma is followed by
+    exactly one space and has none before it (91.7 ruling B8)."""
+    a, comma, b = text.partition(", ")
+    if not comma:
+        return (text, "", "") if _v6_hop(text, alone=True) else None
+    if _v6_hop(a) and _v6_if(b):
+        return a, b, ""
+    if _v6_if(a) and b in ("directly connected", "receive"):
+        return "", a, "receive" if b == "receive" else ""
+    return None
+
+
+def _ipv6_rows(out: Output, vrf: str = "") -> tuple[list[Row], str]:
+    """The rows of `show ipv6 route` (vrf empty) or `show ipv6 route vrf X` on ios and iosxe, and "", or no row and the
+    reason the answer was not read (U1 to U7). Never raises for a form (DESIGN.md 91.2 step 1b, 91.4 T1). A vrf is
+    given only after the IPv4 table proved it (V15)."""
+    from bogolang.snapshot import _first  # snapshot.py imports this module
+    d, c, name = out.device, out.command, vrf or "default"
+    lines = _one_end(out.text).splitlines()  # 91.5 R7, R8; 91.7 ruling B3: the same N live and under --replay
+    logs = {n for n, x in enumerate(lines, 1) if _V6_LOG.match(x)}  # V7: out first, M9 each
+    for n in sorted(logs):
+        _m9(d, c, n, lines[n - 1])
+    # V8 on the answer with its log lines out (91.7 ruling B7)
+    refused = _refusal("\n".join(x for n, x in enumerate(lines, 1) if n not in logs), d.platform)
+    if refused:  # V8
+        return [], f"the device refused '{c}': {refused}".rstrip(".")
+    replay = os.environ.get("BOGO_REPLAY")
+    tail = f"; under --replay this answer is the saved file {Path(replay) / d.name / (_slug(c) + '.txt')}" if replay else ""
+    if not any(_V6_HEAD.match(x) for x in lines):
+        said = [x.strip() for n, x in enumerate(lines, 1) if x.strip() and n not in logs]
+        if vrf and len(said) == 1 and (m := _V6_GONE.fullmatch(said[0])):  # V15: the vrf has no IPv6 table
+            return [], "" if m[1] == vrf else f"the answer to '{c}' names the vrf '{m[1]}', not '{vrf}'{tail}"
+        first = _first("\n".join(x for n, x in enumerate(lines, 1) if n not in logs))  # U4
+        return [], (f"the answer to '{c}' holds no line 'IPv6 Routing Table - {name} - N entries'; it said: '{first}'"
+                    if first else f"the answer to '{c}' was empty") + tail
+    head: re.Match[str] | None = None
+    count, last, at = 0, "", 0  # routes read; the kind of the last line that counts; the line of the last route
+    route: re.Match[str] | None = None
+    rows: list[Row] = []
+    fails: list[tuple[int, str]] = []  # (line, U1, U2, U3 or U7)
+
+    def unread(n: int, bad_route: bool = False) -> None:
+        """U1 on line n, and never U2 on a route above it: a via line after it still belongs to that route (91.7,
+        ruling B1, as the rule script of 91.2 section 5). A route line that is not read leaves no route for the via
+        lines under it (U3)."""
+        nonlocal last
+        fails.append((n, "U1"))
+        if bad_route:
+            last = "bad"
+
+    for n, x in enumerate(lines, 1):
+        if n in logs or not x.strip(" \t"):  # V7, V1: blank is ASCII; a line of no-break spaces is U1 (91.7 ruling B15)
+            continue
+        if head is None and _V6_BEFORE.match(x):  # V2
+            continue
+        if m := _V6_HEAD.match(x):
+            if head is not None or count:  # V14, and V3: once, before any route
+                unread(n)
+            else:
+                head = m
+                if m[1] != name:
+                    fails.append((n, "U7"))
+            continue
+        if head is not None and not count and not last and (x.startswith("Codes:") or _V6_LEGEND.match(x)):  # V4
+            continue
+        if head is not None and (m := _V6_ROUTE.match(x)):  # V5
+            try:
+                net = Net(m["net"])
+            except ValueError:
+                net = None
+            if net is None or net.version != 6 or m["net"].split("/")[1] != str(int(m["net"].split("/")[1])):
+                unread(n, bad_route=True)  # B5; a prefix length with a leading zero, /064, is never read (91.7 B15)
+                continue
+            if last == "route":  # V11
+                fails.append((at, "U2"))
+            count, last, at, route = count + 1, "route", n, m
+            continue
+        if head is not None and (m := _V6_VIA.match(x)):  # V6
+            if last not in ("route", "via") or route is None:  # V12
+                fails.append((n, "U3"))
+                continue
+            last, via = "via", _v6_via(m[1])
+            if via is None:
+                fails.append((n, "U1"))
+                continue
+            hop, interface, kind = via
+            network, plen = route["net"].split("/")
+            rows.append(Row({"vrf": vrf, "protocol": route["code"], "type": "", "network": network,
+                             "prefix_length": plen, "distance": route["d"], "metric": route["m"], "nexthop_ip": hop,
+                             "nexthop_if": interface, "nexthop_vrf": "", "uptime": "", "nexthop_type": kind}))
+            continue
+        unread(n)  # V9
+    if last == "route":
+        fails.append((at, "U2"))
+    if fails:  # the first failing line in answer order speaks (D46)
+        n, kind = min(fails)
+        if kind == "U7":
+            assert head is not None
+            return [], (f"line {n} of the answer to '{c}' is the IPv6 table of '{head[1]}', not of '{name}' (a vrf name "
+                        f"is case-sensitive){tail}")
+        more = f", and {len(fails) - 1} more" if len(fails) > 1 else ""
+        return [], f"line {n} of the answer to '{c}' is {_V6_WORDS[kind]}: '{_cut(lines[n - 1].rstrip(), 120)}'{more}{tail}"
+    assert head is not None
+    if int(head[2]) != count:  # V13
+        return [], f"the answer to '{c}' counts {head[2]} entries in its first line, and Bogolang read {count} routes{tail}"
+    return rows, ""
+
+
+# --- a list of interfaces read whole or not at all (DESIGN.md 91.2, step 1a) -----------------------------
+
+_IF_TAIL = (" A list read without it could lack interfaces, so no list is given. The whole answer is the .text of "
+            "s.show(\"{}\") on a session from ssh(d).")
+_IF_FAILS = {"M20": "a line Bogolang cannot read in its list of interfaces",
+             "M21": "an interface the known layout leaves out"}
+_IOS_IF_HEAD = r"^Interface\s+IP-Address\s+OK\?\s+Method\s+Status\s+Protocol\s*$"
+# the header line of each list (1a-1, 1a-3); on nxos, asa and aireos the line the layout itself reads as its header
+_IF_HEAD = {"ios": re.compile(_IOS_IF_HEAD), "iosxe": re.compile(_IOS_IF_HEAD), "asa": re.compile(_IOS_IF_HEAD),
+            "nxos": re.compile(r"^Interface\s+IP\s+Address\s+Interface\s+Status"),
+            "aireos": re.compile(r"^Interface\s+Name\s+Port\s+Vlan\s+Id\s+IP\s+Address\s+Type\s+Ap\s+Mgr\s+Guest")}
+_IF_BEFORE = re.compile(r"^(?:Load\s+for\s|Time\s+source\s+is)")  # 1a-1: known before the first row only
+# 1a-2 [owner]: the NX-OS unnumbered interface, in the two-line form of the public sample, and nothing else
+_UNNUMBERED = re.compile(r"^(?P<name>\S+)\s+unnumbered\s+(?P<proto>protocol-(?:up|down))/(?P<link>link-(?:up|down))/"
+                         r"(?P<admin>admin-(?:up|down))\s*$")
+_LENDER = re.compile(r"^\s+\((?P<lender>[^()\s]+)\)\s*$")
+_BRACKET = re.compile(r"^\s+\(")  # a bracket line: the layout passes over such a line in silence
+
+
+def _one_end(text: str) -> str:
+    """The line ends a live session gives: the session package's normalize_linefeeds, word for word (netmiko 4.8.0),
+    so a doubled carriage return is never a blank line (DESIGN.md 91.5 R7, R8)."""
+    return re.sub("\r", "\n", re.sub("(\r\r\r\n|\r\r\n|\r\n|\n\r)", "\n", text))
+
+
+def _interface_rows(out: Output, snap: bool = False) -> list[Row]:
+    """The rows of the list of interfaces of snapshot() on ios, iosxe, nxos, asa and aireos, read whole or not at
+    all (DESIGN.md 91.2, 1a-1 to 1a-3). The rows are those of .table(), and on nxos the unnumbered interfaces."""
+    out = Output(_one_end(out.text), out.command, out.device)  # 91.5 R7
+    d, c, p = out.device, out.command, out.device.platform
+    lines = out.text.splitlines()
+    fails: dict[int, str] = {}  # line number -> M20 or M21
+    aside: set[int] = set()  # nxos: the unnumbered lines, read here and never by the layout
+    pairs: dict[int, dict[str, str]] = {}  # the line number of an unnumbered row -> its values
+    if p == "nxos":
+        for n, x in enumerate(lines, 1):
+            if n in aside or re.match(platforms.LOG_MESSAGE, x):
+                continue
+            if x.split()[1:2] == ["unnumbered"]:
+                aside.add(n)
+                m, lm = _UNNUMBERED.match(x), _LENDER.match(lines[n]) if n < len(lines) else None
+                if m and lm:
+                    aside.add(n + 1)
+                    pairs[n] = {"interface": m["name"], "ip_address": "", "status": m["admin"], "link": m["link"],
+                                "proto": m["proto"], "unnumbered": lm["lender"]}
+                else:
+                    fails[n] = "M21"
+            elif _BRACKET.match(x):  # not the line under an unnumbered line of the known form
+                aside.add(n)
+                fails[n] = "M21"
+    t = _traced(out, snap, "interfaces", frozenset(aside))
+    rows, header = t.rows, t.header
+    if p in ("ios", "iosxe") and t.stop < 0:  # 1a-1: every line known
+        first = False
+        for j, x in enumerate(t.kept):
+            hits, (start, end) = t.seen[j]
+            if not x.strip() or _IF_HEAD[p].match(x) or (not first and _IF_BEFORE.match(x)):
+                continue
+            if j == len(t.seen) - 1:
+                end = len(rows)  # a row made at the end of the answer counts on its last line
+            if end > start:
+                first = True
+                if hits and hits[-1][1].end() == len(x.rstrip()):  # a row, matched to its end
+                    continue
+            fails.setdefault(t.numbers[j], "M20")
+    if pairs:  # 1a-2: each unnumbered row put back in answer order, the vrf of the block above it
+        rows = [Row({**{k: r[k] for k in r.columns}, "unnumbered": ""}) for r in rows]
+        for n in sorted(pairs, reverse=True):
+            j = max((j for j, k in enumerate(t.numbers) if k < n), default=-1)
+            row = dict.fromkeys([*header, "unnumbered"], "")
+            row.update(pairs[n])
+            if "vrf" in row:
+                row["vrf"] = str(t.vals[j].get("VRF") or "") if 0 <= j < len(t.vals) else ""
+            rows.insert(t.seen[j][1][1] if 0 <= j < len(t.seen) else 0, Row(row))
+    if t.stop >= 0 and (not fails or min(fails) > t.numbers[t.stop]):
+        raise _m10(out, t, snap)
+    if fails:
+        n = min(fails)
+        more = f", and {len(fails) - 1} more" if len(fails) > 1 else ""
+        raise _tfail(out, f"{d.name} answered '{c}' with {_IF_FAILS[fails[n]]}, line {n}: "
+                          f"'{_cut(lines[n - 1].rstrip(), 120)}'{more}." + _IF_TAIL.format(c), snap)
+    head = _IF_HEAD.get(p)
+    if not rows and not (head and any(head.match(x) for x in t.kept)):  # 1a-3
+        from bogolang.snapshot import _first  # snapshot.py imports this module
+        said = _first("\n".join(t.kept))  # the log lines taken out first (91.4 T6.19, T6.21)
+        raise _tfail(out, f"{d.name} did not answer '{c}' with a list of interfaces. "
+                          + (f"It said: '{said}'." if said else "It said nothing.")
+                          + " A list read from it could lack interfaces, so no list is given. Read it again.", snap)
+    count = str(t.vals[-1].get("INT_COUNT") or "") if t.vals else ""  # aireos: the count the answer gives (91.5 R3)
+    if count and int(count) != len(rows):
+        raise _tfail(out, f"{d.name} answered '{c}' with a list that said {int(count)} interfaces, and the known "
+                          f"layout read {len(rows)} of them." + _IF_TAIL.replace("without", "from").format(c), snap)
+    return rows
+
+
+# --- the list of IPv6 interfaces of ios and iosxe: read whole, or "not read" with a reason (DESIGN.md 91.10 1d-b) --
+
+# V19 with V19a and V19b: the four state pairs seen in a saved answer of the repository, nothing else (P1, P11, D77)
+_V6_IF = re.compile(r"^(?P<name>\S+)\s+\[(?P<state>up/up|up/down|down/down|administratively down/down)\]\s*$",
+                    re.ASCII)
+_V6_NONE = re.compile(r"^    unassigned\s*$", re.ASCII)  # V20
+_V6_ADDR = re.compile(r"^    (?P<addr>[0-9A-Fa-f:]+)\s*$", re.ASCII)  # V21, read by IP() as version 6
+
+
+def _interface_id(name: str) -> Intf | str:
+    """D44, D56: the key of "the same interface", computed once per name (2026-12-14 ruling R2): the Intf when Intf
+    reads the name, else the exact text. An Intf never equals a text, and the same text is read the same way."""
+    try:
+        return Intf(name)
+    except ValueError:
+        return name
+
+
+def _ipv6_interface_rows(out: Output) -> tuple[list[Row], str]:
+    """The rows of `show ipv6 interface brief` on ios and iosxe (columns interface, ipv6_address), and "", or no
+    row and the reason the answer was not read (U6, U14, U15). Never raises for a form (DESIGN.md 91.10 1d-b)."""
+    from bogolang.snapshot import _first  # snapshot.py imports this module
+    d, c = out.device, out.command
+    lines = _one_end(out.text).splitlines()  # 91.7 ruling B3, as _ipv6_rows
+    logs = {n for n, x in enumerate(lines, 1) if _V6_LOG.match(x)}  # V22: out first, M9 each
+    for n in sorted(logs):
+        _m9(d, c, n, lines[n - 1])
+    refused = _refusal("\n".join(x for n, x in enumerate(lines, 1) if n not in logs), d.platform)
+    if refused:  # V22: an optional caret line, then a refusal, at the start only
+        return [], f"the device refused '{c}': {refused}".rstrip(".")
+    replay = os.environ.get("BOGO_REPLAY")
+    tail = f"; under --replay this answer is the saved file {Path(replay) / d.name / (_slug(c) + '.txt')}" if replay else ""
+    fails: set[int] = set()
+    found: list[tuple[int, str, list[str]]] = []  # (line, name, the address lines under it: "" for unassigned)
+    keys: set[Intf | str] = set()  # the interfaces seen, one key per line (2026-12-14 ruling R2)
+    cut = False  # 2026-12-14 rulings READING6 and R3: after a line not read, no interface line is above the next lines
+    for n, x in enumerate(lines, 1):
+        if n in logs or not x.strip(" \t"):  # V22, V17: passed over wherever they are
+            continue
+        if not found and _V6_BEFORE.match(x):  # V18: before the first interface line only
+            continue
+        if m := _V6_IF.match(x):  # V19
+            key = _interface_id(m["name"])
+            found.append((n, m["name"], []))
+            cut = key in keys  # the same interface twice: not read, it ends its block (R3)
+            if cut:
+                fails.add(n)
+            keys.add(key)
+            continue
+        under = found[-1][2] if found and not cut else None
+        if under is not None and _V6_NONE.match(x):  # V20: once, alone
+            if under:  # 2026-12-14 ruling READING5: the block is not read, U14 names the interface line
+                fails.add(found[-1][0])
+            under.append("")
+            continue
+        if under is not None and (m := _V6_ADDR.match(x)):  # V21
+            try:
+                ok = IP(m["addr"]).version == 6
+            except ValueError:
+                ok = False
+            if not ok:  # not a V21 line: the interface above has no line of its own for it
+                fails.add(n)
+                cut = True  # R3: it ends its block
+                continue
+            if "" in under:  # beside unassigned: 2026-12-14 ruling READING5, U14 names the interface line
+                fails.add(found[-1][0])
+            elif not under and IP(m["addr"]) not in Net("fe80::/10"):  # a first line not link-local (D55)
+                fails.add(n)
+                cut = True  # R3: it ends its block
+            under.append(m["addr"])
+            continue
+        fails.add(n)  # any other line, an address line under no interface among them
+        cut = True
+    fails |= {n for n, _, under in found if not under}  # an interface with nothing under it
+    if fails:  # the first failing line in answer order speaks
+        n = min(fails)
+        more = f", and {len(fails) - 1} more" if len(fails) > 1 else ""
+        return [], (f"line {n} of the answer to '{c}' is a line Bogolang does not read in a list of IPv6 interfaces: "
+                    f"'{_cut(lines[n - 1].rstrip(), 120)}'{more}{tail}")
+    if not found:  # U15
+        first = _first("\n".join(x for n, x in enumerate(lines, 1) if n not in logs))
+        return [], (f"the answer to '{c}' holds no interface; it said: '{first}'" if first
+                    else f"the answer to '{c}' was empty") + tail
+    return [Row({"interface": name, "ipv6_address": " ".join(under)}) for _, name, under in found], ""
+
+
+def _alone(kept: list[str], numbers: list[int], seen: _Seen, stop: int, fails: dict[int, tuple[str, str]],
+           rows: list[Row]) -> None:
+    """C3 of 90.61 on nxos and asa (DESIGN.md 91.2 1g-3, 91.8 G8; on asa the network line is the multiline
+    route line of its layout): after a network line, the next line that is not blank (the log lines are
+    already out) must be a via line that adds a row that makes a route (91.8 G7), else M3 on the network
+    line. Route not found is not a via line (G4). The line where the layout stopped is not looked at: when it is
+    the next line, M10 names it (91.8 G6)."""
+    from bogolang.routes import _route  # routes.py imports this module
+    net = -1
+    for j in range(len(seen) if stop < 0 else stop):
+        if not kept[j].strip():
+            continue
+        hits, (start, end) = seen[j]
+        if j == len(seen) - 1 and stop < 0:
+            end = len(rows)  # a row made at the end of the answer counts on its last line, as for C7
+        kind = _kind(*hits[-1]) if hits and not _NOT_FOUND.match(kept[j]) else ""
+        made = kind == "via" and end > start and all(_route(r) is not None for r in rows[start:end])
+        if net >= 0 and not made:
+            fails.setdefault(numbers[net], ("M3", ""))
+        net = j if kind == "network" else -1
+    if net >= 0 and stop < 0:
+        fails.setdefault(numbers[net], ("M3", ""))
 
 
 def _whole(out: Output, kept: list[str], numbers: list[int], seen: _Seen, fails: dict[int, tuple[str, str]],

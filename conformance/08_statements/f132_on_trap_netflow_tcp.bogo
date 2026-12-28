@@ -1,0 +1,19 @@
+# rule: 8.10.6
+# says: tcp is a word of on syslog only: on trap tcp and on netflow tcp are errors
+# expect: error 10 "on trap takes no tcp"
+# expect: error 13 "on netflow takes no tcp"
+# expect: only
+edition 2027
+
+
+class F132OnTrapNetflowTcp:
+    on trap tcp port 5162 from [192.0.2.21] as t:
+        print(t)
+
+    on netflow tcp port 2055 from [192.0.2.21] as f:
+        print(f)
+
+    @staticmethod
+    def main(args: list[str]) -> None:
+        tcp = 3
+        print(tcp)

@@ -1,0 +1,5 @@
+  Name                             Default RD                  Protocols   Interfaces
+  BLUE                             <not set>                   ipv4,ipv6   Et0/1.100
+  MGMT                             <not set>                   ipv4        Et0/0
+  NOAF                             <not set>                               
+  V6ONLY                           <not set>                   ipv6        Lo61

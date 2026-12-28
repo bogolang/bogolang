@@ -154,14 +154,15 @@ class Links:
     @staticmethod
     def main(args: list[str]) -> None:
         gw: IP = 192.0.2.1
+        gw6: IP = ip"2001:db8::1"
         n: int = 3
-        print(gw, n)
+        print(gw, gw6, n)
 ```
 
 Open it in the editor. Then change `3` to `"three"`. A mark comes under `"three"` two to three
 seconds after you stop typing, with a message that a `str` is not an `int`. The very first
 check on a PC takes longer. Put the cursor on `gw` in the last line and ask for the type: it
-says `gw: IP`.
+says `gw: IP`. An IPv6 address has the same type, `IP`: `gw6` holds one, written `ip"..."`.
 
 For a closer look, watch the list of processes. While the file is open you see the server,
 `bogo lsp`, and the worker it starts for the checks. When you close the editor, both are

@@ -111,7 +111,7 @@ def test_sequence_numbers_out_of_order_follow_the_device() -> None:
 
 def test_list_partly_numbered_lines() -> None:
     # A block and then numbered lines for the same number: the order of the entries is not certain,
-    # so the test refuses instead of guessing (decision of the main session, DESIGN.md 23).
+    # so the test refuses instead of guessing (decision of the lead worker, DESIGN.md 23).
     c = cfg("ip access-list extended 120\n 10 deny tcp any any eq 23\n!\n"
             "access-list 120 permit tcp any any\n")
     with pytest.raises(AclError, match="both as a block"):

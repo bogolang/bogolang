@@ -1,0 +1,4 @@
+!
+hostname lldp-x18
+!
+end

@@ -1,10 +1,11 @@
 """Listeners: on syslog|trap|netflow, listen(), stop_listening() (DESIGN.md 29.1, 29.5 to 29.8, 29.11).
 
-Written from the contract, not the code. Every packet goes to 127.0.0.1 on a high port picked free
-by the test; the sender is the program under test itself, so every source is 127.0.0.1.
-Two tests hold a port on the wildcard address without sending anything: on Windows a socket on
-127.0.0.1 does not stop another program from binding 0.0.0.0, so it is the only portable way to
-make a port "held by another program".
+Written from the contract, not the code. Every packet goes to 127.0.0.1 or ::1 on a high port picked
+free by the test; the sender is the program under test itself, so every source is 127.0.0.1 or ::1.
+A test that needs ::1 skips, with its reason, on a machine that has none (DESIGN.md 91.20, P3-G1).
+Some tests hold a port without sending anything. Since step 3a a listener with no `address` refuses a
+port held on 0.0.0.0, 127.0.0.1, :: or ::1 alike ("another program already holds it"). Observed on
+Windows, where it needs SO_EXCLUSIVEADDRUSE; inferred on Linux until its suite runs (91.20, S3a-11).
 """
 from __future__ import annotations
 
@@ -34,6 +35,19 @@ from conftest import PROJECT, code, make_build, show, where
 def free_port() -> int:
     s = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
     s.bind(("127.0.0.1", 0))
+    p = int(s.getsockname()[1])
+    s.close()
+    return p
+
+
+def v6_free_port() -> int:
+    """A free UDP port on ::1, or a skip that says why: the tests of IPv6 listening (DESIGN.md 91.20) need the
+    IPv6 loopback of this machine, and contact nothing else."""
+    try:
+        s = socket.socket(socket.AF_INET6, socket.SOCK_DGRAM)
+        s.bind(("::1", 0))
+    except OSError as e:
+        pytest.skip(f"this machine has no IPv6 loopback ::1 ({e}), so a listener cannot be tried over IPv6 here")
     p = int(s.getsockname()[1])
     s.close()
     return p
@@ -403,3 +417,82 @@ def test_on_port_matching_stay_ordinary_names(tmp_path: Path) -> None:
     assert p.returncode == 0, _both(p)
     lines = [s.strip() for s in p.stdout.splitlines() if s.strip()]
     assert lines == ["names 22 x", "call 23", "flag True 23 y"], _both(p)
+
+
+# --- a block before its class (DESIGN.md 91.20, a fault of the released versions) --------------------------
+
+SLOW = """\
+class Slow:
+    @staticmethod
+    def wait(seconds: float) -> float:
+        time.sleep(seconds)
+        return seconds
+    @staticmethod
+    def send_then_wait(port: int, seconds: float) -> float:
+        s: socket.socket = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
+        s.sendto(b"<14>Nov 17 08:00:00 r9 early", ("127.0.0.1", port))
+        s.close()
+        time.sleep(seconds)
+        return seconds
+"""
+
+
+def test_a_replayed_block_waits_for_its_class(tmp_path: Path) -> None:
+    """The class body goes on 1.5 s after its first `on` line, so every saved event is fed before the class is
+    bound. Before the fix the block ran at once and `Main.x` was a NameError, every time; now it waits."""
+    saved = tmp_path / "saved" / "listen"
+    saved.mkdir(parents=True)
+    saved.joinpath("syslog.txt").write_text("".join(
+        json.dumps({"from": "127.0.0.1", "event": {"raw": f"<14>Nov 17 08:00:0{i} r9 m{i}", "source": "127.0.0.1",
+                                                     "received": f"2026-11-17T08:00:0{i}+00:00", "device": ""}}) + "\n"
+        for i in range(3)), encoding="utf-8")
+    text = prog("""\
+        x: int = 7
+        on syslog port 5514 from 127.0.0.1 as e:
+            print("got", Main.x, e.message)
+        slow: float = Slow.wait(1.5)
+        """, "Tool.show_counts(listen())\n", top=SLOW)
+    run = tmp_path / "run"
+    run.mkdir()
+    p = _build_and_run(run, text, {"BOGO_REPLAY": str(tmp_path / "saved")})
+    assert p.returncode == 0 and "NameError" not in p.stderr, _both(p)
+    assert _out(p) == ["got 7 m0", "got 7 m1", "got 7 m2"], _both(p)
+
+
+def test_a_live_block_waits_for_its_class(tmp_path: Path) -> None:
+    """The same early start exists when listening for real: the port opens at the `on` line, so a packet that
+    comes while the rest of the class body runs reached the block before its class was bound."""
+    port = free_port()
+    text = prog("""\
+        x: int = 7
+        on syslog port PORT from 127.0.0.1 as e:
+            print("got", Main.x, e.message)
+        slow: float = Slow.send_then_wait(PORT, 1.5)
+        """, "Tool.show_counts(listen(1s))\n", top=SLOW, PORT=port)
+    run = tmp_path / "run"
+    run.mkdir()
+    p = _build_and_run(run, text)
+    assert p.returncode == 0 and "NameError" not in p.stderr, _both(p)
+    assert _out(p) == ["got 7 early"], _both(p)
+
+
+def test_bound_for_a_nested_class_a_block_outside_a_class_and_one_made_in_a_function() -> None:
+    from bogolang import listen
+    seen: list[bool] = []
+    exec(textwrap.dedent("""\
+        class Outer:
+            class Inner:
+                def f(e): pass
+                seen.append(bound(f))
+            seen.append(bound(Inner.f))
+        seen.append(bound(Outer.Inner.f))
+        def top(e): pass
+        seen.append(bound(top))
+        class M:
+            @staticmethod
+            def make():
+                def g(e): pass
+                return bound(g)
+        seen.append(M.make())
+        """), {"seen": seen, "bound": listen._bound})
+    assert seen == [False, False, True, True, True]

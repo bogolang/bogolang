@@ -1,0 +1,658 @@
+{
+ "commit": "2e904ce",
+ "note": "never made again: the record of step 1j's input before its code",
+ "src4": [
+  "192.0.2.10",
+  "198.51.100.20"
+ ],
+ "src6": [
+  "2001:db8:a::5",
+  "2001:db8:b::10"
+ ],
+ "questions": {
+  "Qt": [
+   "tcp",
+   80
+  ],
+  "Qu": [
+   "udp",
+   53
+  ],
+  "Qi": [
+   "icmp",
+   0
+  ],
+  "Qp": [
+   "ip",
+   0
+  ]
+ },
+ "cases": {
+  "z-noaddr": {
+   "family": 4,
+   "text": "set firewall family inet filter F term a from protocol 0\nset firewall family inet filter F term a then discard\nset firewall family inet filter F term b then accept\n",
+   "answers": {
+    "Qt": [
+     "answer",
+     true,
+     2,
+     "b"
+    ],
+    "Qu": [
+     "answer",
+     true,
+     2,
+     "b"
+    ],
+    "Qi": [
+     "answer",
+     true,
+     2,
+     "b"
+    ],
+    "Qp": [
+     "AclError",
+     "The term a of filter F decides only 0 traffic between these addresses. Say which protocol you mean, for example protocol=\"tcp\", port=443."
+    ]
+   }
+  },
+  "z-match": {
+   "family": 4,
+   "text": "set firewall family inet filter F term a from source-address 192.0.2.0/24\nset firewall family inet filter F term a from destination-address 198.51.100.0/24\nset firewall family inet filter F term a from protocol 0\nset firewall family inet filter F term a then discard\nset firewall family inet filter F term b then accept\n",
+   "answers": {
+    "Qt": [
+     "answer",
+     true,
+     2,
+     "b"
+    ],
+    "Qu": [
+     "answer",
+     true,
+     2,
+     "b"
+    ],
+    "Qi": [
+     "answer",
+     true,
+     2,
+     "b"
+    ],
+    "Qp": [
+     "AclError",
+     "The term a of filter F decides only 0 traffic between these addresses. Say which protocol you mean, for example protocol=\"tcp\", port=443."
+    ]
+   }
+  },
+  "z-match-braces": {
+   "family": 4,
+   "text": "firewall {\n    family inet {\n        filter F {\n            term a {\n                from {\n                    source-address {\n                        192.0.2.0/24;\n                    }\n                    protocol 0;\n                }\n                then discard;\n            }\n            term b {\n                then accept;\n            }\n        }\n    }\n}\n",
+   "answers": {
+    "Qt": [
+     "answer",
+     true,
+     2,
+     "b"
+    ],
+    "Qu": [
+     "answer",
+     true,
+     2,
+     "b"
+    ],
+    "Qi": [
+     "answer",
+     true,
+     2,
+     "b"
+    ],
+    "Qp": [
+     "AclError",
+     "The term a of filter F decides only 0 traffic between these addresses. Say which protocol you mean, for example protocol=\"tcp\", port=443."
+    ]
+   }
+  },
+  "z-oldform": {
+   "family": 4,
+   "text": "set firewall filter F term a from protocol 0\nset firewall filter F term a then discard\nset firewall filter F term b then accept\n",
+   "answers": {
+    "Qt": [
+     "answer",
+     true,
+     2,
+     "b"
+    ],
+    "Qu": [
+     "answer",
+     true,
+     2,
+     "b"
+    ],
+    "Qi": [
+     "answer",
+     true,
+     2,
+     "b"
+    ],
+    "Qp": [
+     "AclError",
+     "The term a of filter F decides only 0 traffic between these addresses. Say which protocol you mean, for example protocol=\"tcp\", port=443."
+    ]
+   }
+  },
+  "z-accept-alone": {
+   "family": 4,
+   "text": "set firewall family inet filter F term a from protocol 0\nset firewall family inet filter F term a then accept\n",
+   "answers": {
+    "Qt": [
+     "answer",
+     false,
+     0,
+     "implicit discard"
+    ],
+    "Qu": [
+     "answer",
+     false,
+     0,
+     "implicit discard"
+    ],
+    "Qi": [
+     "answer",
+     false,
+     0,
+     "implicit discard"
+    ],
+    "Qp": [
+     "AclError",
+     "The term a of filter F decides only 0 traffic between these addresses. Say which protocol you mean, for example protocol=\"tcp\", port=443."
+    ]
+   }
+  },
+  "z-address-kind": {
+   "family": 4,
+   "text": "set firewall family inet filter F term a from address 198.51.100.0/24\nset firewall family inet filter F term a from protocol 0\nset firewall family inet filter F term a then discard\nset firewall family inet filter F term b then accept\n",
+   "answers": {
+    "Qt": [
+     "answer",
+     true,
+     2,
+     "b"
+    ],
+    "Qu": [
+     "answer",
+     true,
+     2,
+     "b"
+    ],
+    "Qi": [
+     "answer",
+     true,
+     2,
+     "b"
+    ],
+    "Qp": [
+     "AclError",
+     "The term a of filter F decides only 0 traffic between these addresses. Say which protocol you mean, for example protocol=\"tcp\", port=443."
+    ]
+   }
+  },
+  "z-list-tcp0": {
+   "family": 4,
+   "text": "set firewall family inet filter F term a from protocol tcp\nset firewall family inet filter F term a from protocol 0\nset firewall family inet filter F term a then discard\nset firewall family inet filter F term b then accept\n",
+   "answers": {
+    "Qt": [
+     "answer",
+     false,
+     1,
+     "a"
+    ],
+    "Qu": [
+     "answer",
+     true,
+     2,
+     "b"
+    ],
+    "Qi": [
+     "answer",
+     true,
+     2,
+     "b"
+    ],
+    "Qp": [
+     "AclError",
+     "The term a of filter F decides only tcp, 0 traffic between these addresses. Say which protocol you mean, for example protocol=\"tcp\", port=443."
+    ]
+   }
+  },
+  "z-list-tcp0-braces": {
+   "family": 4,
+   "text": "firewall {\n    family inet {\n        filter F {\n            term a {\n                from {\n                    protocol [ tcp 0 ];\n                }\n                then discard;\n            }\n            term b {\n                then accept;\n            }\n        }\n    }\n}\n",
+   "answers": {
+    "Qt": [
+     "answer",
+     false,
+     1,
+     "a"
+    ],
+    "Qu": [
+     "answer",
+     true,
+     2,
+     "b"
+    ],
+    "Qi": [
+     "answer",
+     true,
+     2,
+     "b"
+    ],
+    "Qp": [
+     "AclError",
+     "The term a of filter F decides only tcp, 0 traffic between these addresses. Say which protocol you mean, for example protocol=\"tcp\", port=443."
+    ]
+   }
+  },
+  "z-earlier-term": {
+   "family": 4,
+   "text": "set firewall family inet filter F term t from protocol tcp\nset firewall family inet filter F term t then accept\nset firewall family inet filter F term a from protocol 0\nset firewall family inet filter F term a then discard\nset firewall family inet filter F term b then accept\n",
+   "answers": {
+    "Qt": [
+     "answer",
+     true,
+     1,
+     "t"
+    ],
+    "Qu": [
+     "answer",
+     true,
+     3,
+     "b"
+    ],
+    "Qi": [
+     "answer",
+     true,
+     3,
+     "b"
+    ],
+    "Qp": [
+     "AclError",
+     "The term t of filter F decides only tcp traffic between these addresses. Say which protocol you mean, for example protocol=\"tcp\", port=443."
+    ]
+   }
+  },
+  "z-prefix-list-match": {
+   "family": 4,
+   "text": "set policy-options prefix-list PL 192.0.2.0/24\nset firewall family inet filter F term a from source-prefix-list PL\nset firewall family inet filter F term a from protocol 0\nset firewall family inet filter F term a then discard\nset firewall family inet filter F term b then accept\n",
+   "answers": {
+    "Qt": [
+     "answer",
+     true,
+     2,
+     "b"
+    ],
+    "Qu": [
+     "answer",
+     true,
+     2,
+     "b"
+    ],
+    "Qi": [
+     "answer",
+     true,
+     2,
+     "b"
+    ],
+    "Qp": [
+     "AclError",
+     "The term a of filter F decides only 0 traffic between these addresses. Say which protocol you mean, for example protocol=\"tcp\", port=443."
+    ]
+   }
+  },
+  "p-src-nomatch": {
+   "family": 4,
+   "text": "set firewall family inet filter F term a from source-address 203.0.113.0/24\nset firewall family inet filter F term a from protocol 0\nset firewall family inet filter F term a then discard\nset firewall family inet filter F term b then accept\n",
+   "answers": {
+    "Qt": [
+     "answer",
+     true,
+     2,
+     "b"
+    ],
+    "Qu": [
+     "answer",
+     true,
+     2,
+     "b"
+    ],
+    "Qi": [
+     "answer",
+     true,
+     2,
+     "b"
+    ],
+    "Qp": [
+     "answer",
+     true,
+     2,
+     "b"
+    ]
+   }
+  },
+  "p-dst-nomatch": {
+   "family": 4,
+   "text": "set firewall family inet filter F term a from destination-address 203.0.113.0/24\nset firewall family inet filter F term a from protocol 0\nset firewall family inet filter F term a then discard\nset firewall family inet filter F term b then accept\n",
+   "answers": {
+    "Qt": [
+     "answer",
+     true,
+     2,
+     "b"
+    ],
+    "Qu": [
+     "answer",
+     true,
+     2,
+     "b"
+    ],
+    "Qi": [
+     "answer",
+     true,
+     2,
+     "b"
+    ],
+    "Qp": [
+     "answer",
+     true,
+     2,
+     "b"
+    ]
+   }
+  },
+  "p-except": {
+   "family": 4,
+   "text": "set firewall family inet filter F term a from source-address 192.0.2.0/24\nset firewall family inet filter F term a from source-address 192.0.2.10/32 except\nset firewall family inet filter F term a from protocol 0\nset firewall family inet filter F term a then discard\nset firewall family inet filter F term b then accept\n",
+   "answers": {
+    "Qt": [
+     "answer",
+     true,
+     2,
+     "b"
+    ],
+    "Qu": [
+     "answer",
+     true,
+     2,
+     "b"
+    ],
+    "Qi": [
+     "answer",
+     true,
+     2,
+     "b"
+    ],
+    "Qp": [
+     "answer",
+     true,
+     2,
+     "b"
+    ]
+   }
+  },
+  "p-address-nomatch": {
+   "family": 4,
+   "text": "set firewall family inet filter F term a from address 203.0.113.0/24\nset firewall family inet filter F term a from protocol 0\nset firewall family inet filter F term a then discard\nset firewall family inet filter F term b then accept\n",
+   "answers": {
+    "Qt": [
+     "answer",
+     true,
+     2,
+     "b"
+    ],
+    "Qu": [
+     "answer",
+     true,
+     2,
+     "b"
+    ],
+    "Qi": [
+     "answer",
+     true,
+     2,
+     "b"
+    ],
+    "Qp": [
+     "answer",
+     true,
+     2,
+     "b"
+    ]
+   }
+  },
+  "p-prefix-list-nomatch": {
+   "family": 4,
+   "text": "set policy-options prefix-list PL 203.0.113.0/24\nset firewall family inet filter F term a from source-prefix-list PL\nset firewall family inet filter F term a from protocol 0\nset firewall family inet filter F term a then discard\nset firewall family inet filter F term b then accept\n",
+   "answers": {
+    "Qt": [
+     "answer",
+     true,
+     2,
+     "b"
+    ],
+    "Qu": [
+     "answer",
+     true,
+     2,
+     "b"
+    ],
+    "Qi": [
+     "answer",
+     true,
+     2,
+     "b"
+    ],
+    "Qp": [
+     "answer",
+     true,
+     2,
+     "b"
+    ]
+   }
+  },
+  "u-missing-list": {
+   "family": 4,
+   "text": "set firewall family inet filter F term a from source-prefix-list MISSING\nset firewall family inet filter F term a from protocol 0\nset firewall family inet filter F term a then discard\nset firewall family inet filter F term b then accept\n",
+   "answers": {
+    "Qt": [
+     "AclError",
+     "The prefix list 'MISSING' of term a of filter F is not in this configuration."
+    ],
+    "Qu": [
+     "AclError",
+     "The prefix list 'MISSING' of term a of filter F is not in this configuration."
+    ],
+    "Qi": [
+     "AclError",
+     "The prefix list 'MISSING' of term a of filter F is not in this configuration."
+    ],
+    "Qp": [
+     "AclError",
+     "The prefix list 'MISSING' of term a of filter F is not in this configuration."
+    ]
+   }
+  },
+  "l-06": {
+   "family": 4,
+   "text": "set firewall family inet filter F term a from protocol 06\nset firewall family inet filter F term a then discard\nset firewall family inet filter F term b then accept\n",
+   "answers": {
+    "Qt": [
+     "answer",
+     true,
+     2,
+     "b"
+    ],
+    "Qu": [
+     "answer",
+     true,
+     2,
+     "b"
+    ],
+    "Qi": [
+     "answer",
+     true,
+     2,
+     "b"
+    ],
+    "Qp": [
+     "AclError",
+     "The term a of filter F decides only 06 traffic between these addresses. Say which protocol you mean, for example protocol=\"tcp\", port=443."
+    ]
+   }
+  },
+  "l-00": {
+   "family": 4,
+   "text": "set firewall family inet filter F term a from protocol 00\nset firewall family inet filter F term a then discard\nset firewall family inet filter F term b then accept\n",
+   "answers": {
+    "Qt": [
+     "answer",
+     true,
+     2,
+     "b"
+    ],
+    "Qu": [
+     "answer",
+     true,
+     2,
+     "b"
+    ],
+    "Qi": [
+     "answer",
+     true,
+     2,
+     "b"
+    ],
+    "Qp": [
+     "AclError",
+     "The term a of filter F decides only 00 traffic between these addresses. Say which protocol you mean, for example protocol=\"tcp\", port=443."
+    ]
+   }
+  },
+  "v6-nh0": {
+   "family": 6,
+   "text": "set firewall family inet6 filter F term a from next-header 0\nset firewall family inet6 filter F term a then discard\nset firewall family inet6 filter F term b then accept\n",
+   "answers": {
+    "Qt": [
+     "AclError",
+     "The term a of filter F names the IPv6 extension header '0'. The test cannot say which extension headers the traffic carries."
+    ],
+    "Qu": [
+     "AclError",
+     "The term a of filter F names the IPv6 extension header '0'. The test cannot say which extension headers the traffic carries."
+    ],
+    "Qi": [
+     "AclError",
+     "The term a of filter F names the IPv6 extension header '0'. The test cannot say which extension headers the traffic carries."
+    ],
+    "Qp": [
+     "AclError",
+     "The term a of filter F names the IPv6 extension header '0'. The test cannot say which extension headers the traffic carries."
+    ]
+   }
+  },
+  "v6-pp0": {
+   "family": 6,
+   "text": "set firewall family inet6 filter F term a from payload-protocol 0\nset firewall family inet6 filter F term a then discard\nset firewall family inet6 filter F term b then accept\n",
+   "answers": {
+    "Qt": [
+     "AclError",
+     "The term a of filter F names the IPv6 extension header '0'. The test cannot say which extension headers the traffic carries."
+    ],
+    "Qu": [
+     "AclError",
+     "The term a of filter F names the IPv6 extension header '0'. The test cannot say which extension headers the traffic carries."
+    ],
+    "Qi": [
+     "AclError",
+     "The term a of filter F names the IPv6 extension header '0'. The test cannot say which extension headers the traffic carries."
+    ],
+    "Qp": [
+     "AclError",
+     "The term a of filter F names the IPv6 extension header '0'. The test cannot say which extension headers the traffic carries."
+    ]
+   }
+  },
+  "v6-nh0-nomatch": {
+   "family": 6,
+   "text": "set firewall family inet6 filter F term a from source-address 2001:db8:f::/48\nset firewall family inet6 filter F term a from next-header 0\nset firewall family inet6 filter F term a then discard\nset firewall family inet6 filter F term b then accept\n",
+   "answers": {
+    "Qt": [
+     "answer",
+     true,
+     2,
+     "b"
+    ],
+    "Qu": [
+     "answer",
+     true,
+     2,
+     "b"
+    ],
+    "Qi": [
+     "answer",
+     true,
+     2,
+     "b"
+    ],
+    "Qp": [
+     "answer",
+     true,
+     2,
+     "b"
+    ]
+   }
+  },
+  "v6-pp0-match": {
+   "family": 6,
+   "text": "set firewall family inet6 filter F term a from source-address 2001:db8:a::/48\nset firewall family inet6 filter F term a from payload-protocol 0\nset firewall family inet6 filter F term a then discard\nset firewall family inet6 filter F term b then accept\n",
+   "answers": {
+    "Qt": [
+     "AclError",
+     "The term a of filter F names the IPv6 extension header '0'. The test cannot say which extension headers the traffic carries."
+    ],
+    "Qu": [
+     "AclError",
+     "The term a of filter F names the IPv6 extension header '0'. The test cannot say which extension headers the traffic carries."
+    ],
+    "Qi": [
+     "AclError",
+     "The term a of filter F names the IPv6 extension header '0'. The test cannot say which extension headers the traffic carries."
+    ],
+    "Qp": [
+     "AclError",
+     "The term a of filter F names the IPv6 extension header '0'. The test cannot say which extension headers the traffic carries."
+    ]
+   }
+  },
+  "x-inet-asked-v6": {
+   "family": 6,
+   "text": "set firewall family inet filter F term a from protocol 0\nset firewall family inet filter F term a then discard\nset firewall family inet filter F term b then accept\n",
+   "answers": {
+    "Qt": [
+     "ValueError",
+     "The access-list test reads IPv4 lists only."
+    ],
+    "Qu": [
+     "ValueError",
+     "The access-list test reads IPv4 lists only."
+    ],
+    "Qi": [
+     "ValueError",
+     "The access-list test reads IPv4 lists only."
+    ],
+    "Qp": [
+     "ValueError",
+     "The access-list test reads IPv4 lists only."
+    ]
+   }
+  }
+ }
+}

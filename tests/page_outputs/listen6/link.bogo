@@ -1,0 +1,12 @@
+edition 2027
+
+
+class Link:
+    """watch-listen.md: a link-local address to listen on stops the program before main."""
+
+    on syslog port 5514 address ip"fe80::1" from [ip"2001:db8::5", ip"192.0.2.1"] as e:
+        print("got", e.message)
+
+    @staticmethod
+    def main(args: list[str]) -> None:
+        listen()

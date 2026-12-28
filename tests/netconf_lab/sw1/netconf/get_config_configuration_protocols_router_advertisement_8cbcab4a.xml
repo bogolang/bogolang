@@ -1,0 +1,14 @@
+<rpc-reply xmlns="urn:ietf:params:xml:ns:netconf:base:1.0" xmlns:junos="http://xml.juniper.net/junos/26.2R1.7/junos" xmlns:nc="urn:ietf:params:xml:ns:netconf:base:1.0">
+<data>
+<configuration xmlns="http://xml.juniper.net/xnm/1.1/xnm" junos:commit-seconds="1798033007" junos:commit-localtime="2026-12-23 13:36:47 UTC" junos:commit-user="root">
+    <protocols>
+        <router-advertisement>
+            <interface inactive="inactive">
+                <name>fxp0.0</name>
+                <managed-configuration/>
+            </interface>
+        </router-advertisement>
+    </protocols>
+</configuration>
+</data>
+</rpc-reply>

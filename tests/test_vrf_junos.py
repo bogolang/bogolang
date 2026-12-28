@@ -98,11 +98,16 @@ def test_j1_names_every_table_once_and_no_hint(saved: Path) -> None:
 
 def test_an_empty_answer_is_j2(saved: Path) -> None:
     path = put(saved, SW, table("mgmt_junos"), fixture("table_mgmt_junos_empty.txt"))
+    six = saved / SW.name / f"{device._slug('show route active-path table mgmt_junos.inet6.0 | display xml')}.txt"
+    # changed 2026-12-15 (DESIGN.md 91.16, 1f-3, M38, M34): the new hint, and J2 now sends the IPv6 proof, whose
+    # saved answer this folder does not hold
     assert str(raised(routes, SW, vrf="mgmt_junos")) == (
         "lab-sw1 answered 'show route active-path table mgmt_junos.inet.0 | display xml' with no table "
         "'mgmt_junos.inet.0' and no error: the routing instance 'mgmt_junos' may exist with no IPv4 table, or with "
-        "one that holds no route now. vrfs(d) lists the routing instances that have one. "
-        f"Under --replay this answer is the saved file {path}.")
+        "one that holds no route now. vrfs(d) lists the routing instances that have an IPv4 or an IPv6 table. "
+        f"Under --replay this answer is the saved file {path}. Nor does the answer to 'show route active-path table "
+        "mgmt_junos.inet6.0 | display xml' hold the table 'mgmt_junos.inet6.0': there is no saved answer for it under "
+        f"--replay (the file needed is {six}).")
 
 
 def test_an_error_is_j3_and_also_a_runtime_error(saved: Path) -> None:
@@ -111,8 +116,8 @@ def test_an_error_is_j3_and_also_a_runtime_error(saved: Path) -> None:
     assert str(e).startswith(
         "lab-sw1 has no routing instance 'NOPE-X' with an IPv4 table, or did not answer 'show route active-path "
         "table NOPE-X.inet.0 | display xml' with its table: the answer is an error, not a table. It said: 'No "
-        "routing tables matching specification'. vrfs(d) lists the routing instances that have an IPv4 table. "
-        "Under --replay")
+        "routing tables matching specification'. vrfs(d) lists the routing instances that have an IPv4 or an IPv6 "
+        "table. Under --replay")  # changed 2026-12-15 (DESIGN.md 91.16, M38)
     assert isinstance(e, ValueError) and isinstance(e, RuntimeError) and type(e).__name__ == "VrfError"
     assert VrfError.__bases__ == (ValueError, RuntimeError)
     assert [r.ok for r in device._RECORD] == [True]
@@ -191,7 +196,8 @@ def test_the_global_table_is_untouched(saved: Path) -> None:
     put(saved, SW, GLOBAL, base)
     before = [(str(r), r.distance, r.metric) for r in routes(SW)]
     put(saved, SW, GLOBAL, fixture("global_with_instances.txt"))
-    assert [(str(r), r.distance, r.metric) for r in routes(SW)] == before and len(before) == 7
+    # 9: the 7 routes of inet.0 and, since DESIGN.md 91.10 1c-1 (2026-12-14), the 2 of inet6.0
+    assert [(str(r), r.distance, r.metric) for r in routes(SW)] == before and len(before) == 9
 
 
 # --- vrfs(d) (DECISIONS 55, 57, 59) ---------------------------------------------------------------
@@ -213,7 +219,7 @@ def test_vrfs_by_its_rule(saved: Path) -> None:
                     core("A", "A.inet.0"), core("A B", "A B.inet.0"), core("__p__", "__p__.inet.0"), core("", ".inet.0"),
                     core(" S ", " S.inet.0 "), core("N")])
     put(saved, SW, INSTANCES, f"<rpc-reply><instance-information>{body}</instance-information></rpc-reply>")
-    assert vrfs(SW) == ["A", "A B", "S"]
+    assert vrfs(SW) == ["X", "A", "A B", "S"]  # changed 2026-12-15 (DESIGN.md 91.16 1f-1): X.inet6.0 lists X
     put(saved, SW, INSTANCES, f"<rpc-reply><instance-information>{core('master', 'inet.0')}</instance-information></rpc-reply>")
     assert vrfs(SW) == []
 
@@ -288,14 +294,20 @@ def test_a_junos_snapshot_with_vrfs(saved: Path, tmp_path: Path) -> None:
 def test_a_junos_snapshot_without_vrfs_is_as_before(saved: Path) -> None:
     put_snapshot(saved)
     s = snapshot(SW)
-    assert s.vrfs == [] and len(s.routes) == 7 and len(device._RECORD) == 4
+    # changed 2026-12-14 (DESIGN.md 91.10 1f-6, X168): the two inet6.0 routes of the same answer follow the 7 IPv4 ones
+    assert s.vrfs == [] and len(s.routes) == 9 and len(device._RECORD) == 4
 
 
 def test_a_snapshot_stops_at_the_first_table_not_proved(saved: Path) -> None:
     put_snapshot(saved)
     e = str(raised(snapshot, SW, vrfs=["BOGO-A", "mgmt_junos", "BOGO-B"]))
+    # changed 2026-12-15 (DESIGN.md 91.16, 1f-7, M34): J2 sends the IPv6 proof, whose saved answer is not in the folder
+    six = device._slug("show route active-path table mgmt_junos.inet6.0 | display xml")
     assert e.endswith("Under --replay this answer is the saved file "
-                      f"{saved / 'lab-sw1' / (device._slug(table('mgmt_junos')) + '.txt')}. snapshot() returned nothing.")
+                      f"{saved / 'lab-sw1' / (device._slug(table('mgmt_junos')) + '.txt')}. Nor does the answer to "
+                      "'show route active-path table mgmt_junos.inet6.0 | display xml' hold the table "
+                      "'mgmt_junos.inet6.0': there is no saved answer for it under --replay (the file needed is "
+                      f"{saved / 'lab-sw1' / (six + '.txt')}). snapshot() returned nothing.")
     assert [r.command for r in device._RECORD] == [GLOBAL, table("BOGO-A"), table("mgmt_junos")]
 
 

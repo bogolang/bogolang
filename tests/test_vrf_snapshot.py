@@ -133,9 +133,10 @@ def test_file_version_2_and_the_loader(tmp_path: Path) -> None:
         with pytest.raises(ValueError) as e:
             load_snapshot(str(f))
         assert str(e.value) == f"{f} is a damaged snapshot file: {text}"
-    j["version"] = 3
+    # changed 2026-12-14 (DESIGN.md 91.10 1f-9, M37a): version 3 is read now; version 4 is the one refused
+    j["version"] = 4
     f.write_text(json.dumps(j), encoding="utf-8")
-    with pytest.raises(ValueError, match="reads versions 1 and 2\\.$"):
+    with pytest.raises(ValueError, match="reads versions 1, 2 and 3\\.$"):
         load_snapshot(str(f))
 
 

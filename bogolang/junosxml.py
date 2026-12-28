@@ -10,9 +10,9 @@ import xml.etree.ElementTree as ET
 import os
 from pathlib import Path
 
-from bogolang.device import Output, Row, _slug
+from bogolang.device import Output, Row, _slug, _tfail
 
-__all__ = ["reply", "kids", "text", "route_rows", "interface_rows", "lldp_rows"]
+__all__ = ["reply", "kids", "text", "route_rows", "interface_rows", "lldp_rows", "lldp_addresses"]
 
 _END = "</rpc-reply>"
 
@@ -81,11 +81,12 @@ def _active(rt: ET.Element) -> ET.Element | None:
     return entries[0] if entries else None
 
 
-def route_rows(out: Output, table: str, vrf: str = "", snap: bool = False) -> list[Row]:
+def route_rows(out: Output, table: str, vrf: str = "", snap: bool = False, version: int = 0) -> list[Row]:
     """One row per network of the table, in the columns of the IOS template (routes.py and snapshot.py
     read them). A route to discard or reject has no next hop and no interface. A route that cannot be
-    read is a ValueError: the table is given whole or not at all (DESIGN.md 90.61 C8). snap: the read
-    is part of snapshot()."""
+    read is a ValueError, with its destination as written in dest: the table is given whole or not at all
+    (DESIGN.md 90.61 C8). snap: the read is part of snapshot(). version: when given, a destination of the
+    other family cannot be read either (91.10 1c-2)."""
     from bogolang.routes import _route  # routes.py imports this module
 
     def fail(dest: str) -> ValueError:
@@ -96,7 +97,9 @@ def route_rows(out: Output, table: str, vrf: str = "", snap: bool = False) -> li
         if replay:
             sentence += (" Under --replay this answer is the saved file "
                          f"{Path(replay) / out.device.name / (_slug(out.command) + '.txt')}.")
-        return ValueError(sentence + (" snapshot() returned nothing." if snap else ""))
+        e = ValueError(sentence + (" snapshot() returned nothing." if snap else ""))
+        e.dest = dest  # type: ignore[attr-defined]  # still a plain ValueError, as 0.3.0 raised (91.10 1c-1, X123)
+        return e
 
     rows: list[Row] = []
     for t in kids(reply(out, "route-information"), "route-table"):
@@ -115,7 +118,8 @@ def route_rows(out: Output, table: str, vrf: str = "", snap: bool = False) -> li
                              "nexthop_if": text(nh, "via", "nh-local-interface") if nh is not None else "",
                              "distance": text(e, "preference"), "metric": text(e, "metric"),
                              "nexthop_type": text(e, "nh-type")}))
-            if _route(rows[-1]) is None:
+            r = _route(rows[-1])
+            if r is None or (version and r.net.version != version):
                 raise fail(dest)
     return rows
 
@@ -128,21 +132,45 @@ def _first_inet(logical: ET.Element) -> str:
     return ""
 
 
-def interface_rows(out: Output) -> list[Row]:
+def _inet6(logical: ET.Element) -> str:
+    """The inet6 addresses of a logical interface as Junos writes them, with their length, joined by one space
+    (DESIGN.md 91.10 1d-b); "" for no inet6 family and for one with no address."""
+    return " ".join(text(a, "ifa-local") for fam in kids(logical, "address-family")
+                    if text(fam, "address-family-name") == "inet6" for a in kids(fam, "interface-address"))
+
+
+def _nameless(out: Output, element: str, k: int, what: str, entries: str, snap: bool) -> Exception:
+    """M26 (DESIGN.md 91.2 1a-8): an entry of the answer that names nothing."""
+    return _tfail(out, f"{out.device.name} answered '{out.command}' with an entry that names nothing: {element} "
+                       f"number {k} has no {what}. A list read without it could lack {entries}, so no list is given.",
+                  snap)
+
+
+def interface_rows(out: Output, snap: bool = False) -> list[Row]:
     """One row per physical and per logical interface. status is the admin status, proto the oper status,
-    ip_address the first IPv4 address of a logical interface as Junos writes it (192.0.2.1/30)."""
+    ip_address the first IPv4 address of a logical interface as Junos writes it (192.0.2.1/30). A physical
+    interface with no name is a ValueError (M26); snap: the read is part of snapshot(). ipv6_address, the last
+    column: the inet6 addresses of a logical interface as Junos writes them, joined by one space; snapshot() keeps
+    it only when its IPv6 side is read (DESIGN.md 91.10 1d-b)."""
     rows: list[Row] = []
-    for p in kids(reply(out, "interface-information"), "physical-interface"):
+    for k, p in enumerate(kids(reply(out, "interface-information"), "physical-interface"), 1):
+        if not text(p, "name"):
+            raise _nameless(out, "physical-interface", k, "name", "interfaces", snap)
         for x in [p, *kids(p, "logical-interface")]:
             rows.append(Row({"interface": text(x, "name"), "ip_address": _first_inet(x) if x is not p else "",
-                             "status": text(x, "admin-status"), "proto": text(x, "oper-status")}))
+                             "status": text(x, "admin-status"), "proto": text(x, "oper-status"),
+                             "ipv6_address": _inet6(x) if x is not p else ""}))
     return rows
 
 
-def lldp_rows(out: Output) -> list[Row]:
-    """One row per LLDP neighbour, in the columns topology.py reads."""
+def lldp_rows(out: Output, snap: bool = False) -> list[Row]:
+    """One row per LLDP neighbour, in the columns topology.py reads. An entry with neither a system name nor a
+    chassis id is a ValueError (M26); snap: the read is part of snapshot()."""
     rows: list[Row] = []
-    for n in kids(reply(out, "lldp-neighbors-information"), "lldp-neighbor-information"):
+    for k, n in enumerate(kids(reply(out, "lldp-neighbors-information"), "lldp-neighbor-information"), 1):
+        if not (text(n, "lldp-remote-system-name") or text(n, "lldp-remote-chassis-id")):
+            raise _nameless(out, "lldp-neighbor-information", k, "lldp-remote-system-name or lldp-remote-chassis-id",
+                            "neighbours", snap)
         port, desc = text(n, "lldp-remote-port-id"), text(n, "lldp-remote-port-description")
         kind = text(n, "lldp-remote-port-id-subtype").lower()
         # a port id that is a MAC address or a local number says less than the description
@@ -161,3 +189,10 @@ def lldp_rows(out: Output) -> list[Row]:
                          "local_port_number": next((x for x in local if x.isdigit()), ""),
                          "neighbor_port_number": number if number.isdigit() and "interface" not in kind else ""}))
     return rows
+
+
+def lldp_addresses(out: Output) -> list[list[str]]:
+    """Per row of lldp_rows: the text of every lldp-remote-management-address under its entry, at any depth, in
+    order (DESIGN.md 91.10 1e-1). topology.py keeps those IP() reads."""
+    return [[(c.text or "").strip() for c in n.iter() if _local(c.tag) == "lldp-remote-management-address"]
+            for n in kids(reply(out, "lldp-neighbors-information"), "lldp-neighbor-information")]

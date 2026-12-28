@@ -45,8 +45,8 @@ _WORDS: dict[str, tuple[str, str, str]] = {
              "Each line of the block is one test that is true or false. audit(...) runs the rules and gives "
              "what failed.", "8.9"),
     "on": ("on KIND [port NUMBER] [address IP] from SENDERS [matching TEXT] [as NAME]:",
-           "The block runs for each syslog, trap or netflow event received from one of SENDERS. It stands in "
-           "the body of a class only.", "8.10"),
+           "The block runs for each syslog, trap or netflow event (NetFlow, IPFIX or sFlow) received from one of "
+           "SENDERS. It stands in the body of a class only; on syslog tcp port NUMBER hears syslog over TCP.", "8.10"),
 }
 
 

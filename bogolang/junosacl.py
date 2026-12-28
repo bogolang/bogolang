@@ -256,6 +256,12 @@ class JunosFilter(Acl):
                 ports.setdefault(_PORT_KEYS[c[0]], []).append(c[1])
             else:  # tcp-established, tcp-flags, icmp-type, dscp, fragments, *-except ...
                 problem = problem or f"The filter test does not understand the condition '{' '.join(c)}' in {where}."
+        # inet, the addresses match: what the device makes of 0, or of its name hop-by-hop, is not known
+        # (DESIGN.md 91.2 1j-1, 91.6 J2)
+        if zero := [p for p in protocols if p in ("0", "hop-by-hop")]:
+            said = "number 0" if zero[0] == "0" else f"'{zero[0]}' (number 0)"
+            raise AclError(problem or f"Term '{term.name}' of filter '{self.name}' names the protocol {said}. "
+                           "The filter test does not know what the device makes of it.")
         # then the protocol: a term for other protocols than the one asked cannot match either
         if protocols and protocol != "ip" and not unknown_protocol and protocol not in protocols:
             return False

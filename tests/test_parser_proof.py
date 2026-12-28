@@ -379,6 +379,14 @@ ALLOWED: dict[tuple[str, int], tuple[str, str]] = {
                     ("f116_change_as_name_in_header.bogo", "the name after as is also used in this header"),
                     ("f119_change_as_brackets_name_error.bogo", "as comes last in change on"),
                     ("f121_change_as_backslash_name_error.bogo", "as needs one plain name"))},
+    # DESIGN.md 91.20, P3-B1 and P3-B2 (0.4.0, step 3b): on syslog tcp. Today (0.1.0) refuses every on header
+    # with the word tcp; the tree reads on syslog tcp port N, and refuses the rest with words of its own.
+    **{(_S + n, line): ("91.20 P3-B1 and P3-B2: on syslog tcp is a new form; today refuses every on header with tcp", w)
+       for n, line, w in (("f130_on_syslog_tcp.bogo", 15, "today only: 'on needs what to listen to"),
+                          ("f131_on_syslog_tcp_no_port.bogo", 9, "tree only: 'on syslog tcp needs a port'"),
+                          ("f132_on_trap_netflow_tcp.bogo", 10, "tree only: 'on trap takes no tcp'"),
+                          ("f132_on_trap_netflow_tcp.bogo", 13, "tree only: 'on netflow takes no tcp'"),
+                          ("f133_on_udp_and_tcp_one_port.bogo", 14, "today only: 'on needs what to listen to"))},
 }
 FORGIVEN: dict[tuple[str, int], list[str]] = {}  # what each entry of ALLOWED forgave in this run
 

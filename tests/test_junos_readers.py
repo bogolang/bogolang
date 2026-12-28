@@ -97,7 +97,11 @@ def test_routes_on_the_real_answer(folder: Path) -> None:
         ("198.51.100.0/24", "Direct", None, "irb.10", 0, 0),
         ("198.51.100.1/32", "Local", None, "irb.10", 0, 0),
         ("203.0.113.0/24", "Static", None, "", 5, 0),       # nh-type Discard: no next hop
-    ]  # inet6.0 is not read
+        # Changed on 2026-12-14 by DESIGN.md 91.10 1c-1: the rows of inet6.0 follow, from the same answer
+        ("fe80::be24:11ff:fef8:f970/128", "Local", None, "fxp0.0", 0, 0),
+        ("ff02::2/128", "INET6", None, "", 0, 0),           # nh-type MultiRecv, no nh: no next hop (1c-3)
+    ]
+    assert t.families == (4, 6) and t.ipv6_unread == ""
 
 
 def test_routes_lookup_is_the_longest_match(folder: Path) -> None:
@@ -111,7 +115,9 @@ def test_routes_lookup_is_the_longest_match(folder: Path) -> None:
     hit = t.lookup(IP("192.0.2.1"))  # DESIGN.md 81.6 point 11: what the device does with the traffic
     assert hit is not None and str(hit) == (
         "Local 192.0.2.1/32 rejects the traffic: the sender is told it cannot be reached")
-    assert t.lookup(IP("2001:db8::1")) is None  # no IPv6 route was read
+    # Changed on 2026-12-14 by DESIGN.md 91.10 1c-1 and 1c-6 (was M19 with U9 by 91.8 ruling G8a): inet6.0 is
+    # read, so an IPv6 lookup answers; no route of the table matches 2001:db8::1.
+    assert t.lookup(IP("2001:db8::1")) is None
 
 
 VRF_ANSWER = reply("""\
@@ -213,7 +219,7 @@ def test_every_xml_reader_refuses_an_error(folder: Path, call: Any, command: str
 def test_lines_after_the_reply_are_cut_off(folder: Path) -> None:
     put(folder, "sw1", ROUTES, "{master:0}\n" + real(ROUTES)
         + "\n{master:0}\n# commit confirmed will be rolled back in 4 minutes\n\n")
-    assert len(routes(SW1)) == 7
+    assert len(routes(SW1)) == 9  # 7 of inet.0, 2 of inet6.0 since DESIGN.md 91.10 1c-1 (2026-12-14)
 
 
 # --- neighbours and topology ---------------------------------------------------------------------
@@ -377,7 +383,8 @@ def test_cisco_readings_have_no_lane() -> None:
 def test_snapshot_on_the_real_answers(folder: Path, tmp_path: Path) -> None:
     s = snapshot(SW1)
     assert sent() == [ROUTES, LLDP, TERSE, CONFIG]
-    assert (len(s.routes), len(s.neighbors), len(s.config.lines)) == (7, 0, 89)
+    # changed 2026-12-14 (DESIGN.md 91.10 1f-6, X168): the two inet6.0 routes follow the 7 IPv4 ones
+    assert (len(s.routes), len(s.neighbors), len(s.config.lines)) == (9, 0, 89)
     rows = {r["interface"]: (r["ip_address"], r["status"], r["proto"]) for r in s.interfaces}
     assert len(rows) == 56  # 35 physical and 21 logical interfaces
     assert rows["ge-0/0/2"] == ("", "down", "down")
@@ -386,7 +393,8 @@ def test_snapshot_on_the_real_answers(folder: Path, tmp_path: Path) -> None:
     assert rows["fxp0.0"] == ("192.0.2.14/24", "up", "up")
     assert rows["lo0.16384"] == ("127.0.0.1", "up", "up")
     assert rows["ge-0/0/0.0"] == ("", "up", "up")  # a switching port has no address
-    # routes(snapshot) gives what routes(device) gives
+    # routes(snapshot) gives what routes(device) gives: since DESIGN.md 91.10 1c-1 the device's table holds inet6.0
+    # too, and since 1f-a (2026-12-14, 1f-10) a snapshot holds it as well
     assert [str(r) for r in routes(s)] == [str(r) for r in routes(SW1)]
     path = tmp_path / "before.json"
     s.save(str(path))

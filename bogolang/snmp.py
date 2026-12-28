@@ -6,6 +6,7 @@ pysnmp and keyring are imported only for a live call. With BOGO_REPLAY set, valu
 from __future__ import annotations
 
 import asyncio
+import ipaddress
 import json
 import os
 import re
@@ -191,7 +192,8 @@ async def _open(h: Any, d: Device, login: dict[str, str], timeout: float) -> tup
                              privKey=login["priv_password"] or None,
                              authProtocol=auths[login["auth"]], privProtocol=privs[login["priv"]])
     # retries=1: a dead device costs two timeouts, not the six of pysnmp's default
-    target = await h.UdpTransportTarget.create((str(d.ip), 161), timeout=timeout, retries=1)
+    udp = h.Udp6TransportTarget if d.ip.version == 6 else h.UdpTransportTarget  # DESIGN.md 91.2 1h-1
+    target = await udp.create((str(d.ip), 161), timeout=timeout, retries=1)
     return h.SnmpEngine(), auth, target
 
 
@@ -277,6 +279,9 @@ def _scrub(message: str, login: dict[str, str]) -> str:
 
 def _call(d: Device, verb: str, oid: str, timeout: Duration) -> list[SnmpValue]:
     command = f"{verb} {oid.strip()}"
+    if isinstance(a := d.ip.to_python(), ipaddress.IPv6Address) and a.scope_id:  # M29, before anything is sent or read (91.2 1h-1)
+        raise ValueError(f"snmp: the address {d.ip} of {d.name} holds a zone. SNMP to a link-local address is not "
+                         "supported in this version. Give its global address.")
     start, t0 = clock.now_utc(), time.monotonic()
     login: dict[str, str] = {}
     try:

@@ -28,7 +28,8 @@ from bogolang import clock, icmp
 from bogolang.net import IP, MAC, Net
 from bogolang.units import Duration, Percent, Size
 
-__all__ = ["ping", "ping_all", "tcping", "trace", "resolve", "scan", "vendor", "now", "PingResult", "Hop", "Moment"]
+__all__ = ["ping", "ping_all", "tcping", "trace", "resolve", "scan", "vendor", "now", "PingResult", "Hop", "Trace",
+           "Moment"]
 
 
 class HasIP(Protocol):
@@ -42,18 +43,23 @@ Host = IP | str | HasIP
 
 
 def _host_ip(host: Host) -> IP:
+    return _host_ips(host)[0]
+
+
+def _host_ips(host: Host) -> list[IP]:
+    """Every address of a host name, in the system's order; the one address of any other host."""
     if isinstance(host, IP):
-        return host
+        return [host]
     if isinstance(host, str):
         try:
-            return IP(host)  # an address written as text needs no lookup
+            return [IP(host)]  # an address written as text needs no lookup
         except ValueError:
             pass
         found = resolve(host)
         if not found:
             raise ValueError(f"the host name '{host}' does not resolve. Check the spelling or give an IP address.")
-        return found[0]
-    return host.ip
+        return found
+    return [host.ip]
 
 
 def _ms(lt: str, number: str) -> Duration:
@@ -374,14 +380,29 @@ def ping(host: Host, count: int = 5, timeout: Duration = Duration(2, "s"), size:
     """Ping a host with Bogolang's own packets. A host that does not answer gives ok False.
     size is the data in each packet; with dont_fragment a packet too large for the path is not split
     and counts as lost, and .reason says why."""
-    return _ping_many([_host_ip(host)], count, timeout, size, interval, ttl, source, dont_fragment, dscp)[0]
+    return _ping_many([_ping_ip(host, source)], count, timeout, size, interval, ttl, source, dont_fragment, dscp)[0]
 
 
 def ping_all(hosts: Sequence[Host], count: int = 3, timeout: Duration = Duration(2, "s"), size: Size = Size(56, "B"),
              interval: Duration = Duration(200, "ms"), ttl: int = 64, source: IP | None = None,
              dont_fragment: bool = False, dscp: int = 0) -> list[PingResult]:
     """Ping many hosts at the same time, from one process. The results come in the order of hosts."""
-    return _ping_many([_host_ip(h) for h in hosts], count, timeout, size, interval, ttl, source, dont_fragment, dscp)
+    return _ping_many([_ping_ip(h, source) for h in hosts], count, timeout, size, interval, ttl, source,
+                      dont_fragment, dscp)
+
+
+def _ping_ip(host: Host, source: IP | None) -> IP:
+    """The address pinged: the first of the host, or with a source the first of the source's family. M30 when
+    the host has none, before anything is sent (DESIGN.md 91.2 1h-6)."""
+    ips = _host_ips(host)
+    if source is None:
+        return ips[0]
+    for ip in ips:
+        if ip.version == source.version:
+            return ip
+    v, named = source.version, host if isinstance(host, str) else ips[0]
+    raise ValueError(f"ping: the source {source} is an IPv{v} address and the host {named} has no IPv{v} address. "
+                     "Give a source of the same family as the host.")
 
 
 def _opens(ip: IP, port: int, timeout: Duration) -> bool:
@@ -393,12 +414,21 @@ def _opens(ip: IP, port: int, timeout: Duration) -> bool:
 
 
 def tcping(host: Host, port: int, timeout: Duration = Duration(2, "s")) -> bool:
-    """True when a TCP connection to the port opens. Works where ICMP is blocked."""
+    """True when a TCP connection to the port opens. Works where ICMP is blocked.
+    A host name is tried at each of its addresses in turn, each with the full timeout, up to the first that
+    opens; the run record says which addresses were tried and which one opened."""
     if not 1 <= port <= 65535:
         raise ValueError(f"port {port} is out of range. A TCP port is 1 to 65535.")
     if timeout.to("ms") <= 0:
         raise ValueError(f"timeout must be more than zero, got {timeout}.")
-    ip = _host_ip(host)
+    ips = _host_ips(host)
+    replay = os.environ.get("BOGO_REPLAY")
+    if replay:  # only the addresses with a saved answer are tried (DESIGN.md 91.2 1h-2, D48)
+        ips = [ip for ip in ips if _answer_file(replay, "tcping", f"{ip} port {port}").is_file()] or ips[:1]
+    return any(_tcping(ip, port, timeout) for ip in ips)  # any() stops at the first that opens
+
+
+def _tcping(ip: IP, port: int, timeout: Duration) -> bool:
     key = f"{ip} port {port}"
     with _Recorded(ip, f"tcping port {port}") as rec:
         text = _saved("tcping", key)
@@ -442,6 +472,34 @@ class Hop:
 
     def __repr__(self) -> str:
         return f"Hop({self})"
+
+
+class Trace(list[Hop]):
+    """What trace() gives when it runs: the hops in order, as a list of Hop, and the address traced.
+
+    host: the address traced; for a host name, the first address the system gave for it
+    trace() is declared to give list[Hop], as in 0.3.0, so the check sees a list[Hop]. To read host,
+    write Trace.of(t).host, or test isinstance(t, Trace) first.
+    list(t) and a slice of t are plain lists of Hop, without host."""
+
+    __slots__ = ("_host",)
+
+    def __init__(self, hops: list[Hop], host: IP) -> None:
+        super().__init__(hops)
+        self._host = host
+
+    @property
+    def host(self) -> IP:
+        """The address traced."""
+        return self._host
+
+    @staticmethod
+    def of(hops: list[Hop]) -> Trace:
+        """The same list as a Trace, to read its host. ValueError for a list that trace() did not give."""
+        if isinstance(hops, Trace):  # DESIGN.md 91.9 H13
+            return hops
+        raise ValueError("Trace.of: this list of hops is not the one trace() gave, so it has no host. A slice, a "
+                         "copy or a list made by hand is a plain list. Give the list that trace() returned.")
 
 
 def _first_ip(words: list[str]) -> IP | None:
@@ -499,7 +557,9 @@ def _trace_probes(ip: IP, max_hops: int, probes: int, timeout: Duration, dscp: i
 
 def trace(host: Host, max_hops: int = 30, probes: int = 3, timeout: Duration = Duration(2, "s"),
           dscp: int = 0) -> list[Hop]:
-    """The path to a host, hop by hop, with Bogolang's own probes. It stops where the host answers."""
+    """The path to a host, hop by hop, with Bogolang's own probes. It stops where the host answers.
+    The result is a list of Hop. It is a Trace: Trace.of(result).host says which address was traced
+    (the first address of a name)."""
     if not 1 <= max_hops <= 255:
         raise ValueError(f"max_hops must be from 1 to 255, got {max_hops}.")
     if not 1 <= probes <= 10:
@@ -517,7 +577,7 @@ def trace(host: Host, max_hops: int = 30, probes: int = 3, timeout: Duration = D
             old = _parse_trace(text)
             if not old:
                 raise _damaged("trace", str(ip))
-            return old
+            return Trace(old, ip)
         if text is None:
             got = _trace_probes(ip, max_hops, probes, timeout, dscp)
             rows: list[list[tuple[str, float | None]]] = [
@@ -530,7 +590,7 @@ def trace(host: Host, max_hops: int = 30, probes: int = 3, timeout: Duration = D
                         for row in json.loads(text)["hops"]]
             except (ValueError, KeyError, TypeError):
                 raise _damaged("trace", str(ip)) from None
-        return [_hop(n, row) for n, row in enumerate(rows, 1)]
+        return Trace([_hop(n, row) for n, row in enumerate(rows, 1)], ip)
 
 
 # ---------------------------------------------------------------- resolve

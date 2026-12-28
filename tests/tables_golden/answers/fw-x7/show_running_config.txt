@@ -1,0 +1,4 @@
+!
+hostname fw-x7
+!
+end

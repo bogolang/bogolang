@@ -57,6 +57,15 @@ def only_this_machine(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setattr(icmp, "trace_hops", trace_hops)
 
 
+@pytest.fixture(autouse=True)
+def no_change_waits() -> None:
+    """A failed Junos change is remembered until the device's timer has ended (DESIGN.md 91.22 section 16).
+    That memory lasts as long as the process: it is emptied before each test."""
+    from bogolang.change import _forget_all
+
+    _forget_all()
+
+
 def code(text: str) -> str:
     """Dedent a test program. Write it as code(\"\"\"\\ so line 1 is the first line."""
     return textwrap.dedent(text)

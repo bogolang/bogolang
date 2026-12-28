@@ -42,6 +42,9 @@ _FORMS: dict[str, str] = {
     "only": "if __bogo_window__({between}, {and}, {zone}):",
     "on": ('def __bogo_on_{LINE}__({as}: {EVENT}, __bogo_r__: bool = __bogo_on_{kind}__(locals(), '
            '"__bogo_on_{LINE}__", {port}, {from}, {matching}, {address})) -> None:  # type: ignore[misc]'),
+    # on syslog tcp: the word is written as the text "tcp", the last argument (DESIGN.md 91.20, P3-B1)
+    "on tcp": ('def __bogo_on_{LINE}__({as}: {EVENT}, __bogo_r__: bool = __bogo_on_{kind}__(locals(), '
+               '"__bogo_on_{LINE}__", {port}, {from}, {matching}, {address}, {tcp})) -> None:  # type: ignore[misc]'),
     "watch": "__bogo_watch__(lambda: ({expression}), {every}, {for}, {JSON})",
     "alert": "if __bogo_alert__(__name__, {LINE}, ({when}), {for}, {per}) is not None:",
     "alert as": "if ({as} := __bogo_alert__(__name__, {LINE}, ({when}), {for}, {per})) is not None:",
@@ -55,7 +58,7 @@ _FORMS: dict[str, str] = {
     "rule where": "for {for}, config, show in __bogo_rule__({name}, lambda {for}: ({where})):",
 }
 _SHAPES = {"for": ("where", "parallel"), "wait": ("every",), "retry": ("every",), "alert": ("as",),
-           "change": ("revert_after", "as"), "rule": ("where",)}
+           "change": ("revert_after", "as"), "rule": ("where",), "on": ("tcp",)}
 _ABSENT = {"as": "__bogo_e__", "port": "None", "address": "None", "matching": "None", "for": "None", "per": "None"}
 _EVENTS = {"syslog": "SyslogEvent", "trap": "Trap", "netflow": "Flow"}  # what the block of on is given
 _SLOT = re.compile(r"(\{\w+\})")
@@ -304,7 +307,7 @@ class _Writer:
                 self.put("\\\n" * breaks[name], hp)
                 mark = len(self.chunks)
                 zone = self.toks[st.parts[name].first]
-                if name == "zone" and zone.kind != "string":
+                if name in ("zone", "tcp") and zone.kind != "string":  # a bare word, written as a text
                     self.put(f'"{zone.text}"', _at(zone))
                 else:
                     self.emit(*self.span(st.parts[name]))

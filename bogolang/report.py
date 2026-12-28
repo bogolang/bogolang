@@ -14,7 +14,9 @@ import shutil
 import subprocess
 import sys
 import tempfile
-from collections.abc import Sequence
+import threading
+from collections.abc import Iterator, Sequence
+from contextlib import contextmanager
 from decimal import Decimal
 from pathlib import Path
 from typing import Any
@@ -28,6 +30,8 @@ from bogolang.units import _Quantity
 
 __all__ = ["Picture", "picture", "chart", "report"]
 
+# matplotlib's settings belong to the process: one chart or drawing at a time (DESIGN.md 91.26, 6-51)
+_LOCK = threading.Lock()
 _TOKEN = re.compile(r"\{\{|\}\}|\{\s*([^{}]*?)\s*\}")  # only used on text that _parse has accepted
 _SOFFICE_PLACES = (
     r"C:\Program Files\LibreOffice\program\soffice.exe",
@@ -55,6 +59,17 @@ def picture(path: str) -> Picture:
     if not Path(path).is_file():
         raise FileNotFoundError(f"The picture {path} does not exist.")
     return Picture(path)
+
+
+@contextmanager
+def _turn() -> Iterator[None]:
+    """Hold _LOCK. The wait is in short steps; Ctrl+C is taken during it."""
+    while not _LOCK.acquire(timeout=0.2):
+        pass
+    try:
+        yield
+    finally:
+        _LOCK.release()
 
 
 # --- chart -----------------------------------------------------------------------------------
@@ -106,25 +121,30 @@ def chart(rows: Sequence[object], x: str, y: str, path: str, kind: str = "line",
         from matplotlib.figure import Figure  # type: ignore[import-not-found,unused-ignore]
     except ImportError:
         raise _missing("matplotlib") from None
-    fig: Any = Figure(figsize=(8, 4.5), layout="constrained")
-    FigureCanvasAgg(fig)  # the Agg canvas draws to a file only: no window ever opens
-    ax = fig.add_subplot()
-    if kind == "bar":
-        ax.bar(xs, ys, color="#1f3864")
-    else:
-        ax.plot(xs, ys, color="#1f3864", marker="o", markersize=3, linewidth=1.5)
-    ax.set_title(title or f"{y} by {x}")
-    ax.set_xlabel(x)
-    ax.set_ylabel(f"{y} ({unit})" if unit else y)
-    ax.grid(True, color="#cccccc", linewidth=0.6)
-    ax.set_axisbelow(True)
-    if any(hasattr(v, "year") for v in xs):
-        fig.autofmt_xdate()
-    fig.savefig(path, dpi=120)
+    with _turn():
+        fig: Any = Figure(figsize=(8, 4.5), layout="constrained")
+        FigureCanvasAgg(fig)  # the Agg canvas draws to a file only: no window ever opens
+        ax = fig.add_subplot()
+        if kind == "bar":
+            ax.bar(xs, ys, color="#1f3864")
+        else:
+            ax.plot(xs, ys, color="#1f3864", marker="o", markersize=3, linewidth=1.5)
+        ax.set_title(title or f"{y} by {x}")
+        ax.set_xlabel(x)
+        ax.set_ylabel(f"{y} ({unit})" if unit else y)
+        ax.grid(True, color="#cccccc", linewidth=0.6)
+        ax.set_axisbelow(True)
+        if any(hasattr(v, "year") for v in xs):
+            fig.autofmt_xdate()
+        fig.savefig(path, dpi=120)
     return Picture(path)
 
 
 # --- report ----------------------------------------------------------------------------------
+
+def _is_svg(v: object) -> bool:
+    return isinstance(v, Picture) and Path(v.path).suffix.lower() == ".svg"
+
 
 def _is_rows(v: object) -> bool:
     return isinstance(v, AuditResult) or (isinstance(v, (list, tuple)) and not hasattr(v, "_fields"))
@@ -165,7 +185,7 @@ def report(template: str, path: str, **values: object) -> None:
     elif ending == ".docx":
         _docx(template, path, values)
     else:
-        tool = _pdf_tool()
+        tool = "" if any(_is_svg(v) for v in values.values()) else _pdf_tool()  # with an .svg, _docx raises below
         with tempfile.TemporaryDirectory() as tmp:
             made = str(Path(tmp) / (Path(path).stem + ".docx"))
             _docx(template, made, values)
@@ -321,6 +341,9 @@ def _docx(template: str, path: str, values: dict[str, object]) -> None:
         if _is_rows(v):
             _word_table(doc, p, v)
         elif isinstance(v, Picture):
+            if _is_svg(v):  # here, so that every error of the template and of the holes comes first (DESIGN.md 91.26, 6-46)
+                raise ValueError(f"The picture {v.path} is an .svg file, and a Word report cannot hold one. "
+                                 "Draw it as .png.")
             for r in p.runs:
                 r._r.getparent().remove(r._r)
             p.add_run().add_picture(v.path, width=Cm(16))

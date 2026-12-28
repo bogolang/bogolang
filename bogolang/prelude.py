@@ -17,6 +17,7 @@ from .optics import *  # noqa: F401,F403
 from .output import *  # noqa: F401,F403
 from .radio import *  # noqa: F401,F403
 from .net import *  # noqa: F401,F403
+from .netconf import *  # noqa: F401,F403
 from .netflow import *  # noqa: F401,F403
 from .reach import *  # noqa: F401,F403
 from .report import *  # noqa: F401,F403
@@ -42,16 +43,16 @@ __all__ = [
     "IP", "Net", "IfAddr", "MAC", "Intf", "VlanSet", "summarize", "Rate", "Duration", "Distance",
     "Power", "Gain", "Frequency", "Wavelength", "Size", "Percent", "Traffic", "PacketRate",
     "ClockTime", "combine", "ping", "ping_all", "tcping", "trace", "resolve", "scan", "vendor", "now",
-    "PingResult", "Hop", "Moment", "Device", "inventory", "ssh", "Session", "Output", "Row",
+    "PingResult", "Hop", "Trace", "Moment", "Device", "inventory", "ssh", "Session", "Output", "Row",
     "Config", "ConfigDiff", "backup", "diff", "Secret", "Untyped", "SnmpValue", "snmp_get", "snmp_walk",
     "Snapshot", "SnapshotDiff", "snapshot", "compare", "load_snapshot", "Failure", "last_failures", "confirm", "dry_run", "BogoTimeout", "BogoWindowError",
     "Section", "InterfaceConfig", "load_config", "Template", "template", "next_free", "free_nets", "net_of",
     "Acl", "AclUse", "AclError", "Verdict", "acl", "Route", "RouteTable", "routes", "vrfs", "VrfError", "LogEvent", "SyslogEvent", "logs", "read_logs",
-    "Neighbor", "Link", "Topology", "neighbors", "topology",
+    "Neighbor", "Link", "Topology", "TopologyDiff", "neighbors", "topology",
     "Budget", "fspl", "fresnel", "link_budget", "fibre_loss", "eirp", "erlang_b", "erlang_c", "mos",
     "codec_bandwidth", "port_of", "service_of", "table", "export", "OpticReading", "optics", "dscp", "dscp_name",
-    "rain_fade", "rain_availability", "Picture", "picture", "chart", "report", "mail",
-    "Reply", "http_get", "webhook", "MerakiSession", "meraki", "inventory_api", "RestSession", "restconf", "serial", "HostKeyError",
+    "rain_fade", "rain_availability", "Picture", "picture", "chart", "report", "mail", "mail_draft",
+    "Reply", "http_get", "webhook", "MerakiSession", "meraki", "inventory_api", "RestSession", "restconf", "NetconfSession", "XmlReply", "netconf", "serial", "HostKeyError",
     "Packet", "read_capture", "each_packet", "CertCheck", "HttpCheck", "DnsCheck", "NtpCheck", "SipCheck",
     "cert_check", "http_check", "dns_check", "ntp_check", "sip_check",
     "AuditRow", "AuditResult", "audit", "__bogo_rule__", "__bogo_add_rule__", "__bogo_expect__",

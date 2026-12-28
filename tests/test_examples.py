@@ -6,6 +6,7 @@ answers gets an empty folder for --replay, so a session it would open fails inst
 
 from __future__ import annotations
 
+import json
 import os
 import re
 import shutil
@@ -41,7 +42,7 @@ def copy(request: pytest.FixtureRequest, tmp_path: Path) -> Path:
 
 
 def test_there_are_examples() -> None:
-    assert len(EXAMPLES) >= 12
+    assert len(EXAMPLES) >= 14
 
 
 @pytest.mark.parametrize("folder", EXAMPLES, ids=lambda p: p.name)
@@ -147,6 +148,35 @@ def test_a_late_turn_still_agrees() -> None:
 
 def test_every_shown_example_is_named() -> None:
     assert set(SHOWN) <= {p.name for p in EXAMPLES}
+
+
+def _snapshot_without_times(path: Path) -> dict[str, object]:
+    data: dict[str, object] = json.loads(path.read_text(encoding="utf-8"))
+    return {k: v for k, v in data.items() if k not in ("taken", "config_taken")}
+
+
+def test_dual_stack_reads_both_families_and_names_the_lost_ipv6_route(tmp_path: Path) -> None:
+    """X179 (DESIGN.md 91.10, 1i-3): the fourteenth example, under --replay, prints both families
+    on both devices and the IPv6 route lost; its snapshot `before` is what `saved_before` gives."""
+    folder = tmp_path / "dual_stack"
+    shutil.copytree(REPO / "examples" / "dual_stack", folder, ignore=shutil.ignore_patterns(".bogo", "__pycache__"))
+    r = bogo(folder, "test", "dual_stack.bogo")
+    assert r.returncode == 0, r.stdout + r.stderr
+    r = bogo(folder, "run", "--replay", "saved", "--dry", "dual_stack.bogo")
+    assert r.returncode == 0 and r.stderr == "", r.stdout + r.stderr
+    lines = r.stdout.splitlines()
+    assert lines[0] == "== edge-rt1: families (4, 6), 21 IPv4 and 24 IPv6 routes"
+    assert lines[3] == "== core-sw2, routing instance BOTH46: families (4, 6), 1 IPv4 and 3 IPv6 routes"
+    assert [x.split(" -> ")[0] for x in lines if " -> " in x] == [
+        "203.0.113.40", "2001:db8:f1::9", "192.0.2.162", "2001:db8:62::1"]
+    assert "no route" not in r.stdout
+    assert lines[-1] == "IPv6 routes lost: 2001:DB8:E1::/64"
+    kept = _snapshot_without_times(folder / "before" / "edge-rt1.json")
+    (folder / "before" / "edge-rt1.json").unlink()
+    r = bogo(folder, "run", "--replay", "saved_before", "--dry", "dual_stack.bogo", "before")
+    assert r.returncode == 0 and r.stdout == "saved before/edge-rt1.json, families (4, 6)\n", r.stdout + r.stderr
+    assert _snapshot_without_times(folder / "before" / "edge-rt1.json") == kept
+    assert kept["version"] == 3 and kept["families"] == [4, 6]
 
 
 def test_the_examples_are_in_the_tidy_layout() -> None:

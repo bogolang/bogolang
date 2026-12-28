@@ -197,8 +197,8 @@ ALLOWED: dict[tuple[str, int], tuple[str, str]] = {
     # DESIGN.md 87.18: the block of docs/vscode.md (87.17) shows a header over two lines, cut inside brackets (it opened at line 68 until 0.2.0, part 4)
     ("vscode.md:71", 2): (WHY_F66, 'for h in __bogo_parallel__(((h) for h in sorted(hosts,'),
     ("vscode.md:71", 3): (WHY_F66, '                reverse=True) if h != IP("192.0.2.2")), 2):'),
-    # DESIGN.md 90.44 B13: change on ... as NAME (0.3.0, piece 2c-2)
-    ("changes.md:697", 5): (WHY_AS, '        with __bogo_result__() as c, __bogo_change__(sw, Duration(5, "min"), result=c) as __bogo_c__:'),
+    # DESIGN.md 90.44 B13: change on ... as NAME (0.3.0, piece 2c-2); the block opened at line 697 until step 1i of 0.4.0 (91.18)
+    ("changes.md:717", 5): (WHY_AS, '        with __bogo_result__() as c, __bogo_change__(sw, Duration(5, "min"), result=c) as __bogo_c__:'),
     ('conformance/08_statements/f106_change_as.bogo', 13): (WHY_AS, '        with __bogo_result__() as c, __bogo_change__(sw, result=c) as __bogo_c__:'),
     ('conformance/08_statements/f107_change_as_revert_after.bogo', 13): (WHY_AS, '        with __bogo_result__() as c, __bogo_change__(sw, Duration(5, "min"), result=c) as __bogo_c__:'),
     ('conformance/08_statements/f108_change_as_except.bogo', 14): (WHY_AS, '            with __bogo_result__() as c, __bogo_change__(sw, result=c) as __bogo_c__:'),

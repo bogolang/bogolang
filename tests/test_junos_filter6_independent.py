@@ -194,6 +194,10 @@ def _golden_ask(tmp: Path, text: str, name: str, q: list[Any] | None) -> list[An
 
 
 K5_NEW = ["acl", "Acl(F6, filter6, 1 terms)", ["a"]]  # 14.3 item 8, written by hand
+# DESIGN.md 91.6 J2: an inet term `protocol hop-by-hop` whose addresses match is M27 for the name,
+# written by hand (the golden keeps the 0.3.0 answer "permitted by line 2: b" and is never changed)
+JH24_NEW = ["AclError", "Term 'a' of filter 'F' names the protocol 'hop-by-hop' (number 0). "
+                        "The filter test does not know what the device makes of it."]
 
 
 def test_golden_shape() -> None:
@@ -224,11 +228,11 @@ def test_golden_configs_identical(tmp_path: Path) -> None:
 
 
 def test_golden_probe_and_hand_rows_identical(tmp_path: Path) -> None:
-    """14.3 item 8: K1 to K14 (but K5) and JH1 to JH31 identical."""
+    """14.3 item 8: K1 to K14 (but K5) and JH1 to JH31 (but JH24, DESIGN.md 91.6 J2) identical."""
     g = _golden()
     bad = []
     for r in g["probe"] + g["hand"]:
-        if r["case"] == "K5":
+        if r["case"] in ("K5", "JH24"):
             continue
         got = _golden_ask(tmp_path, r["text"], r["name"], r["question"])
         if got != r["outcome"]:
@@ -240,6 +244,13 @@ def test_golden_k5_moved(tmp_path: Path) -> None:
     """14.3 item 8: K5, `acl()` on an inet6 filter, now returns it."""
     r = next(x for x in _golden()["probe"] if x["case"] == "K5")
     assert _golden_ask(tmp_path, r["text"], r["name"], r["question"]) == K5_NEW
+
+
+def test_golden_jh24_moved(tmp_path: Path) -> None:
+    """DESIGN.md 91.6 J2: JH24, an inet term `protocol hop-by-hop` asked a TCP question, now M27."""
+    r = next(x for x in _golden()["hand"] if x["case"] == "JH24")
+    assert r["outcome"] == ["answer", True, 2, "b"]
+    assert _golden_ask(tmp_path, r["text"], r["name"], r["question"]) == JH24_NEW
 
 
 def test_today_golden_of_90_51_row_j1_moved() -> None:

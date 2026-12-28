@@ -74,6 +74,16 @@ for h in sorted(hosts,
                 reverse=True) where h != 192.0.2.2 parallel 2:
     print(h)
 ```
+
+  IPv6 addresses are written `ip"..."` and get the colour of a literal. Keep the two families
+  in two lists to sort them: `sorted` of a list that holds both stops with a `TypeError`
+  (`cannot compare IPv6 address ... with IPv4 address ...`).
+
+```bogo
+hosts6: list[IP] = [ip"2001:db8::1", ip"2001:db8::2", ip"2001:db8::3"]
+for h in sorted(hosts6, reverse=True) where h != ip"2001:db8::2" parallel 2:
+    print(h)
+```
 - The icon of a `.bogo` file is shown by the icon theme in use. The theme VS Code starts with
   (Seti) shows it. A theme that gives every unknown file its own plain icon may show that one
   in its place.

@@ -1,0 +1,1 @@
+% IP routing table vrf NOAF does not exist

@@ -1,0 +1,20 @@
+# rule: 8.10.6
+# says: a UDP and a TCP listener of one port number stand together, each with its own saved file
+# with: listen_tcp
+# expect: output
+# | syslog 5514 1
+# | syslog 5514 3
+edition 2027
+
+
+class F133OnUdpAndTcpOnePort:
+    on syslog port 5514 from [192.0.2.21] as e:
+        pass
+
+    on syslog tcp port 5514 from [192.0.2.21] as t:
+        pass
+
+    @staticmethod
+    def main(args: list[str]) -> None:
+        for c in listen():
+            print(c.kind, c.port, c.received)

@@ -1,0 +1,9 @@
+Load for five secs: 2%/0%; one minute: 3%; five minutes: 3%
+Time source is NTP, 09:00:00.123 WAT Wed Dec 9 2026
+
+Interface              IP-Address      OK? Method Status                Protocol
+GigabitEthernet0/0/0   192.0.2.10      YES NVRAM  up                    up      
+GigabitEthernet0/0/1   198.51.100.1    YES manual up                    up      
+GigabitEthernet0/0/2   unassigned      YES unset  administratively down down    
+Te1/0/1                unassigned      YES unset  down                  down    
+Loopback0              203.0.113.1     YES NVRAM  up                    up      

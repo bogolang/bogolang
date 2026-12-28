@@ -140,8 +140,17 @@ def outcome(fn: Callable[[], Any], shape: Callable[[Any], Any] = route_list) -> 
     return out
 
 
+# Changed on 2026-12-14 by DESIGN.md 91.10 1c-1: routes(d) on junos holds the rows of inet6.0 of the same answer
+# after the IPv4 ones. The golden is never made again: the change is written here by hand (91.10 3.5).
+JUNOS_INET6 = [["fe80::be24:11ff:fef8:f970/128", "Local", "None", "fxp0.0", 0, 0], ["ff02::2/128", "INET6", "None", "", 0, 0]]
+
+
 def golden(platform: str) -> dict[str, Any]:
-    return json.loads((GOLDEN / f"{platform}.json").read_text(encoding="utf-8"))
+    g: dict[str, Any] = json.loads((GOLDEN / f"{platform}.json").read_text(encoding="utf-8"))
+    if platform == "junos":  # the global table: routes(d), and a vrf that is a false value (DECISION 27)
+        for key in ("routes(d)", "routes(d, vrf=None)", "routes(d, vrf='')", "routes(d, vrf=False)", "routes(d, vrf=0)"):
+            g["calls"][key]["result"] = g["calls"][key]["result"] + JUNOS_INET6
+    return g
 
 
 _TIME = re.compile(r'^( "(?:taken|config_taken)": )".*"(,?)$', re.M)
@@ -150,6 +159,26 @@ _TIME = re.compile(r'^( "(?:taken|config_taken)": )".*"(,?)$', re.M)
 def blank_times(text: str) -> str:
     """Section 13: the value of each line ` "taken": ...` or ` "config_taken": ...` is made ""."""
     return _TIME.sub(r'\1""\2', text)
+
+
+def as_030(text: str) -> str:
+    """A snapshot file of step 1f-a with what 1f-a adds taken out, written as 0.3.0 writes it: its version 1 or 2, no
+    families or ipv6_unread, no IPv6 route row, no mgmt_addresses or ipv6_address column (DESIGN.md 91.10 1f-8, 1e-5,
+    1d-b; added 2026-12-14)."""
+    j = json.loads(text)
+    # narrowed at the merge, 2026-12-14: what is taken out must be where 1f-8, 1f-6, 1e-5 and 1d-b put it, else fail
+    families = j.pop("families")
+    assert j["version"] == 3 and families in ([4], [4, 6])
+    assert (j.pop("ipv6_unread") != "") if families == [4] else "ipv6_unread" not in j
+    six = [":" in r["network"] for r in j["routes"]]
+    assert six == sorted(six) and (families == [4, 6] or not any(six))  # IPv6 rows only when read, after IPv4
+    j["version"] = 2 if "vrfs" in j else 1
+    j["routes"] = [r for r in j["routes"] if ":" not in r["network"]]
+    for key, column, added in (("neighbors", "mgmt_addresses", True), ("interfaces", "ipv6_address", families == [4, 6])):
+        if added:
+            assert all(list(r)[-1] == column for r in j[key]), column
+            j[key] = [{k: v for k, v in r.items() if k != column} for r in j[key]]
+    return json.dumps(j, indent=1, ensure_ascii=False)
 
 
 def no_live(*a: object, **k: object) -> None:
@@ -228,7 +257,9 @@ def test_3_1_new_names_and_signatures() -> None:
     assert routes_mod.vrfs is vrfs and "vrfs" in routes_mod.__all__
     assert snap_mod.VrfError is VrfError and "VrfError" in snap_mod.__all__
     assert issubclass(VrfError, ValueError)
-    assert (vrfs.__doc__ or "").strip().splitlines()[0] == "The names of the VRFs of a device that have an IPv4 table."
+    # changed 2026-12-15 (DESIGN.md 91.16 1f-1): the docstring names both families
+    assert (vrfs.__doc__ or "").strip().splitlines()[0] == ("The names of the VRFs of a device that have an IPv4 or an "
+                                                             "IPv6 table.")
     assert list(inspect.signature(vrfs).parameters) == ["d"]
 
 
@@ -248,17 +279,33 @@ def test_01_routes_and_snapshot_as_the_goldens(replay: Path, tmp_path: Path, mon
     assert outcome(lambda: routes(d)) == g["calls"]["routes(d)"]
     start = len(device.record())
     s = snapshot(d)
+    # changed 2026-12-14 (DESIGN.md 91.10 step 1f-a; the goldens are never made again, the changes are written here by
+    # hand): on ios, iosxe and junos the neighbour rows gain the last column mgmt_addresses (1e-5); junos reads IPv6
+    # whole from the answers it already reads (X168): the two inet6.0 rows after the IPv4 ones, ipv6_address on every
+    # interface row (1d-b), and the ~ line names the IPv6 addresses (1f-13); ios and iosxe have no IPv6 answer in these
+    # folders (U8, X167), so their IPv4 rows are all they keep (1f-6). Every file is of version 3 (1f-8): as_030 takes
+    # out what 1f-a adds, and the rest is the golden file byte for byte. nxos and asa: as before (G12).
+    want = g["snapshot"]
+    if platform in ("ios", "iosxe", "junos"):
+        want["neighbors"] = [c + ["mgmt_addresses"] for c in want["neighbors"]]
+    if platform == "junos":
+        want["routes"] = want["routes"] + [want["routes"][0]] * 2
+        want["interfaces"] = [c + ["ipv6_address"] for c in want["interfaces"]]
+        g["compare"]["str"] = "Interfaces\n  ~ ge-0/0/3:  up/down ipv6 none, now  up/up ipv6 none"
+        for call in ("routes(s)", "routes(s, vrf=None)"):
+            g["snapshot_calls"][call]["result"] += JUNOS_INET6
+    old = as_030 if platform in ("ios", "iosxe", "junos") else str
     assert {"routes": [r.columns for r in s.routes], "neighbors": [r.columns for r in s.neighbors],
             "interfaces": [r.columns for r in s.interfaces], "config": s.config.text,
-            "record": rows(start)} == g["snapshot"]
+            "record": rows(start)} == want
     first = tmp_path / f"{platform}-1.json"
     s.save(str(first))
-    assert blank_times(first.read_text(encoding="utf-8")) == blank_times(
+    assert blank_times(old(first.read_text(encoding="utf-8"))) == blank_times(
         (GOLDEN / f"{platform}-1.json").read_text(encoding="utf-8"))
     monkeypatch.setenv("BOGO_REPLAY", str(tmp_path / "answers-2"))
     second = tmp_path / f"{platform}-2.json"
     snapshot(d).save(str(second))
-    assert blank_times(second.read_text(encoding="utf-8")) == blank_times(
+    assert blank_times(old(second.read_text(encoding="utf-8"))) == blank_times(
         (GOLDEN / f"{platform}-2.json").read_text(encoding="utf-8"))
     diff = compare(load_snapshot(str(first)), load_snapshot(str(second)))
     assert {"str": str(diff), "bool": bool(diff), "repr": repr(diff)} == g["compare"]
@@ -409,6 +456,17 @@ NO_PROOF: list[tuple[Device, str, str | None, str]] = [
 ]
 
 
+OLD_HINT = "vrfs(d) lists the vrfs of a device that have an IPv4 table; a vrf name is case-sensitive."
+
+
+def m38(message: str, d: Device) -> str:
+    """Added 2026-12-15 (DESIGN.md 91.16, M38, D75): on ios and iosxe the hint names both families; nxos keeps it.
+    The old hint must be in the expected text exactly once: nothing else is changed."""
+    assert message.count(OLD_HINT) == 1
+    return message if d.platform == "nxos" else message.replace(
+        OLD_HINT, "vrfs(d) lists the vrfs of a device that have an IPv4 or an IPv6 table; a vrf name is case-sensitive.")
+
+
 @pytest.mark.parametrize("d, vrf, text, message", NO_PROOF,
                          ids=[f"{d.platform}-{v}" for d, v, _, _ in NO_PROOF])
 def test_05_no_proof_line_is_vrf_error_part_a(replay: Path, capsys: pytest.CaptureFixture[str], d: Device,
@@ -418,7 +476,8 @@ def test_05_no_proof_line_is_vrf_error_part_a(replay: Path, capsys: pytest.Captu
     if text is not None:
         put(replay, d.name, command, text)
     e = vrf_error(lambda: routes(d, vrf=vrf))
-    assert str(e) == message.replace("{P}", saved_path(replay, d.name, command))
+    hint = OLD_HINT in message  # 2026-12-15 (91.16, M38): a refusal carries no hint
+    assert str(e) == (m38(message, d) if hint else message).replace("{P}", saved_path(replay, d.name, command))
     assert (e.device, e.vrf) == (d.name, vrf)  # type: ignore[attr-defined]
     assert commands() == [command]  # 4.7: the read keeps its row
     if text == CARET:  # 4.7: a refusal mark still prints today's warning line first
@@ -498,7 +557,7 @@ def test_07_default_global_all_without_proof_get_their_hint(replay: Path, d: Dev
     command = f"show ip route vrf {vrf}"
     put(replay, d.name, command, f"% IP routing table {vrf} does not exist\n")
     e = vrf_error(lambda: routes(d, vrf=vrf))
-    assert str(e) == message.replace("{P}", saved_path(replay, d.name, command))
+    assert str(e) == m38(message, d).replace("{P}", saved_path(replay, d.name, command))  # 2026-12-15 (91.16, M38)
     assert (e.device, e.vrf) == (d.name, vrf)  # type: ignore[attr-defined]
     assert commands() == [command]  # nothing refused before the read
 
@@ -508,11 +567,11 @@ def test_07_part_b_only_for_the_exact_names(replay: Path) -> None:
     command = "show ip route vrf Default"
     put(replay, "R1", command, "% IP routing table Default does not exist\n")
     e = vrf_error(lambda: routes(R1, vrf="Default"))
-    assert str(e) == (
+    assert str(e) == m38(  # 2026-12-15 (91.16, M38)
         "R1 has no vrf 'Default', or did not answer 'show ip route vrf Default' with its table: the answer holds "
         "no line 'Routing Table: Default'. It said: '% IP routing table Default does not exist'. vrfs(d) lists "
         "the vrfs of a device that have an IPv4 table; a vrf name is case-sensitive. Under --replay this answer "
-        "is the saved file " + saved_path(replay, "R1", command) + ".")
+        "is the saved file " + saved_path(replay, "R1", command) + ".", R1)
 
 
 @pytest.mark.parametrize("d, vrf", [(R1, "default"), (R2, "global"), (R1, "all"), (R2, "all")])
@@ -651,7 +710,9 @@ def test_10_A_then_a_warns_once(live: Path, monkeypatch: pytest.MonkeyPatch,
     assert _warnings(capsys.readouterr().err) == []
     assert len(routes(R1, vrf="a")) == 3
     path = save / "R1" / "show_ip_route_vrf_a.txt"
-    assert _warnings(capsys.readouterr().err) == [_warning(path, "a", "A")]
+    # DESIGN.md 91.2 1b-6: the IPv6 read of the vrf gives the same warning for its own saved file
+    assert _warnings(capsys.readouterr().err) == [_warning(path, "a", "A"),
+                                                  _warning(save / "R1" / "show_ipv6_route_vrf_a.txt", "a", "A")]
     assert path.read_text(encoding="utf-8") == _table("a")  # still written, as today
 
 
@@ -665,10 +726,10 @@ def test_10_warning_comes_before_the_vrf_error_of_that_read(live: Path, monkeypa
     capsys.readouterr()
     e = vrf_error(lambda: routes(R1, vrf="a"))
     assert _warnings(capsys.readouterr().err) == [_warning(save / "R1" / "show_ip_route_vrf_a.txt", "a", "A")]
-    assert str(e) == (
+    assert str(e) == m38(  # 2026-12-15 (91.16, M38)
         "R1 has no vrf 'a', or did not answer 'show ip route vrf a' with its table: the answer holds no line "
         "'Routing Table: a'. It said: 'output of show ip route vrf a'. vrfs(d) lists the vrfs of a device that "
-        "have an IPv4 table; a vrf name is case-sensitive.")
+        "have an IPv4 table; a vrf name is case-sensitive.", R1)
 
 
 def test_10_BLUE_umlaut_then_BL_E_warns(live: Path, monkeypatch: pytest.MonkeyPatch,
@@ -679,7 +740,9 @@ def test_10_BLUE_umlaut_then_BL_E_warns(live: Path, monkeypatch: pytest.MonkeyPa
     FakeConn.answers = {"show ip route vrf BLÜE": _table("BLÜE"), "show ip route vrf BL-E": _table("BL-E")}
     routes(R1, vrf="BLÜE")
     routes(R1, vrf="BL-E")
-    assert _warnings(capsys.readouterr().err) == [_warning(save / "R1" / "show_ip_route_vrf_bl_e.txt", "BL-E", "BLÜE")]
+    # DESIGN.md 91.2 1b-6: the IPv6 read of the vrf gives the same warning for its own saved file
+    assert _warnings(capsys.readouterr().err) == [_warning(save / "R1" / "show_ip_route_vrf_bl_e.txt", "BL-E", "BLÜE"),
+                                                  _warning(save / "R1" / "show_ipv6_route_vrf_bl_e.txt", "BL-E", "BLÜE")]
 
 
 def test_10_same_name_twice_and_two_devices_give_no_warning(live: Path, monkeypatch: pytest.MonkeyPatch,
@@ -791,8 +854,9 @@ NXOS_SHOW_VRF = (NXOS_HEADER + nxos_vrf_line("BLUE", "3", "Up") + nxos_vrf_line(
 
 
 @pytest.mark.parametrize("d, text, expected", [
-    (R2, IOS_SHOW_VRF, ["BLUE", "Mgmt-intf", "RED", "GREEN"]),
-    (R1, IOS_SHOW_VRF, ["BLUE", "Mgmt-intf", "RED", "GREEN"]),
+    # changed 2026-12-15 (DESIGN.md 91.16 1f-1): the row with ipv6 alone is listed; NOAF (<not set>) is not
+    (R2, IOS_SHOW_VRF, ["BLUE", "Mgmt-intf", "RED", "V6ONLY", "GREEN"]),
+    (R1, IOS_SHOW_VRF, ["BLUE", "Mgmt-intf", "RED", "V6ONLY", "GREEN"]),
     (N1, NXOS_SHOW_VRF, ["BLUE", "management", "RED"]),
 ], ids=["ios", "iosxe", "nxos"])
 def test_12_13_vrfs_lists_the_vrfs_with_an_ipv4_table(replay: Path, d: Device, text: str,

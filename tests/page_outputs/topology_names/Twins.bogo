@@ -1,0 +1,9 @@
+edition 2027
+
+
+class Twins:
+    @staticmethod
+    def main(args: list[str]) -> None:
+        core: Device = Device(name="core-sw1", ip=192.0.2.1, platform="iosxe")
+        sw1: Device = Device(name="sw1.mgmt.example.net", ip=192.0.2.9, platform="iosxe")
+        topology([core, sw1])

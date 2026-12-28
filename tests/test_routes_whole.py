@@ -108,6 +108,13 @@ def saved(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
     return tmp_path
 
 
+def _m33_u8(folder: Path, name: str = "R1") -> str:
+    """DESIGN.md 91.2 section 10, item 6: a 0.3.0 replay folder gives the IPv4 table, U8 and M33 (step 1b)."""
+    return (f"warning: {name}: the IPv6 routing table was not read: there is no saved answer for 'show ipv6 route' "
+            f"under --replay (the file needed is {folder / name / 'show_ipv6_route.txt'}; save the answers again with "
+            "--save-replay to see the IPv6 routes). The IPv4 table is given; an IPv6 lookup on it is an error.\n")
+
+
 def _write(folder: Path, name: str, command: str, text: str) -> Path:
     d = folder / name
     d.mkdir(parents=True, exist_ok=True)
@@ -337,7 +344,7 @@ def test_m9_log_lines_on_four_platforms(saved: Path, capsys: pytest.CaptureFixtu
     _write(saved, "R1", "show ip route", text)
     assert len(routes(R1)) == 1 and device.record()[-1].ok
     assert capsys.readouterr().err == (f"warning: R1 printed a log message inside its answer to 'show ip route', line "
-                                       f"{_n(text, LOG)}; it is not part of the table: '{LOG}'\n")
+                                       f"{_n(text, LOG)}; it is not part of the table: '{LOG}'\n" + _m33_u8(saved))
     for d, c, t, k in ((N1, "show ip route", NXOS, 2), (FW1, "show route", ASA, 2)):
         lines = t.splitlines()
         text = "\n".join(lines[:4] + [LOG] + lines[4:]) + "\n"
@@ -435,7 +442,9 @@ def test_vrf_error_first(saved: Path) -> None:
 
 
 def _snap_files(saved: Path, name: str, routes_text: str) -> None:
-    for cmd, text in (("show cdp neighbors detail", ""), ("show ip interface brief", ""),
+    for cmd, text in (("show cdp neighbors detail", ""),
+                      ("show ip interface brief",
+                       "Interface              IP-Address      OK? Method Status                Protocol\n"),
                       ("show running-config", f"hostname {name}\n"), ("show ip route", routes_text)):
         _write(saved, name, cmd, text)
 
@@ -598,7 +607,7 @@ def test_m9_text_cut(saved: Path, capsys: pytest.CaptureFixture[str]) -> None:
     log = LOG + " " + "z" * 130
     _write(saved, "R1", "show ip route", HEAD + log + "\n" + BODY)
     assert len(routes(R1)) == 10
-    assert capsys.readouterr().err.endswith(f"'{log[:120]}...'\n")
+    assert capsys.readouterr().err.endswith(f"'{log[:120]}...'\n" + _m33_u8(saved))
 
 
 # --- Q13: the interface-only line (X62 to X69), and C5 under an `is variably subnetted` header -----
@@ -721,7 +730,7 @@ def test_default_gateway_not_set_alone_m1(saved: Path) -> None:
 def test_x71_default_gateway_not_set(saved: Path, capsys: pytest.CaptureFixture[str]) -> None:
     _write(saved, "R1", "show ip route", "Default gateway is not set\n\nHost               Gateway           Last Use"
            "    Total Uses  Interface\nICMP redirect cache is empty\n")
-    assert len(routes(R1)) == 0 and device.record()[-1].ok and capsys.readouterr().err == ""
+    assert len(routes(R1)) == 0 and device.record()[-1].ok and capsys.readouterr().err == _m33_u8(saved)
 
 
 def test_x72_junos_snapshot_m8_both_suffixes(saved: Path) -> None:
@@ -742,7 +751,7 @@ def test_x73_two_log_lines(saved: Path, capsys: pytest.CaptureFixture[str]) -> N
     assert [str(r) for r in routes(R1)] == ["C 198.51.100.0/24 is directly connected, Gi0/0",
                                             "C 203.0.113.0/24 is directly connected, Gi0/1"]
     w = "warning: R1 printed a log message inside its answer to 'show ip route', line {}; it is not part of the table: '{}'\n"
-    assert capsys.readouterr().err == w.format(6, l6) + w.format(8, l8)
+    assert capsys.readouterr().err == w.format(6, l6) + w.format(8, l8) + _m33_u8(saved)
     assert device.record()[-1].ok
 
 

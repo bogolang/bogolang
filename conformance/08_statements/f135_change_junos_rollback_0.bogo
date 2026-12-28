@@ -1,0 +1,23 @@
+# rule: 8.8.5, 12.2
+# says: on junos the line `rollback 0` under `rollback` is refused before anything is sent, in a dry run too
+# expect: prints "rolled back: False"
+# expect: prints "Write `rollback 1`. Nothing was sent."
+# expect: not prints "DRY RUN"
+edition 2027
+
+
+class F135ChangeJunosRollback0:
+    @staticmethod
+    def main(args: list[str]) -> None:
+        sw = Device(name="lab-sw3", ip=127.0.0.1, platform="junos")
+        try:
+            change on sw:
+                apply:
+                    set system ntp server 192.0.2.123
+                rollback:
+                    rollback 0
+                verify:
+                    1 == 1
+        except ChangeError as e:
+            print(f"rolled back: {e.rolled_back}")
+            print(str(e))

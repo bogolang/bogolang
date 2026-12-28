@@ -114,3 +114,61 @@ def test_the_code_of_a_page_passes_the_check(where: str, code: str, tmp_path: Pa
     (tmp_path / "page.bogo").write_text(text, encoding="utf-8", newline="\n")
     r = bogo(tmp_path, "check", "page.bogo")
     assert r.returncode == 0, f"{where}\n{r.stdout}{r.stderr}"
+
+
+# DESIGN.md 91.10, 1i-1 (90.65 section 10): the five corrected sentences, as (page, old words, new words).
+# The prompt sentence stood in changes.md too, and is corrected there the same way.
+CORRECTED = [
+    ("tools.md", "70 to 71 MB on Linux", "about 75 MB on Linux"),
+    ("install.md", "about 362 MB", "about 364 MB, measured for 0.4.0"),  # the sizes of 0.4.0: DESIGN.md 91.29
+    ("language-reference.md", "at any depth of brackets", "inside any number of nested brackets"),
+    ("not-proven.md", "the places whose prompt has no `config` in it",
+     "the places where the prompt does not hold the word `config`"),
+    ("changes.md", "the places whose prompt has no `config` in it",
+     "the places where the prompt does not hold the word `config`"),
+    ("not-proven.md", "a line of an ASA taken under `ERROR:`", "a line that an ASA accepts while it prints `ERROR:`"),
+]
+# The record of 0.1.2 in the roadmap gives the size measured then; it is history, not a corrected sentence.
+_KEPT = {("roadmap.md", "about 362 MB")}
+
+
+def _joined(page: Path) -> str:
+    """X180: the lines of a page joined with one space, so a sentence split over two lines is found."""
+    return " ".join(line.strip() for line in page.read_text(encoding="utf-8").splitlines())
+
+
+@pytest.mark.parametrize("page,old,new", CORRECTED, ids=[f"{p}:{n[:20]}" for p, _, n in CORRECTED])
+def test_a_corrected_sentence_stands_once_and_its_old_words_nowhere(page: str, old: str, new: str) -> None:
+    """X180 (DESIGN.md 91.10, 1i-1)."""
+    assert _joined(REPO / "docs" / page).count(new) == 1
+    for p in PAGES:
+        if (p.name, old) not in _KEPT:
+            assert old not in _joined(p), f"{p.name} still holds: {old}"
+
+
+# DESIGN.md 91.10, 1i-2: the pages of the IPv6 audit (row 74), and devices.md, each with an IPv6 example
+# in a fenced block. The roadmap shows its IPv6 examples in its text, and has no block of code.
+DUAL_PAGES = ["apis-platforms.md", "changes.md", "config-audit-templates.md", "editors.md", "first-program.md",
+              "language.md", "logs-topology.md", "telecom-optics.md", "tools.md", "vscode.md", "watch-listen.md",
+              "devices.md"]
+
+
+@pytest.mark.parametrize("page", DUAL_PAGES)
+def test_a_page_of_addresses_shows_ipv6_beside_ipv4(page: str) -> None:
+    text = (REPO / "docs" / page).read_text(encoding="utf-8")
+    fenced = "\n".join(re.findall(r"^\s*```.*?^\s*```", text, re.M | re.S))
+    assert re.search(r"2001:db8:", fenced, re.I), f"{page}: no IPv6 address in a block"
+
+
+def test_watch_listen_shows_the_ipv6_watch() -> None:
+    """1i fix R8: watch-listen.md held IPv6 addresses in a block before step 1i (the listener warnings),
+    so the test above passes there without the step; this one names the line the step added."""
+    text = (REPO / "docs" / "watch-listen.md").read_text(encoding="utf-8")
+    fenced = "\n".join(re.findall(r"^\s*```.*?^\s*```", text, re.M | re.S))
+    assert 'watch ping(ip"2001:db8::10")' in fenced
+
+
+def test_the_roadmap_shows_ipv6_in_its_text() -> None:
+    """A statement of fact only: the roadmap already showed IPv6 in its text before step 1i, and step 1i
+    added nothing there (DESIGN.md 91.18); this test does not fail without the step."""
+    assert "2001:db8" in (REPO / "docs" / "roadmap.md").read_text(encoding="utf-8")

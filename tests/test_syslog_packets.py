@@ -175,7 +175,9 @@ def test_no_time_no_header() -> None:
 def test_rfc5424_full() -> None:
     e = ev(b'<165>1 2026-11-17T10:11:12.003Z r1 evntslog 1234 ID47 [exampleSDID@32473 iut="3" eventSource="App"] '
            b"\xef\xbb\xbfAn application event")
-    assert (e.device, e.facility, e.severity, e.code) == ("r1", "evntslog", 5, "")
+    # Changed on purpose by step 3b of 0.4.0 (DESIGN.md 91.20, P3-B9): the message id ID47 fills .code and
+    # .mnemonic since that step; before, .code was empty. Found by the Linux suite on 2026-12-17.
+    assert (e.device, e.facility, e.severity, e.code, e.mnemonic) == ("r1", "evntslog", 5, "ID47", "ID47")
     assert e.message == "An application event"
     assert e.time == Moment(datetime(2026, 11, 17, 10, 11, 12, 3000, tzinfo=timezone.utc))
 

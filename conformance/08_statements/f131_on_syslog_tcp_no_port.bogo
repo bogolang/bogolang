@@ -1,0 +1,14 @@
+# rule: 8.10.6
+# says: on syslog tcp without a port is an error, since makers send to different ports
+# expect: error 9 "on syslog tcp needs a port"
+# expect: only
+edition 2027
+
+
+class F131OnSyslogTcpNoPort:
+    on syslog tcp from [192.0.2.21] as e:
+        print(e.message)
+
+    @staticmethod
+    def main(args: list[str]) -> None:
+        print("x")

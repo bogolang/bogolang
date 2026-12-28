@@ -139,11 +139,13 @@ def known(data: bytes, ip: IP, port: int, why: str = "") -> Known:
 
 class Where:
     """The host a sentence is about: a device reached directly, a device behind the jump host `jump`
-    (its name and address), or the jump host itself."""
+    (its name and address), or the jump host itself. jump_port: the port of the jump host, the one of
+    the device when None."""
 
     def __init__(self, name: str, ip: IP, port: int, jump: tuple[str, IP] | None = None,
-                 is_jump: bool = False) -> None:
+                 is_jump: bool = False, jump_port: int | None = None) -> None:
         self.name, self.ip, self.port, self.jump, self.is_jump = name, ip, port, jump, is_jump
+        self.jump_port = port if jump_port is None else jump_port
 
     def text(self, start: bool = False) -> str:
         if self.is_jump:
@@ -157,7 +159,9 @@ class Where:
             return f"ssh {self.ip}" if p == 22 else f"ssh -p {p} {self.ip}"
         j = self.jump[1]
         jump = f"[{j}]" if j.version == 6 else str(j)
-        return f"ssh -J {jump} {self.ip}" if p == 22 else f"ssh -J {jump}:{p} -p {p} {self.ip}"
+        if self.jump_port != 22:
+            jump += f":{self.jump_port}"
+        return f"ssh -J {jump} {self.ip}" if p == 22 else f"ssh -J {jump} -p {p} {self.ip}"
 
     def remove(self) -> str:
         return f"ssh-keygen -R {self.ip}" if self.port == 22 else f'ssh-keygen -R "[{self.ip}]:{self.port}"'
