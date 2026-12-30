@@ -15,6 +15,21 @@ class ChangeVlan:
         return any(v.vlan_id == str(vid) for v in vlans)
 
     @staticmethod
+    def allowed(answer: str, trunk: str) -> VlanSet:
+        """The VLANs allowed on this trunk, from the answer of show interfaces ... trunk.
+        A line that starts with a port name opens a list; any other line goes on with it."""
+        part: str = answer.partition("Vlans allowed on trunk")[2].partition("Port ")[0]
+        found: list[str] = []
+        here: bool = False
+        for words in [line.split() for line in part.splitlines() if line.strip()]:
+            if words[0][0].isalpha():
+                here = Intf(words.pop(0)) == Intf(trunk)
+            if here:
+                found += words
+        vlans: str = ",".join(found).replace(",,", ",")
+        return VlanSet({"none": "", "ALL": "1-4094"}.get(vlans, vlans))
+
+    @staticmethod
     def main(args: list[str]) -> None:
         vid: int = ChangeVlan.vid
         name: str = ChangeVlan.name
@@ -37,8 +52,8 @@ class ChangeVlan:
                      switchport trunk allowed vlan remove {vid}
                     no vlan {vid}
                 verify:
-                    name in show("vlan brief")
-                    str(vid) in show(f"interfaces {trunk} trunk")
+                    any(v.vlan_id == str(vid) and v.vlan_name == name for v in show("vlan brief").table())
+                    vid in ChangeVlan.allowed(show(f"interfaces {trunk} trunk").text, trunk)
             done: str = "would be added, nothing was sent" if dry_run() else "added"
             print(f"{d.name}: VLAN {vid} {done}")
 
@@ -56,3 +71,33 @@ class TestChangeVlan:
 
     def test_vlan_missing_is_not_matched_by_a_longer_number(self) -> None:
         assert not ChangeVlan.has_vlan(self.vlans(), 30)
+
+    def allowed(self, vlans: str, port: str = "Gi1/0/2") -> VlanSet:
+        answer: str = f"""
+Port        Mode         Encapsulation  Status        Native vlan
+{port}     on           802.1q         trunking      30
+
+Port        Vlans allowed on trunk
+{port}     {vlans}
+
+Port        Vlans allowed and active in management domain
+{port}     1,30
+"""
+        return ChangeVlan.allowed(answer, "GigabitEthernet1/0/2")
+
+    def test_vlan_is_allowed(self) -> None:
+        for vlans in ["1,10,30", "20-40", "1-4094", "ALL"]:
+            assert 30 in self.allowed(vlans)
+
+    def test_vlan_is_not_allowed(self) -> None:
+        for vlans in ["300", "130,301", "3,10", "none"]:
+            assert 30 not in self.allowed(vlans)
+
+    def test_the_line_of_another_port_does_not_count(self) -> None:
+        assert 30 not in self.allowed("1,10,30", port="Gi1/0/30")
+        assert 30 not in self.allowed("1,10\nGi1/0/3     20,30")
+
+    def test_a_list_over_several_lines(self) -> None:
+        for vlans in ["1,10,\n            20,30", "1,10\n20-40\n300", "1,10,\n20\n,30"]:
+            assert 30 in self.allowed(vlans) and 10 in self.allowed(vlans)
+        assert 30 not in self.allowed("1,10,\n            130,300")

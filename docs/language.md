@@ -376,7 +376,8 @@ change on sw revert_after 5min:
 ```
 
 The lines under `apply` and `rollback` are device text, sent as written. `{name}` puts a
-value in the line; `{{` and `}}` send real braces.
+value in the line; `{{` and `}}` send real braces. `in` looks for a piece of text: `CAMERA-12` is
+found in `CAMERA-120` too. [changes.md](changes.md#the-block) shows an exact test.
 
 ### `rule` and `on`
 

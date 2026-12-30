@@ -125,6 +125,10 @@ So that the lists below read in proportion, this is what has met the real thing:
   0.4 seconds.
 - Version 0.4.0, on 26 December 2026, the `change` block on one virtual Junos switch (26.2R1.7), over SSH
   and over NETCONF, from Windows over IPv4: what was seen is under [Changes](#changes).
+- Version 0.4.0, on 30 December 2026, the `change` block on classic IOS for the first time: one
+  Catalyst 3560-CX on IOS 15.2(7)E4, platform `ios`, a description on an unused port, a test VLAN,
+  and the device timer, which did not end well when it ran out. What was seen is under
+  [Changes](#changes).
 - `ping`, `trace` and "do not fragment" to a public address, from Windows and from Linux,
   with routers on the way answering; DSCP marks checked on arrival.
 
@@ -546,9 +550,25 @@ So that the lists below read in proportion, this is what has met the real thing:
 
 ## Changes
 
-- **`revert_after`**: the device timer commands were accepted by one release, IOS-XE 17.3.
-  Check them on the release of your device before you trust them. Each use saves one file in
+- **`revert_after`**: the device timer commands were accepted by one release of IOS-XE, 17.3.
+  On classic IOS 15.2(7)E4 they were accepted too, but the timer is **not proven safe** there (next
+  point). Check them on the release of your device before you trust them. Each use saves one file in
   the configuration archive of the device.
+- **`revert_after` on classic IOS: do not rely on it for now.** Tried on 30 December 2026 with version
+  0.4.0 on one Catalyst 3560-CX on IOS 15.2(7)E4, with a configuration archive set up for the trial.
+  - A timer of 5 minutes, confirmed: seen twice. The switch took `configure confirm`, and the port was
+    as before at the end.
+  - A timer of 2 minutes, with a program that died after the apply lines: seen once. The switch
+    warned one minute before, began its rollback on time, and the description was gone. The running
+    configuration was the same, line for line, as the backup taken before the change. But the rollback did
+    not end: twelve minutes later the switch still held the configuration lock and still listed the timer.
+    `clear configuration lock` freed the lock, and `configure confirm` then took the timer off the list.
+  - The cause is not known. The switch reported one difference between its saved file and its running
+    configuration, the login banner, though the banner stood in the running configuration. That
+    the banner is the cause is a suspicion, not a finding.
+  - Not tried on classic IOS: a session lost while a timer runs, the refusal of the timer on a switch with no
+    configuration archive, a second switch, another release. That nobody could enter configuration mode
+    while the lock was held is inferred.
 - **The guard against the device's timer on IOS and IOS-XE** (version 0.3.0): tried in the tests
   only, with a false clock. It reads no state of the timer from the device and works from the time
   alone: a timer that another session had already started, or a device clock that runs at another
@@ -559,8 +579,8 @@ So that the lists below read in proportion, this is what has met the real thing:
 - **The answer of `configure confirm`** (version 0.3.0). The confirmation counts as taken only when
   the device answers nothing, log messages apart, or an answer known to mean so. On IOS-XE 17.3,
   with version 0.3.0, the device answered nothing, and a read of its timer about ten seconds later
-  showed none pending. No answer with words
-  is known, and no other release was read. Any other words stop the change with a message that
+  showed none pending. A switch on IOS 15.2(7)E4, with version 0.4.0, answered nothing either. No
+  answer with words is known, and no other release was read. Any other words stop the change with a message that
   says the device may have taken it.
 - **A line that leaves configuration mode** (version 0.3.0), such as `end` or `exit` at the top,
   among the `apply` or `rollback` lines: Bogolang reads the prompt after each line and stops that
@@ -583,16 +603,43 @@ So that the lists below read in proportion, this is what has met the real thing:
   timer: add, verify and remove; a false `verify` line; a line the switch refused
   (`% Invalid command`, now a mark of a refusal). The rollback lines were sent each time
   they had to be.
-- Not seen for real: Ctrl+C during a change on a real device, a change on an Ethernet switch
-  on NX-OS, a change on another release than IOS-XE 17.3 and 03.06, ASA 9.12, NX-OS 6.2 and
-  virtual Junos 26.2.
+- A change on classic IOS (version 0.4.0), on one Catalyst 3560-CX on IOS 15.2(7)E4: a description
+  on a port with an empty configuration and nothing connected, and a test VLAN, with no timer (the
+  timer: above). The port configuration was the same before and after each case, but for the lost session. Seen:
+  - add, verify and remove;
+  - a false `verify` line (the rollback lines were sent);
+  - a line the switch refused, `% Invalid input detected at '^' marker.` (the rollback lines were
+    sent);
+  - one Ctrl+C, sent by a program while a `verify` line of the program waited, after the apply lines
+    went in (the rollback lines were sent, one sentence said so, and the program ended with code 130);
+  - a lost session: the connection was cut from the PC after the apply lines went in, outside
+    configuration mode. Bogolang said that the verify line could not be read, that THE ROLLBACK
+    COULD NOT BE SENT and that no timer was set. `rolled_back` was false. The description stayed
+    on the port until a second change, on a new session, removed it;
+  - a VLAN made, named and added to the allowed list of the port, then taken away, in four changes;
+  - the same VLAN with a false `verify` line (the rollback lines were sent, and the VLAN was gone).
+
+  The VLAN table was the same before and after. Limits of the VLAN trial: the port was not a working
+  trunk; the VLAN number was used nowhere; the switch was VTP transparent; the VLAN stood less than half
+  a minute each time, also on the uplink trunk, which allows all VLANs. Making and removing a VLAN
+  writes `vlan.dat` in flash, also when nothing is saved. The example `change_vlan` as it stands,
+  with an uplink trunk and `show interfaces trunk`, was not run on a device. The two tests of its
+  `verify` lines were tried on the same day, read-only, on the answers of the same switch: they found a VLAN by its
+  number and name, and read the list `1-4094` of a trunk. A list that goes on over several lines
+  was not seen on a device: it is tried in the tests of the example only.
+
+  Not seen on classic IOS: another release, a change other than these two.
+- Not seen for real: Ctrl+C during a change on another platform than classic IOS, or at another
+  moment than the one above; a change on an Ethernet switch on NX-OS; a change on another
+  release than IOS 15.2(7)E4, IOS-XE 17.3 and 03.06, ASA 9.12, NX-OS 6.2 and virtual Junos 26.2.
 - **The lines of a change sent one at a time** (version 0.3.0), the answers sorted in three
   kinds, and the run record with its column `said`: proven on IOS-XE 17.3 and on NX-OS 6.2 on a
   Fibre Channel switch (above), with plain answers, refusals and the timer entry; on an ASA 9.12
-  with plain answers and a refusal. Not proven: other releases; the marks below whose source is not `seen`
+  and on IOS 15.2(7)E4 with plain answers and a refusal, and on the second also the timer entry. Not proven: other releases; the marks below whose source is not `seen`
   ([changes.md](changes.md#what-the-device-answers)). The trial met no log message during a
   change, no output in pieces, no prompt drawn again, no text before a line, no line cut short,
-  no cancel key, no timer guard that fired and no Ctrl+C: those are proven on false devices only.
+  no cancel key, no timer guard that fired and no Ctrl+C: those are proven on false devices only, but
+  for the one Ctrl+C on classic IOS above.
   No change went over a console port, serial or telnet. The run record does not hold a plain
   `configure terminal` or `end` that went well, so the device's words at those two lines were
   not read.
@@ -970,8 +1017,12 @@ Not proven, since each needs a real path:
   packed program, at four moments of its start, a second stop 0.8 s after a first one that the
   program caught, and the signal during `bogo test`; and on both systems a stop that reaches
   the top of a command, a stop during `bogo pack` and during the download of `bogo upgrade`,
-  each with no signal sent. Not proven: Ctrl+C at a real keyboard on Linux, on a packed
-  program, and on a listening program. Three limits are known. A stop in the first quarter
+  each with no signal sent. On 28 December 2026 a program sent the Ctrl+C event of the console to
+  the installed 0.4.0 on Windows, once during a `watch` and three times during a wait: one line and
+  code 130 each time. The same day the owner pressed Ctrl+C once at his keyboard, in PowerShell, on
+  the installed 0.4.0 during a program that waits: one line and code 130. Not proven: Ctrl+C at a
+  real keyboard on the installed 0.3.0, on the installed 0.4.0 in the classic console, on
+  Linux, on a packed program, and on a listening program. Three limits are known. A stop in the first quarter
   second of `bogo run`, before the run has set itself up, still shows a traceback of Python.
   A packed file stopped while it is still unpacking ends at once, with no line. And on Linux
   a packed file is started by a small program of the packing tool, which removes its unpack
@@ -1029,19 +1080,27 @@ Not proven, since each needs a real path:
   ran; `bogo test` and `bogo pack` worked; a second install replaced the first; `bogo
   uninstall` worked. The same was done again with the 0.1.1 installer, and `bogo upgrade` from
   0.1.0 to 0.1.1 (below). The 0.3.0 installer was run in the same container over an installed
-  0.2.0, and the thirteen examples, a new project, `bogo pack` and the removal worked. Not proven: a Red Hat kernel (a container has the kernel of its
+  0.2.0, and the thirteen examples, a new project, `bogo pack` and the removal worked. The 0.4.0
+  installer was run there over an installed 0.3.0 and as a fresh installation, and the fourteen
+  examples, a new project, `bogo pack` and the removal worked. Not proven: a Red Hat kernel (a container has the kernel of its
   host, so the ping setting on a Red Hat system is not proven), packages from a repository
-  rather than from files, and a real desktop.
+  rather than from files, a real desktop, and a download from the real site (the container has no
+  network).
 - **A Linux older than the test systems.** The carried `objdump` and `objcopy` need nothing
   of the system, but the engine needs its C library.
 - **The menu entry of the Linux installer on a real desktop.** The Linux installer was tried
   in containers with no network.
 - **These pages inside a built installer.** The build carries them; nobody has opened them in
-  an installed copy. The thirteen examples of 0.3.0 were checked, run on their saved answers
-  and tested from an installed copy, on Linux and on Windows. The fourteenth, `dual_stack`, has
-  not run from an installed copy.
-- **An installer downloaded from the real site.** The sums that the site serves were checked.
-  No installation from a file downloaded there is recorded.
+  an installed copy. The thirteen examples of 0.3.0, then the fourteen of 0.4.0, were checked, run
+  (those with saved answers, on them) and tested from an installed copy, on Linux and on Windows. The
+  two commands of the fourteenth, `dual_stack`, ran from the installed 0.4.0 on Windows, and the second gave the
+  output that its README shows.
+- **An installer downloaded from the real site.** On 28 December 2026 the Linux installer of
+  0.4.0 was downloaded from the site with `curl`, on one Ubuntu machine, by a user who had no
+  Bogolang. Its sum was the published one. It was installed as [install.md](install.md) says, and the
+  fourteen examples ran. All went over IPv4. Not proven: the Windows installer downloaded with a
+  browser and run by a person, and the warning Windows shows then; the site over IPv6; a system of
+  the Red Hat family.
 - **`bogo shell` at a real keyboard.** It was tried with lines fed to it: line editing and
   Ctrl+C on a running line are not proven.
 - **A process pool in a `.bogo` program.** A program started with `bogo run` cannot use a
@@ -1060,7 +1119,8 @@ Not proven, since each needs a real path:
   container. The file ran in another folder with no Python and no Bogolang on its PATH: its
   table, its HTML report, its PNG chart and its syslog listener (five saved events, then one
   live packet to 127.0.0.1) all gave what was expected. At the release of 0.3.0 a small program
-  was packed from the installed 0.3.0 on both systems, and each file ran with its arguments. Not proven: a PC with no Python at all
+  was packed from the installed 0.3.0 on both systems, and each file ran with its arguments. The same
+  was done with the installed 0.4.0. Not proven: a PC with no Python at all
   (on Windows Python was hidden, and the container holds the Python of its system); a packed
   program that opens a real session; `--login` typed at a keyboard inside a packed file;
   `watch` in a packed file; antivirus products other than the one of Windows. The tests
@@ -1080,20 +1140,29 @@ Not proven, since each needs a real path:
   sum, and the start of the installer. Its window was then closed and the same file was run
   with no window: only the files of 0.1.1 were left, and the pages, the examples and the
   extension file of 0.1.0 were gone. Not tried: the pages of the Windows installer followed by
-  a person during an upgrade, and the real address of the releases. The same was done from
+  a person during an upgrade. The same was done from
   0.1.2 to 0.2.0 on Linux and on Windows, with the release served from the same machine. From
   0.2.0 to the signed 0.3.0 it was done on Linux only; on Windows the 0.3.0 installer was run
   directly over 0.2.0, with no window.
-  The silent install of `bogo upgrade --yes` on Windows (since 0.3.0) and the closing of the
-  programs that hold its files were tried on a dummy installer of the same Inno Setup, on one
-  PC, not on Bogolang's own installer. `/SILENT` has never run on Bogolang's installer. Not
-  tried: an upgrade from 0.3.0 with `--yes`; the language server
-  under an editor; a program of a scheduled task or of another account; a file held by
-  something the installer cannot see; `bogo.exe` as the program that starts the installer;
+  On 28 December 2026 an installed 0.3.0 upgraded itself to the signed 0.4.0. On Windows this was done
+  twice with `--yes`, on one PC: from a folder served by the same machine, then from the real site.
+  The installer ran with `/SILENT`. In the first of the two it was watched: one window with its
+  progress, no question, 87 seconds, and then every file of 0.4.0 in place and no file of an
+  older version (`.pyc` files not compared). In the second its log says that the installation succeeded, and `bogo version`
+  gave 0.4.0. No program held a file of the installation, either time. On Linux it was done
+  once in a Red Hat family container, from a folder on the same machine, with `y` typed at the question, and once on
+  Ubuntu from the real site with `--yes`: 17 seconds, no question. The project made under 0.3.0 in
+  the container ran the same under 0.4.0.
+  The closing of the programs that hold a file of the installation was tried on a dummy installer
+  of the same Inno Setup only, on one PC. Not tried: a real upgrade while a program holds such a
+  file; the language server under an editor; a program of a scheduled task or of another account; a
+  file held by something the installer cannot see; a click on Cancel in the first seconds of the installer;
   another Windows release, antivirus or Inno Setup; two upgrades at once; the PowerShell way to
-  wait for the installer; a script runner that ends the processes of its job when its script
+  wait, on the installer itself or in PowerShell 7 (it was tried on a small program in Windows
+  PowerShell 5.1); a script runner that ends the processes of its job when its script
   ends, which could end the installer midway. On Linux, `bogo upgrade --yes` may still ask in
-  the terminal.
+  the terminal when the ping setting is closed: an upgrade from 0.3.0 with `--yes` was not tried on
+  such a system.
 - **The colours in VS Code** were looked at in one VS Code, on Windows, with one theme. Their
   test reads the Python colours of that VS Code; another version may colour Python another
   way. The test is skipped where Node is missing, so on Linux it has not run.
@@ -1103,9 +1172,11 @@ Not proven, since each needs a real path:
   and the jump, on 26 November 2026. The set-ups for Neovim and Emacs in
   [editors.md](editors.md) were tried the same day on Windows, in portable copies of Neovim
   0.12.6 and Emacs 31.1 driven by a script: the marks, the type, the definition and the
-  completion came back in both. The server of an installed 0.2.0, then of an installed 0.3.0, was
+  completion came back in both. The server of an installed 0.2.0, then 0.3.0, then 0.4.0, was
   tried with a small test client on Windows and on Linux at each release (one file with a mistake,
-  one hover). Not
+  one hover). On Windows `bogo vscode` of the installed 0.4.0 put the extension 0.4.0 into VS Code
+  in place of the one of 0.2.0. The owner looked at it there the same day and said that it looks
+  right; he gave no detail of what he tried. Not
   proven: an editor on the server of an installed Bogolang; VS Code on Linux; a large project, many open files, and the
   very first check on a PC; the replacement of the worker for its memory or after 60 seconds
   with no answer, which no test drives; another person at the keyboard of an editor; Linux and
@@ -1131,15 +1202,19 @@ Not proven, since each needs a real path:
   of one huge expression can hold the editor for one or two seconds when you jump into it; no
   such file was seen among the files of Python and of the packages Bogolang carries.
 - **The signed release.** The signature and each of its refusals were tried on Windows and on
-  Linux with keys made for the tests and a release served from 127.0.0.1. The releases of 0.2.0
-  and 0.3.0 were signed with the owner's real key, and each signature was verified against the
+  Linux with keys made for the tests and a release served from 127.0.0.1. The releases of 0.2.0,
+  0.3.0 and 0.4.0 were signed with the owner's real key, and each signature was verified against the
   key Bogolang carries. An installed 0.2.0 on Linux upgraded itself to the signed 0.3.0, served
-  from 127.0.0.1. It refused a wrong signature, and an installer with one byte changed. The real
-  site serves the `.sig` files, and their sums were checked. Not proven: an upgrade that fetches a
-  signed release from the real site and verifies it.
+  from 127.0.0.1. An installed 0.3.0 did the same to the signed 0.4.0, on Linux and on Windows. Each
+  time it first refused a wrong signature, and an installer with one byte changed; from 0.3.0 also a
+  changed installer whose published sum was changed to match. On 28 December 2026 an installed 0.3.0
+  fetched the signed 0.4.0 from the real site and verified it, once on Windows and once on Ubuntu.
+  Not proven: the same over IPv6, and a refusal with the real site (the refusals were tried on
+  127.0.0.1 only).
 - **The size of the installation** ([install.md](install.md)) was measured for 0.4.0: about 364 MB on
-  Linux, in the installed folder, and about 245 MB on Windows, on the files that the installer
-  carries. The installed folder on Windows was not measured. A smaller Linux layout,
+  Linux, in the installed folder, and about 245 MB on Windows, in the folder after an upgrade, its
+  `.pyc` files and the uninstaller set aside. The uninstaller of a first installation of 0.4.0 on
+  Windows was not measured; the figure of the page is that of 0.3.0. A smaller Linux layout,
   without the debugging data of the compiled files, was tried on copies of eight files only.
 - **Python 3.15:** the syntax that Bogolang accepts was compared in full with the syntax of
   Python 3.15, form by form, and a test keeps the comparison true. Not proven: a Python newer
@@ -1165,6 +1240,8 @@ These are not gaps in the trials; they are how Bogolang works today:
   sender.
 - A Ctrl+C during `tcping`, `ping`, `ping_all`, `trace`, `resolve` or `scan` leaves a line marked
   `ok` in the run record, with no reason, though the command did not end.
+- `bogo vscode` says that the extension is in VS Code, and ends with 0, also when VS Code refused to
+  put an older extension over a newer one. The newer one then stays.
 - On Windows a program packed inside a project carries one library of numpy, OpenBLAS, twice. The
   file is about 6.5 MB larger than it needs to be, and it runs correctly.
 - Four readers of a device read IPv6 in part or not at all in this version

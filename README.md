@@ -81,6 +81,24 @@ The file is checked, then run, each time.
 Device sessions are read-only unless a `change` block says otherwise. Logins are kept in
 the protected store of the system, never in a file.
 
+## Cisco devices
+
+Bogolang opens read-only sessions to Cisco devices on IOS, IOS-XE, ASA, NX-OS and AireOS. The
+`change` block is for the first four; AireOS is only read. Bogolang also reads a Meraki
+organisation through its Dashboard API.
+
+Not all of this was tried on real devices. NX-OS was tried on one Fibre Channel switch only,
+never on an Ethernet switch. A change was tried on IOS, IOS-XE, ASA and NX-OS. On IOS it was a
+port description and a test VLAN, on one switch of one release.
+[docs/not-proven.md](docs/not-proven.md) gives the models, the releases and the limits.
+
+Three use cases, each with an example that runs on saved answers, with no device:
+
+- Add a VLAN to switches, with a rollback and a check: [change_vlan](examples/change_vlan)
+- List the devices of a Meraki organisation and their firmware:
+  [meraki_inventory](examples/meraki_inventory)
+- Compare devices before and after a maintenance: [snapshot_compare](examples/snapshot_compare)
+
 ## Install
 
 Bogolang has an installer for Windows and one for Linux (64-bit x86). Each carries its

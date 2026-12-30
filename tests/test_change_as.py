@@ -205,7 +205,7 @@ def test_the_program_of_the_page_goes_on_after_a_switch_that_does_not_answer(
     body = re.search(r"```bogo\n(.*?)```", page[page.index("## The result of a change"):], re.S)
     assert body is not None
     text = writer.write(parser.parse(in_main(body[1]))).text
-    live.outputs["show vlan brief"] = "30   CAMERAS   active\n"
+    live.outputs["show vlan brief"] = "VLAN Name Status Ports\n30   CAMERAS   active\n"
     good = live.ssh
 
     def ssh(d: Device, via: Device | None = None) -> device.Session:

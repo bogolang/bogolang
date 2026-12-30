@@ -764,7 +764,7 @@ NETCONF (`iosxe` and `junos`).
 | Configuration object, `audit` | yes | yes | yes | yes | | yes | |
 | `acl` test, with `.applied` and `.other_uses` | yes | yes | yes | yes, IPv4 and IPv6 lists in block form; not the MDS one-line form | | yes | |
 | `change` block | yes | yes | yes | yes | | yes | |
-| Device timer (`revert_after`) | yes | yes | | | | yes | |
+| Device timer (`revert_after`) | yes, but [do not rely on it](changes.md#the-device-timer-revert_after) | yes | | | | yes | |
 | `logs` (no check: `show logging`, on Junos `show log messages \| no-more`) | yes | yes | yes | yes | yes | yes | yes |
 | `restconf` | | yes | | yes | | | |
 | `netconf`, to read | | yes | | | | yes | |
@@ -792,7 +792,7 @@ every value read and every count of rows equalled the raw answer. A wireless con
 AireOS 8.5: the system facts, the access points, the neighbours, the backup. The jump host: a
 Linux server and one switch behind it. An ASA 9.12 firewall: tables, the backup (equal, line for line, to an older copy), the
 configuration object; after the cure of the terminal width (above) its log showed one line,
-`terminal pager 0`, and no long line came back cut (its own configuration held `terminal width 511`). The change cases, with the device timer on IOS-XE 17.3 and without one on the ASA: see
+`terminal pager 0`, and no long line came back cut (its own configuration held `terminal width 511`). The change cases, with the device timer on IOS-XE 17.3 and on one IOS 15.2 switch, where a timer that ran out left the configuration locked, and without it on the ASA: see
 [changes.md](changes.md#not-proven).
 
 `nxos` met one kind of device only: a Fibre Channel switch (MDS 9222i, NX-OS 6.2). It is proven

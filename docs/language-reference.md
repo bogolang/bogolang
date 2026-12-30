@@ -818,6 +818,9 @@ class Page:
                     print(d.name, "raised" if a.raised else "cleared")
 ```
 
+The `verify` line above looks for a piece of text: `30` is found in `300` too. The exact test
+of a VLAN is in [changes.md](changes.md#the-block).
+
 ## 9. Built-in names
 
 9.1 Every `.bogo` file has the built-in names with no import. They are listed, each with

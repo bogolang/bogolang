@@ -16,7 +16,7 @@ class Chg:
                 rollback:
                     no vlan 30
                 verify:
-                    "CAMERAS" in show("vlan brief")
+                    any(v.vlan_id == "30" and v.vlan_name == "CAMERAS" for v in show("vlan brief").table())
         except ChangeError as e:
             print(f"ChangeError: {e}")
             print(f"rolled back: {e.rolled_back}")

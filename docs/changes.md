@@ -65,8 +65,8 @@ class AddVlan:
                  switchport trunk allowed vlan remove {vid}
                 no vlan {vid}
             verify:
-                "CAMERAS" in show("vlan brief")
-                str(vid) in show(f"interfaces {trunk} trunk")
+                any(v.vlan_id == str(vid) and v.vlan_name == "CAMERAS" for v in show("vlan brief").table())
+                vid in VlanSet(show(f"interfaces {trunk} trunk").text.split("Vlans allowed on trunk")[1].split()[1])
         word: str = "would be added" if dry_run() else "added"
         print(f"{sw.name}: VLAN {vid} {word}")
 ```
@@ -78,13 +78,13 @@ class AddVlan:
   `Net`, `IfAddr`, `MAC`, `Intf` or `VlanSet`. A quantity such as `20Mbps` is refused, and so is
   a `Secret`. `{{` and `}}` send a real brace.
 - A value of several lines on a line of its own is sent as several lines. So `apply:` can hold
-  just `{t.fill(d)}`, a filled template (see
-  [config-audit-templates.md](config-audit-templates.md#templates)).
-- `verify` holds tests, one per line. Each must be true. `show(...)` there reads the device
-  being changed; an `Output` can be tested with `in`. A `#` line in `verify` is a comment.
-  On IOS, IOS-XE, ASA and NX-OS such a read waits for the prompt the device showed last, after
-  the echo of the command. Bogolang writes nothing but the command, and a log message the device
-  prints in that moment is never taken for the prompt.
+  just `{t.fill(d)}`, a filled template (see [config-audit-templates.md](config-audit-templates.md#templates)).
+- `verify` holds tests, one per line. Each must be true. `show(...)` there reads the device being
+  changed; an `Output` can be tested with `in`, which looks for a piece of text: `30` is in `300` too.
+  The trunk test above reads a list of one line; [the example](../examples/change_vlan) reads a longer one.
+  A `#` line in `verify` is a comment. On IOS, IOS-XE, ASA and NX-OS such a read waits for the prompt
+  the device showed last, after the echo of the command. Bogolang writes nothing but the command, and
+  a log message the device prints in that moment is never taken for the prompt.
 
 The same block works with IPv6: the device may be reached at an IPv6 address, and `{expr}` puts
 an IPv6 address into a line as Python writes it, in small letters and in its shortest form. IOS-XE
@@ -219,7 +219,7 @@ try:
         rollback:
             no vlan 30
         verify:
-            "CAMERAS" in show("vlan brief")
+            any(v.vlan_id == "30" and v.vlan_name == "CAMERAS" for v in show("vlan brief").table())
 except ChangeError as e:
     print(e)
     if not e.rolled_back:
@@ -229,7 +229,7 @@ except ChangeError as e:
 The message of a false `verify` line, from the run under `--replay` shown further down:
 
 ```
-The change on sw1 failed: the verify line `"CAMERAS" in show("vlan brief")` is false. The rollback lines were sent.
+The change on sw1 failed: the verify line `any(v.vlan_id == "30" and v.vlan_name == "CAMERAS" for v in show("vlan brief").table())` is false. The rollback lines were sent.
 ```
 
 When the rollback itself does not go through, the message says how far it got, `rolled_back` is
@@ -727,7 +727,7 @@ for sw in switches:
                 no vlan 30
             verify:
                 not c.warnings
-                "CAMERAS" in show("vlan brief")
+                any(v.vlan_id == "30" and v.vlan_name == "CAMERAS" for v in show("vlan brief").table())
     except ChangeError:
         pass
     except Exception:
@@ -834,7 +834,7 @@ bogo run --replay saved --record chg.bogo
 ```
 
 ```
-ChangeError: The change on sw1 failed: the verify line `"CAMERAS" in show("vlan brief")` is false. The rollback lines were sent.
+ChangeError: The change on sw1 failed: the verify line `any(v.vlan_id == "30" and v.vlan_name == "CAMERAS" for v in show("vlan brief").table())` is false. The rollback lines were sent.
 rolled back: True
 device  command                start_local                start_utc                  seconds  ok    error
 sw1     show running-config    2026-11-20T18:05:22+01:00  2026-11-20T17:05:22+00:00  0.00     True
@@ -896,6 +896,11 @@ change on sw revert_after 5min:
 With `revert_after`, the device itself takes the change back if Bogolang cannot finish, for
 example when the session is lost.
 
+**Do not rely on `revert_after` on classic IOS (platform `ios`) for now.** On the one switch tried, a
+Catalyst 3560-CX on IOS 15.2(7)E4, a timer that ran out took the change back, but the switch then
+kept its configuration locked until someone cleared the lock by hand. The cause is not known. A timer
+that was confirmed in time worked. What to look at, and the way out that worked there, are below.
+
 - On IOS and IOS-XE, configuration mode is opened with `configure terminal revert timer N` and
   `configure confirm` is sent after a success, and after a rollback that worked. N is in whole
   minutes, rounded up; less than one minute is refused. The device needs its configuration
@@ -927,6 +932,20 @@ These two IOS commands were accepted by a Catalyst 9300 on IOS-XE 17.3: confirme
 success, and the device went back by itself when the program died or the connection was cut
 (see Not proven below). That is one release. Check them on the release of your device before
 you trust `revert_after` there.
+
+**A timer that ran out on classic IOS.** On the Catalyst 3560-CX on IOS 15.2(7)E4, twelve minutes after
+the switch had taken the change back, `show configuration lock` still named an owner, with
+`Rollback` as its information, and `show archive config rollback timer` still listed the timer. While
+the lock is held, expect that nobody can enter configuration mode (inferred, not tried). If you see this:
+
+1. Compare the running configuration with the backup Bogolang took before the change. There the two
+   were the same.
+2. Give `clear configuration lock`. The switch names the process that holds the lock and asks for a
+   confirmation. Do it only when no rollback is still at work.
+3. The timer is still listed. Give `configure confirm`, then check that `show archive config rollback
+   timer` answers `%No Rollback Confirmed Change pending`.
+
+This was seen once, on one switch. It is what worked there, not a procedure of the maker.
 
 Each use of the timer makes the device save one file in its configuration archive. Where the
 archive keeps a fixed number of files, the oldest one is removed.
@@ -1267,8 +1286,24 @@ block. On the Catalyst also a refused first-level line with `revert_after 5min`:
 stopped, no `configure confirm` was sent and the device went back by itself. Each ended as this
 page says ([not-proven.md](not-proven.md)).
 
+With version 0.4.0, on one Catalyst 3560-CX with classic IOS 15.2(7)E4 (platform `ios`): a
+description on a port with an empty configuration and nothing connected, then a test VLAN, and
+nothing saved to the startup configuration. There was no timer but in the last two cases:
+
+| Case | What happened |
+|---|---|
+| Add, verify, remove | Both changes went in; both `verify` lines were true; the port as before |
+| A `verify` line false on purpose | The rollback lines were sent; `ChangeError`, `rolled_back` true; the port as before |
+| A line the switch refuses | `% Invalid input detected at '^' marker.`; the rollback lines were sent; `ChangeError`, `rolled_back` true; the port as before |
+| Ctrl+C after the apply lines, sent by a program while a `verify` line waits | The rollback lines were sent and one sentence said so; the program ended with code 130; the port as before |
+| The connection cut from the PC after the apply lines | Bogolang said the verify line could not be read, THE ROLLBACK COULD NOT BE SENT, and no timer was set; `rolled_back` false. The description stayed until a second change on a new session removed it |
+| A test VLAN made and allowed on the unused port, then taken away, in four changes | Each `verify` line was true; the port and the VLAN table as before |
+| The same VLAN, a `verify` line false on purpose | The rollback lines were sent, `no vlan` among them; `ChangeError`, `rolled_back` true; the VLAN gone, the port and the VLAN table as before |
+| `revert_after 5min`, confirmed, twice | The switch saved its configuration, set the timer and took `configure confirm`; the port as before |
+| `revert_after 2min`, the program dies after the apply lines | Nothing was confirmed; the switch warned one minute before and took the change back on time, **but kept its configuration locked** until the lock was cleared by hand ([the timer](#the-device-timer-revert_after)) |
+
 Not tried on real equipment: other releases, a change on an Ethernet switch on NX-OS, Ctrl+C
-during a change on a real device, and a Junos change on real hardware. See [not-proven.md](not-proven.md).
+during a change on another platform than classic IOS, and a Junos change on real hardware. See [not-proven.md](not-proven.md).
 
 The rules of the block stop accidents. They are not a security wall: a program can still reach
 a device with a Python package and change it outside a `change` block. The real limit is what

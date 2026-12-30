@@ -121,7 +121,7 @@ cover = ["name"]
 
 [[block]]
 page = "changes.md"
-first = 'The change on sw1 failed: the verify line `"CAMERAS" in show("vlan brief")` is false. The rollback lines were sent.'
+first = 'The change on sw1 failed: the verify line `any(v.vlan_id == "30" and v.vlan_name == "CAMERAS" for v in show("vlan brief").table())` is false. The rollback lines were sent.'
 how = "made"
 program = "msg.bogo"
 case = "replay_change"
@@ -180,7 +180,7 @@ reason = "a command"
 
 [[block]]
 page = "changes.md"
-first = 'ChangeError: The change on sw1 failed: the verify line `"CAMERAS" in show("vlan brief")` is false. The rollback lines were sent.'
+first = 'ChangeError: The change on sw1 failed: the verify line `any(v.vlan_id == "30" and v.vlan_name == "CAMERAS" for v in show("vlan brief").table())` is false. The rollback lines were sent.'
 how = "made"
 program = "chg.bogo"
 case = "replay_change"
