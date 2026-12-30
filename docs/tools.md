@@ -473,7 +473,9 @@ hand when you want.
 ### `--yes` on Windows (since 0.3.0)
 
 - With `--yes` on Windows the installer shows only its progress and asks nothing. Its Cancel
-  button is off.
+  button is off while it installs. In the first seconds, while the window says "Preparing to
+  Install", the button is not greyed (about 4 seconds in one trial). What a click does then is
+  not known: do not click it.
 - The installer closes the programs that hold a file of the installation. In the trials, a
   program with a console that held such a file was stopped as by Ctrl+C, and the install went
   on. Close your programs yourself first if you want them to end their own way.
@@ -493,8 +495,11 @@ hand when you want.
   and the code is 2.
 - The exit code of `bogo upgrade --yes` is 0 when the installer has started, not when it has
   ended. A script waits for the process named on the line `Installer process: PID`. In
-  PowerShell, for example: `Wait-Process -Id PID`, or `(Get-Process -Id PID).WaitForExit()` and
-  then its `ExitCode`. This way to wait has not been tried yet ([What is not proven](not-proven.md)).
+  PowerShell, `Wait-Process -Id PID` waits and gives no code. To have the code too, read the
+  handle of the process before the wait:
+  `$i = Get-Process -Id PID; $null = $i.Handle; $i.WaitForExit(); $i.ExitCode`. Without
+  `$i.Handle` the code comes back empty in Windows PowerShell 5.1. This was tried there on a
+  small program that ends with 5, not on the installer, and not in PowerShell 7.
 - The exit code of that process: 0, the new version is installed. 5, the upgrade did not
   happen and the old version is whole: run it again when nothing holds a file of Bogolang. Any
   other code: the installer did not end well. Read its log, and check with `bogo version`.

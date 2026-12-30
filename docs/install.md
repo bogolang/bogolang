@@ -47,7 +47,9 @@ The installer adds two entries to the Start menu, under "Bogolang":
 
 The installer file is about 55 MB. The files it installs take about 245 MB: the sizes of the
 files added up, with 1 MB = 1 000 000 bytes, as measured for 0.4.0. Over time Python adds its
-`.pyc` files as programs run, about 35 MB, and the folder also holds the uninstaller, 17 MB.
+`.pyc` files as programs run, about 35 MB. The folder also holds the uninstaller and its data:
+about 7.6 MB after a first installation (measured with 0.3.0). The data can grow when a version is
+installed over another: 29.5 MB were measured after one such upgrade.
 For an installation with no window at all, the installer takes the usual Inno Setup option
 `/VERYSILENT`. `bogo upgrade --yes` uses `/SILENT`: the installer shows only its progress, and
 it closes the programs that hold its files ([The tools](tools.md#bogo-upgrade)).
@@ -98,11 +100,13 @@ It then places Bogolang in `~/.local/share/bogolang` (in `$XDG_DATA_HOME/bogolan
 variable is set), links the command in `~/.local/bin`, and adds "Bogolang Shell" to the
 applications menu. On a machine with no desktop it still writes the menu file and two icons;
 they do nothing there. An older Bogolang in the same place is replaced. It writes nothing
-outside your home folder, but for the ping setting below. It ends with `Type: bogo --help`
-and `To remove Bogolang later: bogo uninstall`.
+outside your home folder, but for the ping setting below. When `~/.local/bin` is on your PATH, it
+ends with `Type: bogo --help` and `To remove Bogolang later: bogo uninstall`.
 
-If `~/.local/bin` is not on your PATH, it says so and gives the line to add to
-`~/.profile`. It changes no shell setting itself:
+If `~/.local/bin` is not on your PATH, as can happen at a first installation, the line
+`Type: bogo --help` does not come. In its place the installer names the command, says that its
+folder is not on your PATH yet, and gives the line to add to `~/.profile`. Log in again after
+that. The installer changes no shell setting itself:
 
 ```
 export PATH="$HOME/.local/bin:$PATH"

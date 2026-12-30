@@ -26,7 +26,7 @@ edition.
 | 0.2.0 | The editor and the release | Released |
 | 0.3.0 | Devices, first part | Released |
 | 0.4.0 | IPv4 and IPv6 on devices, the listeners, and NETCONF | Released |
-| 0.5.0 | More systems | After 0.4.0 |
+| 0.5.0 | Safer changes, live proofs and smaller installs | After 0.4.0 |
 | 1.0.0 | Proven on real equipment | After 0.5.0 |
 
 ## 0.1.1: the parser (released)
@@ -726,17 +726,45 @@ Drawing:
   is now a `ValueError` that says what to do. The ending of the name decides: a PNG file wrongly named
   `.svg`, which worked in a Word report, gives this error too. Name it `.png`.
 
-## 0.5.0: more systems
+## 0.5.0: safer changes, live proofs and smaller installs
 
-- The counter samples of sFlow (the interface counters a switch sends), skipped by the listener of
-  0.4.0.
-- The Windows installer and the packed files signed.
-- ARM processors, on Linux then on Windows.
-- macOS.
-- Linux systems not built on the GNU C library, such as Alpine.
-- A smaller Linux installation, with the debugging data removed from its compiled files. As
-  measured in November 2026, about 23 to 44 MB less on the disk (the larger figure is an
-  estimate) and about 3 to 8 MB less in the download.
+Version 0.5.0 closes what 0.4.0 left open: faults that are known, and listeners that no real device
+had sent to yet. It is planned to hold:
+
+- **A failed change that may still wait, on `ios` and `iosxe`.** When a change with `revert_after`
+  fails and the device's own timer may still run, a new change of the same program on that device is
+  refused until the timer has ended. Without this, the device could take the new change back. Junos
+  has this since 0.4.0.
+- **Ctrl+C says what happened.** A command that was stopped is no longer marked `ok` in the run
+  record. A `for ... parallel` that is stopped begins no new turn; the turns under way end, so that no
+  change is cut half way.
+- **`mail` refuses an address or a subject that holds `=?`**, a form that can show or reach another
+  address than the one written in the program. It takes an IPv6 address in the standard form,
+  `name@[IPv6:2001:db8::1]`.
+- **The counter samples of sFlow** (the interface counters a switch sends), skipped by the listener of
+  0.4.0. They come in a block of their own; a program with `on netflow` sees no change.
+- **The listeners of 0.4.0 tried with a real sender**: syslog over TCP and version 3 traps over IPv4
+  and IPv6, syslog over UDP and version 2c traps over IPv6, and sFlow over IPv4, from one virtual
+  Junos switch.
+- **A smaller Linux installation**, with the debugging data removed from its compiled files. As
+  measured in November 2026, about 23 to 44 MB less on the disk (the larger figure is an estimate)
+  and about 3 to 8 MB less in the download.
+- **Linux systems not built on the GNU C library, such as Alpine**, with an installer of their own. It
+  depends on trials that are not made yet.
+- **Smaller corrections**: `bogo vscode` says when VS Code kept another version; a Windows program
+  packed inside a project is about 6.5 MB smaller; the drawing and the comparison of a large network
+  with many similar names are faster.
+
+What will change for a program written for 0.4.0:
+
+- A change on `ios` or `iosxe` that was sent in 0.4.0 can be refused, while an earlier change of the
+  same program may still be taken back.
+- After a stop, the run record holds a line with a reason where it held `ok` or no line.
+- A stopped `for ... parallel` no longer runs the turns to come.
+- `mail` gives an error for an address or a subject that holds `=?`.
+
+Not in 0.5.0: syslog over TLS, and sFlow over IPv6 from a real switch, which the switch of the trials
+does not send.
 
 ## 1.0.0: proven
 
@@ -747,12 +775,13 @@ stated limits. Each line of that page is tried on real equipment, in its turn:
 |---|---|
 | `watch` on a real terminal, Ctrl+C at a real keyboard | 0.2.0: done on 28 November 2026, in Windows Terminal and in the classic Windows console |
 | A device sending syslog over UDP and version 2c traps to a listener | 0.4.0: done over IPv4, with one virtual Junos switch |
-| A device sending NetFlow or IPFIX, sFlow, syslog over TCP, a version 3 trap, or anything over IPv6 to a listener | Not done. No version is promised ([Not proven](not-proven.md#logs-listeners-and-watching)) |
+| A device sending syslog over TCP, a version 3 trap, or sFlow over IPv4 to a listener; syslog and traps over IPv6 | 0.5.0, with one virtual Junos switch |
+| A device sending NetFlow or IPFIX, or sFlow over IPv6, to a listener | Not done. No version is promised ([Not proven](not-proven.md#logs-listeners-and-watching)) |
 | `optics` on a real transceiver, an Ethernet switch on NX-OS, Junos on hardware and other platforms, SNMP version 2c, RESTCONF, NETCONF on IOS-XE and on Junos hardware, the serial console, mail, a PDF report, a webhook, the service checks, a real capture file | 1.0.0 |
 
 The same virtual switch also sent syslog over TCP, sFlow, and syslog and version 2c traps over
 IPv6 to a capture program. The tests read those real packets; they did not come to a listener
-from the switch itself.
+from the switch itself. That is planned for 0.5.0.
 
 A program against real devices, the jump host, a parallel loop over several devices and the
 device timer of a change were planned before 0.3.0. They were tried in the real use of 0.1.1.
